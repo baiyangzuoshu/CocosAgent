@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="232" viewBox="0 0 560 232" role="img" aria-labelledby="title">
+<title id="title">一次触摸从 ShopList 经 Item 捕获到 BuyButton，再由 Item 向 ShopList 冒泡。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="230" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">一次触摸，经过同一条父链</text>
+<rect x="206.0" y="56.0" width="148" height="42" rx="8" class="light srule" stroke-width="1.25"/>
+<text x="280" y="83.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">ShopList</text>
+<path d="M168 77 L205 77" fill="none" class="srule" stroke-width="1"/>
+<path d="M355 77 L392 77" fill="none" class="srule" stroke-width="1"/>
+<path d="M280 98 L280 114" fill="none" class="smuted" stroke-width="1.5"/>
+<rect x="206.0" y="114.0" width="148" height="42" rx="8" class="light srule" stroke-width="1.25"/>
+<text x="280" y="141.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">Item</text>
+<path d="M168 135 L205 135" fill="none" class="srule" stroke-width="1"/>
+<path d="M355 135 L392 135" fill="none" class="srule" stroke-width="1"/>
+<path d="M280 156 L280 172" fill="none" class="smuted" stroke-width="1.5"/>
+<rect x="206.0" y="172.0" width="148" height="42" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="280" y="199.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">BuyButton</text>
+<path d="M168 193 L205 193" fill="none" class="srule" stroke-width="1"/>
+<path d="M355 193 L392 193" fill="none" class="srule" stroke-width="1"/>
+<path d="M167 77 L167 193" fill="none" class="sblue" stroke-width="2"/>
+<path d="M162.2 185 L167 193 L171.8 185" fill="none" class="sblue" stroke-width="2"/>
+<path d="M393 193 L393 77" fill="none" class="sorange" stroke-width="2"/>
+<path d="M397.8 85 L393 77 L388.2 85" fill="none" class="sorange" stroke-width="2"/>
+<text x="88" y="141.9" class="ink" font-size="20" text-anchor="middle">① 捕获</text>
+<text x="468" y="141.9" class="ink" font-size="20" text-anchor="middle">③ 冒泡</text>
+<text x="90" y="199.55" class="soft" font-size="19" text-anchor="middle">② 目标</text>
+</svg>

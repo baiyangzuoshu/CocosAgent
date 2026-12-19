@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="222" viewBox="0 0 560 222" role="img" aria-labelledby="title">
+<title id="title">Panel 从 100 移至 200，Button 与父级仍相距 30，世界 x 从 130 变到 230。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="220" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">同一条世界 x 轴，按钮始终离父原点 30</text>
+<text x="18" y="95.55" class="soft" font-size="19" text-anchor="start">移动前</text>
+<path d="M103 89 L533 89" fill="none" class="smuted" stroke-width="2"/>
+<path d="M525 93.8 L533 89 L525 84.2" fill="none" class="smuted" stroke-width="2"/>
+<path d="M103 84 L103 94" fill="none" class="smuted" stroke-width="2"/>
+<text x="103" y="116.21" class="soft" font-size="18" text-anchor="middle">0</text>
+<path d="M268 89 L317 89" fill="none" class="sblue" stroke-width="4"/>
+<circle cx="268" cy="89" r="7" class="blue spaper" stroke-width="1.5"/>
+<circle cx="317" cy="89" r="7" class="orange spaper" stroke-width="1.5"/>
+<text x="268" y="73.55" class="ink" font-size="19" text-anchor="middle">Panel</text>
+<text x="330" y="73.55" class="ink" font-size="19" text-anchor="middle">Button</text>
+<text x="268" y="117.55" class="ink" font-size="19" text-anchor="middle">100</text>
+<text x="317" y="117.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">130</text>
+<text x="18" y="178.55" class="soft" font-size="19" text-anchor="start">移动后</text>
+<path d="M103 172 L533 172" fill="none" class="smuted" stroke-width="2"/>
+<path d="M525 176.8 L533 172 L525 167.2" fill="none" class="smuted" stroke-width="2"/>
+<path d="M103 167 L103 177" fill="none" class="smuted" stroke-width="2"/>
+<text x="103" y="199.21" class="soft" font-size="18" text-anchor="middle">0</text>
+<path d="M433 172 L482 172" fill="none" class="sblue" stroke-width="4"/>
+<circle cx="433" cy="172" r="7" class="blue spaper" stroke-width="1.5"/>
+<circle cx="482" cy="172" r="7" class="orange spaper" stroke-width="1.5"/>
+<text x="433" y="156.55" class="ink" font-size="19" text-anchor="middle">Panel</text>
+<text x="495" y="156.55" class="ink" font-size="19" text-anchor="middle">Button</text>
+<text x="433" y="200.55" class="ink" font-size="19" text-anchor="middle">200</text>
+<text x="482" y="200.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">230</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="232" viewBox="0 0 560 232" role="img" aria-labelledby="title">
+<title id="title">常驻根从旧树迁到新树，普通节点随旧场景退出，新对象由新树激活。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="230" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">场景切换时，两类节点走不同的路</text>
+<rect x="23" y="53" width="206" height="163" rx="9" class="light srule" stroke-width="1.5"/>
+<text x="126" y="82.24" class="ink" font-size="21" text-anchor="middle" font-weight="600">SceneA</text>
+<rect x="43.0" y="99.5" width="166" height="39" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="126" y="125.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">常驻根</text>
+<rect x="43.0" y="154.5" width="166" height="39" rx="8" class="light srule" stroke-width="1.25"/>
+<text x="126" y="180.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">旧节点退出</text>
+<rect x="331" y="53" width="206" height="163" rx="9" class="light srule" stroke-width="1.5"/>
+<text x="434" y="82.24" class="ink" font-size="21" text-anchor="middle" font-weight="600">SceneB</text>
+<rect x="351.0" y="99.5" width="166" height="39" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="434" y="125.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">常驻根</text>
+<rect x="351.0" y="154.5" width="166" height="39" rx="8" class="light srule" stroke-width="1.25"/>
+<text x="434" y="180.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">新节点激活</text>
+<path d="M212 119 L348 119" fill="none" class="sblue" stroke-width="2"/>
+<path d="M340 123.8 L348 119 L340 114.2" fill="none" class="sblue" stroke-width="2"/>
+<text x="280" y="102.55" class="soft" font-size="19" text-anchor="middle">迁移</text>
+<path d="M260 174 L300 174" fill="none" class="smuted" stroke-width="2" stroke-dasharray="5 5"/>
+</svg>

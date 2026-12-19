@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="166" viewBox="0 0 560 166" role="img" aria-labelledby="title">
+<title id="title">换装第 7 项已从 A 转绑到 B，迟到的 A 应该被丢弃。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="164" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">复用 Item 之前，先给请求标明归属</text>
+<rect x="20.0" y="53.5" width="156.0" height="67" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="98.0" y="81.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">发起 A</text>
+<text x="98.0" y="106.55" class="soft" font-size="19" text-anchor="middle">第 7 项</text>
+<path d="M181.0 87 L197.0 87" fill="none" class="smuted" stroke-width="2"/>
+<path d="M189 91.8 L197.0 87 L189 82.2" fill="none" class="smuted" stroke-width="2"/>
+<rect x="202.0" y="53.5" width="156.0" height="67" rx="8" class="light srule" stroke-width="1.25"/>
+<text x="280.0" y="81.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">转绑为 B</text>
+<text x="280.0" y="106.55" class="soft" font-size="19" text-anchor="middle">更新绑定编号</text>
+<path d="M363.0 87 L379.0 87" fill="none" class="smuted" stroke-width="2"/>
+<path d="M371 91.8 L379.0 87 L371 82.2" fill="none" class="smuted" stroke-width="2"/>
+<rect x="384.0" y="53.5" width="156.0" height="67" rx="8" class="torange sorange" stroke-width="1.75"/>
+<text x="462.0" y="81.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">回调交付</text>
+<text x="462.0" y="106.55" class="soft" font-size="19" text-anchor="middle">只接受当前编号</text>
+<text x="280" y="148.55" class="soft" font-size="19" text-anchor="middle">即使两个任务都成功，也只有当前结果能写入。</text>
+</svg>

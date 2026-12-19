@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="211" viewBox="0 0 560 211" role="img" aria-labelledby="title">
+<title id="title">世界镜头和技能镜头的选层范围可以不同。技能仍在更新，不保证最后像素里有它。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="209" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">双相机：先选对象，再检查谁最后画</text>
+<rect x="23.0" y="60.0" width="196" height="42" rx="8" class="light srule" stroke-width="1.25"/>
+<text x="121" y="87.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">WorldCamera</text>
+<rect x="23.0" y="120.0" width="196" height="42" rx="8" class="light srule" stroke-width="1.25"/>
+<text x="121" y="147.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">SkillCamera</text>
+<rect x="331.5" y="60.0" width="201" height="42" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="432" y="87.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">世界对象</text>
+<rect x="331.5" y="120.0" width="201" height="42" rx="8" class="torange sorange" stroke-width="1.75"/>
+<text x="432" y="147.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">技能特效</text>
+<path d="M227 81 L324 81" fill="none" class="sblue" stroke-width="2"/>
+<path d="M316 85.8 L324 81 L316 76.2" fill="none" class="sblue" stroke-width="2"/>
+<path d="M227 141 L324 141" fill="none" class="sorange" stroke-width="2"/>
+<path d="M316 145.8 L324 141 L316 136.2" fill="none" class="sorange" stroke-width="2"/>
+<text x="280" y="193.55" class="soft" font-size="19" text-anchor="middle">后画的相机若清屏，可能抹掉先前的结果。</text>
+</svg>

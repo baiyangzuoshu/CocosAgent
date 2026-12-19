@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="225" viewBox="0 0 560 225" role="img" aria-labelledby="title">
+<title id="title">多个半透明全屏矩形能在一个批次中覆盖同一个点多次。减小实际几何面积可减少覆盖。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="223" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">绘制次数相同，屏幕上的重复覆盖不同</text>
+<rect x="26" y="84" width="123" height="86" rx="5" class="tblue sblue" stroke-width="1.65"/>
+<circle cx="108" cy="117" r="5" class="orange spaper" stroke-width="1.5"/>
+<text x="102" y="198.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">1 层覆盖</text>
+<rect x="202" y="84" width="123" height="86" rx="5" class="tblue sblue" stroke-width="1.65"/>
+<rect x="206" y="79" width="123" height="86" rx="5" class="tblue sblue" stroke-width="1.65"/>
+<rect x="210" y="74" width="123" height="86" rx="5" class="tblue sblue" stroke-width="1.65"/>
+<rect x="214" y="69" width="123" height="86" rx="5" class="tblue sblue" stroke-width="1.65"/>
+<circle cx="284" cy="117" r="5" class="orange spaper" stroke-width="1.5"/>
+<text x="278" y="198.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">4 层覆盖</text>
+<rect x="378" y="84" width="123" height="86" rx="5" class="tblue sblue" stroke-width="1.65"/>
+<rect x="382" y="79" width="123" height="86" rx="5" class="tblue sblue" stroke-width="1.65"/>
+<rect x="386" y="74" width="123" height="86" rx="5" class="tblue sblue" stroke-width="1.65"/>
+<rect x="390" y="69" width="123" height="86" rx="5" class="tblue sblue" stroke-width="1.65"/>
+<rect x="394" y="64" width="123" height="86" rx="5" class="tblue sblue" stroke-width="1.65"/>
+<rect x="398" y="59" width="123" height="86" rx="5" class="tblue sblue" stroke-width="1.65"/>
+<rect x="402" y="54" width="123" height="86" rx="5" class="tblue sblue" stroke-width="1.65"/>
+<rect x="406" y="49" width="123" height="86" rx="5" class="tblue sblue" stroke-width="1.65"/>
+<circle cx="460" cy="117" r="5" class="orange spaper" stroke-width="1.5"/>
+<text x="454" y="198.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">8 层覆盖</text>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="197" viewBox="0 0 560 197" role="img" aria-labelledby="title">
+<title id="title">40 个按钮中高亮第 20 项，普通、高亮、普通三段的长度依次是 19、1、20。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="195" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">第 20 个按钮改变材质，形成两道边界</text>
+<rect x="21" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="34" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="47" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="60" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="73" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="86" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="99" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="112" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="125" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="138" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="151" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="164" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="177" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="190" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="203" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="216" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="229" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="242" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="255" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="268" y="70" width="10" height="32" rx="2" class="orange snone" stroke-width="0"/>
+<rect x="281" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="294" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="307" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="320" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="333" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="346" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="359" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="372" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="385" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="398" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="411" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="424" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="437" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="450" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="463" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="476" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="489" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="502" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="515" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<rect x="528" y="70" width="10" height="32" rx="2" class="blue snone" stroke-width="0"/>
+<path d="M21 110 v8 H265 v-8 M282 110 v8 H538 v-8" fill="none" class="smuted" stroke-width="1.6"/>
+<text x="142" y="145.55" class="ink" font-size="19" text-anchor="middle">普通 19 项</text>
+<text x="397" y="145.55" class="ink" font-size="19" text-anchor="middle">普通 20 项</text>
+<path d="M273 69 L273 63" fill="none" class="sorange" stroke-width="2"/>
+<text x="273" y="60.21" class="ink" font-size="18" text-anchor="middle">高亮 1 项</text>
+<text x="280" y="179.55" class="soft" font-size="19" text-anchor="middle">先结束前一段，恢复普通状态时还要再切一次。</text>
+</svg>

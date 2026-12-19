@@ -8,7 +8,7 @@
 
 ## 已完成课程
 
-- [Creator 2.4.15](../learn_2.4cocoscreator/README.md)：[LevelUp L001–L055 主线与实验](../learn_2.4cocoscreator/课程大纲.md)，另附[五篇源码精读](../learn_cocoscreator/README.md)。
+- [Creator 2.4.15](../learn_2.4cocoscreator/README.md)：[LevelUp L001–L055 主线与实验](../learn_2.4cocoscreator/课程大纲.md)，另附[本地第 56 课：节点树遍历与 Sprite 顺序提交](../learn_2.4cocoscreator/s56_sprite_submission/README.md)和[五篇源码精读](../learn_cocoscreator/README.md)。
 - [Creator 3.8.7](../learn_3.8cocoscreator/README.md)：[LevelUp L001–L055 同号课程与实验](../learn_3.8cocoscreator/课程大纲.md)，各讲按本版源码重新推导。
 - Cocos2d-x 1.x、2.x：第 1–53、56–65、71–75 课；本地快照不含引擎内置 3D 物理和 3D 粒子模块。
 - Cocos2d-x 3.x、4.0：第 1–53、56–80 课。

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="270" viewBox="0 0 560 270" role="img" aria-labelledby="title">
+<title id="title">一次商城首开包含资源等待、解码、实例化和首屏显示。滚动低帧要另测更新与像素；多轮退出要查持有。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="268" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">同一句“商城很卡”，先分开三个测量窗口</text>
+<text x="22" y="81.55" class="soft" font-size="19" text-anchor="start" font-weight="600">首开</text>
+<rect x="129.95000000000002" y="54.0" width="118.7" height="42" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="189.3" y="81.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">资源等待</text>
+<path d="M253.6 75 L270.6 75" fill="none" class="smuted" stroke-width="2"/>
+<path d="M262.6 79.8 L270.6 75 L262.6 70.2" fill="none" class="smuted" stroke-width="2"/>
+<rect x="275.65" y="54.0" width="118.7" height="42" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="335.0" y="81.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">解码与布局</text>
+<path d="M399.3 75 L416.3 75" fill="none" class="smuted" stroke-width="2"/>
+<path d="M408.3 79.8 L416.3 75 L408.3 70.2" fill="none" class="smuted" stroke-width="2"/>
+<rect x="421.34999999999997" y="54.0" width="118.7" height="42" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="480.7" y="81.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">首屏交付</text>
+<text x="22" y="142.55" class="soft" font-size="19" text-anchor="start" font-weight="600">滚动</text>
+<rect x="129.95000000000002" y="115.0" width="118.7" height="42" rx="8" class="torange sorange" stroke-width="1.75"/>
+<text x="189.3" y="142.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">更新条目</text>
+<path d="M253.6 136 L270.6 136" fill="none" class="smuted" stroke-width="2"/>
+<path d="M262.6 140.8 L270.6 136 L262.6 131.2" fill="none" class="smuted" stroke-width="2"/>
+<rect x="275.65" y="115.0" width="118.7" height="42" rx="8" class="torange sorange" stroke-width="1.75"/>
+<text x="335.0" y="142.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">几何与提交</text>
+<path d="M399.3 136 L416.3 136" fill="none" class="smuted" stroke-width="2"/>
+<path d="M408.3 140.8 L416.3 136 L408.3 131.2" fill="none" class="smuted" stroke-width="2"/>
+<rect x="421.34999999999997" y="115.0" width="118.7" height="42" rx="8" class="torange sorange" stroke-width="1.75"/>
+<text x="480.7" y="142.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">像素覆盖</text>
+<text x="22" y="203.55" class="soft" font-size="19" text-anchor="start" font-weight="600">反复进出</text>
+<rect x="129.95000000000002" y="176.0" width="118.7" height="42" rx="8" class="light srule" stroke-width="1.25"/>
+<text x="189.3" y="203.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">打开</text>
+<path d="M253.6 197 L270.6 197" fill="none" class="smuted" stroke-width="2"/>
+<path d="M262.6 201.8 L270.6 197 L262.6 192.2" fill="none" class="smuted" stroke-width="2"/>
+<rect x="275.65" y="176.0" width="118.7" height="42" rx="8" class="light srule" stroke-width="1.25"/>
+<text x="335.0" y="203.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">退出</text>
+<path d="M399.3 197 L416.3 197" fill="none" class="smuted" stroke-width="2"/>
+<path d="M408.3 201.8 L416.3 197 L408.3 192.2" fill="none" class="smuted" stroke-width="2"/>
+<rect x="421.34999999999997" y="176.0" width="118.7" height="42" rx="8" class="light srule" stroke-width="1.25"/>
+<text x="480.7" y="203.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">比较存活量</text>
+<text x="280" y="252.55" class="soft" font-size="19" text-anchor="middle">同设备、同场景，每轮只改一个条件。</text>
+</svg>

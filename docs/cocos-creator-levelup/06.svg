@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="204" viewBox="0 0 560 204" role="img" aria-labelledby="title">
+<title id="title">AvatarNode 保持活动，只停 RotateScript；Sprite 与 Button 仍可正常工作。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="202" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">AvatarNode 保持活动</text>
+<rect x="23" y="55" width="514" height="99" rx="12" class="light srule" stroke-width="1.5"/>
+<text x="112" y="91.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">Sprite</text>
+<rect x="55" y="112" width="36" height="19" rx="10" class="blue sblue" stroke-width="1.5"/>
+<circle cx="82" cy="121.5" r="7" class="paper spaper" stroke-width="0"/>
+<text x="138" y="127.55" class="soft" font-size="19" text-anchor="middle">继续显示</text>
+<path d="M196 70 L196 139" fill="none" class="srule" stroke-width="1"/>
+<text x="280" y="91.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">Button</text>
+<rect x="223" y="112" width="36" height="19" rx="10" class="blue sblue" stroke-width="1.5"/>
+<circle cx="250" cy="121.5" r="7" class="paper spaper" stroke-width="0"/>
+<text x="306" y="127.55" class="soft" font-size="19" text-anchor="middle">仍可点击</text>
+<path d="M364 70 L364 139" fill="none" class="srule" stroke-width="1"/>
+<text x="448" y="91.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">RotateScript</text>
+<rect x="391" y="112" width="36" height="19" rx="10" class="orange sorange" stroke-width="1.5"/>
+<circle cx="400" cy="121.5" r="7" class="paper spaper" stroke-width="0"/>
+<text x="474" y="127.55" class="soft" font-size="19" text-anchor="middle">暂停旋转</text>
+<text x="280" y="186.55" class="soft" font-size="19" text-anchor="middle">关闭节点则会让这三项能力一起停用。</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="235" viewBox="0 0 560 235" role="img" aria-labelledby="title">
+<title id="title">零散纹理可以复制到同一图集页，精灵帧的 UV 随之改变；中途切换其他状态仍会拆批。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="233" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">动态合图：把零散图片排进同一张纹理</text>
+<rect x="32.0" y="62.0" width="66" height="48" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="65" y="92.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">A</text>
+<rect x="142.0" y="79.0" width="66" height="48" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="175" y="109.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">B</text>
+<rect x="56.0" y="135.0" width="66" height="48" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="89" y="165.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">C</text>
+<path d="M224 118 L318 118" fill="none" class="smuted" stroke-width="2"/>
+<path d="M310 122.8 L318 118 L310 113.2" fill="none" class="smuted" stroke-width="2"/>
+<text x="270" y="103.55" class="soft" font-size="19" text-anchor="middle">入页</text>
+<rect x="336" y="51" width="198" height="138" rx="7" class="light smuted" stroke-width="1.5"/>
+<rect x="347.0" y="63.0" width="72" height="48" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="383" y="93.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">A</text>
+<rect x="432.0" y="63.0" width="72" height="48" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="468" y="93.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">B</text>
+<rect x="347.0" y="121.0" width="72" height="48" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="383" y="151.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">C</text>
+<text x="280" y="217.55" class="soft" font-size="19" text-anchor="middle">精灵帧的采样区域改变，提交顺序不变。</text>
+</svg>

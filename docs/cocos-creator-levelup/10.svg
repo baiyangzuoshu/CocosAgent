@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="223" viewBox="0 0 560 223" role="img" aria-labelledby="title">
+<title id="title">Panel 关闭时 StartButton 和 TimeLabel 都退出活动层级；只停 CountDownScript 不会关掉文字。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="221" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">两个孩子，共用一个父级 Panel</text>
+<rect x="158.0" y="55.0" width="244" height="42" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="280" y="82.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">Root → Panel</text>
+<path d="M280 97 L280 110" fill="none" class="smuted" stroke-width="2"/>
+<path d="M149.0 110 L411.0 110" fill="none" class="smuted" stroke-width="2"/>
+<path d="M149.0 110 L149.0 122" fill="none" class="smuted" stroke-width="2"/>
+<path d="M144.2 114 L149.0 122 L153.8 114" fill="none" class="smuted" stroke-width="2"/>
+<rect x="25.0" y="126.0" width="248" height="56" rx="8" class="light srule" stroke-width="1.25"/>
+<text x="149.0" y="148.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">StartButton</text>
+<text x="149.0" y="173.55" class="soft" font-size="19" text-anchor="middle">开始脚本</text>
+<path d="M411.0 110 L411.0 122" fill="none" class="smuted" stroke-width="2"/>
+<path d="M406.2 114 L411.0 122 L415.8 114" fill="none" class="smuted" stroke-width="2"/>
+<rect x="287.0" y="126.0" width="248" height="56" rx="8" class="light srule" stroke-width="1.25"/>
+<text x="411.0" y="148.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">TimeLabel</text>
+<text x="411.0" y="173.55" class="soft" font-size="19" text-anchor="middle">倒计时脚本</text>
+<text x="280" y="205.55" class="soft" font-size="19" text-anchor="middle">关闭 Panel 影响两边；只停倒计时不影响开始按钮。</text>
+</svg>

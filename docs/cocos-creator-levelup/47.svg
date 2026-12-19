@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="218" viewBox="0 0 560 218" role="img" aria-labelledby="title">
+<title id="title">先通过外层模板，再通过内层模板，只有交集通过双层测试。退出内层后只检查外层。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="216" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">嵌套 Mask：同一个点，检查哪几位？</text>
+<rect x="26" y="67" width="154" height="102" rx="10" class="tblue sblue" stroke-width="1.5"/>
+<rect x="110" y="97" width="154" height="96" rx="10" class="torange sorange" stroke-width="1.5"/>
+<rect x="110" y="97" width="70" height="72" rx="7" class="light smuted" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="66" y="117.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">01</text>
+<text x="145" y="139.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">11</text>
+<text x="222" y="150.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">10</text>
+<text x="102" y="58.21" class="soft" font-size="18" text-anchor="middle">外层</text>
+<text x="226" y="89.21" class="soft" font-size="18" text-anchor="middle">内层</text>
+<text x="301" y="89.55" class="ink" font-size="19" text-anchor="start">进入内层：检查 11</text>
+<text x="301" y="132.55" class="ink" font-size="19" text-anchor="start">退出内层：检查 01</text>
+<text x="301" y="176.21" class="soft" font-size="18" text-anchor="start">示意值按二进制表示</text>
+</svg>

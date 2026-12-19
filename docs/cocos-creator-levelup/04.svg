@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="234" viewBox="0 0 560 234" role="img" aria-labelledby="title">
+<title id="title">父级先把局部的 30 放大成 60，再平移 100；绕父原点旋转时，长度仍是 60。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="232" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">缩放改变长度，旋转改变方向</text>
+<path d="M62 141 L248 141" fill="none" class="smuted" stroke-width="2"/>
+<circle cx="84" cy="141" r="6" class="blue spaper" stroke-width="1.5"/>
+<path d="M84 115 L150 115" fill="none" class="sblue" stroke-width="2"/>
+<path d="M142 119.8 L150 115 L142 110.2" fill="none" class="sblue" stroke-width="2"/>
+<text x="117" y="97.55" class="ink" font-size="19" text-anchor="middle">30</text>
+<path d="M84 141 L216 141" fill="none" class="sorange" stroke-width="2"/>
+<path d="M208 145.8 L216 141 L208 136.2" fill="none" class="sorange" stroke-width="2"/>
+<text x="84" y="173.55" class="ink" font-size="19" text-anchor="middle">100</text>
+<text x="216" y="173.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">160</text>
+<text x="155" y="209.9" class="ink" font-size="20" text-anchor="middle">100 + 2 × 30</text>
+<path d="M280 58 L280 212" fill="none" class="srule" stroke-width="1"/>
+<path d="M320 140 L525 140" fill="none" class="srule" stroke-width="2"/>
+<path d="M368 140 L458 140" fill="none" class="sorange" stroke-width="2"/>
+<path d="M450 144.8 L458 140 L450 135.2" fill="none" class="sorange" stroke-width="2"/>
+<path d="M368 140 L368 50" fill="none" class="sblue" stroke-width="2"/>
+<path d="M372.8 58 L368 50 L363.2 58" fill="none" class="sblue" stroke-width="2"/>
+<circle cx="368" cy="140" r="6" class="blue spaper" stroke-width="1.5"/>
+<path d="M433 140 A65 65 0 0 0 368 75" fill="none" class="smuted" stroke-width="1.75" stroke-dasharray="5 5"/>
+<text x="462" y="75.55" class="ink" font-size="19" text-anchor="middle">(100, 60)</text>
+<text x="457" y="170.55" class="ink" font-size="19" text-anchor="middle">(160, 0)</text>
+<text x="417" y="209.55" class="ink" font-size="19" text-anchor="middle">逆时针转 90°</text>
+</svg>

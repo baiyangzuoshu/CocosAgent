@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="209" viewBox="0 0 560 209" role="img" aria-labelledby="title">
+<title id="title">子节点和脚本开关相同，关闭父级就会阻断子脚本的更新。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="207" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">Button 和脚本自己的开关始终打开</text>
+<text x="22" y="81.55" class="soft" font-size="19" text-anchor="start" font-weight="600">父级开启</text>
+<rect x="130.05" y="54.0" width="191.5" height="42" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="225.8" y="81.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">层级活动</text>
+<path d="M326.6 75 L343.6 75" fill="none" class="smuted" stroke-width="2"/>
+<path d="M335.6 79.8 L343.6 75 L335.6 70.2" fill="none" class="smuted" stroke-width="2"/>
+<rect x="348.45" y="54.0" width="191.5" height="42" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="444.2" y="81.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">脚本获准更新</text>
+<text x="22" y="142.55" class="soft" font-size="19" text-anchor="start" font-weight="600">父级关闭</text>
+<rect x="130.05" y="115.0" width="191.5" height="42" rx="8" class="torange sorange" stroke-width="1.75"/>
+<text x="225.8" y="142.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">层级停用</text>
+<path d="M326.6 136 L343.6 136" fill="none" class="smuted" stroke-width="2"/>
+<path d="M335.6 140.8 L343.6 136 L335.6 131.2" fill="none" class="smuted" stroke-width="2"/>
+<rect x="348.45" y="115.0" width="191.5" height="42" rx="8" class="torange sorange" stroke-width="1.75"/>
+<text x="444.2" y="142.55" class="ink" font-size="19" text-anchor="middle" font-weight="600">脚本不更新</text>
+<text x="280" y="191.55" class="soft" font-size="19" text-anchor="middle">这里假设组件已经登记，游戏正常推进。</text>
+</svg>

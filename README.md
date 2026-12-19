@@ -8,7 +8,7 @@
 
 | 课程 | 内容 |
 | --- | --- |
-| [Cocos Creator 2.4.15](learn_2.4cocoscreator/README.md) | [LevelUp L001–L055 · 2.4 主线](learn_2.4cocoscreator/课程大纲.md)：每讲对照原课、Web 源码与独立实验，另有[五篇调用链精读](learn_cocoscreator/README.md)。 |
+| [Cocos Creator 2.4.15](learn_2.4cocoscreator/README.md) | [LevelUp L001–L055 · 2.4 主线](learn_2.4cocoscreator/课程大纲.md)：每讲对照原课、Web 源码与独立实验，另有[本地第 56 课：节点树遍历与 Sprite 顺序提交](learn_2.4cocoscreator/s56_sprite_submission/README.md)和[五篇调用链精读](learn_cocoscreator/README.md)。 |
 | [Cocos Creator 3.8.7](learn_3.8cocoscreator/README.md) | [LevelUp L001–L055 · 3.8 对照](learn_3.8cocoscreator/课程大纲.md)：同题按本版源码和实验重讲，可查[原课与两个版本逐讲对照表](docs/cocos-creator-levelup.md)。 |
 | [Cocos2d-x 1.x](learn_cocos2d-1x/README.md) | 基于仓库中的 1.x 源码快照学习。 |
 | [Cocos2d-x 2.x](learn_cocos2d-2x/README.md) | 基于仓库中的 2.x 源码快照学习。 |

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="221" viewBox="0 0 560 221" role="img" aria-labelledby="title">
+<title id="title">怪物头顶先投影到屏幕，再由 UI 相机反投影，最后转成 HpLayer 的局部坐标。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="219" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">怪物和血条，共用的是屏幕落点</text>
+<rect x="23.5" y="55.5" width="169" height="67" rx="8" class="light srule" stroke-width="1.25"/>
+<text x="108" y="83.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">头顶世界坐标</text>
+<text x="108" y="108.55" class="soft" font-size="19" text-anchor="middle">(100, 240)</text>
+<rect x="358.5" y="55.5" width="171" height="67" rx="8" class="tblue sblue" stroke-width="1.75"/>
+<text x="444" y="83.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">屏幕落点</text>
+<text x="444" y="108.55" class="soft" font-size="19" text-anchor="middle">(560, 480)</text>
+<path d="M199 89 L351 89" fill="none" class="smuted" stroke-width="2"/>
+<path d="M343 93.8 L351 89 L343 84.2" fill="none" class="smuted" stroke-width="2"/>
+<text x="275" y="76.55" class="soft" font-size="19" text-anchor="middle">主相机投影</text>
+<path d="M444 127 L444 144" fill="none" class="smuted" stroke-width="2"/>
+<path d="M439.2 136 L444 144 L448.8 136" fill="none" class="smuted" stroke-width="2"/>
+<rect x="359.0" y="148.0" width="170" height="58" rx="8" class="light srule" stroke-width="1.25"/>
+<text x="444" y="171.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">UI 世界坐标</text>
+<text x="444" y="196.55" class="soft" font-size="19" text-anchor="middle">(560, 620)</text>
+<rect x="23.5" y="148.0" width="169" height="58" rx="8" class="torange sorange" stroke-width="1.75"/>
+<text x="108" y="171.9" class="ink" font-size="20" text-anchor="middle" font-weight="600">血条局部坐标</text>
+<text x="108" y="196.55" class="soft" font-size="19" text-anchor="middle">(40, 300)</text>
+<path d="M352 177 L199 177" fill="none" class="smuted" stroke-width="2"/>
+<path d="M207 172.2 L199 177 L207 181.8" fill="none" class="smuted" stroke-width="2"/>
+<text x="275" y="163.55" class="soft" font-size="19" text-anchor="middle">转入父空间</text>
+<text x="451" y="142.86" class="soft" font-size="17" text-anchor="start">反投影</text>
+</svg>

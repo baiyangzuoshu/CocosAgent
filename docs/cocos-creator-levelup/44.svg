@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="205" viewBox="0 0 560 205" role="img" aria-labelledby="title">
+<title id="title">20 个敌人共用着色输入时，改共享参数会同时闪白；单独覆盖只影响一个。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="203" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">同样一次命中，参数写到谁身上？</text>
+<text x="24" y="86.55" class="ink" font-size="19" text-anchor="start">共享参数</text>
+<text x="518" y="86.55" class="ink" font-size="19" text-anchor="end" font-weight="600">20 个</text>
+<rect x="137" y="58" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="148" cy="67" r="3" class="blue snone" stroke-width="0"/>
+<rect x="167" y="58" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="178" cy="67" r="3" class="blue snone" stroke-width="0"/>
+<rect x="197" y="58" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="208" cy="67" r="3" class="blue snone" stroke-width="0"/>
+<rect x="227" y="58" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="238" cy="67" r="3" class="blue snone" stroke-width="0"/>
+<rect x="257" y="58" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="268" cy="67" r="3" class="blue snone" stroke-width="0"/>
+<rect x="287" y="58" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="298" cy="67" r="3" class="blue snone" stroke-width="0"/>
+<rect x="317" y="58" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="328" cy="67" r="3" class="blue snone" stroke-width="0"/>
+<rect x="347" y="58" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="358" cy="67" r="3" class="blue snone" stroke-width="0"/>
+<rect x="377" y="58" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="388" cy="67" r="3" class="blue snone" stroke-width="0"/>
+<rect x="407" y="58" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="418" cy="67" r="3" class="blue snone" stroke-width="0"/>
+<rect x="137" y="83" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="148" cy="92" r="3" class="blue snone" stroke-width="0"/>
+<rect x="167" y="83" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="178" cy="92" r="3" class="blue snone" stroke-width="0"/>
+<rect x="197" y="83" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="208" cy="92" r="3" class="blue snone" stroke-width="0"/>
+<rect x="227" y="83" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="238" cy="92" r="3" class="blue snone" stroke-width="0"/>
+<rect x="257" y="83" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="268" cy="92" r="3" class="blue snone" stroke-width="0"/>
+<rect x="287" y="83" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="298" cy="92" r="3" class="blue snone" stroke-width="0"/>
+<rect x="317" y="83" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="328" cy="92" r="3" class="blue snone" stroke-width="0"/>
+<rect x="347" y="83" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="358" cy="92" r="3" class="blue snone" stroke-width="0"/>
+<rect x="377" y="83" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="388" cy="92" r="3" class="blue snone" stroke-width="0"/>
+<rect x="407" y="83" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="418" cy="92" r="3" class="blue snone" stroke-width="0"/>
+<text x="24" y="152.55" class="ink" font-size="19" text-anchor="start">单独覆盖</text>
+<text x="518" y="152.55" class="ink" font-size="19" text-anchor="end" font-weight="600">1 个</text>
+<rect x="137" y="124" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="167" y="124" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="197" y="124" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="227" y="124" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="257" y="124" width="23" height="19" rx="4" class="tblue sblue" stroke-width="1.4"/>
+<circle cx="268" cy="133" r="3" class="blue snone" stroke-width="0"/>
+<rect x="287" y="124" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="317" y="124" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="347" y="124" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="377" y="124" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="407" y="124" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="137" y="149" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="167" y="149" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="197" y="149" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="227" y="149" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="257" y="149" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="287" y="149" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="317" y="149" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="347" y="149" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="377" y="149" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<rect x="407" y="149" width="23" height="19" rx="4" class="light srule" stroke-width="1.4"/>
+<text x="280" y="187.55" class="soft" font-size="19" text-anchor="middle">圆点标出闪白的对象，0.1 秒后恢复。</text>
+</svg>

@@ -1,12 +1,21 @@
 # 第 06 课｜Component 是什么，为什么逻辑要挂在组件上
 
-> Creator 3.8.7 · Web · Stage01 ｜ [LevelUp L006 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/01_Creator2x_Foundation/L006-Component是什么为什么逻辑要挂在组件上.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s06_label_lookup/README.md)
+Creator 3.8.7 · Web · Stage01<br>
+[LevelUp L006 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/01_Creator2x_Foundation/L006-Component是什么为什么逻辑要挂在组件上.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s06_label_lookup/README.md)
+
+> **关键点**　头像要继续显示、响应点击，就只停旋转脚本。禁用节点会同时影响这棵子树里的其他能力。
 
 **本课目标：** `AvatarNode` 上的头像要继续显示，玩家也能点开详情，但现在不应旋转。该停整个节点，还是只停一个组件？为什么一个空 `update` 也值得检查？
 
+[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+
 ## 为什么把逻辑挂在组件上
 
-上节课的 `StartButton` 已经能随面板移动。现在给它一张图、一个 Button，再加一个 `StartGameScript`。玩家按下时改变视觉状态、抬起时确认点击、最后请求进入游戏，是不同职责。按钮不需要知道业务场景叫什么。把点击接到脚本，在它的 `onClickStart` 中发起场景请求即可。
+上节课的 `StartButton` 已经能随面板移动。现在给它一张图、一个 Button，再加一个 `StartGameScript`。
+
+玩家按下时改变视觉状态、抬起时确认点击、最后请求进入游戏，是不同职责。按钮不需要知道业务场景叫什么。
+
+把点击接到脚本，在它的 `onClickStart` 中发起场景请求即可。
 
 ```ts
 import { _decorator, Component, director } from 'cc';
@@ -17,38 +26,66 @@ export class StartGameScript extends Component {
 }
 ```
 
-这不是要求所有业务都继承组件。价格计算只需要数据，可以写成普通函数。需要节点引用、参与启停和接收逐帧调用的那部分，才需要一个接入场景时序的实例。只定义了一个类，或者自己调用一次方法，并不等于引擎已经在替它调度。
+这不是要求所有业务都继承组件。价格计算只需要数据，可以写成普通函数。需要节点引用、参与启停和接收逐帧调用的那部分，才需要一个接入场景时序的实例。
+
+只定义了一个类，或者自己调用一次方法，并不等于引擎已经在替它调度。
 
 ## 同样叫组件，各自拿什么做输入？
 
-| 职责 | 常见对象 | 变化从哪里来 |
-| --- | --- | --- |
-| 显示 | Sprite、Label、Graphics、RichText | 图片、字串、路径等内容 |
-| 交互 | Button、Toggle、ScrollView | 命中、按压、滑动和可交互状态 |
-| 排列 | Layout、Widget | 尺寸、子节点和对齐约束 |
-| 动画 | Animation、骨骼动画组件 | 剪辑、轨道与播放时间 |
-| 业务 | StartGameScript、RotateScript | 游戏规则、用户命令或时间步长 |
+- **显示**　Sprite、Label、Graphics、RichText。输入：图片、字串、路径等内容。
+- **交互**　Button、Toggle、ScrollView。输入：命中、按压、滑动和可交互状态。
+- **排列**　Layout、Widget。输入：尺寸、子节点和对齐约束。
+- **动画**　Animation、骨骼动画组件。输入：剪辑、轨道与播放时间。
+- **业务**　StartGameScript、RotateScript。输入：游戏规则、用户命令或时间步长。
 
 ## 源码：一个实例怎样获得工作机会
 
-1. [Component](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L58) 有 [node](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L188) 引用。用 [Node.addComponent](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1062) 添加时会先查[同节点依赖](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1100)，再[关联、入列，并按条件激活](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1126)。例如 [Button 要求 UITransform](../../engine/3.8.7engine/cocos/ui/button.ts#L175)，父节点上的那一份不能替代。
-2. 在组件中调用 [this.getComponent](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L288)，实际把查询交回所属 Node。传 `Sprite` 是找本节点的组件，不是找名字叫 Sprite 的子节点。
-3. [enabled](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L132) 控制单个组件，[enabledInHierarchy](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L156) 还要看节点当前是否在活动层级里。
-4. [update 是可选方法](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L529)。`internalUpdate` 把方法交给[组件调度器](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L536)，它检查是否为函数，不检查里面有没有业务。空函数仍会进入[逐帧调用](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L503)。
+1. `Component` 有 `node` 引用。用 `Node.addComponent` 添加时会先查同节点依赖，再关联、入列，并按条件激活。
+
+   例如 Button 要求 UITransform，父节点上的那一份不能替代。
+
+2. 在组件中调用 `this.getComponent`，实际把查询交回所属 Node。传 `Sprite` 是找本节点的组件，不是找名字叫 Sprite 的子节点。
+
+3. `enabled` 控制单个组件，`enabledInHierarchy` 还要看节点当前是否在活动层级里。
+
+4. update 是可选方法。`internalUpdate` 把方法交给组件调度器，它检查是否为函数，不检查里面有没有业务。空函数仍会进入逐帧调用。
 
 ## 工程案例：让 AvatarNode 可点但不再转动
 
-固定一个活动头像，Sprite 和 Button 都启用，`RotateScript.update(dt)` 是唯一旋转来源。把 `avatar.active` 设为 false，三个能力一起退出，子节点也受到影响。改成 `rotateScript.enabled = false`，只停止当前脚本，图片和按钮仍有工作资格。若只想禁点，应另查按钮的 `interactable`。
+固定一个活动头像，Sprite 和 Button 都启用，`RotateScript.update(dt)` 是唯一旋转来源。
 
-在编辑器中给头像脚本保存明确的 `RotateScript` 实例，分别测试上述两种操作。记录图片是否仍在、一次正常点击产生的日志和旋转方法调用数。若脚本不再更新，图像却还在转，沿节点旋转写入的调用栈找另一条 Animation、Tween 或旋转中的父节点。不要继续禁用不相干的组件。
+![AvatarNode 保持活动，只停 RotateScript；Sprite 与 Button 仍可正常工作。](../../docs/cocos-creator-levelup/06.svg)
+
+把 `avatar.active` 设为 false，三个能力一起退出，子节点也受到影响。
+
+改成 `rotateScript.enabled = false`，只停止当前脚本，图片和按钮仍有工作资格。若只想禁点，应另查按钮的 `interactable`。
+
+在编辑器中给头像脚本保存明确的 `RotateScript` 实例，分别测试上述两种操作。记录图片是否仍在、一次正常点击产生的日志和旋转方法调用数。
+
+若脚本不再更新，图像却还在转，沿节点旋转写入的调用栈找另一条 Animation、Tween 或旋转中的父节点。不要继续禁用不相干的组件。
 
 ## 独立实验：没写更新和空更新相同吗？
+
+<a name="lab"></a>
 
 在本课目录运行[独立实验](src/main.ts)：
 
 ```powershell
 deno run src/main.ts
 ```
+
+**模型结果**　每组更新三帧
+
+| 操作 | 可点击 | 调用次数 | 转角 |
+| --- | --- | --- | --- |
+| 正常 | 是 | 3 | 30° |
+| 停节点 | 否 | 0 | 0° |
+| 停脚本 | 是 | 0 | 0° |
+| 空方法 | 是 | 3 | 0° |
+| 无方法 | 是 | 0 | 0° |
+
+<details>
+<summary>展开完整运行日志</summary>
 
 ```text
 正常: 显示1 点击1 调用3 转角30
@@ -58,13 +95,52 @@ deno run src/main.ts
 没有方法: 显示1 点击1 调用0 转角0
 ```
 
-每行都从 0° 开始。普通旋转速度为每秒 100°，三次各推进 0.1 秒。假设可见、命中、无拦截等其他条件始终满足，前两列只描述资格。最后两行得到了相同的角度，却不是同一种调度成本；不能把次数直接换算成某台手机的毫秒数。
+</details>
+
+**日志读法：** 每行都从 0° 开始。普通旋转速度为每秒 100°，三次各推进 0.1 秒。假设可见、命中、无拦截等其他条件始终满足，前两列只描述资格。
+
+最后两行得到了相同的角度，却不是同一种调度成本；不能把次数直接换算成某台手机的毫秒数。
+
+<a name="practice"></a>
 
 ## 面试与练习
 
-**问题：** `AvatarNode`、Sprite、Button、RotateScript 谁拥有位置？只想让旋转暂停，能否在 `update` 里每帧立刻 `return`？关父级后把组件勾回来能强制更新吗？
+1. `AvatarNode`、Sprite、Button、RotateScript 谁拥有位置？
+2. 只想让旋转暂停，能否在 `update` 里每帧立刻 `return`？
+3. 关父级后把组件勾回来能强制更新吗？
 
-**参考答案：** 位置由节点统一持有。若没有其他必需行为，直接停 RotateScript 更贴合需求；提前返回已经发生了调用，停用还能让启停回调配对。组件开关不能让节点越过不活动的父级。若只靠事件就能完成工作，去掉不必要的 `update` 更直接。
+<details>
+<summary>展开参考答案</summary>
+
+1. 位置由节点统一持有。
+2. 若没有其他必需行为，直接停 RotateScript 更贴合需求；提前返回已经发生了调用，停用还能让启停回调配对。
+3. 组件开关不能让节点越过不活动的父级。若只靠事件就能完成工作，去掉不必要的 `update` 更直接。
+
+</details>
+
+<a name="sources"></a>
+
+## 源码定位
+
+<details>
+<summary>按讲解顺序查阅 · 12 处源码</summary>
+
+**源码：一个实例怎样获得工作机会**
+
+- Component　[component.ts:58](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L58)
+- node　[component.ts:188](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L188)
+- Node.addComponent　[node.ts:1062](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1062)
+- 同节点依赖　[node.ts:1100](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1100)
+- 关联、入列，并按条件激活　[node.ts:1126](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1126)
+- Button 要求 UITransform　[button.ts:175](../../engine/3.8.7engine/cocos/ui/button.ts#L175)
+- this.getComponent　[component.ts:288](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L288)
+- enabled　[component.ts:132](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L132)
+- enabledInHierarchy　[component.ts:156](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L156)
+- update 是可选方法　[component.ts:529](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L529)
+- 组件调度器　[component-scheduler.ts:536](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L536)
+- 逐帧调用　[component-scheduler.ts:503](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L503)
+
+</details>
 
 ## 本课小结
 
@@ -72,4 +148,6 @@ deno run src/main.ts
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：05 Node 的职责](../s05_reparent/README.md) · [下一课：07 组合设计](../s07_claim_command/README.md)
+[上一课：05 Node 的职责](../s05_reparent/README.md)　·　[下一课：07 组合设计](../s07_claim_command/README.md)
+
+[课程首页](../README.md)　·　[全部课次](../课程大纲.md)

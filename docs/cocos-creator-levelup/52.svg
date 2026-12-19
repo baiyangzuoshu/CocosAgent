@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="245" viewBox="0 0 560 245" role="img" aria-labelledby="title">
+<title id="title">Mask 需要模板，Graphics 生成网格，Spine 按附件分段，粒子需要模拟和绘制。</title>
+<style>
+  svg { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; stroke-linecap: round; stroke-linejoin: round; }
+  .paper {fill:#fff} .light {fill:#f6f8fa} .ink {fill:#182332} .soft {fill:#455669}
+  .blue {fill:#257de0} .orange {fill:#f47230} .tblue {fill:#edf5ff} .torange {fill:#fff2e8}
+  .sblue {stroke:#257de0} .sorange {stroke:#f47230} .spaper {stroke:#fff} .srule {stroke:#c8d3de} .smuted {stroke:#697b8f}
+  @media(prefers-color-scheme:dark) {
+    .paper {fill:#191919} .light {fill:#252a30} .ink {fill:#f4f6fa} .soft {fill:#c6d0db}
+    .blue {fill:#338ced} .orange {fill:#e76624} .tblue {fill:#142f4e} .torange {fill:#432b20}
+    .sblue {stroke:#338ced} .sorange {stroke:#e76624} .spaper {stroke:#191919} .srule {stroke:#495665} .smuted {stroke:#a4b4c6}
+  }
+</style>
+<rect x="1" y="1" width="558" height="243" rx="14" class="paper srule"/>
+<text x="22" y="33.9" class="ink" font-size="20" text-anchor="start" font-weight="600">同一个节点数，背后可能是四种工作</text>
+<rect x="22" y="54" width="249" height="79" rx="9" class="light srule" stroke-width="1.5"/>
+<text x="113" y="84.9" class="ink" font-size="20" text-anchor="start" font-weight="600">Mask</text>
+<text x="113" y="114.55" class="soft" font-size="19" text-anchor="start">模板进出</text>
+<rect x="39" y="67" width="50" height="50" rx="4" class="tblue sblue" stroke-width="1.5"/>
+<circle cx="64" cy="92" r="16" class="paper sblue" stroke-width="2"/>
+<rect x="286" y="54" width="249" height="79" rx="9" class="light srule" stroke-width="1.5"/>
+<text x="377" y="84.9" class="ink" font-size="20" text-anchor="start" font-weight="600">Graphics</text>
+<text x="377" y="114.55" class="soft" font-size="19" text-anchor="start">路径与三角形</text>
+<path d="M301 112 l16 -39 l14 34 l23 -29" fill="none" class="sblue" stroke-width="3"/>
+<rect x="22" y="145" width="249" height="79" rx="9" class="light srule" stroke-width="1.5"/>
+<text x="113" y="175.9" class="ink" font-size="20" text-anchor="start" font-weight="600">Spine</text>
+<text x="113" y="205.55" class="soft" font-size="19" text-anchor="start">骨骼与附件</text>
+<path d="M37 194 L59 171 L82 192 L93 168" fill="none" class="sblue" stroke-width="4"/>
+<circle cx="37" cy="194" r="6" class="blue spaper" stroke-width="1.5"/>
+<circle cx="59" cy="171" r="6" class="blue spaper" stroke-width="1.5"/>
+<circle cx="82" cy="192" r="6" class="blue spaper" stroke-width="1.5"/>
+<circle cx="93" cy="168" r="6" class="blue spaper" stroke-width="1.5"/>
+<rect x="286" y="145" width="249" height="79" rx="9" class="light srule" stroke-width="1.5"/>
+<text x="377" y="175.9" class="ink" font-size="20" text-anchor="start" font-weight="600">Particle</text>
+<text x="377" y="205.55" class="soft" font-size="19" text-anchor="start">模拟与覆盖</text>
+<circle cx="300" cy="193" r="4" class="blue spaper" stroke-width="1.5"/>
+<circle cx="315" cy="172" r="7" class="blue spaper" stroke-width="1.5"/>
+<circle cx="326" cy="203" r="6" class="blue spaper" stroke-width="1.5"/>
+<circle cx="334" cy="184" r="9" class="blue spaper" stroke-width="1.5"/>
+<circle cx="349" cy="165" r="4" class="blue spaper" stroke-width="1.5"/>
+<circle cx="352" cy="202" r="5" class="blue spaper" stroke-width="1.5"/>
+</svg>
