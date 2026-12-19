@@ -108,7 +108,7 @@ function findChildComponents(children, constructor, components) {
  * @param {String} [name]
  * @private
  */
-var BaseNode = cc.Class({
+var BaseNode = cc.Class({ // Node 的基类：维护层级、激活状态和组件，并继承 cc.Object。
     name: 'cc._BaseNode',
     extends: cc.Object,
 
@@ -261,7 +261,7 @@ var BaseNode = cc.Class({
                     var parent = this._parent;
                     if (parent) {
                         var couldActiveInScene = parent._activeInHierarchy;
-                        if (couldActiveInScene) {
+                        if (couldActiveInScene) { // 父节点在层级中激活时，才立即通过激活器传播状态变化。
                             cc.director._nodeActivator.activateNode(this, value);
                         }
                     }
@@ -345,7 +345,7 @@ var BaseNode = cc.Class({
         if (CC_DEBUG && oldParent && (oldParent._objFlags & Deactivating)) {
             cc.errorID(3821);
         }
-        this._parent = value || null;
+        this._parent = value || null; // 更新父引用；下方同步新旧父节点的子列表和层级状态。
 
         this._onSetParent(value);
 
@@ -928,7 +928,7 @@ var BaseNode = cc.Class({
 
         //
 
-        var component = new constructor();
+        var component = new constructor(); // 创建组件实例；随后绑定节点、加入组件列表，并在层级激活时激活组件。
         component.node = this;
         this._components.push(component);
         if ((CC_EDITOR || CC_TEST) && cc.engine && (this._id in cc.engine.attachedObjsForEditor)) {

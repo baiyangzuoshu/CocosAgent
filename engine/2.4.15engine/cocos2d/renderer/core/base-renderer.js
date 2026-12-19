@@ -310,6 +310,8 @@ export default class Base {
 
     let defines = this._defines;
 
+    // 每个 Pass 对应一次绘制：它指定 shader program、材质属性和渲染状态。
+    // 下方先绑定几何缓冲与 program，再设置属性和状态，最后调用 device.draw。
     // for each pass
     for (let i = 0; i < passes.length; ++i) {
       let pass = passes[i];
@@ -333,12 +335,16 @@ export default class Base {
       // set primitive type
       device.setPrimitiveType(ia._primitiveType);
 
+      // 将 Pass 的 defines 与全局 defines 组合，用于选择 shader 变体。
+      // programLib 根据 Pass 和宏获取对应 program，再由 device 绑定。
       // set program
       Object.setPrototypeOf(defines, pass._defines);
 
       let program = programLib.getProgram(pass, defines, effect.name);
       device.setProgram(program);
 
+      // program 的 uniform 是 Shader 的输入；Pass 属性保存材质提供的值。
+      // 按 uniform 名称匹配属性，有对应值时通过 _setProperty 绑定。
       let uniforms = program._uniforms;
       let variants = pass._properties;
       for (let j = 0; j < uniforms.length; j++) {
@@ -407,6 +413,8 @@ export default class Base {
       }
 
       // draw pass
+      // program、属性和渲染状态设置完成后，在这里提交本 Pass 的绘制。
+      // ia._start 与 count 指定绘制范围；后端据此发出绘制调用。
       device.draw(ia._start, count);
 
       this._resetTextuerUnit();

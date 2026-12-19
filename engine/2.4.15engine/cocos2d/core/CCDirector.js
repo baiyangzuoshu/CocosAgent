@@ -145,10 +145,7 @@ cc.Director.prototype = {
             this._totalFrames++;
         }
     },
-    /*
-     * Manage all init process shared between the web engine and jsb engine.
-     * All platform independent init process should be occupied here.
-     */
+    //初始化各种单例管理，比如调度，节点管理，动作，物理，事件等等
     sharedInit: function () {
         this._compScheduler = new ComponentScheduler();
         this._nodeActivator = new NodeActivator();

@@ -302,7 +302,7 @@ var game = {
     _ctTime: function(id){
         window.clearTimeout(id);
     },
-    //Run game.
+    //循环渲染引擎
     _runMainLoop: function () {
         if (CC_EDITOR) {
             return;

@@ -827,7 +827,7 @@ const mulMat3D = Mat4.mul;
 
 
 
-let NodeDefines = {
+let NodeDefines = { // cc.Node 的定义：在 BaseNode 的层级与组件能力上扩展变换和渲染相关属性。
     name: 'cc.Node',
     extends: BaseNode,
 
@@ -2600,7 +2600,7 @@ let NodeDefines = {
         trs[1] = y;
         trs[2] = z;
 
-        this.setLocalDirty(LocalDirtyFlag.ALL_POSITION);
+        this.setLocalDirty(LocalDirtyFlag.ALL_POSITION); // 写入本地位置后标记变换为脏，后续按需重算矩阵。
         !CC_NATIVERENDERER && (this._renderFlag |= RenderFlow.FLAG_WORLD_TRANSFORM);
 
         // fast check event
@@ -3105,7 +3105,7 @@ let NodeDefines = {
         // Assume parent world matrix is correct
         let parent = this._parent;
         if (parent) {
-            this._mulMat(this._worldMatrix, parent._worldMatrix, this._matrix);
+            this._mulMat(this._worldMatrix, parent._worldMatrix, this._matrix); // 世界矩阵由父世界矩阵乘以本地矩阵得到；无父节点时直接复制本地矩阵。
         }
         else {
             Mat4.copy(this._worldMatrix, this._matrix);

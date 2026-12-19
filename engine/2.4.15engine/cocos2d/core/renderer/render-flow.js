@@ -75,14 +75,14 @@ _proto._color = function (node) {
     this._next._func(node);
 };
 
-_proto._render = function (node) {
+_proto._render = function (node) { // 渲染阶段由节点的渲染组件及其 assembler 填充批次缓冲区。
     let comp = node._renderComponent;
     comp._checkBacth(_batcher, node._cullingMask);
     comp._assembler.fillBuffers(comp, _batcher);
     this._next._func(node);
 };
 
-_proto._children = function (node) {
+_proto._children = function (node) { // 遍历子节点，传递父级状态并跳过未激活或完全透明的节点。
     let cullingMask = _cullingMask;
     let batcher = _batcher;
 
@@ -106,6 +106,11 @@ _proto._children = function (node) {
         // TODO: Maybe has better way to implement cascade opacity
         let colorVal = c._color._val;
         c._color._fastSetA(c._opacity * opacity);
+        // c 是当前子节点；_renderFlag 标记它需要做哪些渲染步骤。
+        // flows[c._renderFlag] 根据标记找到 c 要走的处理流程。
+        // _func(c) 把 c 交给这个流程处理，例如更新变换或渲染自己。
+        // 如果流程包含子节点阶段，就用同样的方法处理 c 的子节点。
+        // 等 c 的流程结束后，才回到这个 for 循环处理下一个兄弟节点。
         flows[c._renderFlag]._func(c);
         c._color._val = colorVal;
     }
