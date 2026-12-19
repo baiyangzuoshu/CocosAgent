@@ -1,34 +1,40 @@
-# 第 09 课｜destroy 返回了 true，为什么 isValid 也是 true？
+# 第 09 课｜active、enabled、destroy 的区别
 
-> Creator 3.8.7 · Web ｜ 待销毁标志、清理批次与业务有效性
+> Creator 3.8.7 · Web · Stage01 ｜ [LevelUp L009 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/01_Creator2x_Foundation/L009-active_enabled_destroy的区别.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s09_destroy_boundary/README.md)
 
-领取成功后，代码执行了 `card.destroy()`。紧接着一条旧的头像请求回来了。它判断 `isValid(card)` 仍为真，于是继续给卡片赋图。另一位同事说：“反正帧末才销毁，写了也没关系。”先问三个不同的问题：卡片还在活动吗？引擎受理删除了吗？现在允许把这次结果交给它吗？
+**本课目标：** 活动面板需要四种操作：暂时收起、只停倒计时、保留关闭按钮但禁止点击、永久移除。`active`、`enabled` 与 `destroy()` 各能解决哪一种？
 
-## 第一句 true：这次请求被受理
+## 先指定对象，再选 API
 
-先看 [Node.destroy](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1367)，它调用父类方法。进入 [CCObject.destroy](../../engine/3.8.7engine/cocos/core/data/object.ts#L300) 后，已销毁或已在待销毁状态都会返回 false。第一次成功会加 `ToDestroy` 标志并进入队列。回到 Node，接着把 `active` 设置为 false。
+假定 `ActivityPanel` 上有 `CountDownScript`，它的孩子包括 `CloseButton`、`RewardList` 和起初关闭的 `RedPoint`。CloseButton 挂了 Sprite 与 Button。所有祖先开始时活动，普通更新帧未暂停。
 
-因此原先活动的 Card 已经开始退出活动层级，组件可能同步收到 `onDisable`；但引擎并没有在 `destroy()` 返回之前完成全部清理。第二次请求返回 false 也不能解释成“第一次没生效”。
+| 意图 | 操作 | 保留了什么 |
+| --- | --- | --- |
+| 稍后还要打开 | `panel.active = false` | 整棵树及每个孩子自己的开关 |
+| 暂停数字刷新 | `timer.enabled = false` | 节点、图片以及其他启用的组件 |
+| 按钮可见但不接受操作 | `button.interactable = false` | 按钮的显示与禁用表现 |
+| 不再复用该页 | `panel.destroy()` | 不应再当作可重新打开的实例 |
 
-## 第二句 true：普通检查只看完成标志
+## 为什么父级关掉，孩子的 active 还是真？
 
-[isValid 的实现](../../engine/3.8.7engine/cocos/core/data/object.ts#L651) 对本例中的 Node 使用两种掩码。先不考虑父节点级联，只对同一个 Card 做观察：
+本地 `active` 表示该节点自己的意愿。对已在场景树中的普通节点，稳定状态下的 `activeInHierarchy` 还需要父节点在活动层级。关闭 Panel 后，原来打开的 Button 和原来关闭的 RedPoint 都暂时不工作；恢复 Panel 后，Button 重现，RedPoint 依然保持关闭。引擎没必要把所有孩子的本地值先覆盖一遍再想办法猜回来。
 
-| 时间点 | `isValid(card)` | `isValid(card, true)` | 能否把它当新请求目标 |
-| --- | --- | --- | --- |
-| 正常活动 | true | true | 还要核对业务身份 |
-| 请求已受理，尚未清理 | true | false | 不应再交付 |
-| 清理完成 | false | false | 不可以 |
+脚本另有 `enabled`。要在正常推进的帧参加 `update`，还得确实实现这个方法、进入调度队列、没有在轮到它之前被移出。停用不会倒带已经执行的代码，也不会撤回独立服务发出的请求。
 
-严格检查多看 `ToDestroy`。它不检查“是不是当前打开的那一页”，也不检查按钮是否允许领取。如果卡片只是回收到池里，两个检查都可能为真。真正交付时还要核对任务 ID 和这次绑定的代次，尤其是同一任务关掉又重开时。
+## 读 3.8.7：先停用，后清理
 
-## “帧末销毁”究竟在什么位置？
+1. [Node.active](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L195)在父级活动时交给激活器。[递归停用](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L288)清除层级活动，再处理相应组件。单独改 [Component.enabled](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L132) 只影响该组件的启用流程。若确定实例不再需要，[组件 destroy](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L379) 也不等于销毁整棵树。
+2. [CCObject.destroy](../../engine/3.8.7engine/cocos/core/data/object.ts#L300) 检查重复申请、设置 `ToDestroy` 并排队。返回 [Node.destroy](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1367) 后，第一次受理会让节点停用并返回 `true`，重复请求为 `false`。这个布尔值回答“是否受理”，并不回答“内存是否已经归还”。
+3. 从 `cc` 导入的 [isValid](../../engine/3.8.7engine/cocos/core/data/object.ts#L651) 默认只否决已销毁对象；`isValid(panel, true)` 还否决待销毁对象。仅有一个非空的 JS 引用，不能证明允许继续给页面写入。
+4. 在正常 [Director.tick](../../engine/3.8.7engine/cocos/game/director.ts#L788) 中，`AFTER_UPDATE` 之后有[延迟清理](../../engine/3.8.7engine/cocos/core/data/object.ts#L173)，早于系统 `postUpdate` 与绘制。另有[场景切换清理](../../engine/3.8.7engine/cocos/game/director.ts#L464)。[节点预销毁](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1536)还会立即清理孩子与组件。组件是否收到 [onDestroy](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L240)取决于加载阶段是否完成。
 
-看正常推进的 [Director.tick](../../engine/3.8.7engine/cocos/game/director.ts#L788)：`AFTER_UPDATE` 之后调用 `_deferredDestroy()`，然后系统 `postUpdate`，再进入绘制。这个清理点不等于 `END_FRAME`，也不是每个请求都保证在当前帧完成。若请求发生在这一轮清理之后，就得等下一个清理机会。场景切换另有[主动清理点](../../engine/3.8.7engine/cocos/game/director.ts#L464)。
+## 真实项目怎么选
 
-[队列处理](../../engine/3.8.7engine/cocos/core/data/object.ts#L173) 开头保存本轮长度。假设 Card 清理期间又请求销毁**另一棵树上的独立 Popup**，新请求不会无限延长这轮循环。[立即清理](../../engine/3.8.7engine/cocos/core/data/object.ts#L370) 在预销毁和相关处理之后写入 `Destroyed`。不能把这个结论生搬到 Card 自己的子节点：[节点预销毁](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1493) 会级联清理组件和子节点。组件的 [onDestroy](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L240) 还受已完成加载的标志约束。
+回到头像例子：`RotateScript.enabled = false` 方便稍后恢复旋转。销毁这个组件后，Sprite 和 Button 仍可保留，但以后要重新装配脚本。若只禁止 Button 交互，也别忘了检查是否另外注册了原始触摸监听。
 
-## 实验：把两种有效性按顺序写成两位数
+频繁开合的商城、背包和任务页可以先保留实例，关闭期间解除外部订阅。滚动列表反复销毁、实例化会反复经历分配、激活和显示准备；改用对象池就要重置上次的数据与回调，另算空闲内存。一次性特效结束后不再使用才请求销毁。以上都不能直接证明关联贴图已释放，资源问题留到第 35 课。
+
+## 实验：孩子的开关与父级的有效性
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -37,20 +43,29 @@ deno run src/main.ts
 ```
 
 ```text
-请求结果: true false
-清理前: 10 11
-第一轮后: 00 10
-第二轮后: 00 00
+只停倒计时: 1,1,1,0,0
+只禁止点击: 1,1,0,1,0
+关闭面板: 1,0,0,0,0
+重新打开: 1,1,1,1,0
+销毁返回: true
+申请后: 10 11
+清理后: 00 00
 ```
 
-每行先 Card 后 Popup，每组第一位是普通有效性，第二位是严格有效性。模型只保留独立对象的排队和清理，没调用引擎私有方法，也不模拟 JavaScript 垃圾回收或贴图释放。
+前四行依次是 CloseButton 的自身活动、层级活动、可以点击、面板倒计时可以更新、RedPoint 在层级中活动。比较最后一列：重开也不会替红点做一次 `active = true`。每次都控制其他条件。最后两行先是 Panel 后是 CloseButton，每组两位是普通有效、严格有效。父级申请销毁时，孩子已经失活，但没有单独排队；等父级真正清理，它才一起失效。模型只关心这次父子关系，未运行引擎、队列重入或垃圾回收。
 
-**Web 复验：** 在活动的外部控制器里用一次 `update` 发起请求，保存引用并立即打印两个布尔值，在该帧的 `AFTER_UPDATE` 与 `BEFORE_DRAW` 再读。若只看 `onDestroy` 内部打印，尚未必到写最终标志的位置。先确保没有暂停或切场景。
+**Web 复验：** 控制器必须放在被测面板外。先改开关，再在一次 `update` 内请求销毁，分别在调用返回、更新后事件与绘制前事件中记录有效性。不要在销毁后继续调业务方法。如果结果没有进入清理阶段，先查暂停和请求究竟在本帧哪个时刻发出。
 
-**练习：** 只判断 `card !== null` 或在回调里判断 `isValid(card, true)`，哪个能发现卡片已经改绑到另一个人？
+## 练习与参考答案
 
-**答案：** 两个都不能。对象生命期和业务归属是两条独立的线。下一课把这条线连到可见性、计时和点击上，排查一个已经看不见的榜单。
+- **概念：** 一次关面板会不会重置孩子开关？不会。恢复后仍应按孩子本地意愿决定入场。
+- **应用：** CloseButton 仍显示且倒计时单独暂停，应改谁？禁止 Button 交互，禁用 CountDownScript，不必关闭整个面板。
+- **排错：** 复用列表项仍能收到上个任务的结果，严格有效性怎么没挡住？复用实例本来就可能有效，还要验证本次绑定编号和请求归属。
+
+## 本课小结
+
+关节点、停组件、禁交互和终止实例分别回答不同问题。下一讲把它们和位置写入、矩阵、生命周期一起放回一只活动按钮。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：08 激活与启停](../s08_activation_callbacks/README.md) · [下一课：10 透明面板](../s10_board_states/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：08 生命周期](../s08_activation_callbacks/README.md) · [下一课：10 活动按钮复盘](../s10_board_states/README.md)

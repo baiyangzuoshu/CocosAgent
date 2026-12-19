@@ -1,58 +1,92 @@
 export {};
-
-class Icon {
+class Page {
   refs = 0;
   cached = true;
-  willDestroy = false;
-  destroyed = false;
-  pending = false;
-  valid(strict = false) {
-    return !this.destroyed && !(strict && this.willDestroy);
-  }
-  addRef() {
-    if (!this.valid(true)) throw new Error("不能复活已待销毁的资源");
+  retain() {
     this.refs++;
   }
-  decRef(auto = true) {
-    if (this.refs > 0) this.refs--;
-    if (auto) this.pending = true;
+  drop() {
+    if (!this.refs) throw new Error("重复归还");
+    this.refs--;
   }
-  release(force = false) {
-    if (!force && !this.pending) return;
-    this.pending = false;
-    if (!this.valid(true) || (!force && this.refs > 0)) return;
-    this.cached = false;
-    this.willDestroy = true;
-  }
-  flushDestroy() {
-    if (this.willDestroy) this.destroyed = true;
-  }
-  state() {
-    return [this.refs, this.cached, this.valid(), this.valid(true)].join("/");
+  collect() {
+    if (!this.refs) this.cached = false;
   }
 }
-
-function check(icon: Icon, label: string, expected: string) {
-  console.log(label, icon.state());
-  if (icon.state() !== expected) throw new Error(`时序异常: ${label}`);
+const textures = Array.from({ length: 6 }, () => new Page());
+const prefab = { key: "release-lab/card", refs: 1, dependencies: textures };
+for (const tex of prefab.dependencies) tex.retain();
+const other = textures[0];
+other.retain();
+class Panel {
+  pending = false;
+  dead = false;
+  nodes = Array.from(
+    { length: 300 },
+    (_, i) => ({ texture: textures[i % textures.length] }),
+  );
+  destroy() {
+    if (this.pending || this.dead) return false;
+    this.pending = true;
+    return true;
+  }
+  valid(strict = false) {
+    return !this.dead && !(strict && this.pending);
+  }
+  flush() {
+    if (this.pending) {
+      this.nodes.length = 0;
+      this.dead = true;
+    }
+  }
 }
-
-const icon = new Icon();
-icon.addRef();
-icon.decRef();
-check(icon, "排队", "0/true/true/true");
-icon.addRef();
-icon.release();
-check(icon, "接手后检查", "1/true/true/true");
-icon.decRef();
-icon.release();
-check(icon, "移出缓存", "0/false/true/false");
-icon.flushDestroy();
-check(icon, "销毁队列执行", "0/false/false/false");
-
-const shared = new Icon();
-shared.addRef();
-shared.addRef();
-shared.decRef(false);
-shared.release(true);
-check(shared, "强制释放", "1/false/true/false");
+const panel = new Panel();
+const count = () => textures.filter((t) => t.cached).length;
+const readings: string[] = [];
+function sample(label: string) {
+  const value = [panel.nodes.length, prefab.refs, count()].join("/");
+  readings.push(value);
+  console.log(label, value);
+}
+sample("打开");
+const accepted = panel.destroy();
+console.log(`申请=${accepted} 普通=${panel.valid()} 严格=${panel.valid(true)}`);
+if (!panel.valid() || panel.valid(true)) throw new Error("节点有效性判断错误");
+panel.flush();
+if (panel.valid()) throw new Error("节点未清理");
+sample("只清节点");
+let held = true;
+function releaseOwner() {
+  if (held) {
+    held = false;
+    prefab.refs--;
+  }
+}
+releaseOwner();
+releaseOwner();
+sample("归还模板");
+if (!prefab.refs) {
+  for (const dep of prefab.dependencies) {
+    dep.drop();
+    dep.collect();
+  }
+}
+sample("检查依赖");
+other.drop();
+other.collect();
+sample("共享方退出");
+const keys = new Set<string>();
+const stable = new Set<string>();
+for (let game = 1; game <= 10; game++) {
+  keys.add(`skin?time=${game}`);
+  stable.add("skin");
+}
+console.log(
+  `十局后 假定每项20 MB 新键=${keys.size * 20} MB 稳定键=${
+    stable.size * 20
+  } MB`,
+);
+if (
+  readings.join() !== "300/1/6,0/1/6,0/0/6,0/0/1,0/0/0" ||
+  String(accepted) !== "true" || keys.size !== 10 || stable.size !== 1
+) throw new Error("检查实例、模板和共享依赖的独立退出点");

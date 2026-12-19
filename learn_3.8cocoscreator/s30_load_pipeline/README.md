@@ -1,67 +1,96 @@
-# 第 30 课｜第二次打开悬赏榜没发请求，为什么回调还没来？
+# 第 30 课｜resources.load / loadRes 背后的加载流程
 
-> Creator 3.8.7 · Web ｜ resources.load、请求管线与缓存
+> Creator 3.8.7 · Web · Stage03 ｜ [LevelUp L030 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/03_Runtime_Assets/L030-resources.load和loadRes背后的加载流程.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s30_asset_tasks/README.md)
 
-你把 `BountyCard` 预制体移到 `assets/resources/cards/` 下，第一次开榜正常。第二次打开时，网络面板没有新请求，于是有人想把异步接口包装成同步取值。把下面三条日志排个序：
+**本课目标：** 从 `resources.load` 和兼容 `loadRes` 追到路径、依赖、缓存和回调。能判断一次加载何时可以使用、失败怎样退出、过期结果应该交给谁。
+
+## 换装面板第一次打开，为何先出现 30 个空格？
+
+点击换装后，脚本立即生成 30 个 Item，每个 Item 都请求自己的图标。第二次进入很快，第一次却要等；如果迅速关闭，还会报目标节点无效。先别把三件事都归结为网速。**创建了多少 Item、发起了多少次逻辑请求、取了多少份文件、何时写回界面**是四组不同的数。
+
+## 一、加载调用返回，不代表资源已经交付
+
+先只留一个 Item。假设图片按精灵帧导入，在 `assets/resources/load-lab/` 中。预测 A、B、C 的顺序：
 
 ```ts
-import { resources, Prefab } from 'cc';
+import { resources, SpriteFrame } from 'cc';
 
-console.log('A 开始');
-resources.load('cards/BountyCard', Prefab, (err, asset) => {
-    if (err) { console.error(err); return; }
-    console.log('B 拿到资源', asset.name);
+console.log('A 提交');
+resources.load('load-lab/icon-a/spriteFrame', SpriteFrame, (err, frame) => {
+    if (err) { console.error('失败', err); return; }
+    console.log('B 交付', frame instanceof SpriteFrame);
 });
-console.log('C 返回调用方');
+console.log('C 返回');
 ```
 
-在本课讨论的成功路径上，即便对象缓存命中，仍先看到 A、C，再看到 B。目标不是背这个顺序，而是找到两处彼此独立的判断：**是否还要做加载工作，何时才把结果交给调用者。**
+在本版正常成功路径上，先 A、C，再 B。不要在 C 处读取 B 才赋值的变量。即使封装为 Promise，也要在完成之后处理结果。不需要等待所有图标才能显示面板骨架，可以先放占位图，让可见项优先。
 
-## 一条请求，为什么要过三道门？
+## 二、两个入口在哪里汇合？
 
-第一道门选身份。[Bundle.load](../../engine/3.8.7engine/cocos/asset/asset-manager/bundle.ts#L242) 把调用参数整理为路径请求，带上 `type`、包名和是否输出数组，交给 [loadAny](../../engine/3.8.7engine/cocos/asset/asset-manager/asset-manager.ts#L558)。普通管线只有 `preprocess` 和 `load` 两个大步骤。前者把寻址相关参数分给子任务，在 [transformPipeline.sync](../../engine/3.8.7engine/cocos/asset/asset-manager/preprocess.ts#L68) 得到请求项。这里的同步是指变换请求，例如从路径得到 UUID 与 URL，不是同步下载整个预制体。
+从 `cc` 模块导入 `resources` 和资源类型。[loader.loadRes 已弃用](../../engine/3.8.7engine/cocos/asset/asset-manager/deprecated.ts#L252)，但可从[兼容实现](../../engine/3.8.7engine/cocos/asset/asset-manager/deprecated.ts#L304)看出迁移风险：仅当存在扩展名且原键和类型查不到配置时才剥后缀，之后委托 `resources.load`。假设 `load-lab/v1.2` 本身就是登记键，这一层会保留它。另一方面，自动剥后缀不会凭空补出独立的 `spriteFrame` 子路径；迁移时仍要按实际包配置检查。
 
-第二道门决定要不要取文件。看 [loadOneAssetPipeline 的 fetch](../../engine/3.8.7engine/cocos/asset/asset-manager/load.ts#L104)：请求项已经有可用的 `file` 就跳过；否则，非原生文件请求、没要求 `reloadAsset`、并且 `assets` 里已有对应 UUID 的对象，三者同时满足也跳过。剩下的才进 [packManager.load](../../engine/3.8.7engine/cocos/asset/asset-manager/pack-manager.ts#L241)。有合并包时可能取整包再拆，没合并时交给下载器。下载器还会先看 [文件缓存和同 ID 的在途回调](../../engine/3.8.7engine/cocos/asset/asset-manager/downloader.ts#L401)。所以没有新增 HTTP 请求，原因不止一个。
+## 三、从一个请求追到依赖和回调
 
-第三道门才区分“有文件”和“有对象”。在 [parse](../../engine/3.8.7engine/cocos/asset/asset-manager/load.ts#L120) 中，原生文件按扩展名处理；普通导入资源还要检查本次加载上下文的重复 UUID、对象缓存。这里的 `__exclude__` 不是所有业务请求共用的一把全局锁。普通冷请求需要解析导入数据，进入 [loadDepends](../../engine/3.8.7engine/cocos/asset/asset-manager/load.ts#L176) 递归加载依赖、回填属性、按条件调用资源的 `onLoaded`，然后才考虑缓存。这不是组件的 `onLoad`，也不会帮你实例化卡片。
+1. [Bundle.load](../../engine/3.8.7engine/cocos/asset/asset-manager/bundle.ts#L242) 把相对键、类型和包名交给 [loadAny](../../engine/3.8.7engine/cocos/asset/asset-manager/asset-manager.ts#L558)。[预处理](../../engine/3.8.7engine/cocos/asset/asset-manager/preprocess.ts#L68) 同步完成的是[路径解析、可选覆盖与 URL 组合](../../engine/3.8.7engine/cocos/asset/asset-manager/asset-manager.ts#L152)，不是同步取得图片。
+2. [单项 fetch](../../engine/3.8.7engine/cocos/asset/asset-manager/load.ts#L104) 已有文件，或非原始文件请求、未要求 `reloadAsset` 且已有缓存对象时，可跳过取件。其余经 [PackManager](../../engine/3.8.7engine/cocos/asset/asset-manager/pack-manager.ts#L241) 和[下载器](../../engine/3.8.7engine/cocos/asset/asset-manager/downloader.ts#L401)，还要区分合包、文件命中和同 ID 的在途等待。
+3. [parse](../../engine/3.8.7engine/cocos/asset/asset-manager/load.ts#L120) 区分原始文件、重复项和对象命中。新导入资源会继续 [loadDepends](../../engine/3.8.7engine/cocos/asset/asset-manager/load.ts#L176)，子任务成功后[回填、按条件调用资源 onLoaded 并缓存](../../engine/3.8.7engine/cocos/asset/asset-manager/load.ts#L214)。这不是 Item 组件的 `onLoad`。
+4. [asyncify](../../engine/3.8.7engine/cocos/asset/asset-manager/utilities.ts#L315) 即使拿到缓存对象也安排延后交付，回调前撤回临时引用。单次批量请求的 [gatherAsset](../../engine/3.8.7engine/cocos/asset/asset-manager/utilities.ts#L186) 按请求项组织结果，与多次独立调用的完成顺序不同。
 
-## 缓存里究竟放了什么？
+因此一次求帧可能需要多份文件；反过来，相同文件可以有多位等待者。冷开时分别记录下载、解析和依赖完成；热开时再看对象是否严格相同。既不能保证每次都新建 Asset，也不能保证重复调用一定只请求一次。合包、缓存配置、释放时机和实际请求键都会改变结果。
 
-打开 [shared.ts](../../engine/3.8.7engine/cocos/asset/asset-manager/shared.ts#L32)，能看到 `files`、`parsed`、`assets` 和 `bundles` 分开存放。普通 Web 构建的对象表使用 `Cache`，不要把 `EDITOR` 分支的弱缓存直接套到它上面。成功路径会移除相应的文件和解析中间结果；[cache](../../engine/3.8.7engine/cocos/asset/asset-manager/utilities.ts#L121) 还排除了场景、默认资源和关闭对象缓存的情况。浏览器自己的 HTTP 缓存另算。
+## 四、失败必须有出口，过期不能影响新页面
 
-回头看 `loadAny` 创建任务时包住完成回调的 [asyncify](../../engine/3.8.7engine/cocos/asset/asset-manager/utilities.ts#L315)：结果若是 Asset，会先临时持有，再通过 `callInNextTick` 安排交付，撤回临时引用后才调业务函数。命中对象只省去了工作，不会取消这个包装。它也不承诺恰好跨一帧，更不能在 `load` 的下一行读取回调才赋值的局部变量。
+把一个槽位分成空闲、加载中、可用、失败、回收五种状态。新绑定先显示占位；只有本次请求有资格显示失败图或重试。路径或类型错误、构建未收录、远程依赖断开都可能使任务失败。没有错误也要检查返回类型、接收者和当前绑定。不要在 `update` 里不停重发。
 
-## 再问一步：哪个先完成，哪个就排前面吗？
+以列表中的 **Item#7** 为例：它先展示玩家 A，回收到池后改为玩家 B。B 先返回，A 最后到。节点依然有效，所以只查有效性会把 A 的头像贴在 B 的名字旁。下列是组件方法片段，另从 `cc` 导入 `isValid`。`revision` 从 0 开始，`icon` 为当前 Sprite；`showFallback`、`showFrame` 由项目实现，后者处理替换与持续持有。`unuse` 和页面关闭也要递增 `revision` 并重置显示。
 
-一次传入 `[卡片, 弹窗]` 两条路径，假设弹窗早已缓存，卡片还需要下载。若按回调到达顺序直接往数组里塞，两个位置就会对调，后面依靠下标绑定的界面也会错位。去看 [gatherAsset](../../engine/3.8.7engine/cocos/asset/asset-manager/utilities.ts#L186)：普通加载最终按源请求项收集 `content`，而不是按每个子任务完成的先后排列。这里说的是**同一个数组请求**的结果，不表示独立发出的两次 `load` 会排队回调。要诊断顺序，先确认观察的是子任务进度、数组位置，还是两次独立调用。
+```ts
+const request = ++this.revision;
+resources.load(path, SpriteFrame, (err, frame) => {
+    if (request !== this.revision || !isValid(this, true)
+        || !isValid(this.node, true) || !isValid(this.icon, true)) return;
+    if (err || !(frame instanceof SpriteFrame) || !isValid(frame, true)) {
+        this.showFallback(err);
+        return;
+    }
+    this.showFrame(frame);
+});
+```
 
-## 实验：让网络和解析分别计数
+同路径请求可以由列表服务合并，限制缓存大小；这与每个使用者各自检查请求身份并不冲突。不要让回收一个 Item 变成释放所有共享图标。
 
-在本课目录运行[独立实验](src/main.ts)。先猜第三次：弹窗已有文件，但没有对象，两个计数器哪个增加？
+## 五、ResourceLoadLab：四组对照
+
+在 3.8.7 编辑器中创建 `ResourceLoadLab.scene`，准备 `icon-a.png`、目标 Sprite、三个按钮和 `LoadFlowProbe` 脚本。按钮分别调用正确加载、错误路径加载、作废当前请求。不要手改场景或元数据。
+
+1. 打开 Web 调试构建，记录提交、同步返回和完成回调。测耗时时移除断点。
+2. 第一次完成后再请求相同键和类型，比较两次对象、文件请求与回调耗时。再试两次连续提交，观察在途分支。
+3. 把键改为 `load-lab/not-exists/spriteFrame`。确认进入错误分支、显示占位或重试，而非永久停在加载中。
+4. 提交后立即作废，等旧回调到达。记录代次，不允许写图。再让测试加载器按 B、A 顺序交付，复现复用错误。
+
+在本课目录运行[独立实验](src/main.ts)：
 
 ```powershell
 deno run src/main.ts
 ```
 
 ```text
-冷启动 卡片 #1 下载=1 解析=1
-对象 卡片 #1 下载=1 解析=1
-文件 弹窗 #2 下载=1 解析=2
-冷启动 弹窗 #3 下载=2 解析=3
+冷开 提交 → 返回 → 回调 交付=30 取件=1 帧=1
+热开 同对象=30 累计取件=1
+Item#7 错键=重试 取消=占位 B先A后=B
+旧入口点号键 load-lab/v1.2
 ```
 
-手动队列把“函数返回”和“结果交付”分开；序号代表新构造的对象。两次弹窗都不写对象表，文件又在第一次消费后移除，故第二次弹窗走冷路径。把第一次 `run("弹窗", false)` 的 `false` 改成 `true`，末行变成对象命中，原断言应失败。第二次的 `false` 在模型里只控制**新对象是否写入**，不禁止读取已有项。
+刻意让 30 个 Item 共用一张图来检验上界反例。模型以一个键代表帧及其纹理的最小任务，手动推进交付队列，不仿真浏览器下载或引擎的全部任务分层。最后的点号键用来检验兼容入口的参数处理。把第二轮的对象缓存去掉，热开必须再推进取件，原断言就不成立。
 
-模型省略真实调度、依赖图和浏览器缓存；下载计数是模拟取文件次数，不能用来预测线上流量。
+## 练习与参考答案
 
-## 断点、误判与练习
+- **概念：** 为什么一张帧会有额外工作？**答案：** 它保存区域和引用，真正可采样的纹理可能还未取得或初始化。回调可用也不等于用户已经看见下一帧。
+- **应用：** 分别请求 A、B、C，先回 C 是错误吗？**答案：** 不是。独立请求按各自缓存与依赖完成，需要固定展示顺序就按业务键放回原槽位。不要拿回调到达顺序当展示顺序。
+- **排错：** 第二次仍慢或者没有回调，该先查什么？**答案：** 无日志先确认脚本和按钮接线、参数位置与错误出口；耗时高则比较 UUID、缓存、依赖、解析、赋值、首次绘制这几个点。若已赋值但仍空白，再核对节点激活、透明度、尺寸和遮挡。
 
-在 3.8.7 Web 调试构建，对同一预制体等第一次回调后再请求。依次在 `fetch`、`parse`、`asyncify` 的回调处记录 UUID、文件是否存在、对象是否命中及日志顺序。若第二次还解析，先确认是不是同一 UUID、缓存开关是否一致、期间有没有释放。若拿到预制体仍没画面，转查实例化与挂载，别反复重试下载。这里是断点方案，未做实际构建测量。
-
-**面试追问：** 禁用浏览器缓存就能复现首次打开吗？不能。只要进程内对象表仍在，就可能根本不走浏览器。
-
-**练习：** 连续加载两次返回同一对象，能说明两次都会得到一个独立的场景节点吗？不能。表里命中的是同一个资源对象；要两张卡片，需要分别实例化并安排父节点。**取文件、构造资源、交付回调和创建节点，各有自己的完成条件。**
+**小结：** 资源交付与页面可用有不同的完成条件。**下一课**在加载前加入预取，判断进度条走满时还有哪些工作没做。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：29 资源路径](../s29_asset_identity/README.md) · [下一课：31 预加载](../s31_preload_race/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：29 导入与寻址](../s29_asset_identity/README.md) · [下一课：31 异步交付](../s31_preload_race/README.md)

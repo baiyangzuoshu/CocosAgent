@@ -1,36 +1,58 @@
-# 第 27 课｜领取按钮明明发了事件，为什么榜单根节点收不到？
+# 第 27 课｜节点事件的捕获、目标和冒泡
 
-> Creator 3.8.7 · Web ｜ emit、dispatchEvent 与节点传播 ｜ 进阶
+> Creator 3.8.7 · Web · Stage03 ｜ [LevelUp L027 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/03_Runtime_Assets/L027-节点事件的捕获目标和冒泡.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s27_event_routes/README.md)
 
-公会悬赏榜有几十个“领取”入口。你想把业务处理集中在榜单根节点，免得每张卡都关心网络请求。于是根节点监听 `claim`，孩子执行 `claimNode.emit('claim', taskId)`。孩子自己的日志有了，根节点一片安静。把根节点监听改成捕获，仍然没反应。
+**本课目标：** 解释商城条目里一次抬手为何可能同时购买和打开详情，用三层监听重放捕获、目标和冒泡，区分传播、重复注册及另一条业务入口。
 
-先去掉 Button、触摸和相机，只搭三层普通节点：榜单 `Board` 包着卡片 `Card`，卡片下是 `Claim`。每层为同一个事件各注册一个捕获监听、一个普通监听。问题缩小成：**从最下层发出一个名字，是否一定会沿父链走？**
+## 1. 点 BuyButton，为什么 Item 也打开详情？
 
-## 从同名事件的两个入口下手
+在 `ShopList` 下放一个 `Item`，它有两个孩子 `Icon` 和 `BuyButton`。Item 的普通 `TOUCH_END` 负责详情，BuyButton 的普通 `TOUCH_END` 负责购买。第一次用**只挂触摸监听的普通节点**重现，不要先挂 Button 组件。假定已经命中 BuyButton，手指在里面正常抬起，事件允许冒泡，起初没有人停止传播。
 
-[Node.on](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1240) 的第三个参数是回调目标，第四个才是 `useCapture`。处理器按这个开关把回调放进[两套监听表](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L199)。下面用同一个孩子发三次，`Event` 要从 `cc` 导入，别用浏览器的同名类型：
+命中决定的 `target` 是 BuyButton。沿途运行监听的节点叫 `currentTarget`。在 Item 的回调里，这两个对象分别是 BuyButton、Item；注册时传入的 `this` 只是回调的接收者，不是命中目标。Icon 是兄弟，不在本次父链上。
+
+## 2. 先预测完整路径，再决定在哪一步停
+
+| 阶段 | 在这棵树中可能出现的顺序 |
+| --- | --- |
+| 1 捕获 | ShopList 的捕获监听先看，接着 Item 的捕获监听。 |
+| 2 目标 | BuyButton 的捕获监听和普通监听都在目标上。 |
+| 3 冒泡 | Item 普通监听打开详情，再轮到 ShopList 普通监听。 |
+
+[NodeEventProcessor.dispatchEvent](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L257) 先记录 `target`，每到一个节点再写 `currentTarget`。捕获时倒着访问[由近到远的祖先表](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L338)。[目标节点](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L285) 先执行自己的捕获表，再看普通表，两者同属阶段 2。`bubbles` 为真且未停止时会[再收集一次祖先](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L294)，因此目标回调里换父可能改变冒泡路径。
+
+把原课迁到 3.8.7 时，在 BuyButton 普通 `TOUCH_END` 监听中设置 [event.propagationStopped = true](../../engine/3.8.7engine/cocos/input/types/event/event.ts#L189)，再处理购买，不要直接套用旧版方法名。 先前捕获监听已经记录的日志或提交的命令不会回滚。父层若仍需统计，可以在 Item 的详情逻辑中过滤交互子树，而不截断所有后续监听。捕获适合统一观察，不适合每个父层都抢着处理同一笔购买。
+
+## 3. 为什么停止冒泡还会重复购买？
+
+[Node.on](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1240) 将 `useCapture` 交给[节点处理器选表](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L199)，自定义 `purchase` 也能进入捕获表。[emit](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L253) 却只访问当前节点的普通表；要沿树分发，用 `dispatchEvent(new CcEvent('purchase', true))`，其中 `CcEvent` 是从 `cc` 导入的 `Event` 的别名。关掉 `bubbles` 仅关闭冒泡，不能推出捕获也会消失。
+
+独立事件总线按订阅表工作，既不沿 ShopList 父链，也不会因隐藏页面自动撤掉所有闭包。排查时同时记事件来源、触点 ID、类型、`target`、`currentTarget` 和阶段。若父子各一次先查冒泡；同节点同阶段多次则查多份监听；若入口分别来自 Click Events 和手写触摸，查业务接线；若还来自全局手势或另一个消息源，按各自来源追踪。
+
+还原真实控件时注意：[Button 的触摸结束处理](../../engine/3.8.7engine/cocos/ui/button.ts#L888)对符合条件的点击既执行配置回调又在本节点发 `click`，并停止这次触摸继续传播。因此**已挂按钮的版本可能不会复现普通节点的冒泡故障**。要按 START、MOVE、END、CANCEL 维护手势，不能在触摸开始时就结算，否则列表滚动也可能被购买。
+
+## 4. EventPhaseProbe：三层、两张表、四组对照
+
+在 Canvas 下嵌套 `Outer`、`Middle`、`Inner`，尺寸依次是 `400×400`、`260×260`、`120×120`，中心对齐，给各层加不同颜色的 Sprite。三层各挂一份探针。从 `cc` 导入 `Node`、`EventTouch`，取消时也要[匹配回调、目标和捕获开关](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1270)。
 
 ```ts
-import { Event as CcEvent } from 'cc';
-
-claimNode.emit('claim', taskId);
-claimNode.dispatchEvent(new CcEvent('claim', false));
-claimNode.dispatchEvent(new CcEvent('claim', true));
+private eventType = Node.EventType.TOUCH_END;
+private capture(event: EventTouch) {
+    console.log('捕获表', event.target, event.currentTarget, event.eventPhase);
+}
+private ordinary(event: EventTouch) {
+    console.log('普通表', event.target, event.currentTarget, event.eventPhase);
+}
+onEnable() {
+    this.node.on(this.eventType, this.capture, this, true);
+    this.node.on(this.eventType, this.ordinary, this, false);
+}
+onDisable() {
+    this.node.off(this.eventType, this.capture, this, true);
+    this.node.off(this.eventType, this.ordinary, this, false);
+}
 ```
 
-[emit 的实现](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L253)只访问本节点的 `bubblingTarget`。这个名字容易误导：它是存普通监听的表，并不意味着每次使用它都开始冒泡。`emit` 不收集祖先，也不自动把第一个参数包装成事件。第一行的回调拿到任务号，后两行拿到事件对象；若要同时传任务号，可以继承 `CcEvent` 并增加业务字段。
-
-## 预测一条不会冒泡的路线
-
-[dispatchEvent](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L257)先把发起节点记为 `event.target`。在这次派发里它指向 Claim；`currentTarget` 则随访问位置切换。沿源码检查三段：
-
-1. **捕获，阶段 1。** [从父级向上找](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L338)有该类型捕获监听的祖先，得到 Card、Board，执行时倒着走，所以先榜后卡。若卡片在捕获时设置 `event.propagationStopped = true`，本次派发到不了孩子。
-2. **目标，阶段 2。** [先调目标的捕获表，再看普通表](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L285)。两次 `eventPhase` 都是 2。此处跳过普通表的判断用的是 `propagationImmediateStopped`，不是普通的停止传播标志。
-3. **冒泡，阶段 3。** 只有没被停止且 `event.bubbles` 为真才收集普通监听的祖先，从卡片回到榜单。[构造事件时](../../engine/3.8.7engine/cocos/input/types/event/event.ts#L205)省略第二个参数，默认不会冒泡，捕获却照样执行。
-
-所以关掉冒泡得到的不是 `emit`。如果业务希望榜单既能提前拒绝无效操作，又能在正常操作后集中处理，传播提供了两个不同的时机；若只想通知按钮旁边的一个脚本，本地通知更简单。
-
-## 实验：不要把“捕获监听”读作“阶段 1”
+先点中心。第二轮只在 Inner 的普通监听中加入 `event.propagationStopped = true`，第三轮恢复后只在 Outer 的捕获监听中加入同一语句。第四轮单独验证登记身份：对照同一方法重复登记、每次启用都创建新闭包、保存原回调成对注销。[函数与目标查重](../../engine/3.8.7engine/cocos/core/event/callbacks-invoker.ts#L204)意味着只漏一次 `off` 并不必然产生重复调用；用新箭头函数去退订旧函数则对不上。实验结束要恢复原来的配对。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -39,30 +61,24 @@ deno run src/main.ts
 ```
 
 ```text
-emit 领普
-不冒泡 榜捕1 卡捕1 领捕2 领普2
-冒泡 榜捕1 卡捕1 领捕2 领普2 卡普3 榜普3
-卡捕获截停 榜捕1 卡捕1
+完整 Outer捕1 Middle捕1 Inner捕2 Inner普2 Middle普3 Outer普3
+Inner截停 Outer捕1 Middle捕1 Inner捕2 Inner普2
+Outer截停 Outer捕1
+固定函数/新闭包/成对退订 1/3/1
+自定义冒泡事件 ShopList/BuyButton
 ```
 
-“捕、普”是注册在哪张表，数字才是实际阶段。对照第二、三行，只切换 `bubbles`；再对照第三、四行，只让卡在捕获时截停。模型每张表每个节点只放一个回调，假设派发期间父链不变，不模拟监听移除、立即停止和指针筛选。
+第一行的 `Inner捕2` 和 `Inner普2` 是同一目标的两张表，不是两次点击。模型固定父链和触点归属，用三个启用周期测试函数身份。最后一行另发一个允许冒泡的自定义事件，只给 ShopList 请求捕获、给 BuyButton 普通监听，验证本版的注册分支；不是第四次触摸。
 
-**练习：** 在第四组中，把截停点从 Card 移到 Claim 的捕获监听，仍然只设 `propagationStopped`。会多出哪两项？先多出 `领捕2`，再多出 `领普2`，不会出现阶段 3。理由就在目标阶段两次检查使用的标志不同。
+## 5. 练习与答案
 
-## 一个容易漏看的反例：派发时换父节点
+- **概念：** Inner 停止冒泡能消掉 Outer 已写入的日志吗？不能。停止影响尚未走过的路径，不撤销过去的副作用，更不等于暂停独立输入。
+- **应用：** Item 里的 `FavoriteButton` 只负责收藏。由目标确认手势并执行收藏，父级详情过滤该交互区域，或在不需要继续传递时停止这一条触摸。不要又在父级捕获时执行收藏。
+- **排错：** 页面每次显示，确认按钮就多执行一次。依次核对触点数量、事件类型和阶段、目标与当前节点、监听组件实例、函数与 `this` 身份、注销时机和捕获开关，再查 Inspector 与全局入口。不要用只传事件名的退订误删其他组件的监听。
+- **反例：** Canvas 捕获所有事件再按节点名派命令可行吗？同名、层级重构和控件取消都会破坏这种约定。捕获做观察，目标管理手势与命令，容器只做明确的委托。若点 `CloseButton` 还让地图移动，先检查地图是否来自另一条输入通路，而不是反复给关闭按钮加截停。
 
-捕获前，引擎已经把参与这一段的祖先收进数组。但到目标阶段结束时，它会[清空数组并重新收集冒泡目标](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L294)。这并不是把原先的捕获路径简单倒放一遍。
-
-假设榜单下面有“今日”和“已完成”两个分组。领取时，卡片还在今日组，捕获监听记了一笔；目标回调同步把卡片挂到已完成组。若新旧分组都注册了相应监听、节点一直有效且没有截停，那么谁收到随后冒泡的通知？再沿按钮此刻的父链走一次，会走到已完成组。今日组可以见到捕获，却见不到冒泡。
-
-这也解释了为什么不能只在祖先监听里临时读取层级来决定任务归属。若业务要求记录领取前的分组，就把原分组和任务号放进事件数据，或在完成派发后再调整层级。这个反例需要在真实节点树上复验，不属于前面固定父链的模型输出。
-
-## Web 复验：再把真正的 Button 加回来
-
-先用普通节点试三条入口。用两个不同回调打印阶段、`target` 与 `currentTarget`，本地通知另记任务号。[退订](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1270)时带上与注册相同的回调、目标和捕获开关。再启用交互按钮，比对触摸与业务事件两组日志。
-
-**面试题：** 在榜单监听 `Button.EventType.CLICK` 就能统一收集所有子按钮吗？看 [Button._onTouchEnded](../../engine/3.8.7engine/cocos/ui/button.ts#L888)：符合条件时先执行 Inspector 配置的回调，再在按钮节点上 `emit` 点击通知，并停止该触摸事件继续传播。需要沿树上报时，可在本地点击回调中另发允许冒泡的业务事件。触摸是否命中、业务事件能否冒泡，是两次不同的判断。
+**小结：** 一次命中可以有多次监听调用。下一课把时间往前移，追踪目标到底是怎么被选中的。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：26 常驻根](../s26_persistent_roots/README.md) · [下一课：28 触摸取消](../s28_touch_cancel/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：26 常驻与退出](../s26_persistent_roots/README.md) · [下一课：28 触摸与遮挡](../s28_touch_cancel/README.md)

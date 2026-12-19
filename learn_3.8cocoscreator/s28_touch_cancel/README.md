@@ -1,32 +1,57 @@
-# 第 28 课｜按钮已经按下，为什么轻轻一滑就领不到奖励？
+# 第 28 课｜触摸命中、事件遮挡与坐标转换
 
-> Creator 3.8.7 · Web ｜ 触摸命中、坐标换算与 ScrollView 取消 ｜ 进阶
+> Creator 3.8.7 · Web · Stage03 ｜ [LevelUp L028 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/03_Runtime_Assets/L028-触摸命中事件遮挡与坐标转换.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s28_scroll_gesture/README.md)
 
-把公会悬赏卡装进 ScrollView 以后，测试报告出现了三种“点不动”：弹窗消失后，按钮连按下态都没有；手指稍微滑动，按钮先变色又复原；手指滑出按钮再松开，没有发奖。三条报告都没有 `CLICK`，但不该从同一行代码开始查。
+**本课目标：** 从购买弹窗的三个故障出发，验证屏幕、世界与父子局部坐标的换算，追踪矩形命中和上层遮挡，给地图建立独立的业务输入边界。
 
-这次只跟一根手指。先记触点 ID，再记按钮收到的 `START`、`END`、`CANCEL`，最后记点击回调。**连开始都没有、开始后被取消、正常结束却没有点击**，分别该在哪儿下断点？
+## 1. ConfirmButton 看得见却点不到，地图为什么反而动了？
 
-## 没有 START：先找谁拿走了触点
+Canvas 下有 `GameLayer/Map` 和 `ModalLayer`。弹窗层包含遮板 `Mask` 和 `Dialog/ConfirmButton`。测试带来三条线索：按钮没有反馈；点半透明遮板，下面的地图也响应；调试标记始终偏离手指。先把它们拆开。标记偏移先看坐标，目标错了先看候选和遮挡，目标正确再看第 27 课的传播、手势和命令处理。
 
-[UI 指针派发器](../../engine/3.8.7engine/cocos/2d/event/pointer-event-dispatcher.ts#L125)按顺序检查已启用且处理触摸的候选。[排序](../../engine/3.8.7engine/cocos/2d/event/pointer-event-dispatcher.ts#L227)会考虑相机优先级和节点层级。先命中的处理器若派发后仍启用，就记下触点 ID；之后的移动、结束或取消要按这个 ID 找认领者。并不是手指移到哪张卡，哪张卡就自动接手。
+## 2. 比较两个数之前，写出各自的坐标系
 
-一个透明但仍启用的 [BlockInputEvents](../../engine/3.8.7engine/cocos/ui/block-input-events.ts#L51) 会注册触摸监听。只要它排在前面并命中，就可能挡住下方按钮。反过来，不是每张透明图片都会拦截。先确认有没有参与触摸的处理器，再看覆盖范围。
+`event.getLocation()` 给出屏幕点，而 [getUILocation](../../engine/3.8.7engine/cocos/input/types/touch.ts#L90) 通过 [View 的视口与缩放](../../engine/3.8.7engine/cocos/ui/view.ts#L586) 换到 UI 坐标。UI 点既不自动等于目标节点的局部点，也不能作为屏幕点再交给 `hitTest`。要拿到世界坐标，先确定相机和窗口，使用 [Camera.screenToWorld](../../engine/3.8.7engine/cocos/misc/camera-component.ts#L655)。
 
-把三件事分开：`propagationStopped` 管当前节点树上的传播；设置 `preventSwallow` 可以让派发器继续试后面的 UI 候选；但 UI 已处理这次触摸时，返回给[上层输入循环](../../engine/3.8.7engine/cocos/input/input.ts#L345)的值仍是 false，不保证全局 `input` 也收到。这个放行标志还会被重置，不能只在按下时设一次就推断整段手势都穿透。
+`node.position.x` 是节点相对父级的横坐标。迁移到本版，找 `UITransform` 上的 [convertToNodeSpaceAR](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L550)，对父级和目标分别传入同一世界点，得到两个不同的局部点；再用 [convertToWorldSpaceAR](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L578) 检查往返。若调试标记挂在另一个 UI 层下，最后一次转换要使用标记父级的 UITransform。
 
-## 起点看起来在框内，坐标真的对吗？
+假设父级平移 `(300,100)`、统一缩放 1.5、没有旋转，子节点的局部 x 是 50。它的锚点世界 x 是 `300 + 1.5 × 50 = 375`，不是 50。加上旋转后，仅减平移也不够。不要拿输入的横坐标和子节点位置直接比较。
 
-[按下处理](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L638)取 `getLocation()` 的屏幕点，连同窗口编号交给 [UITransform.hitTest](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L460)。它先筛相机可见层和窗口，再由相机把屏幕点变到世界空间，用节点世界矩阵的逆变到局部空间，加回锚点对应的宽高偏移，检查矩形以及遮罩。这里没有按 Sprite 纹理逐像素读透明度。
+## 3. 锚点会改变哪个判断？
 
-[getUILocation](../../engine/3.8.7engine/cocos/input/types/touch.ts#L90)则通过 [View 的视口与缩放](../../engine/3.8.7engine/cocos/ui/view.ts#L586)换算。假定视口左下角为 `(40,0)`、两个方向的比例都是 2，屏幕点 `(240,120)` 变成 UI 点 `(100,60)`。如果再把后者当屏幕点传给 `hitTest`，输入空间已经错了。UI 点也不是某张卡的局部点。
+`AR` 表示局部原点在锚点。宽高为 `w、h`，锚点比例为 `ax、ay`，局部点 `(x,y)` 落在矩形内的条件是 `0 ≤ x + ax × w ≤ w` 且 `0 ≤ y + ay × h ≤ h`。一个 `200×100` 的控件，中心锚点的范围是 `[-100,100] × [-50,50]`，左下锚点则是 `[0,200] × [0,100]`。如果只改锚点不改位置，图案本身也会相对锚点移动；要比较同一视觉位置，应先对齐控件的外框。
 
-## 有 START 没 CLICK：抓两种取消
+[按下处理](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L638) 把**屏幕点**和窗口编号交给 [UITransform.hitTest](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L460)。它先筛可见层与窗口，再用相机投到世界，逆世界矩阵换到局部，加上锚点乘尺寸，最后检查矩形和[祖先遮罩](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L500)。 PNG 的星形透明角落仍可能在这个矩形里；图片裁剪区域、内容尺寸、可见像素和物理 Collider 是不同概念。没有命中时先核对尺寸、可逆变换和实际相机，别靠加一个碰撞体修普通 UI 输入。
 
-[ScrollView 在捕获阶段监听](../../engine/3.8.7engine/cocos/ui/scroll-view.ts#L976)。看 [MOVE 处理](../../engine/3.8.7engine/cocos/ui/scroll-view.ts#L1060)：启用、有内容且没被嵌套视图判断挡住时，先处理移动。若默认开启的 `cancelInnerEvents` 生效，比较的是**当前 UI 点与起始 UI 点的直线距离**，不是每帧增量之和。严格大于 7、尚未标记移动、目标又不是滚动节点自身时，向原目标派发 `simulate = true` 的取消。若最终在框内抬手，[滚动层仍可截停 END](../../engine/3.8.7engine/cocos/ui/scroll-view.ts#L1111)。
+## 4. 透明遮板为什么还能挡？
 
-另一种不依赖滚动：[结束时重新命中测试](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L671)，落在框外就把结束改派为取消。两条路都可能让 [Button 清掉按压状态](../../engine/3.8.7engine/cocos/ui/button.ts#L905)。即使收到了 END，[点击处理](../../engine/3.8.7engine/cocos/ui/button.ts#L888)还要看是否可交互、已启用并且仍处于按下状态。
+[指针派发器](../../engine/3.8.7engine/cocos/2d/event/pointer-event-dispatcher.ts#L125)按[相机优先级与层级顺序](../../engine/3.8.7engine/cocos/2d/event/pointer-event-dispatcher.ts#L227)检查候选。按下时命中并保持启用的处理器会认领触点 ID，默认不再尝试后方节点。`preventSwallow` 能影响后续候选，`propagationStopped` 则管当前父链；UI 已处理触点后，[全局派发循环](../../engine/3.8.7engine/cocos/input/input.ts#L345)也未必还继续。同一窗口下碰巧只有一个回调，不能证明所有输入来源都被禁用了。
 
-## 实验：只差两个屏幕单位
+`BlockInputEvents` [启用时登记、停用时注销](../../engine/3.8.7engine/cocos/ui/block-input-events.ts#L52)，回调[停止当前事件传播](../../engine/3.8.7engine/cocos/ui/block-input-events.ts#L35)。`UIOpacity` 变成 0 并不会因此移除触摸监听。 只画一张半透明图，也不会自动建立拦截。
+
+把 `Mask` 当成全屏输入节点的**名字**，不要把它和裁剪用的 Mask 组件混淆。在同一相机和普通 UI 层级下，先排地图，再排 ModalLayer；其中遮板在对话框下方，按钮先有机会响应，余下的空白由遮板接管。交换遮板与对话框的顺序，检查遮板是否连按钮也拦住。弹窗开启时，地图命令还要检查独立的输入模式；关闭时避免让同一手势又触发地图，不能只依靠透明度或停止冒泡。
+
+## 5. CoordinateProbe：三种几何条件和一次遮挡对照
+
+在独立场景里给 `BottomButton` 设置 `300×100`，`CoordinatePanel` 设置 `300×200`，`TransparentCover` 正好盖住 BottomButton。让测坐标的面板与按钮分开摆，避免探针本身拦住按钮。给面板挂 `CoordinateProbe`，在 `onEnable` 用 `Node.EventType.TOUCH_END` 注册 `this.inspect`，在 `onDisable` 按同一函数和目标注销。以下是普通二维正交相机、无倾斜面板下的组件片段。从 `cc` 导入 `EventTouch`、`Vec3`、`UITransform`，并把正确的界面 Camera 绑定给 `this.camera`。屏幕深度取 0 只用于本题的二维 x、y 投影，不用于任意三维拾取。
+
+```ts
+private inspect(event: EventTouch) {
+    const screen = event.getLocation();
+    const world = this.camera.screenToWorld(new Vec3(screen.x, screen.y, 0));
+    const ui = this.node.getComponent(UITransform)!;
+    const local = ui.convertToNodeSpaceAR(world);
+    const anchorWorld = ui.convertToWorldSpaceAR(new Vec3());
+    const x = local.x + ui.anchorX * ui.width;
+    const y = local.y + ui.anchorY * ui.height;
+    const inside = x >= 0 && y >= 0 && x <= ui.width && y <= ui.height;
+    console.log(screen, event.getUILocation(), world, local, anchorWorld, inside);
+}
+```
+
+1. 锚点 `(0.5,0.5)`，点中心和四边，记录输入、锚点世界位置、局部坐标与 `inside`。左半边局部 x 应为负。
+2. 改成 `(0,0)` 并对齐原外框，点同一个图案。局部横向区间变成 `0…300`，纵向变成 `0…200`。
+3. 给父级增加平移、缩放和旋转，跟随图案点同一位置。输入数值变了，正确的局部描述应保持稳定。若测框外区域，没有 END 需先查是否被取消。
+4. 给 Cover 挂 BlockInputEvents，先让`UIOpacity.opacity`为 80，再设成 0。记录触摸目标和 BottomButton 的本地点击计数。若它仍挡住按钮，禁用该组件或退出整层后再测，确保没有其他监听。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -35,26 +60,25 @@ deno run src/main.ts
 ```
 
 ```text
-移动14 START END CLICK
-移动16 START CANCEL*
-越界再回起点 START CANCEL*
-关闭内层取消 START END CLICK
-松手在框外 START CANCEL
-透明层拦截 未命中按钮
+中心 输入190,220 世界75,100 局部-75,0 true 自己
+左下 输入190,220 世界75,100 局部75,100 true 自己
+父级旋转 输入440,420 世界200,200 局部-75,0 true 自己
+遮板 80 true 目标 TransparentCover
+遮板 0 true 目标 TransparentCover
+遮板 0 false 目标 BottomButton
 ```
 
-星号表示合成取消。模型假定单相机、世界与 UI 坐标对齐、按钮位置固定，省略 MOVE 日志、内容滚动和多指竞争。14 除以 2 正好是 7，16 则变成 8。保持第二组位移，只关闭内层取消，就得到第四组。第五组也关闭了它，仍然因为在框外松手而取消。
+模型的 `输入` 是屏幕坐标，视口左下角 `(40,20)`，两个方向缩放均为 2，选定正交相机下 UI 坐标与世界坐标重合。例如 `((190-40)/2,(220-20)/2)=(75,100)`。这是模型的相机条件，并非所有项目的直接换算式。 前三行点的是相对面板左下角 `(75,100)` 的位置；第三组的父级把点 `(x,y)` 变换成 `(400-2y,50+2x)`。后半组按从上到下的固定顺序选第一个合格目标，未运行真实分发器、滚动或 Mask 裁剪。仅用几何 `inside` 不能决定哪个候选最终接收触摸。
 
-**面试题：** 连续四次每次移动 2 个 UI 单位，最后一定取消吗？向同一方向移动，四次后离起点是 8，满足距离条件；来回交替移动，每一步离起点最多只有 2，即使累计路程同样是 8，也不会因此取消。若同时沿两个方向各偏移 5，直线距离约为 7.07，两个分量都小于 7，合起来却能触发。不要把判断改写成只比较滚动方向的单轴位移。
+## 6. 练习与答案
 
-另一个排错点是滚动层自己也在监听取消。看[取消处理](../../engine/3.8.7engine/cocos/ui/scroll-view.ts#L1130)，它通过 `simulate` 过滤自己合成的取消，不把这次通知当成手指真的离开了屏幕。于是按钮能退出按压态，列表仍可跟着手势继续滚动。
+- **概念：** 透明处是否必然点穿？先看该节点有没有输入资格、尺寸和遮挡顺序。测试的不是纹理每个像素，也不是物理世界的碰撞范围。
+- **应用：** 点击血条左侧选自己、右侧选敌人。先转到血条局部，令 `u = local.x + anchorX × width`，确认点在矩形内，再以 `u < width / 2` 分左、右；恰好中线归右。只比较 `local.x < 0` 会在左下锚点时失效。
+- **排错：** ConfirmButton 画出来却不响应。依次查几何与相机、上层监听与实际目标、层级活动和 Button 的 `enabled`、`interactable`、传播阶段及取消、Click Events 和业务模式。[结束处理](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L671)会再次判断命中；框外松手和列表内 [ScrollView 的模拟取消](../../engine/3.8.7engine/cocos/ui/scroll-view.ts#L1060) 都可能使按下不再构成点击。
+- **反例：** 部分全面屏设备上技能指示器偏高，要统一写 `touchY - 80` 吗？状态栏、安全区、视口、设备像素比和父级变换不共享一个固定差值。先比较两种宽高比下的起始坐标及相机，再转入标记父级；安全区由布局处理，避免重复扣减。
 
-**Web 复验：** 在 3.8.7 预览里用足够大的按钮，从中心开始拖动。对照 `event.target`、`event.simulate`、起点距离及 `_pressed`；若按钮跟随内容移动，抬手时要重新看它的世界矩阵。不要用手指估算的屏幕像素证明阈值。
-
-**练习：** 先拖出 8 个 UI 单位，再回起点，为什么不该改在 START 发奖？首次越过阈值就可能已取消，返回原位不会重新按下。改到 START 会把本意为滚动的手势当成领取。应在确认点击后提交业务，再单独处理重复请求。
-
-如果点击和成功回执都各有一次，金币图标却是空的，问题就离开了输入链。下一课从脚本传给资源系统的路径入手，查为什么有时连网络请求都没发出去。
+**小结：** 几何决定是否在范围内，输入顺序决定谁先处理，业务状态决定命令是否执行。下一课跟随一张 PNG 从编辑器导入到运行时查找，区分文件存在和资源可加载。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：27 事件传播](../s27_event_propagation/README.md) · [下一课：29 资源路径](../s29_asset_identity/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：27 事件传播](../s27_event_propagation/README.md) · [下一课：29 导入与寻址](../s29_asset_identity/README.md)

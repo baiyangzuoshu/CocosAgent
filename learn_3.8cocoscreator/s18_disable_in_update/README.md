@@ -1,36 +1,40 @@
-# 第 18 课｜组件在 update 里禁用自己，后面的代码还会跑吗？
+# 第 18 课｜active、activeInHierarchy、enabled 在当前帧如何改变调度
 
-> Creator 3.8.7 · Web ｜ 移出调度、可变游标与回调边界
+> Creator 3.8.7 · Web · Stage02 ｜ [LevelUp L018 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/02_Egine_Loop/L018-active_activeInHierarchy_enabled如何影响调度.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s18_disable_during_update/README.md)
 
-悬赏到期时，Clock 把 `this.enabled` 设为 false，`onDisable` 里显示“已结束”。同一帧最后一次数字刷新却又把这三个字覆盖了。更奇怪的是，原来按 A、B、C 打印的三个脚本变成了 A、C、B。今天把这两个现象分别定位，不靠猜测多线程竞争来解释。
+**本课目标：** 在一帧里分别判断节点自己的开关、父链的活动结果和脚本的更新资格；区分本次函数结束、队列移除、重新启用与销毁。
 
-## 退出队列不等于退出当前函数
+假设 `Root.active = true`，其下 `Panel.active = false`，再下一级 `Button.active = true`，而 `ButtonScript.enabled = true`。按钮自己的两个开关都开着，它的脚本会不会更新？把 Panel 改回 true，又会恢复什么？
+
+## 1. 哪个状态表示最终资格？
+
+[Node.active](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L192) 保存自己的意愿。若父节点本来就不活动，写入本地开关也不能让孩子跨过父链。[activeInHierarchy](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L223) 才反映在场景里的实际激活状态。关闭 Panel 时，[激活器递归停用](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L288)会改变这个结果并通知组件，而非改写所有孩子的本地开关。
+
+脚本自己的 [enabled](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L132) 又是一层。关闭 ButtonScript 并不等于关闭 Button、Sprite。只需禁止交互时可改 [Button.interactable](../../engine/3.8.7engine/cocos/ui/button.ts#L228)，不能认为这也会暂停旁边的脚本。
+
+所以题首 Button 仍然 `active=true`，但 `activeInHierarchy=false`。普通逐帧更新还需要脚本已实现方法、完成登记、未被销毁，并且 Director 这轮推进逻辑。重新打开 Panel 恢复父链，不会把手动关闭的子节点或脚本一并打开，也不会重跑已经完成的 `start`。
+
+## 2. 在 update 中把自己关掉
 
 ```ts
-update(dt: number) {
-    this.left -= dt;
-    if (this.left <= 0) {
-        this.enabled = false;
-        // 此处没有 return。
-    }
-    this.label.string = String(Math.ceil(this.left));
+update() {
+    this.enabled = false;
+    this.node.x = 100;
+    console.log('回到当前函数', this.node.x);
 }
 ```
 
-对正在运行的普通活动组件，[enabled setter](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L132) 调用调度器的 `disableComp`。[禁用入口](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L460) 检查是否已经启用，调用 `onDisable`，再执行 `_onDisabled`。这些是同步嵌套调用。它们返回时，执行点回到 `this.enabled = false` 后面，最后一行照常运行。这里应该显式返回，或把结束文案和正常文案写成互斥分支。
+这段组件方法里没有 `return`。[disableComp](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L460) 先调用 `onDisable`，再[暂停该目标、移除登记](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L407)。[默认零序组](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L195)移除时可能用[尾项补位并调整游标](../../engine/3.8.7engine/cocos/core/utils/array.ts#L78)。不要指望同组其他脚本还按原相对顺序执行。若立刻重启，[更新中的登记](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L392)会暂存，等原有晚更新结束后才补入。
 
-[_onDisabled](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L407) 暂停 Scheduler 中这个目标，清掉启用标志。若组件还在上一课的延迟登记列表里，移走后就返回；若已经入队，则按情况移除未执行的 start、update 和 lateUpdate。已经开始的这次 update 不能被移出调用栈，尚未到来的晚更新却可以被移出队列。
+移出更新队列不会抹去正在运行的 JavaScript 调用栈。因此示例仍会写 100，但原来尚未执行的 `lateUpdate` 可以被取消。若此处不该再写值，明确返回。业务要立即刷新一次，应调用明确的业务函数，不要用反复启停来尝试递归执行 `update`。
 
-## 为什么删除 A，C 会比 B 更早？
+## 3. 弹窗到底应当怎样关闭？
 
-只讨论同一组的初始队列恰为 `[A, B, C]`，A 在自己的第一次 update 中禁用自己。看 [ReusableInvoker.remove](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L195) 的两条分支：
+频繁重用的弹窗可以停用节点，再打开时恢复数据、输入和订阅。只暂停倒计时就停用脚本；一次性对象不再使用才申请销毁。[请求销毁](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1367)时可以得到请求是否受理的布尔值，但这不是“资源已释放”。 局部关闭也不等于暂停整个游戏，独立管理器和外部请求还可能继续。
 
-- 零优先级组调用 `fastRemove`。在 [fastRemoveAt](../../engine/3.8.7engine/cocos/core/utils/array.ts#L78) 中，把尾项 C 放进下标 0，缩短数组，变成 `[C, B]`。
-- 非零有序组先定位，再由 [removeAt](../../engine/3.8.7engine/cocos/core/utils/array.ts#L63) 做 `splice`，剩下 `[B, C]`。此处假定三项原先就在同一个有序组。
+## 4. Web 复验：状态矩阵与独立实验
 
-两种移除都还有一步：删除位置不大于当前游标时，把游标减一。为什么？[调用循环](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L291) 的尾部还要 `++iterator.i`。当前 i 是 0，先回到 -1，再加一就能访问新下标 0。若只缩短数组不修正游标，替补上来的项会被跳过。这里解释的是当前快照对这组输入的行为，不是建议把 C 比 B 早当成稳定接口。
-
-## 实验：故意实现一份错误的遍历
+把采样脚本挂到 Panel 外，每隔 0.5 秒读取 Button 的 `active`、`activeInHierarchy`、脚本 `enabled`、节点普通 `isValid` 和下一次是否更新。先以全开状态为基线，依次关父、开父、关子、停脚本、启脚本。最后补做一组开子后只停脚本的对照。帧中自停实验另开一轮，避免它改变前面的初始条件。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -39,22 +43,27 @@ deno run src/main.ts
 ```
 
 ```text
-尾项补位: A disable A尾 C B
-有序移除: A disable A尾 B C
-遗漏游标修正: A disable A尾 B
-显式返回: A disable C B
+全开: 11111
+关父: 10110
+开父: 11111
+关子: 00110
+停脚本: 00010
+启脚本: 00110
+仅停脚本: 11010
+自停: update onDisable x100 下一帧0
+同帧重开: update onDisable onEnable x100 下一帧1
 ```
 
-第三行是人为制造的反例，不是 Creator 的输出。最后一行只取消了 A 剩余的工作，并不会终止整个调度器。模型省去异常处理和其他队列，只让当前项移除自己。
+每组五位依次是上述五项，1 表示真。父节点关掉时仍保留孩子自己的开关；在孩子关闭时只写脚本开关，层级资格不会恢复。这里的普通有效性只表示采样时对象尚在，不证明允许交互。末两行模拟同步停用和待登记，不含真实节点、异常回调、销毁队列或重入。
 
-## Web 复验与练习
+## 练习与答案
 
-在空场景中安排三个脚本，先收集一帧正常顺序，确认同组里有没有额外脚本。下一帧让最先执行的那个禁用自己，记录赋值前、`onDisable`、赋值后、其他脚本及自己的 `lateUpdate`。不能假定整个真实零组只包含这三项；若顺序不同，先在调度器断点查看实际尾项。再加 `return`，对比哪一条日志消失。
+- **概念：** 有效对象一定在更新吗？**答案：** 否。层级、组件、队列和全局运行状态都可能阻止更新。
+- **应用：** 对象池回收敌人，是不是每次都应销毁？**答案：** 复用的前提是保留实例，离开活动树时解除旧监听、停止相关任务；取回后重设血量、速度和目标。
+- **排错：** 按钮可见却点不到，先提升 ButtonScript 的执行次序吗？**答案：** 先查实际的 Button 组件、交互开关、遮挡与命中。若只有脚本不动，则查启用、父链和暂停状态。
 
-**练习：** A 禁用自己后立即重新启用，能否把它当作普通函数再执行一次 update？
-
-**答案：** 不能。在当前更新期间重新登记会进入延迟列表，不是递归调用当前方法。需要立即刷新一次文案就调用明确的刷新函数。下一课即使自己的代码不再写入，动画系统仍可能改同一个属性。
+**小结：** 层级决定能否参与，登记决定哪一轮开始，函数是否返回由当前代码决定。下一课再问四种时间任务会不会随这些开关一起停。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：17 组件次序](../s17_execution_order/README.md) · [下一课：19 动画争写](../s19_animation_writers/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：17 执行顺序](../s17_execution_order/README.md) · [下一课：19 四种时间任务](../s19_animation_writers/README.md)

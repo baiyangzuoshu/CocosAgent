@@ -1,71 +1,80 @@
-# 第 33 课｜金币和宝箱共用一张贴图，为什么画出来不一样？
+# 第 33 课｜Texture、SpriteFrame、Atlas 为什么不是同一个对象
 
-> Creator 3.8.7 · Web ｜ Texture2D、SpriteFrame、SpriteAtlas 与 UV
+> Creator 3.8.7 · Web · Stage03 ｜ [LevelUp L033 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/03_Runtime_Assets/L033-Texture_SpriteFrame_Atlas为什么不是同一个对象.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s33_frame_coordinates/README.md)
 
-给悬赏榜加了一个奖励预览。调试器里金币和宝箱的 `texture` 严格相等，界面上却是两幅图。为了显示大图，你把金币帧的纹理交给一个铺满整个矩形的自定义预览器，结果连隔壁的宝箱也露出来了。
+**本课目标：** 能按身份区分 Texture、SpriteFrame、Atlas 与 Sprite 组件，解释切换图标时改变了哪层引用，估算图集实际占用的基础像素量。
 
-先猜是哪一步丢了信息：加载图集、取出金币帧，还是只把纹理交出去？再想一个容易混淆的问题：两帧分别宽 64、高 32，内存预算是不是只要算两个小矩形？这节课用同一组数字解决取样范围和存储范围两个问题。
+## 背包只显示 10 个图标，为什么 `items.plist` 的整页纹理还在？
 
-## 从取出一帧开始，而不是从图片扩展名开始
+背包有 100 个图标，打包到一张图集里。当前可见区域只有 10 个。把这些 Sprite 的帧字段全部清空，显存读数也没有立即下降。先回答一个更小的问题：假如只显示其中 **1 个**，GPU 会只保留它对应的矩形吗？
 
-假设已经加载了一份名为 `rewards` 的静态 `SpriteAtlas`，它的键是 `gold` 和 `chest`。在 Creator 脚本中，可以这样检查两层身份：
+## 一、从像素到组件，四个名字分别指谁？
+
+1. **Texture。** 看纹理宽高、像素格式、采样设置和图形设备实际使用的图像。按整页创建时，纹理不会因为某个图标暂时离开可见区而变小。
+2. **SpriteFrame。** 除了指向纹理，还描述矩形、裁剪前尺寸、偏移、打包旋转和切片边界。它可以只描述区域，不必再复制该区域全部像素。
+3. **Atlas。** `items.plist` 描述图标的组织关系，实际像素另有纹理文件。运行时从 `SpriteAtlas` 按键取得帧。业务说“加载图集”时，要问拿到的是帧表、某一帧，还是底层贴图。
+4. **Sprite。** 组件的 `spriteFrame` 字段选择要显示的帧。给选中按钮换帧，无需重建节点。只换一个组件的引用不等于修改共享帧本身；后者可能影响其他使用者。
+
+**3.8.7 源码与迁移。** [Texture2D 设置图像层参数](../../engine/3.8.7engine/cocos/asset/assets/texture-2d.ts#L121)时按图像处理尺寸与格式。帧通过 [rect 等描述](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L357)保存区域；本版用 [frame.texture](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L432) 取 `TextureBase`，本例只看普通 `Texture2D`，不要照搬旧式 `frame.getTexture()`。[SpriteAtlas.getSpriteFrame](../../engine/3.8.7engine/cocos/2d/assets/sprite-atlas.ts#L84) 按键取已有帧；[图集的 getTexture](../../engine/3.8.7engine/cocos/2d/assets/sprite-atlas.ts#L67) 仍只尝试从首个键取得纹理，不能证明所有帧都同页。
+
+## 二、共享有什么收益，代价又在哪里？
+
+100 个 Sprite 可以共用同一帧，也可以用 100 个不同的帧共用同一页。后一种情况下几何取样不同，纹理切换仍有机会减少。图案改成另一页时反而可能引入新文件、解码、上传和分批。材质、混合、遮罩和绘制顺序仍能阻止合批，不能从“一张图集”推断“一次 DrawCall”。
+
+设 `items` 的底图为 `2048 × 2048`、未压缩 RGBA8，磁盘 PNG 只有约 1.2 MB。基础级仍是 `2048 × 2048 × 4 = 16,777,216` 字节，即 16 MiB。完整 mip 链对这种正方形纹理大约再加三分之一；实际格式、对齐、CPU 解码副本和驱动开销另计。显示十个图标不能把 16 MiB 简单除以十。全部撤下也要回到第 32 课，查其他页面、静态依赖和缓存是否仍需要这页。
+
+## 三、TextureLayerProbe：从帧追纹理，再做合图对照
+
+用 3.8.7 编辑器在 `assets/resources/texture-lab/` 导入 `icon-a.png`、`icon-b.png`，准备两个 Sprite。将组件字段 `spriteA`、`spriteB` 绑定好。先静态显示不同图片，再让 `TextureLayerProbe` 动态加载一帧。以下片段假定两个目标都有效且在本次实验中不切页；长期使用还要遵守上一课的持有约定。在文件开头从 `cc` 模块导入 `resources`、`SpriteFrame`，以下放在组件方法内。
 
 ```ts
-const gold = rewards.getSpriteFrame('gold');
-const chest = rewards.getSpriteFrame('chest');
-if (gold && chest) {
-    console.log(gold === chest, gold.texture === chest.texture);
-    icon.spriteFrame = gold;
-}
+resources.load('texture-lab/icon-a/spriteFrame', SpriteFrame, (err, frame) => {
+    if (err || !(frame instanceof SpriteFrame)) { console.error(err); return; }
+    const texture = frame.texture;
+    if (!texture) { console.error('纹理未就绪'); return; }
+    console.log(frame.name, texture.name, texture.width, texture.height);
+    this.spriteA.spriteFrame = frame;
+    this.spriteB.spriteFrame = frame;
+    console.log(this.spriteA.spriteFrame === this.spriteB.spriteFrame);
+});
 ```
 
-[SpriteAtlas.getSpriteFrame](../../engine/3.8.7engine/cocos/2d/assets/sprite-atlas.ts#L84) 直接按键查 `spriteFrames`。不存在返回 `null`，存在时取原对象，若它缺名还会补名字；不会每查一次就裁出一张新图。键要按实际图集确认，不要自行加 `.png`。甚至 [getTexture](../../engine/3.8.7engine/cocos/2d/assets/sprite-atlas.ts#L67) 也只是尝试取首个键对应帧的纹理，不是在验证所有帧是否共用同一纹理。
+- **A，追身份。** 记录帧名、纹理名和尺寸。名称相似不能替代对象相等，检查两者类型和矩形。
+- **B，共用帧。** 对比两处帧和纹理是否严格相同，再只给 A 换图。若只改引用，B 的选择应保持不变。
+- **C，Auto Atlas。** 另用编辑器建立符合自动合图条件的测试目录，在目标 Web 构建中比较合图前后的真实页、矩形、DrawCall 与仅显示一帧时的页预算。不要把编辑器预览、构建最终合图和运行时动态合图混为一次操作；不手改 `.plist`、`.meta` 或构建产物。
 
-帧记录 [rect、originalSize、offset、rotated](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L357) 等信息，还保存 [texture](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L432)。只把 `texture` 传出去，预览器就不知道帧原来的矩形和旋转方式。反过来看 [Texture2D._setMipmapParams](../../engine/3.8.7engine/cocos/asset/assets/texture-2d.ts#L121)，它按图像数据设置纹理宽高、像素格式和多级纹理层数，不按金币帧的宽高创建单独存储。`SpriteFrame.texture` 的声明类型是 `TextureBase`，本例只选普通 `Texture2D`。
+## 四、矩形怎样变成 UV？
 
-## 拿纸算一次四个角
+限制为未翻转、未旋转、没有额外偏移的帧。用左右边界分别除以纹理宽度，上下边界分别除以纹理高度。例如左上角 `(128, 0)`、边长 128 的图标，横向区间为 `128/2048` 到 `256/2048`。对照 [SpriteFrame._calculateUV](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L1025) 中的[旋转路径](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L1035)和[未旋转写入顺序](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L1116)，旋转打包不仅改变宽高，还要重排角点。[动态合图切换](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L1141)也会改变当前取样区域，复验时先固定设置。
 
-为避免四舍五入，选一页 256×128 的贴图。金币矩形为 `(x=64, y=32, w=64, h=32)`。限定宽高非零，没有翻转，读 [_calculateUV](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L1025) 的 [未旋转分支](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L1085)：
-
-```text
-左 = 64 / 256 = 0.25       右 = (64 + 64) / 256 = 0.5
-上 = 32 / 128 = 0.25       下 = (32 + 32) / 128 = 0.5
-```
-
-这里的 UV 是归一化取样坐标。按 [写入次序](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L1116)，四对值先左下、右下，再左上、右上。预览器若直接用 0 到 1，就在请求整页。
-
-宝箱从 `(128,32)` 开始，逻辑宽高同样是 64×32，但被旋转打包。看 [旋转分支](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L1035)：右界用 `x + h`，下界用 `y + w`，所以右界是 0.625，下界是 0.75；四角顺序也要变化。只交换宽高，不交换各顶点拿到的坐标，仍可能把图案画歪。
-
-## 实验：两份坐标，一份存储
-
-先预测另一帧的前两对值，在本课目录运行[独立实验](src/main.ts)：
+在本课目录运行[独立实验](src/main.ts)：
 
 ```powershell
 deno run src/main.ts
 ```
 
 ```text
-gold 0.25,0.5,0.5,0.5,0.25,0.25,0.5,0.25
-chest 0.5,0.25,0.5,0.75,0.625,0.25,0.625,0.75
-帧 2 纹理 1 RGBA8 字节 131072
+items.plist 帧数=100 显示=10 基础级=16 MiB
+只留一个=16 MiB 另加一页=32 MiB
+换前同帧=true 换后同帧=false 换后同页=true
+两个矩形 UV 0,0,0.0625,0.0625 0.0625,0,0.125,0.0625
+512×512=1 MiB
 ```
 
-把宝箱的 `rotated` 改成 `false`，检查第二行和失败的坐标断言。帧的取样变了，纹理总字节数不变。模型按纹理对象去重，只估算未压缩 RGBA8 的第零层：`256 × 128 × 4 = 131072` 字节，即 128 KiB。它不模拟纹理压缩、多级纹理、对齐、驱动开销或 CPU 副本；磁盘上的 PNG 大小同样不能替代实际显存测量。
+程序以 10 行、每行 10 个小图建立帧表，按纹理对象去重。UV 输出是归一化矩形边界，不是引擎完整的四顶点数组。不同纹理对象假设有独立的存储；这是理论预算，不发 GPU 命令，也没有解析真实图集。
 
-## 两个反例，检查你是不是真的分清了对象和区域
+## 五、低端设备一开背包就退出
 
-**反例一：画面没有任何变化，预算却翻倍。** 只把宝箱的 `texture` 换成一份新对象 `{ ...sheet }`，宽高和像素内容都假定不变。坐标计算只用矩形、方向与尺寸，所以两行取样结果应完全一样；按对象去重的集合现在却有两项，基础像素预算升到 256 KiB。这个练习假设两个纹理对象各有独立存储，用于说明为什么不能只看截图判断是否共享，不能代替对底层图形资源的检查。
+几张压缩 PNG 同时读取，解码后的像素与上传中的纹理可能短时并存。先看峰值发生在读取、解码还是上传，而非只看下载大小。考虑按同屏时间和使用寿命拆页，把常驻小图和短时大图分开；再看更新频率、空白率、采样兼容性、设备最大纹理限制和压缩格式支持。分批加载能否降低峰值要在设备上复测。
 
-**反例二：只取一帧，整页仍然有成本。** 预览器原来同时展示二十个奖励，现在只展示金币。若仍加载同一页，虽然显示对象和顶点可能减少，单页基础存储没有因此变小。设计图集时要把同期开关的奖励放在一起考虑：常驻金币和一年只用几天的巨幅节庆图如果绑在同一页，活动结束后常驻图标也可能一直需要这页。反过来，把几乎总是同屏的小图拆成独立纹理，也可能增加切换成本。先记录哪些页面一起出现、一起退出，再决定怎么拆，不要按图片数量平均分组。
+**练习与参考答案**
 
-对于自定义预览器，可以让现成的 `Sprite` 直接消费帧，也可以让自己的绘制代码同时接收纹理和对应顶点的取样坐标。后者还要明确数据什么时候更新；共享帧不是预览器的私有副本，不要为了修正一个窗口的显示，把公共帧的矩形改成整页。
+- **概念：** 20 枚帧等于 20 份像素吗？**答案：** 不一定，先比较底层纹理身份。若共用同一页，按页计一次。
+- **应用：** 一张 512×512 RGBA8 不开 mip 的基础级有多大？**答案：** `512 × 512 × 4 = 1,048,576` 字节，即 1 MiB。
+- **排错：** 合图后批次未降、边缘还串色，按哪个顺序查？**答案：** 确认实际页与帧键，核对材质、遮罩和相邻提交；串色则查过滤、边距、缩放、压缩和旋转。若帧连纹理都取不到，先看加载错误、实际类型和初始化。
 
-## 如何复验“同图不同帧”？
-
-在 3.8.7 Web 调试构建用两张不对称图案，先固定静态图集，断在 `getSpriteFrame`、`_calculateUV`，记录键、帧身份、纹理身份和矩形。如果取到空值，先查键；若区域正确但方向错，查旋转与翻转；若运行中纹理和起点一起变化，查看是否进入 [动态合图更新](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L1141)。不要缓存一份永不更新的旧 UV。这里只做了静态推导和模型实验，未测浏览器画面与显存。
-
-**面试练习：** 弹窗只用金币，能否通过释放宝箱帧省下半页显存？不能这样推算。金币仍需要那一页，共享纹理不是按矩形独立分配的；若要缩小常驻成本，要回到图集分组与真实使用时段分析。**帧决定取样哪一块，纹理决定这一页存什么，图集负责按名字找到帧。**
+**小结：** 帧选取一块，纹理承担整页，图集组织查找，Sprite 决定使用哪一帧。**下一课**追同一组资源发布到远程后，包入口和图片版本如何保持一致。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：32 依赖与持有](../s32_asset_ownership/README.md) · [下一课：34 发布版本](../s34_bundle_version/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：32 依赖与持有](../s32_asset_ownership/README.md) · [下一课：34 发布与回滚](../s34_bundle_version/README.md)

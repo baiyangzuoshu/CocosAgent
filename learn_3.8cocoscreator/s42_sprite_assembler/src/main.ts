@@ -1,56 +1,54 @@
 export {};
-
-const stride = 9;
-const vertices = new Float32Array(8 * stride);
-const order = [0, 1, 2, 1, 3, 2];
-
-function writeQuad(base: number, left: number, u: number) {
-  const offsetBytes = base * stride * Float32Array.BYTES_PER_ELEMENT;
-  const chunk = new Float32Array(vertices.buffer, offsetBytes, 4 * stride);
-  for (let i = 0; i < 4; i++) {
-    const x = i % 2;
-    const y = Math.floor(i / 2);
-    chunk.set(
-      [left + 20 * x, 20 * y, 0, u + x / 2, 1 - y, 1, 128 / 255, 0, 1],
-      i * stride,
-    );
-  }
-  return chunk;
+function quad(ax: number, ay: number) {
+  return Array.from({ length: 4 }, (_, i) => {
+    const right = i % 2, top = Math.floor(i / 2);
+    return [(right - ax) * 100, (top - ay) * 50, right, 1 - top];
+  });
 }
-function assemble(secondBase: number) {
-  const indices = new Uint16Array(12);
-  let indexOffset = 0;
-  for (const base of [0, secondBase]) {
-    for (const id of order) indices[indexOffset++] = id + base;
-  }
-  return indices;
-}
-function bounds(indices: Uint16Array) {
-  const xs = Array.from(indices, (id) => vertices[id * stride]);
-  return `${Math.min(...xs)}..${Math.max(...xs)}`;
-}
-
-const first = writeQuad(0, 0, 0);
-const second = writeQuad(4, 40, 0.5);
-const good = assemble(4).subarray(6);
-const bad = assemble(0).subarray(6);
+const centered = quad(0.5, 0.5), bottomLeft = quad(0, 0);
+console.log("居中位置:", centered.map(([x, y]) => `${x},${y}`).join(" | "));
 console.log(
-  `second: byte=${second.byteOffset} x=${second[0]} u=${second[3]} green=${
-    second[6].toFixed(3)
-  }`,
+  "左下锚点范围:",
+  bottomLeft[0].slice(0, 2).join() + " → " + bottomLeft[3].slice(0, 2).join(),
 );
-console.log(`correct: ${good} x=${bounds(good)}`);
-console.log(`missingBase: ${bad} x=${bounds(bad)}`);
-if (
-  first.buffer !== second.buffer || first[0] !== 0 ||
-  second.byteOffset !== 144 || second[0] !== 40 || second[3] !== 0.5 ||
-  Math.abs(second[6] - 128 / 255) > 1e-6
-) {
-  throw new Error("顶点视图或属性偏移错误");
+const indices = new Uint16Array([0, 1, 2, 1, 3, 2]);
+const second = indices.map((i) => i + 4);
+const buffer = new Float32Array(4 * 9);
+for (const [index, [x, y, u, v]] of centered.entries()) {
+  buffer.set([x, y, 0, u, v, 128 / 255, 1, 1, 1], index * 9);
 }
+const red = buffer[5], uv = buffer.slice(3, 5);
+console.log(`首点UV=${uv} 红=${red.toFixed(3)} 四顶点${buffer.byteLength}字节`);
+console.log(`索引: ${indices} / 下一组${second}`);
 if (
-  good.join() !== "4,5,6,5,7,6" || bounds(good) !== "40..60" ||
-  bounds(bad) !== "0..20"
-) {
-  throw new Error("索引没有指向预期矩形");
+  buffer.byteLength !== 144 || red.toFixed(3) !== "0.502" ||
+  uv.join() !== "0,1" || second.join() !== "4,5,6,5,7,6" ||
+  centered[3].join() !== "50,25,1,0" || bottomLeft[3].join() !== "100,50,1,0"
+) throw new Error("位置、UV 或步长不符");
+function writes(count: number, hz: number) {
+  let events = 0;
+  const values = new Array<number>(count).fill(-1);
+  for (let frame = 0; frame < 60; frame++) {
+    if (frame % (60 / hz) !== 0) continue;
+    const fraction = (Math.sin((frame + 1) / 60) + 1) / 2;
+    for (let i = 0; i < count; i++) {
+      if (values[i] !== fraction) {
+        events++;
+        values[i] = fraction;
+      }
+    }
+  }
+  return events;
+}
+const roots = new Set(
+  Array.from({ length: 60 }, (_, i) => Math.sin((i + 1) / 60) * 50),
+);
+console.log(`平移父级写入: ${roots.size}`);
+for (const n of [100, 200]) {
+  const samples = [60, 20, 10].map((hz) => writes(n, hz));
+  console.log(`${n}个冷却 60/20/10Hz: ${samples.join("/")}`);
+  if (
+    roots.size !== 60 ||
+    samples.some((value, i) => value !== n * [60, 20, 10][i])
+  ) throw new Error("显示频率不符");
 }

@@ -1,5 +1,7 @@
 # 第 03 课：组件调度，注册、排序与帧内变更
 
+> [2.4.15 精读目录](../README.md) · 配套主课：[L015 两套调度器](../../learn_2.4cocoscreator/s15_callback_timer/README.md) · [L016 生命周期登记](../../learn_2.4cocoscreator/s16_runtime_attach/README.md) · [L017 执行次序](../../learn_2.4cocoscreator/s17_execution_order/README.md) · [L018 帧中启停](../../learn_2.4cocoscreator/s18_disable_during_update/README.md) · [L021 主循环复习](../../learn_2.4cocoscreator/s21_countdown_lab/README.md)
+
 > 组件何时进入 `start`、`update`、`lateUpdate` 队列？如果本帧中途启用或停用组件，调度器如何处理？
 
 本课依据 Creator **2.4.15 Web 运行时**源码。`src/` 按引擎文件收录源码片段，并以 1–14 标记整条调用链；这些摘录不是示例程序或独立实现。帧循环外层见[第 01 课](../s01_game_startup/README.md)。
@@ -68,5 +70,5 @@ invoker 使用 `MutableForwardIterator` 遍历。移除当前项或它之前的�
 
 - 依据：Creator 2.4.15 Web 运行时静态源码；所有源码摘录均标出上游路径、行号和全链路序号。
 - 核心范围：组件如何登记回调、三类队列如何排序、帧内新增和停用如何影响队列。
-- `createInvokeImpl()` 的 JIT 生成、异常慢路径和一般 Scheduler 的计时器内部实现不在主链中；源码入口仍可从 [component-scheduler.js](../../engine/2.4.15engine/cocos2d/core/component-scheduler.js#L194) 查看。
+- `createInvokeImpl()` 的 JIT 生成、异常慢路径和一般 Scheduler 的计时器内部实现不在主链中；源码入口仍可从 [component-scheduler.js](../../engine/2.4.15engine/cocos2d/core/component-scheduler.js#L195) 查看。
 - 本课没有示例程序或运行时验证；结论来自 2.4.15 Web 源码静态阅读。

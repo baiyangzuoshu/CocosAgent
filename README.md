@@ -8,8 +8,8 @@
 
 | 课程 | 内容 |
 | --- | --- |
-| [Cocos Creator 2.4.15](learn_2.4cocoscreator/README.md) | 以 Web 运行时为主，逐课追踪引擎机制并搭建精简实现。 |
-| [Cocos Creator 3.8.7](learn_3.8cocoscreator/README.md) | [公会悬赏榜 · 55 课](learn_3.8cocoscreator/课程大纲.md)：从 Web 运行时源码追到 UI 渲染与性能诊断，每课配独立 TypeScript 实验。 |
+| [Cocos Creator 2.4.15](learn_2.4cocoscreator/README.md) | [LevelUp L001–L055 · 2.4 主线](learn_2.4cocoscreator/课程大纲.md)：每讲对照原课、Web 源码与独立实验，另有[五篇调用链精读](learn_cocoscreator/README.md)。 |
+| [Cocos Creator 3.8.7](learn_3.8cocoscreator/README.md) | [LevelUp L001–L055 · 3.8 对照](learn_3.8cocoscreator/课程大纲.md)：同题按本版源码和实验重讲，可查[原课与两个版本逐讲对照表](docs/cocos-creator-levelup.md)。 |
 | [Cocos2d-x 1.x](learn_cocos2d-1x/README.md) | 基于仓库中的 1.x 源码快照学习。 |
 | [Cocos2d-x 2.x](learn_cocos2d-2x/README.md) | 基于仓库中的 2.x 源码快照学习。 |
 | [Cocos2d-x 3.x](learn_cocos2d-3x/README.md) | 基于仓库中的 3.x 源码快照学习。 |

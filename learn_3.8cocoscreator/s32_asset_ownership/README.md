@@ -1,67 +1,95 @@
-# 第 32 课｜弹窗还握着金币帧，关掉榜单后为什么仍可能失去它？
+# 第 32 课｜资源依赖图、缓存与引用关系
 
-> Creator 3.8.7 · Web ｜ 静态依赖、动态持有与对象缓存
+> Creator 3.8.7 · Web · Stage03 ｜ [LevelUp L032 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/03_Runtime_Assets/L032-资源依赖图缓存与引用关系.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s32_ref_ownership/README.md)
 
-点击领取，活动弹窗复用卡片的金币图标。为了节省内存，关闭榜单时，业务层归还所持预制体；在满足释放条件后，卡片资源被清理。调试器里，弹窗的 `spriteFrame` 字段还有值，金币却不能再正常使用。旁边的徽章用的是同一张贴图，一切正常。
+**本课目标：** 看懂资源依赖图，区分缓存、字段引用和业务所有权。面对共享图集，能解释关闭一个页面时哪些关系可以撤销，哪些必须保留。
 
-先猜：弹窗赋值一次，金币帧的引用数会不会自动加一？如果底层纹理还在，能否证明金币帧也在？这节课要画出**谁负责让谁活着**，而不是统计页面上出现了几个图标。
+## 背包关掉了，为什么商城按钮变黑？
 
-## 先看引擎看得见的边
+背包和商城同时显示 `ui-common.plist` 里的按钮及边框。背包退出时，清理逻辑逐个释放它用过的 SpriteFrame，商城还在，按钮却黑了。需要追的不是“哪个页面先打开”，而是**谁仍需要这些帧、谁当初登记过一份持有**。
 
-假设构建后的导入数据包含以下直接依赖，每条箭头只计一次。这里讨论的是资源之间的引用，不是场景里的父子节点。
+## 一、先列资源依赖，再算存储
 
-```text
-卡片预制体 → 金币帧 → 奖励贴图
-             徽章帧 → 奖励贴图
-```
+场景引用商城 Prefab，模板还可能使用价格图标、按钮、字体和材质。两条路径可以交汇：按钮帧、边框帧都引用同一张 `ui-common` 纹理。两份页面模板也可能共同引用同一份图集。它们不是各自独占全部子资源的两棵树。
 
-在 [DependUtil._parseDepsFromAsset](../../engine/3.8.7engine/cocos/asset/asset-manager/depend-util.ts#L216)，引擎从反序列化记录里提取依赖 UUID。此后 [getDeps](../../engine/3.8.7engine/cocos/asset/asset-manager/depend-util.ts#L118) 可以按资源 UUID 查直接依赖。文件到手只是第一步，还要让预制体里暂时空着的字段指向正确对象。
+本题假定背包和商城模板各静态引用同一个 SpriteAtlas，图集引用两枚帧，两枚帧各引用同一纹理。开始时有两条进入图集的边，也有两条进入纹理的边。背包退出，若只撤销自己到图集的边，图集还有商城这一位使用者；图集本身没有退出，两条帧到纹理的边也都在。若实际模板直接引用帧，先按实际记录重画关系，不能机械补一层图集。
 
-沿 [loadDepends 的回填点](../../engine/3.8.7engine/cocos/asset/asset-manager/load.ts#L214) 进入 [setProperties](../../engine/3.8.7engine/cocos/asset/asset-manager/utilities.ts#L156)，普通资源依赖匹配成功时有一句极重要的代码：
+估算内存时恰好反过来：共享纹理按实际存储身份计一次，而不是两次。一份很小的模板也可能引入整页大纹理、字体、音频和粒子资源，模板文件大小不是打开时的峰值。
+
+## 二、缓存里能找到，等于有人持有吗？
+
+缓存可以节省重复读取、解码和对象创建，也会延长资源占用。用三张不同的清单记录：
+
+| 清单 | 写下什么 | 不能直接推出什么 |
+| --- | --- | --- |
+| 静态依赖 | 哪个 Asset 的哪个字段引用哪一项 | 动态页面是否也需要它 |
+| 业务所有权 | 谁何时 `addRef()`，何时结束并 `decRef()` | JS 里有多少变量指向它 |
+| 缓存 | 哪个键对应哪个可复用对象 | 有哪个页面承诺长期保护它 |
+
+**3.8.7 源码与迁移。** 在 [DependUtil 的依赖提取](../../engine/3.8.7engine/cocos/asset/asset-manager/depend-util.ts#L216)核对直接依赖，再从 [loadDepends](../../engine/3.8.7engine/cocos/asset/asset-manager/load.ts#L214) 进入 [setProperties](../../engine/3.8.7engine/cocos/asset/asset-manager/utilities.ts#L156)，辨认 `depend.owner[depend.prop] = dependAsset.addRef()` 中增加的是被依赖资源。运行中直接设置 [Sprite.spriteFrame](../../engine/3.8.7engine/cocos/2d/components/sprite.ts#L207) 更新显示状态，并未按业务使用者登记独立持有。
+
+[写入缓存](../../engine/3.8.7engine/cocos/asset/asset-manager/utilities.ts#L121)、[任务收尾](../../engine/3.8.7engine/cocos/asset/asset-manager/utilities.ts#L47)和 [asyncify](../../engine/3.8.7engine/cocos/asset/asset-manager/utilities.ts#L315) 的临时保护各有自己的责任。不要按旧项目里的加载次数决定归还次数。看本版 [Asset.addRef](../../engine/3.8.7engine/cocos/asset/assets/asset.ts#L316) 与 [decRef](../../engine/3.8.7engine/cocos/asset/assets/asset.ts#L331)，业务取得几份就只归还几份。普通 Web 的[对象表](../../engine/3.8.7engine/cocos/asset/asset-manager/shared.ts#L32)也不能按编辑器弱缓存解释。
+
+因此“某个 JS 变量设成 `null`”“某个 Sprite 清除了帧”“已经归还一份业务引用”“缓存移除”“底层释放”不能互相代替。释放前先停止使用，清掉相关显示与借用关系，再由真正的持有者归还。不要让页面强制释放共享帧或纹理。
+
+## 三、两种合法的共享方式
+
+**页面分别持有。** 背包和商城各取得一份引用，分别退出时各还一份。**由 `UICommonCache` 集中持有。** 第一个页面加入时服务持一份，第二个加入时只增加服务自己的使用者数。背包离开，服务还得给商城供图；最后一个离开，服务才归还。两种安排都可以，不能一边由服务取得一份，一边让每个 Sprite 各扣一次。
+
+## 四、DependencyProbe：先观察两处是否同一对象
+
+在 3.8.7 编辑器下通过资源管理器导入 `assets/resources/dependency-lab/shared-icon.png`。准备 A、B 两个 Sprite，绑定到 `DependencyProbe` 的 `spriteA`、`spriteB`。以下是验证加载成功、当前代次和对象有效之后的组件片段；`ownedFrame` 初始为空。用 `resources.load('dependency-lab/shared-icon/spriteFrame', SpriteFrame, done)` 取帧。`resources`、`SpriteFrame` 从 `cc` 导入。
 
 ```ts
-depend.owner[depend.prop] = dependAsset.addRef();
+if (!this.ownedFrame) {
+    frame.addRef();
+    this.ownedFrame = frame;
+}
+this.spriteA.spriteFrame = this.ownedFrame;
+this.spriteB.spriteFrame = this.ownedFrame;
+console.log(this.spriteA.spriteFrame === this.spriteB.spriteFrame);
 ```
 
-注意加的是**被依赖者**。卡片依赖金币，所以金币帧加一；金币和徽章都依赖贴图，所以贴图加二。再给金币帧本身加一次业务引用，不会沿下游把纹理也再加一次。它只是让这张帧晚些退出，既有的那条依赖边也因而保留得更久。
+A. 两个组件显示同一对象，随后只执行 `this.spriteA.spriteFrame = null`，验证 B 仍指向它。B. 测试组件是唯一动态所有者。两个 Sprite 都解除使用后，才执行下面的收尾；重复调用不能多还一份。
 
-## 三种“还有引用”，意思各不相同
+```ts
+this.spriteA.spriteFrame = null;
+this.spriteB.spriteFrame = null;
+const previous = this.ownedFrame;
+this.ownedFrame = null;
+if (previous) previous.decRef();
+```
 
-- JavaScript 字段能取回对象，只表明还有访问途径。引擎不会为了每次赋值遍历整个业务对象图。
-- `assets` 表里有这个 UUID，表示有机会复用对象。[写缓存](../../engine/3.8.7engine/cocos/asset/asset-manager/utilities.ts#L121) 的动作本身不是替弹窗登记一份持有。
-- [Asset.addRef](../../engine/3.8.7engine/cocos/asset/assets/asset.ts#L316) 增加的是引擎计数。计数能反映登记过的关系，却不能告诉你是哪行代码欠了一次归还。
+C. 在资源管理器展开图片，在 Web 调试构建跟踪依赖回填、动态赋值和计数变化。独立样图用来隔离“共享同一帧”；双页面图集另检查两枚帧与同一纹理的关系。不要在真实共享资产上做强制释放试验。
 
-直接翻到 [Sprite.spriteFrame 的 setter](../../engine/3.8.7engine/cocos/2d/components/sprite.ts#L207)。新旧对象相同就返回；否则换字段、标记渲染数据、处理帧更新。这里没有像依赖回填那样成对登记你的弹窗所有权。若弹窗能独立于榜单存在，应明确由弹窗或更长寿的资源服务负责持有，别让两者都以为对方会管。
-
-另一个误区是“我调用了一次 `load`，就应该对应一次 `decRef`”。看 [请求收尾](../../engine/3.8.7engine/cocos/asset/asset-manager/load.ts#L96) 和 [clear](../../engine/3.8.7engine/cocos/asset/asset-manager/utilities.ts#L47)，普通资源请求项上的临时引用会被撤销。[asyncify](../../engine/3.8.7engine/cocos/asset/asset-manager/utilities.ts#L315) 跨异步边界的保护也在调用业务函数之前撤回。应对应的是**自己确实取得的持有**，不是调用次数。
-
-## 实验：把弹窗的账单独列出来
-
-在本课目录运行[独立实验](src/main.ts)。每对数都是 `金币帧:奖励贴图`。五个时间点依次为静态依赖就绪、打开弹窗、释放卡片、关闭弹窗、释放徽章。
+在本课目录运行[独立实验](src/main.ts)：
 
 ```powershell
 deno run src/main.ts
 ```
 
 ```text
-仅赋值 1:2 → 1:2 → 0:1 → 0:1 → 0:0 关榜后帧仍在 false
-持有 1:2 → 2:2 → 1:2 → 0:1 → 0:0 关榜后帧仍在 true
+只关背包 图集=2→1 纹理=2 商城按钮可用=true
+强制移除按钮 图集=2→1 纹理=1 商城按钮可用=false
+两处同帧=true 清A后B可用=true 业务持有=1
+UICommonCache 使用者:持有 1:1 → 2:1 → 1:1 → 0:0
+对象仍在表=true 业务持有=0
 ```
 
-逐行推第三列：第一组失去卡片这条唯一的登记关系，金币帧被移出，归还对贴图的一份引用；徽章还在，所以贴图没退出。第二组多了弹窗的持有，金币帧仍在，两条指向贴图的边都保留。将 `replay(true)` 改成 `replay(false)`，两条轨迹重合，断言会指出保护消失。
+前两行采用两张独立初始化的无环图。强制移除按钮帧后，边框还需要那张纹理，纹理在却救不回已失效的按钮帧。后三行另用独立样图：只改变业务计数，尚未处理资源清理。模型用集合代表缓存与使用者，不模拟引擎的循环引用处理、异步回收或真实内存。
 
-模型假设无环、相关资源都在对象表，手动调用 `free` 代表已经轮到释放检查。用是否在表中表示模型的存活，不能反推真实引擎中所有未缓存对象都已销毁。模型对多归还直接报错，比真实计数下限更严格。
+## 五、换肤时内存每次都往上涨，怎么查？
 
-## 同一弹窗换奖励，最容易漏哪份？
+让同一角色反复切同一组皮肤。每轮记录路径、实际对象、所属页面、访问时刻、估算纹理成本和淘汰原因。在固定的退出时点检查：如果旧皮肤仍被缓存服务持有，换图本身不会撤销它。为缓存设置容量或内存上限，淘汰前确认无人借用，只归还缓存自己取得的份额。用目标设备多轮稳定值验证，而不是盼望 `decRef()` 下一行显存立刻减少。
 
-假设弹窗从金币换成徽章，两者仍共享一张贴图。可以先确认新结果仍属于当前弹窗，若与已持有的帧相同就无需新增持有；若不同，先拿到新帧的业务引用，替换显示和持有字段，再归还旧帧。若加载失败而产品要求保留旧图，就不要在错误分支无条件扣掉旧图的引用。先写清楚界面在失败时保留什么，才能为每条退出路径算账。
+## 练习与参考答案
 
-## 怎样在引擎里核对？
+- **概念：** 两帧共用贴图，释放其中一帧时能顺便清掉贴图吗？**答案：** 另一帧的边还在；必须检查完整依赖和使用关系。
+- **应用：** 在服务代持方案里，页面退出要调用几次 `decRef`？**答案：** 页面只退登记；服务失去最后一位使用者后归还自己的一份。
+- **排错：** 看到 `refCount === 1`，能认定这就是泄漏吗？**答案：** 不行。核对业务记录、静态依赖、是否仍在交付、对象池与缓存预算。重复扣减可能消耗他人的引用，黑图时应先查释放调用栈。
 
-用 3.8.7 Web 调试构建，在依赖回填和 `Sprite` 赋值两处分别打断点，核对是不是同一份帧对象。记录弹窗手动持有前后与关闭后的 `refCount` 差值。如果持续增长，查重复绑定和关闭路径；若计数还在却失效，排查强制释放。这里没有实际运行编辑器，真实数值会受其他静态依赖和临时引用影响，不要求从一开始。
-
-**面试练习：** 两个弹窗独立持有同一金币帧，贴图初始计数为二。打开第二个弹窗，贴图应变成三吗？不应。新添的是“弹窗到帧”的边，而不是“新帧到纹理”的边。若用共享服务代持，也可以只持一份，但服务必须知道最后一个使用者何时退出。**先定责任边界，再谈引用数。**
+**小结：** 缓存决定能否复用，依赖和所有权决定为何需要保留。**下一课**把图集、帧和纹理拆开，算一算只显示几个图标时到底需要多大的存储。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：31 预加载](../s31_preload_race/README.md) · [下一课：33 图集采样](../s33_atlas_sampling/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：31 异步交付](../s31_preload_race/README.md) · [下一课：33 图集与帧](../s33_atlas_sampling/README.md)

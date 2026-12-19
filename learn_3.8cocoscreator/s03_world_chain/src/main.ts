@@ -12,6 +12,9 @@ class Piece {
   ) {
     parent?.children.push(this);
   }
+  get invalid() {
+    return !this.fresh;
+  }
   move(x: number) {
     this.x = x;
     const pending: Piece[] = [this];
@@ -31,21 +34,26 @@ class Piece {
     return this.value;
   }
 }
-const board = new Piece("Board", 40);
-const card = new Piece("Card", 12, board);
-const medal = new Piece("Medal", 3, card);
-const title = new Piece("Title", -6, board);
-medal.read();
+
+const root = new Piece("Root", 0);
+const panel = new Piece("Panel", 100, root);
+const button = new Piece("Button", 30, panel);
+const title = new Piece("Title", 0, panel);
+const before = button.read();
 title.read();
+console.log("初始世界 x:", before);
 computed.length = 0;
-board.move(50);
-board.move(80);
-function inspect(label: string, node: Piece, expected: string) {
-  const x = node.read();
-  const result = `${x} ${computed.splice(0).join("/") || "-"}`;
-  console.log(`${label}:`, result);
-  if (result !== expected) throw new Error(`意外的求值路径: ${result}`);
+panel.move(200);
+const state = [root, panel, button, title].map((item) => Number(item.invalid))
+  .join("");
+console.log("移动后待更新:", state);
+function inspect(item: Piece) {
+  const result = `${item.read()} / ${computed.splice(0).join(",") || "-"}`;
+  console.log(`${item.name}:`, result);
+  return result;
 }
-inspect("首次读奖章", medal, "95 Board/Card/Medal");
-inspect("再次读奖章", medal, "95 -");
-inspect("随后读标题", title, "74 Title");
+const reads = [inspect(button), inspect(button), inspect(title)];
+if (
+  before !== 130 || state !== "0111" ||
+  reads.join("|") !== "230 / Panel,Button|230 / -|200 / Title"
+) throw new Error("检查本地平移是否重复叠加，以及首次读取的父链");

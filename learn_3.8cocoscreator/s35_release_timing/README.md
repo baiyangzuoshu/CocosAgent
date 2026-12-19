@@ -1,55 +1,101 @@
-# 第 35 课｜引用计数归零、移出缓存和销毁，是同一时刻吗？
+# 第 35 课｜为什么 destroy 节点不等于释放资源
 
-> Creator 3.8.7 · Web ｜ decRef、释放检查、强制释放与延迟销毁
+> Creator 3.8.7 · Web · Stage03 ｜ [LevelUp L035 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/03_Runtime_Assets/L035-为什么destroy节点不等于释放资源.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s35_release_queues/README.md)
 
-榜单退出时，把自己持有的金币帧 `decRef()` 一次。日志显示引用已经归零，可下一行仍能在缓存中找到它。有人认为释放失败，加了一句 `assetManager.releaseAsset(frame)`。这次缓存立刻查不到了，但独立打开的奖励弹窗也跟着出问题。
+**本课目标：** 用两次相互独立的操作，验证销毁 Node 和归还动态 Asset 的区别。能排查对象池、共享纹理和业务缓存造成的持续占用。
 
-先预测三种结果：归零后马上有新卡片接手，会不会保留？缓存刚移除时，普通 `isValid` 能不能还是 `true`？有正引用能不能挡住强制释放？本课只讨论普通、可释放、无环的导入资源，运行环境为非编辑器、非测试的 Web 构建。
+## 关闭有 300 个节点、6 张大图的活动页，为什么内存没降？
 
-## 第一只钟：谁还登记着持有？
+控制器调用 `panel.destroy()` 后，层级里看不见活动页了。内存读数没怎么变，于是有人连续调用 `releaseAsset`，下一次打开反而出现了黑图。先不猜泄漏。把问题写成三句：实例是否已清理？资源还有哪些使用者？工具测到的是 JS 堆、纹理还是整个进程？
 
-把 [Asset.addRef / decRef](../../engine/3.8.7engine/cocos/asset/assets/asset.ts#L316) 连着读。增加是自增；减少时，当前大于零才减一。更容易漏看的是，后面的 `if (autoRelease)` 和前面的计数判断是**并列**的。默认调用会请求释放检查，不要求这次恰好从一减到零。`decRef(false)` 只是不因本次调用发起检查，不是永久保护，更不会撤销之前的排队。
+## 一、先查节点，再查资源
 
-计数没有减成负数，不能证明配对正确。假设榜单与弹窗各持一份，榜单误归还两次，数值从二变零，看起来很整齐，实际第二次消耗的是弹窗的保护。排错时给每份业务持有标注来源，而不是写循环把计数减到零。
+场景中的一个节点挂着 Sprite，Sprite 选中一帧，帧依赖纹理。旁边另一个页面可能也在用这页纹理。另有一个活动控制器显式持有模板。删除前一个实例，并不能推断另外两条关系都不存在，也不会删除磁盘文件、清空 Bundle 或保证 GPU 资源立即归还。
 
-## 第二只钟：何时决定移出缓存？
+**3.8.7 Web 的销毁时点。** [Node.destroy](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1367) 在[对象层](../../engine/3.8.7engine/cocos/core/data/object.ts#L300)接受申请后停用并返回 `true`，重复请求则返回 `false`。这个值只说明是否受理。[isValid](../../engine/3.8.7engine/cocos/core/data/object.ts#L651) 的严格模式还看待销毁标记。正常未暂停帧在 [Director.tick](../../engine/3.8.7engine/cocos/game/director.ts#L790) 处理延迟销毁，[节点预清理](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1536)逐项结束孩子与组件。迁移时按本版的返回值、时点和模块导入重新核对。
 
-在 [ReleaseManager.tryRelease](../../engine/3.8.7engine/cocos/asset/asset-manager/release-manager.ts#L208)，非强制路径按 UUID 记入待处理表，用 [callInNextTick](../../engine/3.8.7engine/cocos/core/utils/misc.ts#L171) 安排 `_freeAssets`。在这两步之间，若新卡片合法取得同一对象并加了一份引用，检查时看到的是新的计数，排队时的零不是不可逆判决。
+因此申请后就应停止业务使用。延迟清理不是让旧请求继续写入的许可。即便某个组件在 `onDestroy` 中主动还掉自己的动态资源，控制器在外面另持的那份也不会因此消失。
 
-真正执行 [_free](../../engine/3.8.7engine/cocos/asset/asset-manager/release-manager.ts#L231) 时还会排除严格无效的对象和忽略名单。非强制路径遇到正引用会检查 [循环依赖](../../engine/3.8.7engine/cocos/asset/asset-manager/release-manager.ts#L97)，不能把它简写成“正数永远不释放”。通过检查后，先从 `assets` 中移除，再逐个递减缓存里对应的直接依赖，并在非编辑器环境递归尝试释放，最后对目标调用 `destroy()`、移除依赖记录。
+## 二、谁应该调用释放 API？
 
-[releaseAsset](../../engine/3.8.7engine/cocos/asset/asset-manager/asset-manager.ts#L754) 和 [Bundle.release](../../engine/3.8.7engine/cocos/asset/asset-manager/bundle.ts#L591) 走的是 `force=true`。这会直接进入 `_free` 并跳过目标的普通计数保护；递归检查依赖时传的仍是 `false`。不要把它当成“只归还我这一份”，也不要倒过来说它必定连所有共享依赖一起强制销毁。
+动态加载结果赋给 Sprite，不要假设每个字段赋值都登记了一份引擎引用。若业务明确长期持有，异步回调先查错误、请求代次和对象有效性；替换时先取得新持有，再替换显示，最后归还旧持有。以下片段约定 `next` 已验票，当前组件是所有者，`icon` 是仍有效的 Sprite。传 `null` 表示不再显示。
 
-## 第三只钟：对象何时真正失效？
+```ts
+const old = this.held;
+if (old !== next) {
+    if (next) next.addRef();
+    this.held = next;
+    this.icon.spriteFrame = next;
+    if (old) old.decRef();
+}
+```
 
-[CCObject.destroy](../../engine/3.8.7engine/cocos/core/data/object.ts#L300) 标记 `ToDestroy` 并入队。[isValid](../../engine/3.8.7engine/cocos/core/data/object.ts#L651) 默认只看已销毁标志，严格模式还看待销毁标志。正常帧可在 [Director 的延迟销毁点](../../engine/3.8.7engine/cocos/game/director.ts#L790) 看到队列处理。此间不要继续使用或尝试救回已经待销毁的帧。子类也可能提前清理自己的数据；这条时序不代表 GPU、驱动与 JavaScript 垃圾回收同时归还内存。
+沿 [Asset.addRef / decRef](../../engine/3.8.7engine/cocos/asset/assets/asset.ts#L316) 到 [tryRelease](../../engine/3.8.7engine/cocos/asset/asset-manager/release-manager.ts#L208)，非测试运行时的普通路径用 [callInNextTick](../../engine/3.8.7engine/cocos/core/utils/misc.ts#L171) 另行安排检查。`decRef(false)` 不由本次调用发起检查，也不撤销已有待办。[_free](../../engine/3.8.7engine/cocos/asset/asset-manager/release-manager.ts#L231) 排除严格无效和忽略名单内的对象，再核对引用与循环关系。实际 Web 运行时移出缓存后递归尝试释放依赖，不要照搬编辑器分支。[releaseAsset](../../engine/3.8.7engine/cocos/asset/asset-manager/asset-manager.ts#L754) 和 [Bundle.release](../../engine/3.8.7engine/cocos/asset/asset-manager/bundle.ts#L591) 对目标传强制标志，绕过普通引用保护，依赖递归并不继承强制条件。
 
-把这三只钟放到一次真实排查里：你在同一段同步代码中先归还旧卡片的帧，再给新卡片使用。只要原对象仍严格有效、持有交接发生在释放检查前，检查有机会看到新引用。若在两句之间插入异步等待，期间可能已经检查并移出缓存。即使闭包里的变量没变，拿到的也可能是一个待销毁对象。可靠的交接方式是让旧持有覆盖到新持有建立，或在需要时重新加载有效资源，而不是猜一个足够短的延时。这里依赖的是所有权连续，不是运气好赶在某一帧之前。
+[Texture2D.destroy](../../engine/3.8.7engine/cocos/asset/assets/texture-2d.ts#L262) 清空图像层，[SimpleTexture.destroy](../../engine/3.8.7engine/cocos/asset/assets/simple-texture.ts#L109) 尝试销毁纹理视图和纹理，再向父类委托。并非要等 JS 垃圾回收才会请求底层清理。
 
-## 实验：在两次检查之间接手
+## 三、池中节点算退出了吗？
 
-在本课目录运行[独立实验](src/main.ts)。每行四列依次是 `引用数/在缓存中/普通有效/严格有效`。
+[NodePool.put](../../engine/3.8.7engine/extensions/ccpool/node-pool.ts#L126) 先移出父节点，指定的处理组件存在 `unuse` 才调用。入池保留实例，有时连旧图和监听也一起留下。给池设容量、空闲回收与模块退出规则；`unuse` 使票号失效并清理旧状态，`reuse` 按新任务重新绑定。不能把同一个对象既入池又排队销毁。
+
+一次关闭先停止输入，解除监听、计时、动作或补间，让迟到结果失效；再清掉显示，销毁或回收实例。最后由真正持有者归还已经不用的份额，记录之后的释放检查。共享 UI 仍在时，要保留对应的使用关系。
+
+## 四、ReleaseProbe：把实例和所有者分成两个按钮
+
+在独立的 3.8.7 工程里经编辑器准备 `assets/resources/release-lab/card.prefab`、它静态引用的图片、场景容器与控制按钮。将 `ReleaseProbe` 挂在不会随实例退出的节点，声明 `prefab`、`instance`、`container`、`generation`。只打开一份实例，以下是打开方法的核心。从 `cc` 导入 `resources`、`Prefab`、`isValid`、`instantiate`。
+
+```ts
+const token = ++this.generation;
+resources.load('release-lab/card', Prefab, (err, prefab) => {
+    if (!isValid(this, true) || !isValid(this.node, true)
+        || token !== this.generation || !isValid(this.container, true)) return;
+    if (err || !prefab) { console.error(err); return; }
+    if (this.instance && isValid(this.instance, true)) return;
+    if (!this.prefab) {
+        prefab.addRef();
+        this.prefab = prefab;
+    }
+    this.instance = instantiate(this.prefab);
+    this.container.addChild(this.instance);
+});
+```
+
+1. **只销毁节点。** 递增 `generation`，保留局部 `node`，清掉 `this.instance`，对仍严格有效的节点调用 `destroy()`。记录控制器所持 `prefab` 和计数。
+2. **归还所有权。** 在实例退出后，执行 `const held = this.prefab; this.prefab = null; if (held) held.decRef();`。重复关闭也不能多扣。控制器自身销毁时应走同一清理逻辑。
+3. **验证延迟。** 对比申请后的 `isValid(node)`、`isValid(node, true)` 与正常更新经过清理点后的结果。用外部控制器采样，不能依赖待销毁组件继续计时。
+
+在本课目录运行[独立实验](src/main.ts)。把上面的单实例实验放大为 300 个节点，假定同一模板的依赖最终落在六页纹理上，外部另有一位使用者持有第一页。斜线依次分隔**节点数、模板业务持有、仍缓存的纹理页数**。
 
 ```powershell
 deno run src/main.ts
 ```
 
 ```text
-排队 0/true/true/true
-接手后检查 1/true/true/true
-移出缓存 0/false/true/false
-销毁队列执行 0/false/false/false
-强制释放 1/false/true/false
+打开 300/1/6
+申请=true 普通=true 严格=false
+只清节点 0/1/6
+归还模板 0/0/6
+检查依赖 0/0/1
+共享方退出 0/0/0
+十局后 假定每项20 MB 新键=200 MB 稳定键=20 MB
 ```
 
-把首次 `icon.decRef()` 改为 `icon.decRef(false)`，接手后的第一轮检查不再有待办，但表面结果相同。再单独把末段调用 `shared.release(true)` 改为 `shared.release(false)`，旧断言会失败：这个例子没有排队，也不会强行移除目标。模型手动推进两种队列，只模拟单个对象，不实现循环判定、忽略名单和资源子类清理。模型禁止给已待销毁对象加引用，是业务保护，不是引擎 `addRef` 自带的检查。
+模型把帧与纹理的中间依赖折叠为直接关系，手动推进检查，不运行引擎、垃圾回收或驱动。归还模板后仍是六页，因为此刻还没有处理依赖；随后只剩另一个使用者需要的一页。这个结果只在示例假设下成立，不是强制清空所有资源的目标。
 
-## 复验与练习
+## 五、退出战斗后每局多出 20 MB
 
-在 3.8.7 Web 调试构建，用独立测试帧记录 `decRef`、`_free`、`_deferredDestroy` 三处的计数、表项及两种有效性。若归零后迟迟不退，先查有没有发起检查、是否被重新持有或被排除；若仍有引用却被移出，检查强制路径的调用栈。这里未运行编辑器，不能用模型推算真实回收毫秒数。
+若 `BattleCache` 把同一皮肤附上不同时间戳作为键，每局取得的动态引用都未淘汰，节点数可以回到基线，缓存键却持续增加。末行假设每个键独立持有 20 MB，比较十局使用新键和稳定键的预算，不是内存实测。稳定键要保留真实版本差异，不能把不同内容强行合并。
 
-**面试追问：** 已经 `node.destroy()`，还需要归还手动持有的帧吗？需要。节点销毁负责节点生命周期，不能替业务判断哪份共享帧引用是谁申请的。若在回收时已经归还，销毁清理必须能重复调用而不再扣一次。**先终止使用，再只归还自己的份额，把释放判断交给合适的路径。**
+在同一 Web 构建下预热，固定操作、每轮退出后的等待条件，重复 5–10 次。分别记实例数、池容量、事件与定时登记、缓存键和引用余额、JS 堆、纹理预算。垃圾回收、图形驱动和采样工具各有时机；若先涨后稳定，不能凭一次快照断言泄漏。若稳定点逐轮抬高，则查是谁一直持有旧对象。
+
+## 练习与参考答案
+
+- **概念：** 节点消失后还可能有哪些使用者？**答案：** 其他实例、池中节点、模板依赖、常驻服务或缓存的显式持有。普通字段仍有值不等于已经登记保护。
+- **应用：** 为什么 `onDisable` 和 `onDestroy` 不能各无条件归还一次？**答案：** 可能只有一份持有。先取出并清空字段，重复调用时没有旧对象可扣。
+- **排错：** 引用未归零却失效，或归零仍可查到，分别先看什么？**答案：** 前者查强制入口与重复归还，后者查是否申请并执行了检查、是否又有新使用者。别靠反复 `releaseAll` 试错。
+
+**小结：** 实例寿命、Asset 生存条件和内存读数是三个问题。**下一课**用 `SeasonPanel` 从导入、实例化到退出，把本阶段所有证据放在同一条时间线上。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：34 发布版本](../s34_bundle_version/README.md) · [下一课：36 安全退出](../s36_board_teardown/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：34 发布与回滚](../s34_bundle_version/README.md) · [下一课：36 资源全程复盘](../s36_board_teardown/README.md)

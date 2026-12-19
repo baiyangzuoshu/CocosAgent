@@ -3,7 +3,7 @@
  * 全链路步骤号与本课 README 对应；按上游语句摘录，不是独立可运行模块。
  */
 
-/* 第 5 步 | engine/2.4.15engine/cocos2d/core/asset-manager/preprocess.js:28-76 */
+/* 第 5 步 | engine/2.4.15engine/cocos2d/core/asset-manager/preprocess.js:5-53 */
 function preprocess (task, done) {
     var options = task.options, subOptions = Object.create(null), leftOptions = Object.create(null);
 

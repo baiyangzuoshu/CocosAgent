@@ -1,37 +1,63 @@
 export {};
-function iterate(
-  label: string,
-  swap: boolean,
-  adjust: boolean,
-  earlyReturn: boolean,
-) {
-  const queue = ["A", "B", "C"];
-  const trace: string[] = [];
-  let i = 0;
-  function update(name: string) {
-    trace.push(name);
-    if (name !== "A") return;
-    trace.push("disable");
-    const pos = queue.indexOf(name);
-    if (swap) {
-      queue[pos] = queue[queue.length - 1];
-      queue.pop();
-    } else queue.splice(pos, 1);
-    if (adjust && pos <= i) --i;
-    if (earlyReturn) return;
-    trace.push("A尾");
+
+let panel = true, button = true, enabled = true;
+const node = { valid: true };
+const samples: string[] = [];
+function record(label: string) {
+  const inScene = panel && button;
+  const flags = [
+    button,
+    inScene,
+    enabled,
+    node.valid,
+    inScene && enabled && node.valid,
+  ].map(Number).join("");
+  samples.push(flags);
+  console.log(`${label}:`, flags);
+}
+record("全开");
+panel = false;
+record("关父");
+panel = true;
+record("开父");
+button = false;
+record("关子");
+enabled = false;
+record("停脚本");
+enabled = true;
+record("启脚本");
+button = true;
+enabled = false;
+record("仅停脚本");
+function inside(reenable: boolean) {
+  let running = true;
+  const late = new Set(["ButtonScript"]);
+  const pending = new Set<string>();
+  const trace = ["update"];
+  function setRunning(value: boolean) {
+    if (running === value) return;
+    running = value;
+    if (running) {
+      trace.push("onEnable");
+      pending.add("ButtonScript");
+    } else {
+      trace.push("onDisable");
+      late.delete("ButtonScript");
+    }
   }
-  for (; i < queue.length; ++i) update(queue[i]);
-  console.log(`${label}:`, trace.join(" "));
+  setRunning(false);
+  if (reenable) setRunning(true);
+  const x = 100;
+  trace.push(`x${x}`);
+  if (late.size) trace.push("late");
+  for (const target of pending) late.add(target);
+  trace.push(`下一帧${running ? late.size : 0}`);
+  console.log(reenable ? "同帧重开:" : "自停:", trace.join(" "));
   return trace.join();
 }
-const traces = [
-  iterate("尾项补位", true, true, false),
-  iterate("有序移除", false, true, false),
-  iterate("遗漏游标修正", true, false, false),
-  iterate("显式返回", true, true, true),
-];
+const stopped = inside(false), reopened = inside(true);
 if (
-  traces.join("|") !==
-    "A,disable,A尾,C,B|A,disable,A尾,B,C|A,disable,A尾,B|A,disable,C,B"
-) throw new Error("检查当前函数的返回与外部游标");
+  samples.join() !== "11111,10110,11111,00110,00010,00110,11010" ||
+  stopped !== "update,onDisable,x100,下一帧0" ||
+  reopened !== "update,onDisable,onEnable,x100,下一帧1"
+) throw new Error("层级开关与同帧撤销不符");

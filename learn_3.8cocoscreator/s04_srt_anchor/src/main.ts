@@ -1,20 +1,23 @@
 export {};
-type XY = [number, number];
-const scale = ([x, y]: XY): XY => [2 * x, y];
-const rotate = ([x, y]: XY): XY => [-y, x];
-const shift = ([x, y]: XY): XY => [x + 100, y + 50];
-const transform = (point: XY) => shift(rotate(scale(point)));
-const side = ([ax, ay]: XY) => [(1 - ax) * 40, (0.5 - ay) * 20];
-const origin: XY = [20, 5];
-const cases = [
-  transform(origin),
-  shift(scale(rotate(origin))),
-  transform([origin[0] + 10, origin[1]]),
+const button = { x: 30, y: 0 };
+function project(label: string, scale: number, angle: number) {
+  const theta = angle * Math.PI / 180;
+  const u = button.x * scale, v = button.y * scale;
+  const world = [
+    100 + u * Math.cos(theta) - v * Math.sin(theta),
+    u * Math.sin(theta) + v * Math.cos(theta),
+  ].map(Math.round).join();
+  console.log(`${label}:`, world);
+  return world;
+}
+const clockwise = -90;
+const result = [
+  project("原尺度", 1, 0),
+  project("放大两倍", 2, 0),
+  project("顺时针 90 度", 2, clockwise),
+  project("逆时针 90 度", 2, 90),
 ];
-const offsets = [side([0.5, 0.5]), side([0, 0])];
-const labels = ["缩放后旋转", "旋转后缩放", "局部右移 10"];
-cases.forEach((v, i) => console.log(`${labels[i]}:`, v.join()));
-console.log("右边中点的局部偏移:", offsets.join(" / "));
-if (
-  cases.join("|") !== "95,90|90,70|95,110" || offsets.join("|") !== "20,0|40,10"
-) throw new Error("请核对每一步所在的空间");
+console.log("子节点本地 x:", button.x);
+if (result.join("|") !== "130,0|160,0|100,-60|100,60" || button.x !== 30) {
+  throw new Error("检查缩放作用范围和角度方向");
+}

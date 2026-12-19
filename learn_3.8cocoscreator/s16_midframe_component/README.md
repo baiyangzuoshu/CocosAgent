@@ -1,54 +1,60 @@
-# 第 16 课｜在 update 里加组件，它的 start 算哪一帧？
+# 第 16 课｜组件生命周期如何注册、启用和移出调度队列
 
-> Creator 3.8.7 · Web ｜ 同步激活、延迟登记与首次执行
+> Creator 3.8.7 · Web · Stage02 ｜ [LevelUp L016 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/02_Egine_Loop/L016-组件生命周期如何注册和调用.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s16_runtime_attach/README.md)
 
-榜单滚到末尾时，列表脚本在 `update` 中给一个已激活的节点动态添加 `Pulse`，用它高亮新任务。日志显示 `Pulse.onLoad` 比 `addComponent` 的下一行更早，而 `Pulse.start` 和创建者的 `update` 帧号相同，`Pulse.update` 却要等下一帧。三个观察并不冲突。
+**本课目标：** 从创建实例追到第一次更新，再观察退出、重启和销毁。能通过回调和队列证据判断一份工作究竟属于实例还是一次打开过程。
 
-## 先把“添加”拆成两个问题
+同一个弹窗反复打开。第一次能正常显示，第二次收不到 `reward-change`；把注册位置换了一下，第三次反而收到三遍。究竟是组件又创建了，还是同一个实例重新进了调度队列？
 
-**实例什么时候存在并被激活？** [Node.addComponent](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1126) 构造组件、绑定节点并写入列表。若节点已经 `activeInHierarchy`，在返回实例前会调用 `activateComp`。看 [没有批量 invoker 时的路径](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L210)，`onLoad` 可以直接运行；符合启用条件时，[enableComp](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L436) 也可能直接执行 `onEnable`。
+## 1. 对象已经存在，为什么还不能 update？
 
-**实例什么时候进入逐帧队列？** [ComponentScheduler._onEnabled](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L392) 检查 `_updating`。如果正在推进，加入 `_deferredComps`；否则立即登记。延迟的是登记工作，而不是从 `new` 开始的整个过程。这样普通 `update` 循环不会因为刚创建了一个同类对象就不断扩大本次调用范围。
+[Node.addComponent](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1126) 先构造实例、绑定节点并加入列表，若节点已活动，会在返回前尝试激活。整棵树入场则由 [NodeActivator](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L158) 收集后分批调用。在 [activateComp](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L195) 中，首次加载的处理在启用条件之前。
 
-## 一帧里不止一次处理新组件
+先在未激活的父节点下挂脚本，构造完成不代表能更新。首次进入活动层级时，即便脚本被禁用，也可能已经收到 `onLoad`。把稳定的 Label 引用准备放在这里；组件符合启用条件后，`onEnable` 才适合刷新本轮数据。`start` 是首次正式运行前的准备，不等于构造函数，也不等于每次打开。
 
-顺着源码分别追踪两个插入位置。假设 Pulse 默认启用，三个逐帧回调都存在，过程中没有再禁用或创建其他组件。
+## 2. 正式登记、帧中插入与移除
 
-- 在创建者 `start` 中加入：[startPhase](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L473) 先打开 `_updating`，调用原来的 start 队列，然后还有一次 `_startForNewComps()`。新登记的 Pulse 能赶上本帧后面的 update、lateUpdate。
-- 在创建者 `update` 中加入：刚才那次机会已经过去。[lateUpdatePhase](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L512) 先执行当前的晚更新队列，然后关闭 `_updating`，再处理新组件。Pulse 这时能在本帧 start，却已经错过本帧的两种更新。
+[enableComp](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L436) 处理 `onEnable`，[_onEnabled](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L392) 恢复普通调度目标。[正式登记](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L532)通过 `internalStart` 等内部入口读取脚本方法，`start` 还有[完成标记](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L274)。项目脚本只需实现公开生命周期方法。
 
-[_startForNewComps](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L525) 不只把待登记对象移到正式队列，它还调用 `startInvoker.invoke()`。只看“下一帧开始运行”这句注释，很容易漏掉这个细节。`start` 和首次 `update` 不应合成一个时间点。
+如果在其他组件的 `update` 中启用，新组件先进入延迟名单。[晚更新收尾](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L512) 会[补登记并调用 start](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L525)，本帧的两轮组件更新却已经错过。若在创建者的 `start` 中启用，[启动阶段末尾](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L473)还有一次更早的处理机会。
 
-## 实验：只改创建发生在哪个回调
+[disableComp](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L460) 先调 `onDisable`，再[暂停该目标并撤销登记](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L407)。未正式登记时移出延迟名单，已登记时撤销尚未启动的 `start` 与后续更新。真正销毁时，[组件预清理](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L405)取消本组件的计时回调。
 
-在本课目录运行[独立实验](src/main.ts)。输出只跟踪 Pulse 和创建函数返回，不打印原有组件的每一步：
+## 3. 把订阅寿命和弹窗对齐
+
+假定 `eventBus` 与 `refreshData` 已经准备好。`onEnable` 中先主动刷新，再用 `this.eventBus.on('reward-change', this.refreshData, this)`；在 `onDisable` 中用相同的事件名、方法和接收者 `off`。不要分别 `bind` 出两个函数。若只在 `start` 里订阅，关闭时却解绑，同一实例二次出现就收不到消息。反过来，每次启动匿名函数但不解绑，会把多份工作留在长寿命对象上。
+
+**异步反例：** 请求 A 发出后关闭弹窗，再打开并请求 B。A 返回时即使实例仍有效，也不是当前这次打开。退出时使请求代次失效，在返回点核对当前代次、对象有效性与显示资格；仅 `destroy()` 不能取消外部服务的回调。
+
+## 4. LifecycleProbe：在更新里停用自己
+
+**Web 复验：** 在弹窗下放一个 Label 和 `LifecycleProbe`，给加载、启用、启动、更新、停用、销毁各记一条实例与帧号。每次 `update` 里执行 `this.enabled = false`。从弹窗外切换父节点，再启用探针，最后销毁弹窗。让事件总线同步记录订阅数，不能用已经禁用的组件负责重新启用自己。
+
+在本课目录运行[独立实验](src/main.ts)：
 
 ```powershell
 deno run src/main.ts
 ```
 
 ```text
-从 start 加: 1.load 1.enable 1.return 1.start 1.update 1.late 2.update 2.late
-从 update 加: 1.load 1.enable 1.return 1.start 2.update 2.late
+已挂载: - | 0
+打开: onLoad onEnable refresh | 1
+首次更新: start update onDisable update尾 | 0
+只重开节点: - | 0
+启用再更新: onEnable refresh update onDisable update尾 | 0
+延迟清理: onDestroy | 0
 ```
 
-两个序列里 `load` 都早于 `return`。模型只保留一个新增对象与两个登记点，没有实现批量激活、反复启停、装饰器排序或在新增组件 `start` 中再添加组件的递归情况。
+模型按“先挂载、开窗、更新自停、关窗重开、外部启用、再次自停、销毁清理”回放。第四个操作并未写回 `enabled=true`，所以只重开节点不足以恢复探针。`update尾` 特意证明停用不会替当前 JavaScript 函数执行 `return`。这里只模拟稳定状态和一个已加载实例，不实现完整场景树或真实异步请求。
 
-## 实际故障：为什么 onLoad 拿到的是默认编号？
+## 练习与答案
 
-```ts
-const pulse = activeCard.addComponent(Pulse);
-pulse.taskId = taskId;
-```
+- **概念：** `onLoad` 和 `start` 都出现一次，能当成同一个时点吗？**答案：** 不能。加载可能早于启用，启动取决于后续调度。一次还没启动就被撤下的组件，重开时才能第一次 `start`。
+- **应用：** 每次打开都要刷新数据，写在哪里？**答案：** 用 `onEnable` 或明确的打开入口，关闭时注销对应消息。
+- **排错：** 好像执行了两次 `start`，先看什么？**答案：** 比对实例标识和构造记录，确认是否又实例化了弹窗；完全没有日志时则查脚本编译、挂载和场景归属。
 
-若 `Pulse.onLoad` 已经发起针对任务编号的查询，第二行才写入数据当然太晚。可以让 `onLoad` 只做与参数无关的准备，明确调用 `pulse.bindTask(taskId)` 之后才开始依赖编号的行为。另一种受控做法是在未进入活动层级的节点上完成装配后再激活，但先确认不会影响其他组件。
-
-**Web 复验：** 在同一活动节点上分别由 `start` 和第一次 `update` 添加，全程记录 `director.getTotalFrames()`。添加前后各打一条日志，Pulse 的 `onLoad`、`onEnable`、`start`、`update`、`lateUpdate` 各自打印。重载场景再做第二组，避免把已存在实例与新实例混在一起。
-
-**练习：** 如果在 `AFTER_UPDATE` 回调中添加，还会赶上本帧末尾那次 start 吗？
-
-**答案：** 普通路径下不会。该事件在 `lateUpdatePhase` 返回后才发出，此时可直接登记，但本帧两处启动机会都已过去。下一课处理已经在同一队列中的多个组件谁先执行。
+**小结：** 实例寿命、启用寿命和当前函数调用是三个尺度。下一课让多个组件同时进队，观察谁先读到谁的结果。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：15 定时器](../s15_timer_first_tick/README.md) · [下一课：17 组件次序](../s17_execution_order/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：15 两套调度器](../s15_timer_first_tick/README.md) · [下一课：17 执行顺序](../s17_execution_order/README.md)

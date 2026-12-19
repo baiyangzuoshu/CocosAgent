@@ -1,62 +1,85 @@
-# 第 31 课｜预加载到了 100%，为什么翻页后还会串图？
+# 第 31 课｜异步加载、预加载、进度和回调竞态
 
-> Creator 3.8.7 · Web ｜ preload、动态进度与请求代次
+> Creator 3.8.7 · Web · Stage03 ｜ [LevelUp L031 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/03_Runtime_Assets/L031-异步加载预加载进度和回调竞态.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s31_preload_ticket/README.md)
 
-悬赏榜在大厅就开始预加载。测试时有两条奇怪的记录：进度从 50% 退到了 40%；翻页后明明已经画出了宝箱，半秒后又变成上一页的金币。开发者加了一句“节点有效才更新”，第二个问题依旧。
+**本课目标：** 清楚说明预加载提前的是哪段工作；能从进度回调读出计数而非剩余时间，在切换赛季、取消页面和部分请求失败时保护当前界面。
 
-先判断这两件事能否同时发生在**所有请求都成功**的情况下。解题的关键是把“准备了哪些数据”和“谁现在有权使用它”分开。第一个问题由加载管线回答，第二个只能由卡片自己回答。
+## 进度已经到 100%，为什么活动页还空了两秒？
 
-## 100% 到底完成了什么？
+玩家在大厅等活动页预加载。进度条满格，遮挡层立刻移除，却只看见底色。接着才有背景、按钮和标题。假如最后一份文件确实已到，这两秒花在了哪里？
 
-从 [Bundle.preload](../../engine/3.8.7engine/cocos/asset/asset-manager/bundle.ts#L306) 的签名开始读：完成回调拿到的是 `RequestItem[]`，不是 `Prefab` 或 `SpriteFrame` 数组。它和 `load` 都收路径、类型和回调，但 [preloadAny](../../engine/3.8.7engine/cocos/asset/asset-manager/asset-manager.ts#L608) 把任务交给 `fetchPipeline`。对比 [三条管线的定义](../../engine/3.8.7engine/cocos/asset/asset-manager/asset-manager.ts#L131)，寻址处理相同，之后分别走 `fetch` 和 `load`。
+先用四个时间点代替一句“加载完成”：预取结束、正式取得 Asset、Prefab 实例化并绑定、首次画出完整内容。前三处可以在对应回调和挂载代码记录，第四处要另看实际渲染与画面。`scheduleOnce(..., 0)` 的日志只能说明调度器执行了回调。
 
-看 [预加载的分支](../../engine/3.8.7engine/cocos/asset/asset-manager/fetch.ts#L47)。已有对象时可以暂时取出它；冷路径则通过 `packManager` 取文件，收集请求项，非原生文件还要继续发现依赖。不能因此宣称预加载“绝不解析任何东西”：[DependUtil.parse](../../engine/3.8.7engine/cocos/asset/asset-manager/depend-util.ts#L175) 有时能从数据直接提取依赖，有时还要借助反序列化。但它并不承诺提供已完成回填和初始化的可用资源。要创建卡片，仍需正式 `load` 成功，再实例化、挂载。首帧是否可见又是另一个观测点。
+## 一、预取和正式加载走的是两条管线
 
-假如产品问“预加载到底省了多少”，不要只看正式加载那条日志。做两次独立冷启动，第一组进入大厅就准备文件，第二组点击后再开始。两组都打四个时间点：点击入口、正式加载回调、卡片挂载、首次看见内容。还要记录预加载是否真的赶在点击前完成。如果只有第二个时间点提前，最后一个不变，说明还有实例化、布局或渲染工作值得单独量；如果正式加载也没提前，反查预加载的资源身份、完成时机及缓存是否仍可用。这是一套测量办法，不是对节省时间的承诺。
+3.8.7 的 [Bundle.preload](../../engine/3.8.7engine/cocos/asset/asset-manager/bundle.ts#L306) 回调类型是 `RequestItem[]`。[preloadAny](../../engine/3.8.7engine/cocos/asset/asset-manager/asset-manager.ts#L608) 走 `fetchPipeline`；对照[管线定义](../../engine/3.8.7engine/cocos/asset/asset-manager/asset-manager.ts#L131)，正式 `load` 共享寻址预处理，但后续负责[依赖装配与对象初始化](../../engine/3.8.7engine/cocos/asset/asset-manager/load.ts#L176)。不能拿预取回来的项直接实例化。
 
-## 进度为什么能倒走？
+[预取命中对象时](../../engine/3.8.7engine/cocos/asset/asset-manager/fetch.ts#L48)临时保护对象、记录进度并结束该项，不再执行下面冷路径的依赖发现。冷请求要取文件，为了识别依赖，[DependUtil.parse](../../engine/3.8.7engine/cocos/asset/asset-manager/depend-util.ts#L175) 也可能借助反序列化。不要从旧项目封装名推测新版返回资源数组，也不要把预取解释成内部绝不解析。
 
-假设最初只知道两个请求：标题和卡片。标题先完成，没有新依赖，进度 `1/2`。卡片文件到达时发现三项尚未计入的图标；[更新总数并通知进度](../../engine/3.8.7engine/cocos/asset/asset-manager/fetch.ts#L74) 的顺序使这次回调成为 `2/5`。完成数增加，比例反而下降。后面还有 [依赖子任务](../../engine/3.8.7engine/cocos/asset/asset-manager/fetch.ts#L93)，它共享进度对象。
+预取适合路线明确、很快就会用到的资源。拿大厅空闲时间准备下一关，可能缩短点击后的等待；把所有低概率活动都提前请求，反而占用当前页面的带宽、并发和文件缓存。对照两次相同条件的冷启动，除了点击到首帧，还要记录大厅何时可交互、预取是否在点击前结束、正式加载是否命中了相同的包、路径和类型。
 
-这里数的是请求项，不是字节，更不是时间。一张大图和一小段配置都可能贡献一项。可以把界面分成“准备文件”“创建卡片”“显示榜单”三个阶段；若为了观感限制进度条回退，也要保留原始计数日志，切换阶段要看相应的完成回调及错误，不能用取过最大值的百分比开门。
+## 二、怎样读 `finished / total`？
 
-## 卡片还是那张卡片，委托却换了
+跟到 [fetch 的初值](../../engine/3.8.7engine/cocos/asset/asset-manager/fetch.ts#L35)、[发现依赖后更新总数](../../engine/3.8.7engine/cocos/asset/asset-manager/fetch.ts#L78)和[子任务共享进度](../../engine/3.8.7engine/cocos/asset/asset-manager/fetch.ts#L93)。分母是此时已知的工作项数，并非开始前已经确定的最终值。
 
-卡片第一次绑定金币，请求 A 出发；回收池把同一节点交给宝箱，请求 B 出发。B 先回，A 后回。[isValid 的严格判断](../../engine/3.8.7engine/cocos/core/data/object.ts#L651) 能排除已销毁或待销毁的对象，却不知道业务已经换过一次。下面是组件方法内的关键判断，`revision` 是这个卡片实例的递增字段，`icon` 是它持有的 Sprite：
+把一个 8 KiB 模板和 16、64、2048 KiB 三张图片排在一起。处理完前三项时计数是 `3/4`，按示例文件量却只有 `88/2136`。再加上解码与依赖装配，前一个数字既不是字节比例，也不能预测还要几秒。若先知道两个入口，处理第二个入口时才发现四项新依赖，进度还可能从 `1/2` 退回 `2/6`。
+
+界面可以按“准备文件、构造、进入”分阶段，按测量结果加权，显示时限制倒退。诊断日志必须保留原始计数。不能用定时器把卡住的任务推到 100%，更不能绕过完成回调的错误判断。
+
+## 三、结果属于哪次请求？
+
+用户刚请求赛季 12 的背景就切到赛季 13。13 命中缓存，12 后到。两个回调都能看到有效节点，错误出在提交资格：12 已经没有权利覆盖 13。每次切换生成新代次，关闭也推进代次。校验要覆盖进度、预取回调、正式加载回调和后续异步处理；过期的失败也不能把当前界面切成重试。
+
+把以下逻辑放进 `PreloadProbe` 组件，`generation` 初始为 0，`label` 和 `container` 在编辑器绑定。假定 `retry` 显示重试入口，关闭会使本轮代次失效。示例限定该轮只打开一次，关闭时还应清理旧实例与业务持有。从 `cc` 模块导入 `resources`、`Prefab`、`isValid`、`instantiate`。
 
 ```ts
-const ticket = ++this.revision;
-this.icon.spriteFrame = null;
-resources.load(path, SpriteFrame, (err, frame) => {
-    if (ticket !== this.revision || !isValid(this, true)
-        || !isValid(this.node, true) || !isValid(this.icon, true)) return;
-    if (err || !isValid(frame, true)) { this.showRetry(); return; }
-    this.replaceOwnedIcon(frame);
+const id = ++this.generation;
+const current = () => id === this.generation && isValid(this, true)
+    && isValid(this.node, true);
+const key = 'preload-lab/panel';
+resources.preload(key, Prefab, (finished, total) => {
+    if (current() && isValid(this.label, true)) this.label.string = `${finished}/${total}`;
+}, (error) => {
+    if (!current()) return;
+    if (error) { this.retry(error); return; }
+    resources.load(key, Prefab, (err, prefab) => {
+        if (!current() || !isValid(this.container, true)) return;
+        if (err || !isValid(prefab, true)) { this.retry(err); return; }
+        this.container.addChild(instantiate(prefab));
+    });
 });
 ```
 
-这里省略旧资源归还和新帧持有，分别由解绑与替换逻辑负责。**回收时也要递增代次**，不能等下一次绑定。旧失败也不能覆盖新页面的成功状态。若回调里还有异步加工，回来后要再核对；丢弃旧写入不等于取消共享下载，更不意味着应该强制释放结果。
+作废回调并不要求强行停止底层共享下载。合并相同请求时，每个调用者仍保留自己的代次。若一个页面独立等待 A、B、C 三项，先明确哪些是必需项：缺关键背景则进入失败或重试，缺可选装饰就保留占位。三次回调都到达不代表三次都成功。
 
-## 实验：不靠网速复现一次乱序
+## 四、预加载实验与 Web 复验
 
-在本课目录运行[独立实验](src/main.ts)。两次回放使用同一完成顺序，唯一差别是是否校验代次。
+用 3.8.7 编辑器在 `assets/resources/preload-lab/` 下准备三张不同尺寸的图片，以及引用它们的 `panel.prefab`。创建场景、进度 Label 和容器，挂载上述脚本。按相同方式分别跑预加载与直接加载，再在预取中途和正式加载开始后各取消一次。记录时间、`finished/total`、代次、挂载次数；不要手改生成文件。让测试数据源按 13、12 的顺序返回，验证标题与背景都只属于 13。
+
+在本课目录运行[独立实验](src/main.ts)：
 
 ```powershell
 deno run src/main.ts
 ```
 
 ```text
-预加载 1/2 2/5 3/5 4/5 5/5
-上屏 金币 回收后 徽章 写入 宝箱/金币/徽章
-上屏 宝箱 回收后 占位 写入 宝箱
+预加载 1/4 2/4 3/4 4/4 前三项=88/2136 KiB
+缓存对照 preload-lab/panel 新发现依赖=0
+相对毫秒 预取完成+0 取得模板+650 实例挂载+1250 完整画面+2000
+13先12后 无保护=赛季12 有保护=赛季13 关页后=已取消
+三项独立任务 正常 占位 重试
 ```
 
-把 `order` 从 `[1, 0]` 改成 `[0, 1]`，不安全版本也会暂时显示宝箱，原乱序断言失效；再看回收后的徽章，它仍写进了空槽。只看一张截图会漏掉第二个漏洞。模型用队列演算一个无重复依赖的例子，以手动调用代替网络，不模拟引擎真实并发或渲染。
+第一行假定根模板取回时发现三张未重复的图；第二行是另一组已有可用对象的命中，直接完成该项。第三行是构造的时间点，只为拆解两秒的可能去向，不是实测数据。末行另取三个独立请求，依次让全部成功、仅小图失败、关键大图失败。模型没有模拟并发下载、编辑器或 GPU。
 
-**Web 复验：** 在 3.8.7 浏览器调试构建记录每次进度的 `finished/total`，再给每个槽位打印节点标识、业务 ID、发出代次、回调时的当前代次。用测试桩暂存第一次回调，等第二次完成后再放行。若代次相同仍串图，检查是否把代次存在全局、是否在其他赋值点绕过检查。此处未运行编辑器或实测网络。
+## 练习与参考答案
 
-**面试练习：** 只比较业务 ID 能替代代次吗？设玩家按 A、B、A 连点，最后一个 A 已升级奖励。最早的 A 迟到时，业务 ID 又相同，旧奖励仍能覆盖新奖励；递增票号却不同。**预加载决定提前做多少工作，票号决定结果属于哪一次绑定。**
+1. **概念：** 加载页等到预取成功才允许发起 `load`，有这个必要吗？**答案：** 预取是优化，不是正式加载的前置许可。正式加载可以独立发起，真正的可用点要检查正式结果。
+2. **应用：** 只用 `loading` 或赛季编号过滤旧请求行吗？**答案：** 新一轮也可能是 `loading`；若按 12、13、12 连续切换，旧 12 的编号又相同。用单调代次或唯一令牌区分。
+3. **排错：** 预取后仍慢，或者关闭后仍生成节点，先查哪里？**答案：** 前者查文件是否在点击前可用，再分开计时解析、实例化、布局和渲染。后者逐个查异步出口是否在操作前验票，别只检查最外层回调。
+
+**小结：** 进度属于任务，画面属于当前页面，两个完成条件不能互相替代。**下一课**讨论两个页面同时使用同一份图集时，资源究竟由谁持有。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：30 加载管线](../s30_load_pipeline/README.md) · [下一课：32 依赖与持有](../s32_asset_ownership/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：30 资源加载](../s30_load_pipeline/README.md) · [下一课：32 依赖与持有](../s32_asset_ownership/README.md)

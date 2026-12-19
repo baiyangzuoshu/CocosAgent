@@ -1,39 +1,40 @@
-# 第 38 课｜只滑动榜单父节点，奖章的四个顶点是谁改的？
+# 第 38 课｜Transform Dirty 如何在渲染阶段得到最终 World Matrix
 
-> Creator 3.8.7 · Web ｜ TransformBit、变化版本、Simple Sprite ｜ 世界顶点
+> Creator 3.8.7 · Web · Stage04 ｜ [LevelUp L038 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/04_Renderer/L038-TransformDirty如何在渲染阶段得到最终WorldMatrix.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s38_world_vertices/README.md)
 
-悬赏榜向右平移 10，卡片上的奖章跟着走了。你在奖章的 `Sprite.spriteFrame` 和 `UITransform.width` 上打断点，一次也没有命中。更奇怪的是，业务脚本先读了一次奖章的 `worldMatrix`，到绘制时节点的矩阵已经不脏了。那组装器怎么知道缓存里的顶点还是旧的？
+**本课目标：** 从父子矩阵关系解释 Dirty，区分写状态、传播、读取和世界顶点更新，比较层级与查询频率对工作的影响。
 
-本课只追一个正常参与提交的 `SIMPLE` 类型 Sprite。没有旋转、斜切、遮罩和额外布局，初始世界原点 `(100,50)`，大小 `40×20`，锚点居中，`trim=true`。先写下两个答案：它的左下角在**局部空间**和**世界空间**各是多少？
+## 结算面板只改了 scale，为什么 300 个后代都可能受影响？
 
-## 同一份移动，留下两种记录
+一个 `Panel` 包含 `Header`、`List` 和 `Footer`，连同装饰、列表项共 300 个后代。弹出动画只缩放 Panel，脚本并未逐个移动 Item，Profiler 却显示变换工作增加。先问：缓存里保存的到底是相对于父级的位置，还是放进场景后的位置？
 
-沿 [Node.setPosition](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2422) 进入 [invalidateChildren](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2279)。父节点的本地位置被改写，子节点自己的位置数值不必动，子树的世界结果却可能失效。这段代码用待处理节点数组向下传播，后代接收的位还会并入 `POSITION`，因为父级缩放或旋转同样可能让孩子的世界位置改变。已经标记过的部分有短路条件。
+### 从 Local 到 World
 
-这里有两个不同的问题，不要都叫「脏了」。
+把节点的平移、旋转、缩放合成本地矩阵 `L`。按列向量约定，`W子 = W父 × L子`，点 `p` 的世界位置是 `W子 × p`。只看平移，Panel 在 `(100,50)`，Icon 相对 Panel 在 `(20,10)`，原点就是 `(120,60)`。只把 Panel 的 x 改到 200，Icon 的局部输入一字不动，世界原点却变成 `(220,60)`。在这个新位置把父缩放设为 2，得到 `(240,70)`，不是把 `(220,60)` 整体乘 2。
 
-- `_transformFlags` 回答「重新求世界变换还缺哪些计算」。读 [worldMatrix](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1909) 会进入 [updateWorldTransform](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2311)，从脏的祖先向下求值。只改平移时有专门分支。更新完的矩阵可以再读，不需要每次重算。
-- [hasChangedFlags 与 flagChangedVersion](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1991) 记录变化发生的版本。前者只在当前全局版本下返回相应位，后者能读出节点最近记录的版本。帧末 [resetHasChangedFlags](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2947) 推进全局版本，不是把所有节点的矩阵都弄脏一次。版本也不是每次 setter 都自增一次的计数器。
+### 哪个结果需要重算，由谁来算？
 
-因此，业务脚本把矩阵算好了，不等于消费这份矩阵的每个系统都同步过自己的缓存。
+Dirty 表示旧的派生值已不可靠，不表示图像立刻刷新。静止分支可以沿用结果；连续写 `100、120、150` 时，如果中间无人读取，最后一次求值就能拿到所需位置。每次写后都查坐标，可能把本可跳过的两次中间计算变成必须完成的工作。
 
-## 找到真正的写入点
+1. [Node.setScale](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2550) 和 [setPosition](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2422)修改本地输入，[invalidateChildren](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2279)用待处理数组向下传播变换位。祖先缩放也会影响子级世界位置，所以传给后代时还并入 `POSITION`。已标记的节点有短路条件。此处不能照搬旧版 RenderFlow 的计数器。
+2. 读取 [worldMatrix](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1909) 时，[updateWorldTransform](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2311)沿连续的脏祖先向上收集，再逐级向下算。纯平移可以只重算位置；无斜切的旋转缩放路径用 `Mat4.fromSRT` 生成局部矩阵，再左乘父矩阵。
+3. 即使矩阵已经算完，[Simple.fillBuffers](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L98)仍比较节点和组件保存的变化版本，也检查 `vertDirty`。命中任一条件就把局部四角乘[最新世界矩阵](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L68)，写入顶点块。变化版本并非每次赋值加一：[帧末操作](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2947)推进全局版本，组件则保留自己上次消费的版本。
 
-[Simple.updateVertexData](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L141) 保存的是局部矩形，本例左下角一直是 `(-20,-10)`。打开 [Simple.fillBuffers](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L98)，注意它用的是一个「或」：
+### 为什么读到正确位置后还要动顶点？
+
+取一个中心锚点、宽 `w` 高 `h` 的矩形。左下角的局部值仍是 `(-w/2,-h/2)`，但顶点缓冲中的世界坐标也依赖祖先。平移不要求重新计算纹理 UV，更新矩阵也不会自动抹掉所有消费者自己的缓存。这里讨论普通 Web Simple Sprite；保留局部顶点交给着色器的实现要另查。
+
+## TransformProbe：分别改根、路径长度和读取频率
+
+用编辑器搭 `Canvas / Root / Level1 / Level2 / Marker`，Marker 放显眼的 Sprite，每级设置不同的位移、角度和缩放。先只改 Root、再改 Level1、再只动 Marker，短时间采样世界锚点。随后让 Root 的角度在 ±20° 摆动，对比同等数量的平铺和深链，记录移动根与叶子的差别。最后再增加每次写后的读取，比较变换调用栈。测耗时前移除打印和 Watch 表达式。
 
 ```ts
-sprite._flagChangedVersion !== sprite.node.flagChangedVersion || renderData.vertDirty
+// Creator 3.8.7 组件方法片段，root、marker 已绑定。
+update() { this.root.angle = 20 * Math.sin(++this.tick * 0.02); }
+lateUpdate() { this.marker.getWorldPosition(this.sample); }
 ```
 
-节点的变化版本与 Sprite 上次写入时不同，**或者**几何数据被标脏，都要进入 [updateWorldVerts](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L68)。它读世界矩阵，把四个局部点变换后写入 `chunk.vb` 的位置槽。本例是普通仿射变换，齐次分量为 1，原先的世界左下角 `(80,40)` 变成 `(90,40)`。随后清几何脏位、同步版本。条件不成立时位置可复用，但后面的六个索引仍要追加。
-
-反方向也能证明两个条件缺一不可。保持节点不动，只把锚点从中心改到左下角。矩阵没变，局部左下角却成了 `(0,0)`。这次依靠 [尺寸和锚点监听](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L367) 触发几何更新，世界左下角应为 `(110,50)`。
-
-## 再问一次：为什么不只看本帧变化位？
-
-假设前一轮奖章留在活动树上，但因祖先透明而跳过收集。那一轮父级移动了，节点记录的版本从 7 变成 8，Sprite 却没机会把自己记下的 7 改掉。到下一轮重新可见，节点这一轮没有移动，读本帧变化位可能得到零。此时比较 7 和 8，仍能发现上次写入之后发生过变化。这才是从缓存使用者的角度提出问题。
-
-## 实验：故意提前读矩阵
+`tick` 从 0 开始，`sample` 预先分配为`Vec3`。先用下面的数值模型检验哪些工作可以合并。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -42,19 +43,30 @@ deno run src/main.ts
 ```
 
 ```text
-initial: matrixDirty=true rewrite=true corner=80,40 indices=6
-move+read: matrixDirty=false rewrite=true corner=90,40 indices=6
-still: matrixDirty=false rewrite=false corner=90,40 indices=6
-anchor: matrixDirty=false rewrite=true corner=110,50 indices=6
-returnAfterSkip: matrixDirty=true rewrite=true corner=115,50 indices=6
+初始: 120,60
+移动父级: 220,60
+再缩放: 240,70
+合并读取: x=170 重算2 顶点待更新true
+边写边读: x=170 重算6 顶点待更新true
+失效路径: 平铺改根2 深链改根301 深链改叶1
 ```
 
-看 `move+read` 那一行：进入提交时 `matrixDirty=false`，但 `rewrite=true`。下一轮静止时 `rewrite=false`，索引数仍为 6；只改锚点又重写。最后再平移 5 并跳过一轮收集，`returnAfterSkip` 应在恢复提交时将左下角更新为 `(115,50)`。练习：把判断改成只检查矩阵脏位与 `vertDirty`，保留提前读取；断言应在平移后失败。删掉提前读取反而可能掩盖错误。
+前三行计算 Icon 的世界位置。三写测试从已缓存状态开始，统计父、子两份世界变换的重算次数：最后读一次为 2，每写就读为 6。本版写入先标记子级，求值会清掉相应的求值需求，节点变化版本仍可与上次提交的版本不同。末行把 300 个后代抽象成平铺或深链，统计访问一个末端节点所需的失效路径长度；不代表所有节点总共只算这几次，也不模拟真实帧耗时。
 
-模型把祖先链压成一个平移量，每轮只收集一次，不模拟引擎完整脏位传播或真实显存。**Web 复验**时让榜单在 `update` 中移动并立即读取奖章世界位置。在 `fillBuffers` 设置条件断点，记录节点版本、Sprite 缓存版本和 `vertDirty`，再看写入前后的前三个浮点数。不要为观察「读取前」而在调试器里提前展开 `worldMatrix` getter。
+## 两个容易漏掉的放大器
 
-**面试追问：奖章局部坐标没变，能否认定这一帧它的顶点无需更新？** 不能。局部坐标只说明第一份数据没变。这里缓存的是世界空间顶点，祖先变换也是输入；换成把局部顶点交给着色器的路径，还要重新确认缓存所处的空间。
+先看布局：文字宽度变化，父 Layout 重排兄弟，兄弟本地位置变化，又使其世界结果失效。把动画只放在确实需要缩放的容器上，静止的 Header 或 Footer 可以独立；先分开录制列表换字和整体缩放，再检查是否互相触发。
+
+再看 ScrollView：500 个等高 Item，每帧逐个调[UITransform.getBoundingBoxToWorld](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L625)还会检查满足条件的直接子节点，用其世界矩阵变换矩形。若只有十几个可见，可按滚动偏移与行高先算首尾索引，预留少量缓冲并复用节点。固定同一份 500 条数据，先数查询次数，再比较滚动帧耗时。
+
+## 练习与答案
+
+- **概念：** 父级缩放后必须修改 Icon 的本地坐标吗？**答案：** 不必。改变的是解释原坐标的父空间。
+- **应用：** 只有 List 要缩放，改哪一层？**答案：** 改 List 或更小的视觉容器，而不是整个 Panel，以免无关分支一起失效。
+- **排错：** Marker 看起来落后一帧怎么办？**答案：** 记录写入、查询和绘制的先后，查 Tween、动画、Layout 是否在查询之后又写了位置；若静止仍忙，再查浮点抖动与反复求包围盒。
+
+**小结：** 父级决定世界结果，Dirty 决定何时再算，读取会改变计算时机。下一课从算出的世界点出发，跨过相机投影找到屏幕位置。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：37 渲染入口](../s37_ui_render_flow/README.md) · [下一课：39 跨相机换算](../s39_coordinate_spaces/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：37 渲染全程](../s37_ui_render_flow/README.md) · [下一课：39 坐标空间](../s39_coordinate_spaces/README.md)

@@ -1,63 +1,85 @@
-# 第 01 课｜把榜单限到 30 帧，为什么在浏览器里找不到 JSB 调用？
+# 第 01 课｜为什么 Cocos Creator 开发者必须理解 C++
 
-> Creator 3.8.7 · Web 主线，Native 静态对照 ｜ 第一阶段：从业务代码读到引擎
+> Creator 3.8.7 · Web 主线，Native 静态对照 · Stage01 ｜ [LevelUp L001 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/01_Creator2x_Foundation/L001-为什么CocosCreator开发者必须理解C++.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s01_frame_boundary/README.md)
 
-玩家打开公会悬赏榜后，镜头很少移动。为了省电，你在打开界面时写了 `game.frameRate = 30`。同事在 C++ 里给设置帧率的方法打了断点。浏览器里的榜单明显没那么流畅了，断点却从未命中。是符号丢了吗？
+**本课目标：** 一份 TypeScript 写的存档功能，在浏览器能用，在手机原生包却保存失败。沿着这一次调用找出开发者需要读懂哪一层 C++、应该在哪里停下，以及还缺哪份运行证据。
 
-先不要重编引擎。这节课只回答三个可以分别检验的问题：**谁记住了 30？谁决定下一次回调要不要推进游戏？哪条路径才会越过语言边界？**
+## 为什么写脚本还要学 C++
 
-## 从一行赋值开始，先不要搜索 C++
+先把“存档”拆开。把分数加到游戏状态里、把状态转成字符串、把字符串交给存储接口、下一次启动能读回来，分别是四件事。前两步可以完全在脚本里完成。后两步开始依赖运行环境，类型检查通过不能替你验证对应设备上的目录和权限。
+
+日常开发不需要把业务重写成 C++，但要知道何时该继续跟脚本，何时要看原生参数、对象寿命和平台实现。目录查询返回空字符串，与目录有效但写操作失败，应该在不同的代码处设断点。
+
+## 同一份脚本，两个运行环境
+
+| 观察点 | 浏览器 Web | 原生 Native |
+| --- | --- | --- |
+| 谁运行编译后的脚本 | 浏览器的 JavaScript 引擎 | 宿主集成的 JavaScript 引擎 |
+| 引擎接下来调用谁 | 脚本实现或浏览器提供的接口，如存储和 WebGL | 可以留在脚本层；需要原生能力时，经绑定连接 C++ 与平台服务 |
+| 存档失败先确认什么 | 页面来源、实际使用的存储接口以及能否读回 | 当前包有无入口、目标路径、文件操作结果和原生错误信息 |
+
+浏览器内部可能用 C++ 实现存储或图形接口，这与项目调用 Creator 的 JSB 是两回事。也不能因为这是原生包，就认定 `node.x = 100` 必然对应一次跨语言调用。
+
+## JSB 在中间做什么
+
+JavaScript Binding 要把脚本可见的名字接到原生实现，转换参数和返回值。涉及对象时，还要维护脚本包装对象与原生实例的联系。涉及异步回调时，再问结果如何回到脚本、原来的页面是否还有效。同步查询路径不等于异步保存，别把两者的返回时机混起来。
+
+## 工程案例：Web 正常，Native 保存失败
+
+把原讲的全局 `jsb.fileUtils` 问题移到 3.8.7，先找[模块导出](../../engine/3.8.7engine/exports/base.ts#L59)和 [sys 的宿主信息](../../engine/3.8.7engine/cocos/core/platform/sys.ts#L114)。下面只判断入口和路径，不执行磁盘写入。
 
 ```ts
-import { game } from 'cc';
-const oldRate = game.frameRate;
-game.frameRate = 30;
-console.log(oldRate, game.frameRate, game.frameTime);
+import { native, sys } from 'cc';
+
+if (sys.isBrowser) {
+    console.log('Web：核对存储和读回结果');
+} else if (sys.isNative && typeof native.fileUtils?.getWritablePath === 'function') {
+    const dir = native.fileUtils.getWritablePath();
+    console.log('原生目录是否为空', !dir);
+} else {
+    console.log('当前运行环境没有这个文件入口');
+}
 ```
 
-到 [Game.frameRate 的 setter](../../engine/3.8.7engine/cocos/game/game.ts#L416) 看赋值的右边去了哪里。字符串会先解析；这里传数字 30，直接写入 `_frameRate`，把 `frameTime` 算成约 33.33 **毫秒**。已经有 `_pacer`，才把目标传给它。读回 30 只确认目标改了，还没获得任何真实帧间隔。这个设置属于 Game，另一个面板不会有自己独立的帧率。
+Web 若用 `sys.localStorage`，在[初始化](../../engine/3.8.7engine/cocos/core/platform/sys.ts#L314)里能看到探测和失败后的警告替代。它和原生路径查询不是同一种存储。迁移时不要为了消除报错，给 Web 随意挂一个名叫 `jsb` 的空对象。
 
-接下来会遇到一个容易搜错的名字：[Game 导入的 Pacer](../../engine/3.8.7engine/cocos/game/game.ts#L29) 来自 `pal/pacer`。PAL 把“我想按某个节拍收到通知”与“这个宿主如何提供节拍”分开。要找实现，先检查构建配置的模块映射，而不是在全仓搜到第一个同名类就停。
+### 顺着 getWritablePath 读到 Android
 
-- [Web 映射](../../engine/3.8.7engine/cc.config.json#L391)指向 `pacer-web.ts`。目标变化时，[Web setter](../../engine/3.8.7engine/pal/pacer/pacer-web.ts#L66) 更新间隔，正在运行则停下再启动。这里没有 `jsb`。
-- [Native 映射](../../engine/3.8.7engine/cc.config.json#L405)指向 `pacer-native.ts`。[Native setter](../../engine/3.8.7engine/pal/pacer/pacer-native.ts#L50) 在目标变化时调用 `jsb.setPreferredFramesPerSecond`。这时才有理由跨语言继续找。
-- [小游戏映射](../../engine/3.8.7engine/cc.config.json#L419)又是另一个文件。本课不拿浏览器规律推测小游戏宿主。
+1. [类型声明](../../engine/3.8.7engine/cocos/native-binding/index.ts#L1176)只说结果是字符串。找[实际导出](../../engine/3.8.7engine/cocos/native-binding/impl.ts#L149)，`native.fileUtils` 来自 `globalJsb.fileUtils`。再看[原生内置脚本](../../engine/3.8.7engine/platforms/native/builtin/index.js#L146)，它在 `jsb.FileUtils` 存在时取单例。能写出这个类型，不保证每个环境都注入了实例。
+2. [C++ 的 FileUtils](../../engine/3.8.7engine/native/cocos/platform/FileUtils.h#L356) 把目录查询交给平台。读 [Android 实现](../../engine/3.8.7engine/native/cocos/platform/android/FileUtils-android.cpp#L220)：已有 `_writablePath` 就先返回；否则通过 JNI 问 Java，非空结果补上 `/`，空结果仍为空。
+3. 不要只看函数旁的缓存目录注释。跟 [JCLS_HELPER](../../engine/3.8.7engine/native/cocos/platform/android/FileUtils-android.cpp#L45) 到 [CocosHelper.getWritablePath](../../engine/3.8.7engine/native/cocos/platform/android/java/src/com/cocos/lib/CocosHelper.java#L228)，本快照该分支调用 `getFilesDir()`。这是所选平台的静态证据，不代表所有设备，也不等于已完成文件写入。
 
-## 浏览器给了六次机会，为什么只推进三次？
+## 实验：有文件接口，就一定会走到 Java 吗？
 
-只看正常、非 XR、可用 `requestAnimationFrame` 的 Web 分支。[选择计时方式](../../engine/3.8.7engine/pal/pacer/pacer-web.ts#L131)后，浏览器给的是机会，不是引擎必须执行一次逻辑的命令。[`_handleRAF`](../../engine/3.8.7engine/pal/pacer/pacer-web.ts#L113) 用 `performance.now()` 距启动的时间除以目标间隔，向下取整，得到当前区间号。下一个可接受区间从 0 开始。
-
-例如第 12 毫秒落在区间 0，接受一次并把下限移到 1。第 24 毫秒还在区间 0，只再预约。若下一次已经是第 109 毫秒，直接落在区间 3，接受一次，下限改为 4。**跳过两个区间并不补跑两遍。** 因而“每隔两个浏览器回调执行一次”只在某些输入节奏下看起来成立。没有 rAF 等条件下还有定时器分支。
-
-## 谁把 JavaScript 名字接到了 C++？
-
-在原生快照里反向查找字符串，依次核对[注册名](../../engine/3.8.7engine/native/cocos/bindings/manual/jsb_global.cpp#L1571)、[手工绑定函数](../../engine/3.8.7engine/native/cocos/bindings/manual/jsb_global.cpp#L813)和 [Engine 实现](../../engine/3.8.7engine/native/cocos/engine/Engine.cpp#L271)。绑定把参数转成整数交给当前 Engine，Engine 再交给平台的 `setFps`。JSB 在这里解决的是调用和参数转换，并不负责浏览器的节拍筛选，也不保证设备始终达到目标。
-
-## 实验：同一组机会，两种目标
-
-在本课目录运行[独立实验](src/main.ts)，先手算最后一次回调所在区间：
+在本课目录运行[独立实验](src/main.ts)：
 
 ```powershell
 deno run src/main.ts
 ```
 
 ```text
-30 Hz: 12@0 36@1 109@3
-60 Hz: 12@0 24@1 36@2 109@6 124@7
-原生目标变化: 30 45
+Web: 浏览器存储 / Java 0
+无实例: 缺少绑定 / Java 0
+空路径: 目录为空 / Java 1
+有路径: 模拟写入失败 / Java 1
+已指定目录: 模拟写入成功 / Java 0
 ```
 
-`12@0` 表示第 12 毫秒接受区间 0。把 109 换成 90 再推一次，注意 124 也可能改变是否入选。模型给定相对时间，不跑浏览器或绑定；最后一行只计目标变化，不测原生帧率。
+实验对比了两种都没查 Java 的原生情形：没有文件实例与已有指定目录。后者甚至可以完成模拟写入。只统计 JNI 次数，不知道传入数据和结果，不能判断存档成功。
 
-## Web 复验与练习
+模型只模拟分支，不读写磁盘。实际复验时，在相同业务入口记录完整版本、平台、构建模式和输入，找到 Web、Native 第一次走不同代码的地方。把文件操作的错误码和读回值与界面回调分开记录，别在日志里输出存档内容。
 
-在同一个前台 Web 调试包中，先记录数秒 `update` 的次数和实际经过时间，再改目标并跳过切换瞬间，保持场景和窗口大小不变。只在窗口结束时输出，避免逐帧打印干扰。分别在 Game setter、Web setter 和 `_handleRAF` 停一次，确认分支后撤掉断点再测。结束时恢复 `oldRate`。如果配置已变、回调仍很少，先检查页面是否后台、主线程是否繁忙，不要拿断点暂停期间算 FPS。
+## 误区、面试与练习
 
-**练习：** 连续两次写 30，是否应看见两次原生请求？降低目标能证明省电吗？
+1. **概念：** 为什么不能把每个 Creator API 都算作一次 JSB？
+2. **应用：** 一次存档包括生成数据、取目录、写入和刷新页面。哪一步开始需要原生平台证据？
+3. **排错：** 原生包能读回新数据，页面却显示旧值。下一处该查哪里？若大量节点写入时变慢，又能不能直接归因于 JSB？
 
-**答案：** 假设原来是 60，第一次改变目标，第二次被 Native 的相等判断挡住。两次都可能进入 Game setter。省电还要在同设备、同负载下测功耗，帧率设置不是功耗证据。
+**参考答案：** ① 脚本可以自己完成计算，浏览器也有自己的接口；只有实际经过绑定的路径才有跨语言调用。② 当所选实现要求原生文件服务时，就要核对宿主实例与目录；拿到路径之后仍要验证权限、实际写入和读回。③ 用请求和页面实例标识检查回调时机、线程交接与对象寿命。性能问题另录一条调用栈，先分开脚本循环、变换更新与渲染提交，再验证有没有参数转换和跨边界开销。
 
-能从模块映射说明断点为何不命中，就掌握了本课的读法。下一课换一行更普通的代码：移动一枚奖章。
+## 本课小结
+
+读 C++ 的价值是能沿着一次真实调用继续追问，而不是给所有故障找同一个原因。下一课从 `this.node.x = 100` 入手，辨认哪一步只改了脚本可见的数据，哪一步才与画面有关。
 
 ---
 

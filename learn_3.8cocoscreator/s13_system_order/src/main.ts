@@ -1,32 +1,55 @@
 export {};
-function compare(priority: number) {
-  let total = 100;
-  const log: string[] = [];
-  const record = (who: string) => log.push(who + total);
-  const systems = [
-    {
-      priority,
-      update: () => {
-        total += 25;
-      },
-      post: () => {},
-    },
-    {
-      priority: 100,
-      update: () => record("系统"),
-      post: () => record("后处理"),
-    },
-  ].sort((a, b) => b.priority - a.priority);
-  record("组件");
-  for (const system of systems) system.update();
-  record("晚读");
-  for (const system of systems) system.post();
-  console.log(`汇总优先级 ${priority}:`, log.join(" "));
-  return log.join();
+
+class Probe {
+  current: string | null = "DirectorLab";
+  private pending: string | null = null;
+  private frame = 0;
+  request(name: string) {
+    if (this.pending || name !== "DirectorLabB") return false;
+    this.pending = name;
+    return true;
+  }
+  inspect() {
+    return `${this.current}/${this.pending ?? "-"}`;
+  }
+  complete(ok: boolean) {
+    if (!this.pending) throw new Error("没有在途场景");
+    const next = this.pending;
+    this.pending = null;
+    if (!ok) return `failed:${this.current}`;
+    this.current = null;
+    const log = [`before-launch:${this.current}`];
+    this.current = next;
+    log.push(
+      `onLoad:${this.current}`,
+      `onEnable:${this.current}`,
+      `callback:${this.current}`,
+    );
+    return log.join(" ");
+  }
+  tick() {
+    return `帧${this.frame++} start:${this.current} update:${this.current}`;
+  }
 }
-const low = compare(0);
-const high = compare(300);
+const probe = new Probe();
+const before = probe.inspect();
+const accepted = probe.request("DirectorLabB");
+const during = probe.inspect();
+const duplicate = probe.request("DirectorLabB");
+const failure = probe.complete(false);
+const retry = probe.request("DirectorLabB");
+const success = probe.complete(true);
+const first = probe.tick();
+console.log("before 当前/在途:", before);
+console.log("after-request:", accepted, during, "连点:", duplicate);
+console.log(failure, "重试:", retry);
+console.log(success);
+console.log("tick:", first);
 if (
-  low !== "组件100,系统100,晚读125,后处理125" ||
-  high !== "组件100,系统125,晚读125,后处理125"
-) throw new Error("系统优先级不能跨越组件阶段");
+  before !== "DirectorLab/-" || !accepted ||
+  during !== "DirectorLab/DirectorLabB" || duplicate ||
+  failure !== "failed:DirectorLab" || !retry ||
+  success !==
+    "before-launch:null onLoad:DirectorLabB onEnable:DirectorLabB callback:DirectorLabB" ||
+  first !== "帧0 start:DirectorLabB update:DirectorLabB"
+) throw new Error("在途状态不等于当前树");

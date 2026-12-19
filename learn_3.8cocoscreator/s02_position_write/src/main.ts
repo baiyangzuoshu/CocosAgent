@@ -1,33 +1,57 @@
 export {};
 
-const local = { x: 8, y: 4, z: 3 };
-const borrowed: Readonly<typeof local> = local;
-const snapshot = { ...local };
-let worldCache: number | undefined;
-let notices = 0;
-let rebuilds = 0;
-function worldX() {
-  if (worldCache === undefined) {
-    worldCache = 100 + local.x;
-    ++rebuilds;
+type Field = "x" | "y" | "angle" | "scale";
+function frame(readEarly: boolean) {
+  const icon = { x: 0, y: 0, angle: 0, scale: 1 };
+  let dirty = false, requests = 0, rebuilds = 0, world = 0;
+  function set(field: Field, value: number) {
+    icon[field] = value;
+    dirty = true;
+    ++requests;
   }
-  return worldCache;
+  function read(panel: number) {
+    if (dirty) {
+      ++rebuilds;
+      world = panel + icon.x;
+      dirty = false;
+    }
+    return world;
+  }
+  set("x", 100);
+  if (readEarly) read(40);
+  set("y", 200);
+  set("angle", -45);
+  set("scale", 2);
+  const at40 = read(40);
+  const count = rebuilds;
+  dirty = true;
+  const at80 = read(80);
+  const sameStart = requests;
+  set("x", 100);
+  const result = [
+    icon.x,
+    icon.y,
+    icon.angle,
+    icon.scale,
+    at40,
+    at80,
+    count,
+    requests - sameStart,
+  ].join();
+  console.log(readEarly ? "中间读取:" : "只读末态:", result);
+  return result;
 }
-function write(x: number, y: number, z = local.z) {
-  local.x = x;
-  local.y = y;
-  local.z = z;
-  worldCache = undefined;
-  ++notices;
-}
-const before = worldX();
-local.x = 28;
-const bad = [borrowed.x, snapshot.x, before, worldX()];
-write(28, 4);
-write(28, 4);
-const good = [worldX(), local.z, notices, rebuilds];
-console.log("绕过入口:", ...bad);
-console.log("合法写入:", ...good);
-if (bad.join() !== "28,8,108,108" || good.join() !== "128,3,2,2") {
-  throw new Error("引用、通知和重算必须分开检查");
-}
+const a = frame(false), b = frame(true);
+const drawCount = (sprite: boolean, views: number, passes: number) =>
+  sprite ? views * passes : 0;
+const calls = [
+  drawCount(false, 1, 1),
+  drawCount(true, 1, 1),
+  drawCount(true, 2, 1),
+  drawCount(true, 1, 2),
+];
+console.log("空节点 / 单相机 / 双相机 / 双 Pass:", calls.join());
+if (
+  a !== "100,200,-45,2,140,180,1,1" || b !== "100,200,-45,2,140,180,2,1" ||
+  calls.join() !== "0,1,2,2"
+) throw new Error("核对本地写入、失效与提交条件");

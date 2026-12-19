@@ -2,24 +2,28 @@
 
 ## 目标与范围
 
-沿着六条独立课程线学习 Cocos 引擎架构：Creator 2.4.15、Creator 3.8.7、Cocos2d-x 1.x、2.x、3.x、4.x。Creator 2.4.15 课程以 Web 浏览器运行时为目标，用 TypeScript 写精简实现；其他版本各自保留对应源码的语言、目录职责和能力边界。
+沿着六条独立课程线学习 Cocos 引擎架构：Creator 2.4.15、Creator 3.8.7、Cocos2d-x 1.x、2.x、3.x、4.x。两套 Creator 课程均以 Web 浏览器运行时为主，用 TypeScript 验证关键机制；其他版本各自保留对应源码的语言、目录职责和能力边界。
 
 每课围绕一个问题，包含源码位置、独立代码和一个可观察结果。跨版本相似概念不强行对应同名 API；某个版本没有同类功能时，说明版本边界，不补造实现。
 
 ## 已完成课程
 
-- Creator 2.4.15：第 0 课分别分析八项引擎功能的 Runtime 源码流程和第 1–80 课；资源元数据分析作为非编号补充参考。
-- Creator 3.8.7：当前为[公会悬赏榜 · Web 运行时源码课](../learn_3.8cocoscreator/README.md)，[第 01–55 课](../learn_3.8cocoscreator/课程大纲.md)独立编号，配套 TypeScript 实验。
+- [Creator 2.4.15](../learn_2.4cocoscreator/README.md)：[LevelUp L001–L055 主线与实验](../learn_2.4cocoscreator/课程大纲.md)，另附[五篇源码精读](../learn_cocoscreator/README.md)。
+- [Creator 3.8.7](../learn_3.8cocoscreator/README.md)：[LevelUp L001–L055 同号课程与实验](../learn_3.8cocoscreator/课程大纲.md)，各讲按本版源码重新推导。
 - Cocos2d-x 1.x、2.x：第 1–53、56–65、71–75 课；本地快照不含引擎内置 3D 物理和 3D 粒子模块。
 - Cocos2d-x 3.x、4.0：第 1–53、56–80 课。
-- Creator 2.4.15 将对象池内容收束为第 22–24 课三个主题；其他版本保留各自课程目录和代码安排。
-- 第 56–65 课沿六个版本各自的渲染链路展开；第 66–80 课按物理、动画和 3D 粒子的源码能力分别落地。
 
-## 已完成阶段与后续专题
+### Creator 当前课号
 
-> **Creator 3.8.7 的编号说明：** 以下跨版本专题保留旧课程的课号和完成记录，原 3.8 目录名仅用于查阅历史，不代表当前课次。新版请按[问题与实验索引](../learn_3.8cocoscreator/课程大纲.md)阅读，例如补间在[第 19 课](../learn_3.8cocoscreator/s19_animation_writers/README.md)，资源版本在[第 34 课](../learn_3.8cocoscreator/s34_bundle_version/README.md)，第 55 课为[性能诊断](../learn_3.8cocoscreator/s55_performance_evidence/README.md)。
+[原课、2.4.15、3.8.7 逐讲对照](cocos-creator-levelup.md)以 [YoYouFun LevelUp 总纲](https://notes.yoyoufun.cn/002-cocos/进阶课程/LevelUp-课程总纲.html) 为准。L001–L010 是节点与组件，L011–L021 是帧循环，L022–L036 是运行时对象与资源，L037–L054 是渲染，L055 是性能诊断的第一讲。每课从同一个问题出发，分别核对各版源码、实验与反例。
 
-第 1–102 课中各版本实际具备的主题均已落地。Spine 覆盖 Creator 2.4/3.8 和 Cocos2d-x 2.x/3.x/4.0；Cocos2d-x 1.x 快照没有 Spine 模块。Creator Web 资源导入、打包与运行时课程已完成第 89–94 课；Shader 编写与接入第 95–101 课已落地；第 102 课以 Creator 2.4.15 项目构建产物研究 Auto Atlas。
+例如，L012 都从 PlayerMove 写入位置、FollowCamera 在晚更新读取这件事出发。在 [2.4.15](../learn_2.4cocoscreator/s12_director_loop/README.md) 跟 `Director.mainLoop`，在 [3.8.7](../learn_3.8cocoscreator/s12_director_tick/README.md) 跟 `Director.tick`。L036 则用同一个 SeasonPanel 练习赛季切换、迟到的图标、事件解绑和资源归还：[2.4.15](../learn_2.4cocoscreator/s36_board_recycle/README.md)、[3.8.7](../learn_3.8cocoscreator/s36_board_teardown/README.md)。
+
+## 历史阶段记录与跨版本专题
+
+> **旧编号说明：** 以下专题保留过去六条课程线的进度和旧目录名，不代表当前 Creator 课程目录。旧版 2.4 第 22–24 课是对象池，旧版 Creator 第 55 课是 3D 物理；现在的 L022–L024 是对象还原、资源身份和实例化，L055 讲[2.4 性能](../learn_2.4cocoscreator/s55_performance_lab/README.md)与[3.8 性能](../learn_3.8cocoscreator/s55_performance_evidence/README.md)。第 56 课及以后的历史记录不属于当前两套 55 讲。
+
+历史记录：第 1–102 课中各版本实际具备的主题均已落地。Spine 覆盖 Creator 2.4/3.8 和 Cocos2d-x 2.x/3.x/4.0；Cocos2d-x 1.x 快照没有 Spine 模块。Creator Web 资源导入、打包与运行时课程已完成第 89–94 课；Shader 编写与接入第 95–101 课已落地；第 102 课以 Creator 2.4.15 项目构建产物研究 Auto Atlas。
 
 | 阶段 | 课次范围 | 范围 | 阶段结果 |
 | --- | --- | --- | --- |
@@ -43,7 +47,7 @@
 
 ### 七：Action / Tween（第 30–34 课，第 30–34 课已完成）
 
-1. **动作更新链（第 30 课已完成）**：目标对象、动作管理器和逐帧推进之间的关系。[Creator 2.4.15](../learn_2.4cocoscreator/s30_action_update_chain/README.md)和Creator 3.8.7（原 `s30_action_update_chain`）各有独立示例；Cocos2d-x 1.x、2.x、3.x、4.x 已由各自第 6 课覆盖，索引分别指向[1.x](../learn_cocos2d-1x/s06_action_scheduler/README.md)、[2.x](../learn_cocos2d-2x/s06_action_scheduler/README.md)、[3.x](../learn_cocos2d-3x/s06_action_scheduler/README.md)、[4.x](../learn_cocos2d-4x/s06_action_scheduler/README.md)的独立代码。
+1. **动作更新链（第 30 课已完成）**：目标对象、动作管理器和逐帧推进之间的关系。Creator 2.4.15（原 `s30_action_update_chain`）和 Creator 3.8.7（原 `s30_action_update_chain`）各有独立示例；Cocos2d-x 1.x、2.x、3.x、4.x 已由各自第 6 课覆盖，索引分别指向[1.x](../learn_cocos2d-1x/s06_action_scheduler/README.md)、[2.x](../learn_cocos2d-2x/s06_action_scheduler/README.md)、[3.x](../learn_cocos2d-3x/s06_action_scheduler/README.md)、[4.x](../learn_cocos2d-4x/s06_action_scheduler/README.md)的独立代码。
 2. **时间动作（第 31 课已完成）**：持续时间、归一化进度与绝对目标插值；Cocos2d-x 1.x 直接插值，2.x–4.x 由 MoveTo 计算位移并复用 MoveBy。
 3. **即时与延迟动作（第 32 课已完成）**：回调、延迟和完成时机；Cocos2d-x 1.x 在 `startWithTarget` 同步执行 CallFunc，Creator 2.4、3.8 和 Cocos2d-x 2.x–4.x 在动作更新时执行。
 4. **动作组合（第 33 课已完成）**：Sequence 串行动作、Spawn 并行动作、较短分支补时，以及 Tween 链式组合入口。
@@ -55,11 +59,11 @@ Cocos2d-x 1.x–4.x 的第 6 课已实现 ActionManager、基础间隔动作和 
 
 ### 八：UI 结构与交互（第 35–39 课，第 35–39 课已完成）
 
-1. **Canvas 与屏幕坐标（第 35 课已完成）**：设计分辨率、视图和 UI 根节点如何接起来。六个版本分别维护独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s35_canvas_coordinates/README.md)、Creator 3.8.7（原 `s35_canvas_coordinates`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s35_canvas_coordinates/README.md)、[2.x](../learn_cocos2d-2x/s35_canvas_coordinates/README.md)、[3.x](../learn_cocos2d-3x/s35_canvas_coordinates/README.md)、[4.x](../learn_cocos2d-4x/s35_canvas_coordinates/README.md)。
-2. **Widget 对齐（第 36 课已完成）**：锚点、父节点尺寸和窗口变化如何影响位置。六个版本分别维护独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s36_widget_alignment/README.md)、Creator 3.8.7（原 `s36_widget_alignment`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s36_widget_alignment/README.md)、[2.x](../learn_cocos2d-2x/s36_widget_alignment/README.md)、[3.x](../learn_cocos2d-3x/s36_widget_alignment/README.md)、[4.x](../learn_cocos2d-4x/s36_widget_alignment/README.md)。
-3. **Layout 水平排布（第 37 课已完成）**：子节点顺序、间距、边距与布局刷新时机。六个版本分别维护独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s37_layout/README.md)、Creator 3.8.7（原 `s37_layout`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s37_layout/README.md)、[2.x](../learn_cocos2d-2x/s37_layout/README.md)、[3.x](../learn_cocos2d-3x/s37_layout/README.md)、[4.x](../learn_cocos2d-4x/s37_layout/README.md)。
-4. **Label 文本更新（第 38 课已完成）**：文本变化如何进入尺寸计算与绘制数据。六个版本分别维护独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s38_label_update/README.md)、Creator 3.8.7（原 `s38_label_update`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s38_label_update/README.md)、[2.x](../learn_cocos2d-2x/s38_label_update/README.md)、[3.x](../learn_cocos2d-3x/s38_label_update/README.md)、[4.x](../learn_cocos2d-4x/s38_label_update/README.md)。
-5. **Button 交互（第 39 课已完成）**：输入命中如何驱动按下状态，并在释放时调用业务回调。六个版本分别维护独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s39_button_interaction/README.md)、Creator 3.8.7（原 `s39_button_interaction`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s39_button_interaction/README.md)、[2.x](../learn_cocos2d-2x/s39_button_interaction/README.md)、[3.x](../learn_cocos2d-3x/s39_button_interaction/README.md)、[4.x](../learn_cocos2d-4x/s39_button_interaction/README.md)。
+1. **Canvas 与屏幕坐标（第 35 课已完成）**：设计分辨率、视图和 UI 根节点如何接起来。六个版本分别维护独立示例：Creator 2.4.15（原 `s35_canvas_coordinates`）、Creator 3.8.7（原 `s35_canvas_coordinates`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s35_canvas_coordinates/README.md)、[2.x](../learn_cocos2d-2x/s35_canvas_coordinates/README.md)、[3.x](../learn_cocos2d-3x/s35_canvas_coordinates/README.md)、[4.x](../learn_cocos2d-4x/s35_canvas_coordinates/README.md)。
+2. **Widget 对齐（第 36 课已完成）**：锚点、父节点尺寸和窗口变化如何影响位置。六个版本分别维护独立示例：Creator 2.4.15（原 `s36_widget_alignment`）、Creator 3.8.7（原 `s36_widget_alignment`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s36_widget_alignment/README.md)、[2.x](../learn_cocos2d-2x/s36_widget_alignment/README.md)、[3.x](../learn_cocos2d-3x/s36_widget_alignment/README.md)、[4.x](../learn_cocos2d-4x/s36_widget_alignment/README.md)。
+3. **Layout 水平排布（第 37 课已完成）**：子节点顺序、间距、边距与布局刷新时机。六个版本分别维护独立示例：Creator 2.4.15（原 `s37_layout`）、Creator 3.8.7（原 `s37_layout`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s37_layout/README.md)、[2.x](../learn_cocos2d-2x/s37_layout/README.md)、[3.x](../learn_cocos2d-3x/s37_layout/README.md)、[4.x](../learn_cocos2d-4x/s37_layout/README.md)。
+4. **Label 文本更新（第 38 课已完成）**：文本变化如何进入尺寸计算与绘制数据。六个版本分别维护独立示例：Creator 2.4.15（原 `s38_label_update`）、Creator 3.8.7（原 `s38_label_update`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s38_label_update/README.md)、[2.x](../learn_cocos2d-2x/s38_label_update/README.md)、[3.x](../learn_cocos2d-3x/s38_label_update/README.md)、[4.x](../learn_cocos2d-4x/s38_label_update/README.md)。
+5. **Button 交互（第 39 课已完成）**：输入命中如何驱动按下状态，并在释放时调用业务回调。六个版本分别维护独立示例：Creator 2.4.15（原 `s39_button_interaction`）、Creator 3.8.7（原 `s39_button_interaction`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s39_button_interaction/README.md)、[2.x](../learn_cocos2d-2x/s39_button_interaction/README.md)、[3.x](../learn_cocos2d-3x/s39_button_interaction/README.md)、[4.x](../learn_cocos2d-4x/s39_button_interaction/README.md)。
 
 Creator 源码入口：2.4.15 `cocos2d/core/components/CCCanvas.js`、`CCWidget.js`、`CCLayout.js`、`CCLabel.js`、`CCButton.js`，以及 `cocos2d/core/base-ui/CCWidgetManager.js`；3.8.7 `cocos/2d/framework/canvas.ts`、`cocos/ui/widget.ts`、`widget-manager.ts`、`layout.ts`、`cocos/2d/components/label.ts`、`cocos/ui/button.ts`。
 
@@ -67,46 +71,46 @@ Cocos2d-x 使用本版本实际提供的 `Layer`、`Menu`、`Label` 或 `ui::Wid
 
 ### 九：音频（第 40–42 课）
 
-1. **音频资源与引擎入口（第 40 课已完成）**：资源如何交给平台音频后端。六个版本各有独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s40_audio_resource_entry/README.md)、Creator 3.8.7（原 `s40_audio_resource_entry`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s40_audio_resource_entry/README.md)、[2.x](../learn_cocos2d-2x/s40_audio_resource_entry/README.md)、[3.x](../learn_cocos2d-3x/s40_audio_resource_entry/README.md)、[4.x](../learn_cocos2d-4x/s40_audio_resource_entry/README.md)。
-2. **播放生命周期（第 41 课已完成）**：播放、暂停、恢复、停止和自然结束。六个版本各有独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s41_audio_playback_lifecycle/README.md)、Creator 3.8.7（原 `s41_audio_playback_lifecycle`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s41_audio_playback_lifecycle/README.md)、[2.x](../learn_cocos2d-2x/s41_audio_playback_lifecycle/README.md)、[3.x](../learn_cocos2d-3x/s41_audio_playback_lifecycle/README.md)、[4.x](../learn_cocos2d-4x/s41_audio_playback_lifecycle/README.md)。旧版 SimpleAudioEngine 没有通用音效完成回调，课程会注明该 API 边界。
-3. **并发与控制（第 42 课已完成）**：背景音和音效的音量、循环、并发及实例释放。六个版本各有独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s42_audio_concurrency_control/README.md)、Creator 3.8.7（原 `s42_audio_concurrency_control`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s42_audio_concurrency_control/README.md)、[2.x](../learn_cocos2d-2x/s42_audio_concurrency_control/README.md)、[3.x](../learn_cocos2d-3x/s42_audio_concurrency_control/README.md)、[4.x](../learn_cocos2d-4x/s42_audio_concurrency_control/README.md)。按版本说明音量分组、并发上限和资源回收差异。
+1. **音频资源与引擎入口（第 40 课已完成）**：资源如何交给平台音频后端。六个版本各有独立示例：Creator 2.4.15（原 `s40_audio_resource_entry`）、Creator 3.8.7（原 `s40_audio_resource_entry`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s40_audio_resource_entry/README.md)、[2.x](../learn_cocos2d-2x/s40_audio_resource_entry/README.md)、[3.x](../learn_cocos2d-3x/s40_audio_resource_entry/README.md)、[4.x](../learn_cocos2d-4x/s40_audio_resource_entry/README.md)。
+2. **播放生命周期（第 41 课已完成）**：播放、暂停、恢复、停止和自然结束。六个版本各有独立示例：Creator 2.4.15（原 `s41_audio_playback_lifecycle`）、Creator 3.8.7（原 `s41_audio_playback_lifecycle`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s41_audio_playback_lifecycle/README.md)、[2.x](../learn_cocos2d-2x/s41_audio_playback_lifecycle/README.md)、[3.x](../learn_cocos2d-3x/s41_audio_playback_lifecycle/README.md)、[4.x](../learn_cocos2d-4x/s41_audio_playback_lifecycle/README.md)。旧版 SimpleAudioEngine 没有通用音效完成回调，课程会注明该 API 边界。
+3. **并发与控制（第 42 课已完成）**：背景音和音效的音量、循环、并发及实例释放。六个版本各有独立示例：Creator 2.4.15（原 `s42_audio_concurrency_control`）、Creator 3.8.7（原 `s42_audio_concurrency_control`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s42_audio_concurrency_control/README.md)、[2.x](../learn_cocos2d-2x/s42_audio_concurrency_control/README.md)、[3.x](../learn_cocos2d-3x/s42_audio_concurrency_control/README.md)、[4.x](../learn_cocos2d-4x/s42_audio_concurrency_control/README.md)。按版本说明音量分组、并发上限和资源回收差异。
 
 源码入口：Creator 2.4.15 `cocos2d/core/components/CCAudioSource.js`、`cocos2d/audio/CCAudioEngine.js`、`CCAudio.js`；Creator 3.8.7 `cocos/audio/audio-downloader.ts`、`audio-source.ts`、`pal/audio/web/player.ts`；Cocos2d-x 1.x–2.x `CocosDenshion/`，3.x–4.x `cocos/audio/` 和各平台 `AudioEngineImpl`。按版本和目标平台分别说明后端差异。
 
 ### 十：2D 物理（第 43–46 课，已完成）
 
-1. **物理世界（第 43 课已完成）**：世界创建、启用、时间步进和场景更新顺序。六个版本各有独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s43_physics_world/README.md)、Creator 3.8.7（原 `s43_physics_world`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s43_physics_world/README.md)、[2.x](../learn_cocos2d-2x/s43_physics_world/README.md)、[3.x](../learn_cocos2d-3x/s43_physics_world/README.md)、[4.x](../learn_cocos2d-4x/s43_physics_world/README.md)。1.x/2.x 由应用层接入独立 Box2D；Creator 与 Cocos2d-x 3.x/4.x 展示引擎自己的 2D 物理接线。
-2. **刚体与碰撞体（第 44 课已完成）**：静态/动态刚体、形状和材质如何映射到节点。六个版本各有独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s44_rigidbody_collider/README.md)、Creator 3.8.7（原 `s44_rigidbody_collider`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s44_rigidbody_collider/README.md)、[2.x](../learn_cocos2d-2x/s44_rigidbody_collider/README.md)、[3.x](../learn_cocos2d-3x/s44_rigidbody_collider/README.md)、[4.x](../learn_cocos2d-4x/s44_rigidbody_collider/README.md)。1.x/2.x 由应用直接使用 Box2D；3.x/4.x 的 `PhysicsBody` 通过 Node 组件机制进入 `PhysicsWorld`。
-3. **接触与过滤（第 45 课已完成）**：碰撞过滤决定是否生成接触；监听开关和通知掩码决定是否派发回调；PreSolve 可以临时改变本步响应。六版独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s45_contact_filter/README.md)、Creator 3.8.7（原 `s45_contact_filter`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s45_contact_filter/README.md)、[2.x](../learn_cocos2d-2x/s45_contact_filter/README.md)、[3.x](../learn_cocos2d-3x/s45_contact_filter/README.md)、[4.x](../learn_cocos2d-4x/s45_contact_filter/README.md)。1.x/2.x 使用随仓库提供的独立 Box2D；Creator 使用 Box2D；Cocos2d-x 3.x/4.x 使用 Chipmunk。
-4. **查询与调试（第 46 课已完成）**：射线、区域查询和调试绘制。六版独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s46_physics_queries/README.md)、Creator 3.8.7（原 `s46_physics_queries`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s46_physics_queries/README.md)、[2.x](../learn_cocos2d-2x/s46_physics_queries/README.md)、[3.x](../learn_cocos2d-3x/s46_physics_queries/README.md)、[4.x](../learn_cocos2d-4x/s46_physics_queries/README.md)。Creator 查询经 PhysicsManager/PhysicsSystem2D 转发到 Box2D；Cocos2d-x 1.x/2.x 由应用直接查询 Box2D；3.x/4.x 由 PhysicsWorld 查询 Chipmunk。
+1. **物理世界（第 43 课已完成）**：世界创建、启用、时间步进和场景更新顺序。六个版本各有独立示例：Creator 2.4.15（原 `s43_physics_world`）、Creator 3.8.7（原 `s43_physics_world`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s43_physics_world/README.md)、[2.x](../learn_cocos2d-2x/s43_physics_world/README.md)、[3.x](../learn_cocos2d-3x/s43_physics_world/README.md)、[4.x](../learn_cocos2d-4x/s43_physics_world/README.md)。1.x/2.x 由应用层接入独立 Box2D；Creator 与 Cocos2d-x 3.x/4.x 展示引擎自己的 2D 物理接线。
+2. **刚体与碰撞体（第 44 课已完成）**：静态/动态刚体、形状和材质如何映射到节点。六个版本各有独立示例：Creator 2.4.15（原 `s44_rigidbody_collider`）、Creator 3.8.7（原 `s44_rigidbody_collider`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s44_rigidbody_collider/README.md)、[2.x](../learn_cocos2d-2x/s44_rigidbody_collider/README.md)、[3.x](../learn_cocos2d-3x/s44_rigidbody_collider/README.md)、[4.x](../learn_cocos2d-4x/s44_rigidbody_collider/README.md)。1.x/2.x 由应用直接使用 Box2D；3.x/4.x 的 `PhysicsBody` 通过 Node 组件机制进入 `PhysicsWorld`。
+3. **接触与过滤（第 45 课已完成）**：碰撞过滤决定是否生成接触；监听开关和通知掩码决定是否派发回调；PreSolve 可以临时改变本步响应。六版独立示例：Creator 2.4.15（原 `s45_contact_filter`）、Creator 3.8.7（原 `s45_contact_filter`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s45_contact_filter/README.md)、[2.x](../learn_cocos2d-2x/s45_contact_filter/README.md)、[3.x](../learn_cocos2d-3x/s45_contact_filter/README.md)、[4.x](../learn_cocos2d-4x/s45_contact_filter/README.md)。1.x/2.x 使用随仓库提供的独立 Box2D；Creator 使用 Box2D；Cocos2d-x 3.x/4.x 使用 Chipmunk。
+4. **查询与调试（第 46 课已完成）**：射线、区域查询和调试绘制。六版独立示例：Creator 2.4.15（原 `s46_physics_queries`）、Creator 3.8.7（原 `s46_physics_queries`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s46_physics_queries/README.md)、[2.x](../learn_cocos2d-2x/s46_physics_queries/README.md)、[3.x](../learn_cocos2d-3x/s46_physics_queries/README.md)、[4.x](../learn_cocos2d-4x/s46_physics_queries/README.md)。Creator 查询经 PhysicsManager/PhysicsSystem2D 转发到 Box2D；Cocos2d-x 1.x/2.x 由应用直接查询 Box2D；3.x/4.x 由 PhysicsWorld 查询 Chipmunk。
 
 首轮只覆盖 2D 物理。Creator 2.4.15 入口为 `cocos2d/core/physics/CCPhysicsManager.js`、`CCRigidBody.js`；Creator 3.8.7 为 `cocos/physics-2d/framework/physics-system.ts`、`components/rigid-body-2d.ts`；Cocos2d-x 1.x–2.x 在应用层直接使用仓库附带的独立 Box2D；3.x–4.x 查看各自 `cocos/physics/` 和 Chipmunk 后端。
 
 ### 十一：2D 粒子（第 47–49 课，已完成）
 
-1. **粒子系统创建（第 47 课已完成）**：发射器配置、贴图和粒子数据从哪里进入运行时。六版独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s47_particle_system/README.md)、Creator 3.8.7（原 `s47_particle_system`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s47_particle_system/README.md)、[2.x](../learn_cocos2d-2x/s47_particle_system/README.md)、[3.x](../learn_cocos2d-3x/s47_particle_system/README.md)、[4.x](../learn_cocos2d-4x/s47_particle_system/README.md)。
-2. **粒子模拟（第 48 课已完成）**：发射、寿命、速度和每帧状态更新。六版独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s48_particle_simulation/README.md)、Creator 3.8.7（原 `s48_particle_simulation`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s48_particle_simulation/README.md)、[2.x](../learn_cocos2d-2x/s48_particle_simulation/README.md)、[3.x](../learn_cocos2d-3x/s48_particle_simulation/README.md)、[4.x](../learn_cocos2d-4x/s48_particle_simulation/README.md)。
-3. **粒子绘制与结束（第 49 课已完成）**：观察活动粒子转成顶点/索引或 quad 命令，再沿停止、排空和自动移除结束生命周期。六版独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s49_particle_render_finish/README.md)、Creator 3.8.7（原 `s49_particle_render_finish`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s49_particle_render_finish/README.md)、[2.x](../learn_cocos2d-2x/s49_particle_render_finish/README.md)、[3.x](../learn_cocos2d-3x/s49_particle_render_finish/README.md)、[4.x](../learn_cocos2d-4x/s49_particle_render_finish/README.md)。
+1. **粒子系统创建（第 47 课已完成）**：发射器配置、贴图和粒子数据从哪里进入运行时。六版独立示例：Creator 2.4.15（原 `s47_particle_system`）、Creator 3.8.7（原 `s47_particle_system`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s47_particle_system/README.md)、[2.x](../learn_cocos2d-2x/s47_particle_system/README.md)、[3.x](../learn_cocos2d-3x/s47_particle_system/README.md)、[4.x](../learn_cocos2d-4x/s47_particle_system/README.md)。
+2. **粒子模拟（第 48 课已完成）**：发射、寿命、速度和每帧状态更新。六版独立示例：Creator 2.4.15（原 `s48_particle_simulation`）、Creator 3.8.7（原 `s48_particle_simulation`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s48_particle_simulation/README.md)、[2.x](../learn_cocos2d-2x/s48_particle_simulation/README.md)、[3.x](../learn_cocos2d-3x/s48_particle_simulation/README.md)、[4.x](../learn_cocos2d-4x/s48_particle_simulation/README.md)。
+3. **粒子绘制与结束（第 49 课已完成）**：观察活动粒子转成顶点/索引或 quad 命令，再沿停止、排空和自动移除结束生命周期。六版独立示例：Creator 2.4.15（原 `s49_particle_render_finish`）、Creator 3.8.7（原 `s49_particle_render_finish`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s49_particle_render_finish/README.md)、[2.x](../learn_cocos2d-2x/s49_particle_render_finish/README.md)、[3.x](../learn_cocos2d-3x/s49_particle_render_finish/README.md)、[4.x](../learn_cocos2d-4x/s49_particle_render_finish/README.md)。
 
 源码入口：Creator 2.4.15 `cocos2d/particle/CCParticleSystem.js`；Creator 3.8.7 `cocos/particle-2d/particle-system-2d.ts`、`particle-simulator-2d.ts`；Cocos2d-x 1.x–2.x `cocos2dx/particle_nodes/`，3.x–4.x `cocos/2d/CCParticleSystem.*`。首轮关注 2D 粒子，3D 粒子另列专题。
 
 ### 十二：构建、打包与交付（第 50–53 课，已完成）
 
-1. **目标与构建入口（第 50 课已完成）**：先固定版本、目标平台、Debug/Release 模式和工程入口。六版独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s50_build_target_entry/README.md)、Creator 3.8.7（原 `s50_build_target_entry`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s50_build_target_entry/README.md)、[2.x](../learn_cocos2d-2x/s50_build_target_entry/README.md)、[3.x](../learn_cocos2d-3x/s50_build_target_entry/README.md)、[4.x](../learn_cocos2d-4x/s50_build_target_entry/README.md)。Creator 3.8.7 只做源码映射和课程示例，不做编辑器构建/运行验收。
-   Creator 2.4.15 另外以补充课区分[微信小游戏宏与宿主适配](../learn_2.4cocoscreator/s50_1_wechat_minigame/README.md)和[原生 JSB 构建/运行分支](../learn_2.4cocoscreator/s50_2_native_jsb/README.md)，并标出引擎快照不包含完整 Editor Builder、小游戏适配器及 C++ 绑定的证据边界。
-2. **代码与引擎构建（第 51 课已完成）**：Creator 2.4.15 用 Browserify 等工具生成引擎 bundle；Creator 3.8.7 以内部构建常量选择运行时分支；Cocos2d-x 1.x–2.x 由 Make 生成引擎库并链接游戏，3.x–4.x 由 CMake 组织引擎和游戏目标。六版独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s51_code_engine_build/README.md)、Creator 3.8.7（原 `s51_code_engine_build`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s51_code_engine_build/README.md)、[2.x](../learn_cocos2d-2x/s51_code_engine_build/README.md)、[3.x](../learn_cocos2d-3x/s51_code_engine_build/README.md)、[4.x](../learn_cocos2d-4x/s51_code_engine_build/README.md)。Creator 3.8.7 仅静态映射，不做编辑器构建或运行验收。
-3. **资源处理与产物结构（第 52 课已完成）**：Creator Bundle 元数据映射导入/原生文件地址；Cocos2d-x 1.x/2.x 从 `Resources` 与搜索路径定位文件，3.x 复制资源，4.x 通过同步目标更新运行目录。六版独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s52_resource_artifacts/README.md)、Creator 3.8.7（原 `s52_resource_artifacts`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s52_resource_artifacts/README.md)、[2.x](../learn_cocos2d-2x/s52_resource_artifacts/README.md)、[3.x](../learn_cocos2d-3x/s52_resource_artifacts/README.md)、[4.x](../learn_cocos2d-4x/s52_resource_artifacts/README.md)。Creator 完整编辑器资源导入/构建流程不在本地引擎源码中；Creator 3.8.7 仅做静态映射。
-4. **启动与交付（第 53 课已完成）**：Creator 2.4 Web 从静态入口进入 cc.game.run，初始化回调加载启动场景；入口更新和版本化资源缓存属于部署策略。Creator 3.8.7 只静态映射 Game.init、Game.run 与首帧加载场景回调。Cocos2d-x 1.x–4.x 从平台 main 进入 Application，再由 AppDelegate 启动首个 Scene，原生 app 与资源随平台目标交付。六版独立示例：[Creator 2.4.15](../learn_2.4cocoscreator/s53_startup_delivery/README.md)、Creator 3.8.7（原 `s53_startup_delivery`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s53_startup_delivery/README.md)、[2.x](../learn_cocos2d-2x/s53_startup_delivery/README.md)、[3.x](../learn_cocos2d-3x/s53_startup_delivery/README.md)、[4.x](../learn_cocos2d-4x/s53_startup_delivery/README.md)。
+1. **目标与构建入口（第 50 课已完成）**：先固定版本、目标平台、Debug/Release 模式和工程入口。六版独立示例：Creator 2.4.15（原 `s50_build_target_entry`）、Creator 3.8.7（原 `s50_build_target_entry`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s50_build_target_entry/README.md)、[2.x](../learn_cocos2d-2x/s50_build_target_entry/README.md)、[3.x](../learn_cocos2d-3x/s50_build_target_entry/README.md)、[4.x](../learn_cocos2d-4x/s50_build_target_entry/README.md)。Creator 3.8.7 只做源码映射和课程示例，不做编辑器构建/运行验收。
+   Creator 2.4.15 另外以补充课区分微信小游戏宏与宿主适配（原 `s50_1_wechat_minigame`）和原生 JSB 构建/运行分支（原 `s50_2_native_jsb`），并标出引擎快照不包含完整 Editor Builder、小游戏适配器及 C++ 绑定的证据边界。
+2. **代码与引擎构建（第 51 课已完成）**：Creator 2.4.15 用 Browserify 等工具生成引擎 bundle；Creator 3.8.7 以内部构建常量选择运行时分支；Cocos2d-x 1.x–2.x 由 Make 生成引擎库并链接游戏，3.x–4.x 由 CMake 组织引擎和游戏目标。六版独立示例：Creator 2.4.15（原 `s51_code_engine_build`）、Creator 3.8.7（原 `s51_code_engine_build`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s51_code_engine_build/README.md)、[2.x](../learn_cocos2d-2x/s51_code_engine_build/README.md)、[3.x](../learn_cocos2d-3x/s51_code_engine_build/README.md)、[4.x](../learn_cocos2d-4x/s51_code_engine_build/README.md)。Creator 3.8.7 仅静态映射，不做编辑器构建或运行验收。
+3. **资源处理与产物结构（第 52 课已完成）**：Creator Bundle 元数据映射导入/原生文件地址；Cocos2d-x 1.x/2.x 从 `Resources` 与搜索路径定位文件，3.x 复制资源，4.x 通过同步目标更新运行目录。六版独立示例：Creator 2.4.15（原 `s52_resource_artifacts`）、Creator 3.8.7（原 `s52_resource_artifacts`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s52_resource_artifacts/README.md)、[2.x](../learn_cocos2d-2x/s52_resource_artifacts/README.md)、[3.x](../learn_cocos2d-3x/s52_resource_artifacts/README.md)、[4.x](../learn_cocos2d-4x/s52_resource_artifacts/README.md)。Creator 完整编辑器资源导入/构建流程不在本地引擎源码中；Creator 3.8.7 仅做静态映射。
+4. **启动与交付（第 53 课已完成）**：Creator 2.4 Web 从静态入口进入 cc.game.run，初始化回调加载启动场景；入口更新和版本化资源缓存属于部署策略。Creator 3.8.7 只静态映射 Game.init、Game.run 与首帧加载场景回调。Cocos2d-x 1.x–4.x 从平台 main 进入 Application，再由 AppDelegate 启动首个 Scene，原生 app 与资源随平台目标交付。六版独立示例：Creator 2.4.15（原 `s53_startup_delivery`）、Creator 3.8.7（原 `s53_startup_delivery`）、[Cocos2d-x 1.x](../learn_cocos2d-1x/s53_startup_delivery/README.md)、[2.x](../learn_cocos2d-2x/s53_startup_delivery/README.md)、[3.x](../learn_cocos2d-3x/s53_startup_delivery/README.md)、[4.x](../learn_cocos2d-4x/s53_startup_delivery/README.md)。
 
 Creator 2.4.15 的第 50 课以 Web 配置为通用入口，补充课再分别研究微信小游戏与原生 JSB。Creator 的完整 Editor Builder 不在本地引擎源码中；小游戏适配器、原生 C++ 绑定和宿主也不完整，因此课程从公开构建入口、引擎宏/运行时分支和可检查产物说明证据，不能声称还原闭源 Builder 或完成目标平台验收。Creator 3.8.7 暂列在总纲，当前不执行构建或实机验收。
 
 ### 十三：Web 缓存与版本更新（第 54 课，已完成）
 
-Creator 2.4.15 追踪 Config 和 URL Transformer 如何组成带版本的资源 URL，并用可重新验证的发布清单切换到新版本目录；Nginx 示例为版本目录设置长缓存，旧目录用于回滚。Creator 3.8.7 仅做同类源码静态映射和课程代码示例，不执行编辑器构建或实机验收。两版课程各有独立代码：[Creator 2.4.15](../learn_2.4cocoscreator/s54_web_cache_versioning/README.md)、Creator 3.8.7（原 `s54_web_cache_versioning`）。Cocos2d-x 1.x–4.x 面向原生应用和资源交付，不纳入浏览器 HTTP 缓存专题。
+Creator 2.4.15 追踪 Config 和 URL Transformer 如何组成带版本的资源 URL，并用可重新验证的发布清单切换到新版本目录；Nginx 示例为版本目录设置长缓存，旧目录用于回滚。Creator 3.8.7 仅做同类源码静态映射和课程代码示例，不执行编辑器构建或实机验收。两版课程各有独立代码：Creator 2.4.15（原 `s54_web_cache_versioning`）、Creator 3.8.7（原 `s54_web_cache_versioning`）。Cocos2d-x 1.x–4.x 面向原生应用和资源交付，不纳入浏览器 HTTP 缓存专题。
 
 ### 十四：Creator 3D 物理（第 55 课，已完成）
 
-Creator 2.4.15 从 Director 调度进入 `Physics3DManager`，以默认固定步长调用选定的 `PhysicsWorld`；本课代码模拟 Cannon World 的同步、步进和事件顺序。Creator 3.8.7 从 Director 初始化后的 `PhysicsSystem` 注册，沿 `postUpdate` 的累积器和最大子步数推进 World；这里只做静态源码映射与独立课程代码，不执行编辑器构建或实机验收。两版代码分别见 [Creator 2.4.15](../learn_2.4cocoscreator/s55_physics3d_world_step/README.md) 和 Creator 3.8.7（原 `s55_physics3d_world_step`）。
+Creator 2.4.15 从 Director 调度进入 `Physics3DManager`，以默认固定步长调用选定的 `PhysicsWorld`；本课代码模拟 Cannon World 的同步、步进和事件顺序。Creator 3.8.7 从 Director 初始化后的 `PhysicsSystem` 注册，沿 `postUpdate` 的累积器和最大子步数推进 World；这里只做静态源码映射与独立课程代码，不执行编辑器构建或实机验收。两版代码分别见 Creator 2.4.15（原 `s55_physics3d_world_step`） 和 Creator 3.8.7（原 `s55_physics3d_world_step`）。
 
 Cocos2d-x 1.x–4.x 分别沿各自版本的工程模板、构建脚本、平台入口和资源目录追踪；不能把 4.x 的 CMake 路径套到旧版。第一轮每版只选有明确工具链和输出证据的一个目标平台，其他平台另列，不从一次桌面构建推断移动端或商店包状态。
 
@@ -129,7 +133,7 @@ Creator 2.4.15 的第 10–13 课已经搭出最小 Sprite 绘制链；新阶段
 | 64 | 渲染管线到图形 API 提交 | Creator 2.4 沿 ForwardRenderer/BaseRenderer 直接调用 WebGL Device；3.8 默认管线沿 Root/RenderPipeline/ForwardStage 到 GFX，WebGL2 PrimaryCommandBuffer.draw 即时发 GL 调用 |
 | 65 | Camera 离屏目标与后续采样 | Creator 2.4 Camera 将 GFX FrameBuffer 交给 View；3.8 Camera 切换到 RenderTexture.window，RenderWindow 提供 GFX Framebuffer/颜色纹理，各自保持本版入口 |
 
-每课的版本专属源码路径和实现边界见 [Creator 2.4.15 课程大纲](../learn_2.4cocoscreator/课程大纲.md) 与 [Creator 3.8.7 课程大纲](../learn_3.8cocoscreator/课程大纲.md)；专题资料见 [2.4.15 图形渲染](2.x/06-graphics-rendering.md) 与 [3.8.7 图形渲染](3.x/06-graphics-rendering.md)。
+当前两版的渲染入门在 L037–L054，旧 56–65 课不再按原号提供。当前入口： [Creator 2.4.15 课程大纲](../learn_2.4cocoscreator/课程大纲.md) 与 [Creator 3.8.7 课程大纲](../learn_3.8cocoscreator/课程大纲.md)；专题资料见 [2.4.15 图形渲染](2.x/06-graphics-rendering.md) 与 [3.8.7 图形渲染](3.x/06-graphics-rendering.md)。
 
 ### 十六：Cocos2d-x 渲染深化（第 56–65 课已完成）
 
@@ -247,7 +251,7 @@ Cocos2d-x 1.x–4.x 的第 10–13 课已覆盖场景访问、可见性/排序�
 
 版本资料：[Creator 2.4 材质系统](https://docs.cocos.com/creator/2.4/manual/en/material-system/overview.html)、[Creator 3.8 自定义 Effect](https://docs.cocos.com/creator/3.8/manual/en/shader/write-effect-overview.html)、[Cocos2d-x Shader 与材质](https://docs.cocos2d-x/manual/en/advanced_topics/shaders.html)、[Cocos2d-x 4 升级指南](https://docs.cocos2d-x/v4/manual/en/upgradeGuide/)。
 
-五个具备可编程 Shader 的版本均已建立第 95–101 课独立代码和源码对照；Creator 示例运行 WebGL，Cocos2d-x 示例解释本代职责模型。Cocos2d-x 1.x 沿固定管线，不建立伪 Shader 实现。入口见 [Creator 2.4](../learn_2.4cocoscreator/README.md)、[Creator 3.8](../learn_3.8cocoscreator/README.md)、[Cocos2d-x 2.x](../learn_cocos2d-2x/README.md)、[3.x](../learn_cocos2d-3x/README.md)、[4.0](../learn_cocos2d-4x/README.md)。
+五个具备可编程 Shader 的版本均已建立第 95–101 课独立代码和源码对照；Creator 示例运行 WebGL，Cocos2d-x 示例解释本代职责模型。Cocos2d-x 1.x 沿固定管线，不建立伪 Shader 实现。当前课程入口（Creator 的着色器基础见 L044–L045）为 [Creator 2.4](../learn_2.4cocoscreator/README.md)、[Creator 3.8](../learn_3.8cocoscreator/README.md)、[Cocos2d-x 2.x](../learn_cocos2d-2x/README.md)、[3.x](../learn_cocos2d-3x/README.md)、[4.0](../learn_cocos2d-4x/README.md)。
 
 ### 二十三：Auto Atlas 构建与 Runtime 接线（第 102 课，Creator 2.4.15）
 
@@ -269,7 +273,7 @@ Cocos2d-x 1.x–4.x 的第 10–13 课已覆盖场景访问、可见性/排序�
 - 打包课程先固定引擎补丁版、目标平台、构建模式和工程身份；运行构建前核对工具链与 SDK，下载依赖、安装工具或改全局环境前先取得授权。
 - 构建日志、生成物检查和目标运行时验收分开记录；未实际构建的平台保持未验证状态。
 - 每个课程 README 记录本课目标、源码文件与关键函数、独立代码入口、可观察结果和简化点。
-- 第 66–80 课已完成：3D 物理、动画与 3D 粒子；Cocos2d-x 1.x/2.x 的能力边界分别按本地源码记录。第 81–88 课已完成 Spine 研究；Cocos2d-x 1.x 快照没有 Spine 模块，因此不创建伪课程。第 89–94 课 Creator Web 资源导入与打包已完成；第 95–101 课 Shader 编写与接入已完成，五个可编程 Shader 版本各有独立课程，1.x 保持固定管线能力边界；第 102 课记录 Creator 2.4.15 Auto Atlas 构建产物与 Runtime 接线。
+- 历史课程进度：第 66–80 课已完成：3D 物理、动画与 3D 粒子；Cocos2d-x 1.x/2.x 的能力边界分别按本地源码记录。第 81–88 课已完成 Spine 研究；Cocos2d-x 1.x 快照没有 Spine 模块，因此不创建伪课程。第 89–94 课 Creator Web 资源导入与打包已完成；第 95–101 课 Shader 编写与接入已完成，五个可编程 Shader 版本各有独立课程，1.x 保持固定管线能力边界；第 102 课记录 Creator 2.4.15 Auto Atlas 构建产物与 Runtime 接线。
 
 ## 各版本课程入口
 

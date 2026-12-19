@@ -1,65 +1,61 @@
 export {};
 
 type Point = { x: number; y: number };
-const start = { x: 240, y: 120 };
-const center = { x: 100, y: 60 };
-function toUI(p: Point): Point {
-  return { x: (p.x - 40) / 2, y: p.y / 2 };
+const size = { x: 300, y: 200 };
+function toScreen(p: Point) {
+  return { x: p.x * 2 + 40, y: p.y * 2 + 20 };
 }
-
-function hit(p: Point) {
-  const world = toUI(p);
-  const x = world.x - center.x + 64 * 0.5;
-  const y = world.y - center.y + 40 * 0.5;
-  return x >= 0 && x <= 64 && y >= 0 && y <= 40;
+function toWorld(p: Point) {
+  return { x: (p.x - 40) / 2, y: (p.y - 20) / 2 };
 }
-
-function gesture(
-  name: string,
-  offsets: number[],
-  cancelInner = true,
-  cover = false,
-) {
-  const trace: string[] = [];
-  const origin = toUI(start);
-  const claimed = !cover && hit(start);
-  let pressed = claimed;
-  let moved = false;
-  if (claimed) trace.push("START");
-  let screen = start;
-  for (const dy of offsets) {
-    if (!claimed) break;
-    screen = { x: start.x, y: start.y + dy };
-    const current = toUI(screen);
-    const distance = Math.hypot(current.x - origin.x, current.y - origin.y);
-    if (cancelInner && distance > 7 && !moved) {
-      trace.push("CANCEL*");
-      pressed = false;
-      moved = true;
-    }
+function probe(name: string, anchor: number, rotated: boolean) {
+  const origin = { x: size.x * anchor, y: size.y * anchor };
+  const source = { x: 75, y: 100 };
+  const world = rotated
+    ? { x: 400 - 2 * source.y, y: 50 + 2 * source.x }
+    : source;
+  const screen = toScreen(world);
+  const point = toWorld(screen);
+  const parent = rotated
+    ? { x: (point.y - 50) / 2, y: (400 - point.x) / 2 }
+    : point;
+  const local = { x: parent.x - origin.x, y: parent.y - origin.y };
+  const x = local.x + size.x * anchor, y = local.y + size.y * anchor;
+  const inside = x >= 0 && y >= 0 && x <= size.x && y <= size.y;
+  const side = x < size.x / 2 ? "自己" : "敌人";
+  console.log(
+    name,
+    `输入${screen.x},${screen.y} 世界${point.x},${point.y} 局部${local.x},${local.y}`,
+    inside,
+    side,
+  );
+  if (!inside || x !== source.x || y !== source.y || side !== "自己") {
+    throw new Error("空间或锚点换算错误");
   }
-  if (claimed) {
-    if (!hit(screen)) trace.push("CANCEL");
-    else if (!moved) {
-      trace.push("END");
-      if (pressed) trace.push("CLICK");
-    }
-  }
-  const result = trace.join(" ") || "未命中按钮";
-  console.log(name, result);
-  return result;
+  return local.x;
 }
-
-const edge = gesture("移动14", [14]);
-const over = gesture("移动16", [16]);
-const back = gesture("越界再回起点", [16, 18, 0]);
-const off = gesture("关闭内层取消", [16], false);
-const outside = gesture("松手在框外", [42], false);
-const blocked = gesture("透明层拦截", [14], true, true);
-if (
-  edge !== "START END CLICK" || over !== "START CANCEL*" || back !== over ||
-  off !== edge ||
-  outside !== "START CANCEL" || blocked !== "未命中按钮" || hit(toUI(start))
-) {
-  throw new Error("检查坐标空间、起点距离、按压状态与松手命中");
+const xs = [
+  probe("中心", 0.5, false),
+  probe("左下", 0, false),
+  probe("父级旋转", 0.5, true),
+];
+if (xs.join() !== "-75,75,-75") throw new Error("比较点应跟随同一图案");
+function target(opacity: number, enabled: boolean) {
+  const candidates = [{
+    id: "TransparentCover",
+    enabled,
+    width: 300,
+    height: 100,
+  }, { id: "BottomButton", enabled: true, width: 300, height: 100 }];
+  const down = { x: 120, y: 40 };
+  const selected = candidates.find((c) =>
+    c.enabled && Math.abs(down.x) <= c.width / 2 &&
+    Math.abs(down.y) <= c.height / 2
+  );
+  console.log("遮板", opacity, enabled, "目标", selected?.id);
+  return selected?.id;
+}
+const targets = [target(80, true), target(0, true), target(0, false)];
+if (targets.join() !== "TransparentCover,TransparentCover,BottomButton") {
+  throw new Error("透明度不应代替输入开关");
 }

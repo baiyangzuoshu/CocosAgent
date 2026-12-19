@@ -1,38 +1,42 @@
 export {};
-type Part = { text?: string; children: Part[]; active?: boolean };
-const amount: Part = { text: "金额", children: [] };
-const decor: Part = {
-  active: false,
-  children: [{ text: "排名", children: [] }],
-};
-const claim: Part = { children: [] };
-const card: Part = { text: "活动名", children: [decor, amount, claim] };
-const installed: string[] = [];
-function attach(type: string) {
-  if (type === "Button" && !installed.includes("UITransform")) {
-    attach("UITransform");
+type Mode = "正常" | "停用节点" | "停用脚本" | "空方法" | "没有方法";
+function run(mode: Mode) {
+  const active = mode !== "停用节点";
+  const sprite = { enabled: true },
+    button = { enabled: true, interactable: true };
+  let angle = 0, calls = 0;
+  const rotate = (dt: number) => {
+    angle += 100 * dt;
+  };
+  const script = {
+    enabled: mode !== "停用脚本",
+    update: mode === "没有方法"
+      ? undefined
+      : mode === "空方法"
+      ? () => undefined
+      : rotate,
+    get internalUpdate() {
+      return this.update;
+    },
+  };
+  const queue: ((dt: number) => void)[] = [];
+  if (active && script.enabled && typeof script.internalUpdate === "function") {
+    queue.push(script.internalUpdate);
   }
-  installed.push(type);
-}
-function* texts(root: Part, includeSelf = true): Generator<string> {
-  if (includeSelf && root.text) yield root.text;
-  for (const child of root.children) yield* texts(child);
-}
-function probe(label: string) {
-  const first = texts(card, false).next().value;
-  const result = [card.text, first, [...texts(card)].join(), amount.text].join(
-    " ",
+  for (let i = 0; i < 3; i++) {
+    for (const task of queue) {
+      ++calls;
+      task(0.1);
+    }
+  }
+  const visible = Number(active && sprite.enabled),
+    clickable = Number(active && button.enabled && button.interactable);
+  console.log(
+    `${mode}: 显示${visible} 点击${clickable} 调用${calls} 转角${angle}`,
   );
-  console.log(`${label}:`, result);
-  return result;
+  return [visible, clickable, calls, angle].join();
 }
-attach("Button");
-console.log("装配:", installed.join());
-const original = probe("原顺序");
-card.children = [amount, decor, claim];
-const swapped = probe("交换后");
-if (
-  installed.join() !== "UITransform,Button" ||
-  original !== "活动名 排名 活动名,排名,金额 金额" ||
-  swapped !== "活动名 金额 活动名,金额,排名 金额"
-) throw new Error("检查查询起点和顺序");
+const modes: Mode[] = ["正常", "停用节点", "停用脚本", "空方法", "没有方法"];
+if (modes.map(run).join("|") !== "1,1,3,30|0,0,0,0|1,1,0,0|1,1,3,0|1,1,0,0") {
+  throw new Error("检查节点活动、脚本启用和回调是否存在");
+}

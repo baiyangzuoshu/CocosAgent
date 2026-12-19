@@ -1,33 +1,49 @@
-# 第 39 课｜奖励飞向头像时，为什么换个分辨率就偏了？
+# 第 39 课｜Local、World、View、Screen 坐标如何转换
 
-> Creator 3.8.7 · Web ｜ 局部、世界、屏幕、UI 坐标 ｜ 相机投影
+> Creator 3.8.7 · Web · Stage04 ｜ [LevelUp L039 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/04_Renderer/L039-Local_World_View_Screen坐标如何转换.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s39_camera_conversion/README.md)
 
-公会悬赏榜右半屏有个角色预览，领奖时金币要从角色手里飞向头像。美术已把 `Hand` 节点摆准，你把它的 `worldPosition` 直接传给金币的 `setPosition`，金币却从左下角飞出。改用 `worldToScreen` 后，设计分辨率下似乎对了，放大窗口又错。两次尝试都拿到了合法的 `Vec3`，错的是把它交给了谁。
+**本课目标：** 把怪物头顶的局部点依次表达在世界、观察、屏幕和血条父级空间，找出随镜头漂移、固定偏差及分辨率偏差的来源。
 
-本课要能替每个点说出三件事：**以谁为原点，用什么单位，由哪台相机解释**。假设两个视图绘到同一个窗口，角色相机只占右半屏，UI 相机正交、全屏且跟随画布，金币放在有缩放的 `FlyLayer` 下。先不考虑渲染到贴图再贴进小窗的情况。
+## MainCamera 一移动，怪物头上的血条为什么漂走？
 
-## 先把四个空间拆开
+`Monster` 在 `WorldRoot` 下，`HpBar` 在 `Canvas / HpLayer` 下。把怪物的坐标直接赋给血条，镜头静止时勉强对齐，跟随角色或切到宽屏后就错了。第 28 课讨论把触点送回节点做命中，这次从反方向开始：一个世界物体应该投到屏幕上的哪里？
 
-取手部原点，`hand.worldPosition` 就是源世界点。若奖励从手部局部偏移发出，要先乘手部的世界变换；对于带 UITransform 的源节点，可看 [convertToWorldSpaceAR](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L578)。它不会帮你投影到相机。
+## 四种空间，不能只记一对数
 
-[Camera 组件的 worldToScreen](../../engine/3.8.7engine/cocos/misc/camera-component.ts#L642) 收世界点、可选输出参数，返回以左下角为原点的屏幕点。继续跟到 [底层 Camera](../../engine/3.8.7engine/cocos/render-scene/scene/camera.ts#L1324)，注意这里输出参数反而在前。它应用视图投影矩阵、设备方向处理和视口映射。若横向标准化设备坐标为 `n`，视口左边界为 `cx`、宽度为 `cw`，则 `x = cx + (n + 1) × cw / 2`。忽略 `cx` 恰好能在全屏测试里蒙混过关。
+- **Local** 以某个节点为参照。节点位置指自身原点在父级下的位置，节点内部的头顶偏移则以 Monster 为参照。
+- **World** 把同一局部点乘以节点世界矩阵。只移动相机，不会改动静止怪物的世界点。
+- **View / Clip** 先换到相机观察空间，再经投影得到齐次裁剪坐标。相机不旋转时可以先减相机位置；有旋转不能只做减法。
+- **Screen** 对正常可投影点除以齐次 `w` 得到 NDC，按视口映射到目标。标准横向位置是 `视口左边 + (ndcX + 1) × 视口宽 / 2`，不是任意节点的 x。
 
-屏幕点仍不是金币的局部位置。常规屏幕适配下看 [convertToUINode](../../engine/3.8.7engine/cocos/misc/camera-component.ts#L675)：先用调用它的相机投影，减去窗口中心，分别除以 `view` 的横纵缩放，再加可见尺寸的一半，最后用目标节点的 [convertToNodeSpaceAR](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L550) 乘世界矩阵的逆。目标参数是要把点表达在哪个节点下，所以这里传**金币的父节点**，它要有 UITransform。
+为什么触点与本地 `x` 不能直接比较？因为必须先以同一镜头和父级解释它们，还得统一适配单位。锚点也会造成固定偏移。以宽高已知、水平居中的矩形为例，锚点上方还有 `height × (1 - anchorY)`；从原点投影只会让血条跟着锚点，不保证贴住头顶。
+
+## 一次完整推导
+
+假定 Monster 的世界锚点为 `(100,200)`，高 80，锚点居中，轴对齐且世界缩放为 1，头顶在 `(100,240)`。试验窗口为 `960×640`，两相机全屏、正交、无旋转。MainCamera 观察中心 `(60,160)`，一个世界单位放大到 2 个屏幕单位。头顶相对相机为 `(40,80)`，投影到 `(480+80,320+160) = (560,480)`。
+
+换成 UICamera，中心 `(400,300)`，比例 `0.5`。这同一个屏幕点反算为 UI 世界 `(560,620)`。HpLayer 的世界原点 `(480,320)`，横向放大 2 倍，因此血条局部点为 `((560-480)/2,620-320) = (40,300)`。直接把屏幕点当 UI 世界点，纵坐标会算成 160。错误并不在怪物的世界矩阵。
+
+## CoordinateChainProbe：先投影，再换血条的父空间
+
+通过编辑器绑定两棵树及两台相机。`monster` 和 `hpLayer` 都是 UITransform，`hpBar` 是 Node。下面用 Vec3，假定同一窗口、常规方向、目标 UICamera 为正交相机且 UI 平面平行于其成像面。
 
 ```ts
-import { Camera, Node, Vec3 } from 'cc';
-
-function locate(source: Camera, hand: Node, coin: Node, out: Vec3) {
-    source.convertToUINode(hand.worldPosition, coin.parent!, out);
-    coin.setPosition(out.x, out.y);
+lateUpdate() {
+    const actor = this.monster;
+    const top = new Vec3(0, actor.height * (1 - actor.anchorY), 0);
+    const at = actor.convertToWorldSpaceAR(top);
+    const pixel = this.mainCamera.worldToScreen(at);
+    const plane = this.uiCamera.worldToScreen(this.hpLayer.node.worldPosition);
+    pixel.z = plane.z;
+    const ui = this.uiCamera.screenToWorld(pixel);
+    const p = this.hpLayer.convertToNodeSpaceAR(ui);
+    this.hpBar.setPosition(p.x, p.y);
 }
 ```
 
-这段用于已经挂好父节点、相机已就绪的平面 UI。保留 UI 自己的平面深度，不把投影深度拿来当金币的局部 z。起点和终点还要统一到同一个 `FlyLayer` 局部空间，才能直接插值。
+在本版，[正向](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L578)与[逆向 AR](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L550)都属于 UITransform。[Camera.worldToScreen](../../engine/3.8.7engine/cocos/misc/camera-component.ts#L642)给出左下原点的屏幕坐标，反投影要使用**目标 UI 平面的深度**，不能直接挪用主镜头的 z。[screenToWorld 的正交分支](../../engine/3.8.7engine/cocos/render-scene/scene/camera.ts#L1299)将 z 映回标准化深度；目标相机为透视或 UI 平面倾斜时需按目标射线和平面求交。默认屏幕适配可研究 [convertToUINode](../../engine/3.8.7engine/cocos/misc/camera-component.ts#L675)，它没有第二台任意相机参数，不是本例的通用替代。
 
-## 拿纸笔先走一遍
-
-窗口 `1280×720`，右侧视口从 x=640 开始，宽 640。源正交相机中心在世界原点，一个世界单位映到一个像素，手在 `(100,-50)`。先加右视口中心 `(960,360)`，得屏幕点 `(1060,310)`。UI 可见尺寸 `640×360`，两轴缩放都是 2，对应 UI 世界点 `(530,155)`。父层原点在 `(320,180)`，仅横向放大两倍，减去原点、逆缩放，才得到 `(105,-25)`。
+Web 中先移动怪物，再单独平移、缩放主相机，改宽窄屏适配和 HpLayer 的缩放。打印空间名、相机、单位、原点和数值。故意绕过 UICamera 再测，观察两个镜头恰好等效时怎样掩盖错误。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -36,23 +52,31 @@ deno run src/main.ts
 ```
 
 ```text
-screen: 1060,310
-uiWorld: 530,155
-local: 105,-25
-withoutViewportOffset: -55,-25
-doubleDensity: 105,-25
+Monster头顶 World: 100,240
+MainCamera Screen: 560,480
+UI World: 560,620
+HpLayer Local: 40,300
+跳过UI反投影: 40,160
+投回屏幕: 560,480
+镜头右移20: 520,480
 ```
 
-看 `screen`、`uiWorld`、`local` 三行，再看 `withoutViewportOffset`：漏掉视口偏移会算出 `(-55,-25)`。模型再把窗口和像素密度等比放大，保持视野与 UI 设计不变，断言局部终点不变。它只算二维正交和平移缩放，不替代完整投影实现。
+模型把两个镜头限制在 XY 平面，不运行真实相机。把求出的血条局部位置沿反方向投回屏幕，必须与怪物头顶一致。主镜头向右移动 20 后，怪物世界点不变，屏幕 x 减少 40；屏幕坐标和 UI 局部坐标不要求数值相同。
 
-还有一个不靠肉眼的自检办法。把算出的局部点再乘父层的世界变换，得到 `(320+105×2,180-25)`；再按全屏适配换回像素，应该等于最初的 `(1060,310)`。如果错把金币自己当成目标空间，计算时就会包含金币上一次的位置；即使手不动，重复调用也可能让结果来回跳。若父层某轴缩放为零，逆变换没有唯一解，先查父层是不是正处在缩放入场动画的起点。
+## 观察空间在哪里？
 
-## 为什么不总用 screenToWorld？
+看 [视图与投影矩阵更新](../../engine/3.8.7engine/cocos/render-scene/scene/camera.ts#L1032)，再看 [worldToScreen](../../engine/3.8.7engine/cocos/render-scene/scene/camera.ts#L1324)，观察空间通常藏在 `P × V` 里。[Vec3.transformMat4](../../engine/3.8.7engine/cocos/core/math/vec3.ts#L473)已做齐次除法，之后还要按设备方向和视口映射。把 View 当作 UI 适配缩放，或再除一次 `w`，都会重复处理。
 
-`convertToUINode` 没有第二台相机参数，不会反投影任意自定义 UI 镜头。若目标相机独立移动、旋转或有不同视口，必须按目标镜头和已知 UI 平面求交，再转父空间。读 [screenToWorld](../../engine/3.8.7engine/cocos/render-scene/scene/camera.ts#L1270)：正交分支与透视分支对深度的处理不同，后者会沿到远平面的方向插值。屏幕 x、y 本身不能指定唯一世界点。
+另一个常见错误是小地图旋转后，标记反向移动。只减目标和玩家的世界位置只解决平移；应先用地图根的逆变换表达相对方向，按地图比例缩放，在圆或矩形边界内截取，再写入标记父空间。
 
-**Web 复验与面试题。** 固定手部，依次只改视口、窗口倍率、父层缩放，记录三个中间点。若屏幕点对而局部点错，第一步查什么？先核对目标父节点、适配和相机假设；若 `Hand` 实际来自离屏贴图，还要先映射到显示那张贴图的矩形，不能直接把纹理像素当窗口像素。
+## 练习与答案
+
+- **概念：** 两台相机看同一世界点，Screen 必须相同吗？**答案：** 不必。观察方向、投影范围或视口任一变化都能带来差异。
+- **应用：** 怪物换成脚底锚点，头顶偏移还用 40 吗？**答案：** 高度仍是 80 时应取 80，再经节点变换。
+- **排错：** 偏差固定、随镜头变、随父级缩放变、只在部分分辨率出现，先查什么？**答案：** 依次查锚点与安全区、所选相机、最后一次父级逆变换、视口和设计单位。以第一处中间值异常为依据。
+
+**小结：** 血条要追的是屏幕上的同一点，不是复制坐标分量。下一课继续检查相机是否允许目标被画到这个位置。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：38 世界顶点](../s38_transform_vertices/README.md) · [下一课：40 可见性](../s40_canvas_camera/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：38 变换与顶点](../s38_transform_vertices/README.md) · [下一课：40 相机与可见性](../s40_canvas_camera/README.md)

@@ -1,0 +1,71 @@
+# 第 09 课｜active、enabled、destroy 的区别
+
+> Creator 2.4.15 · Web · Stage01 ｜ [LevelUp L009 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/01_Creator2x_Foundation/L009-active_enabled_destroy的区别.html) · [3.8.7 同课](../../learn_3.8cocoscreator/s09_deferred_destroy/README.md)
+
+**本课目标：** 活动面板需要四种操作：暂时收起、只停倒计时、保留关闭按钮但禁止点击、永久移除。`active`、`enabled` 与 `destroy()` 各能解决哪一种？
+
+## 先指定对象，再选 API
+
+假定 `ActivityPanel` 上有 `CountDownScript`，它的孩子包括 `CloseButton`、`RewardList` 和起初关闭的 `RedPoint`。CloseButton 挂了 Sprite 与 Button。所有祖先开始时活动，普通更新帧未暂停。
+
+| 意图 | 操作 | 保留了什么 |
+| --- | --- | --- |
+| 稍后还要打开 | `panel.active = false` | 整棵树及每个孩子自己的开关 |
+| 暂停数字刷新 | `timer.enabled = false` | 节点、图片以及其他启用的组件 |
+| 按钮可见但不接受操作 | `button.interactable = false` | 按钮的显示与禁用表现 |
+| 不再复用该页 | `panel.destroy()` | 不应再当作可重新打开的实例 |
+
+## 为什么父级关掉，孩子的 active 还是真？
+
+本地 `active` 表示该节点自己的意愿。对已在场景树中的普通节点，稳定状态下的 `activeInHierarchy` 还需要父节点在活动层级。关闭 Panel 后，原来打开的 Button 和原来关闭的 RedPoint 都暂时不工作；恢复 Panel 后，Button 重现，RedPoint 依然保持关闭。引擎没必要把所有孩子的本地值先覆盖一遍再想办法猜回来。
+
+脚本另有 `enabled`。要在正常推进的帧参加 `update`，还得确实实现这个方法、进入调度队列、没有在轮到它之前被移出。停用不会倒带已经执行的代码，也不会撤回独立服务发出的请求。
+
+## 读 2.4.15：先停用，后清理
+
+1. [节点开关](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L257)在父级活动时交给激活器。[递归停用](../../engine/2.4.15engine/cocos2d/core/node-activator.js#L178)清理层级状态并停用相应组件。单改 [组件开关](../../engine/2.4.15engine/cocos2d/core/components/CCComponent.js#L166)的作用范围更小；[组件自身 destroy](../../engine/2.4.15engine/cocos2d/core/components/CCComponent.js#L488)也不会顺带销毁节点。
+2. [cc.Object.destroy](../../engine/2.4.15engine/cocos2d/core/platform/CCObject.js#L305)首次受理会标记 `ToDestroy` 并排队。注意返回到 [BaseNode.destroy](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L1060) 后的行为：底层返回值被拿来决定是否设置 `active=false`，这个包装方法**没有返回该布尔值**。普通 `cc.Node` 的调用结果是 `undefined`，不能拿 `if (panel.destroy())` 当作业务清理条件。
+3. [cc.isValid](../../engine/2.4.15engine/cocos2d/core/platform/CCObject.js#L561) 默认检查已销毁，严格模式还看待销毁。对象排队后，`cc.isValid(panel)` 仍可能为真，`cc.isValid(panel, true)` 已经为假。此时应停止交付新任务。
+4. 正常 [mainLoop](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L131)在 `AFTER_UPDATE` 之后、绘制之前处理[延迟队列](../../engine/2.4.15engine/cocos2d/core/platform/CCObject.js#L196)。切换场景另有[处理点](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L444)。清理父节点会[直接级联到子节点和组件](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L1223)。[销毁回调](../../engine/2.4.15engine/cocos2d/core/node-activator.js#L339)还要看加载完成标志。更多步骤见[配套精读](../../learn_cocoscreator/s02_node_destruction/README.md)。
+
+## 真实项目怎么选
+
+回到头像例子：`RotateScript.enabled = false` 方便稍后恢复旋转。销毁这个组件后，Sprite 和 Button 仍可保留，但以后要重新装配脚本。若只禁止 Button 交互，也别忘了检查是否另外注册了原始触摸监听。
+
+频繁开合的商城、背包和任务页可以先保留实例，关闭期间解除外部订阅。滚动列表反复销毁、实例化会反复经历分配、激活和显示准备；改用对象池就要重置上次的数据与回调，另算空闲内存。一次性特效结束后不再使用才请求销毁。以上都不能直接证明关联贴图已释放，资源问题留到第 35 课。
+
+## 实验：孩子的开关与父级的有效性
+
+在本课目录运行[独立实验](src/main.ts)：
+
+```powershell
+deno run src/main.ts
+```
+
+```text
+只停倒计时: 1,1,1,0,0
+只禁止点击: 1,1,0,1,0
+关闭面板: 1,0,0,0,0
+重新打开: 1,1,1,1,0
+销毁返回: undefined
+申请后: 10 11
+清理后: 00 00
+```
+
+前四行依次是 CloseButton 的自身活动、层级活动、可以点击、面板倒计时可以更新、RedPoint 在层级中活动。比较最后一列：重开也不会替红点做一次 `active = true`。每次都控制其他条件。最后两行先是 Panel 后是 CloseButton，每组两位是普通有效、严格有效。父级申请销毁时，孩子已经失活，但没有单独排队；等父级真正清理，它才一起失效。模型只关心这次父子关系，未运行引擎、队列重入或垃圾回收。
+
+**Web 复验：** 控制器必须放在被测面板外。先改开关，再在一次 `update` 内请求销毁，分别在调用返回、更新后事件与绘制前事件中记录有效性。不要在销毁后继续调业务方法。如果结果没有进入清理阶段，先查暂停和请求究竟在本帧哪个时刻发出。
+
+## 练习与参考答案
+
+- **概念：** 一次关面板会不会重置孩子开关？不会。恢复后仍应按孩子本地意愿决定入场。
+- **应用：** CloseButton 仍显示且倒计时单独暂停，应改谁？禁止 Button 交互，禁用 CountDownScript，不必关闭整个面板。
+- **排错：** 复用列表项仍能收到上个任务的结果，严格有效性怎么没挡住？复用实例本来就可能有效，还要验证本次绑定编号和请求归属。
+
+## 本课小结
+
+关节点、停组件、禁交互和终止实例分别回答不同问题。下一讲把它们和位置写入、矩阵、生命周期一起放回一只活动按钮。
+
+---
+
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：08 生命周期](../s08_enable_lifetime/README.md) · [下一课：10 活动按钮复盘](../s10_invisible_row/README.md)

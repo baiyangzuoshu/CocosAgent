@@ -1,67 +1,71 @@
 export {};
-
-const shared = { effect: "reward", brightness: 1 };
-const base = {
-  texture: "icons",
+const ordinary = { program: "ui", blend: "alpha" };
+const normal = {
+  texture: "atlas",
+  mat: ordinary,
+  tint: 255,
   layer: 1,
+  stencil: 0,
   buffer: 0,
-  stage: "disabled",
-  material: shared,
-  tint: "white",
-  zero: false,
 };
-type Item = typeof base;
+type Sprite = typeof normal;
+const highlight = { ...normal, mat: { program: "flash", blend: "alpha" } };
 
-function key(item: Item) {
-  return item.zero ? 0 : `${item.buffer}:${item.layer}:${item.texture}`;
+function same(a: Sprite, b: Sprite) {
+  const data = (s: Sprite) => [s.buffer, s.layer, s.texture].join(":");
+  return data(a) === data(b) && a.mat === b.mat && a.stencil === b.stencil;
 }
 
-function diagnose(items: Item[]) {
-  let batches = items.length ? 1 : 0;
-  const breaks: string[] = [];
-  for (let i = 1; i < items.length; ++i) {
-    const a = items[i - 1];
-    const b = items[i];
-    const reasons: string[] = [];
-    if (key(a) !== key(b)) {
-      for (const field of ["texture", "layer", "buffer"] as const) {
-        if (a[field] !== b[field]) reasons.push(field);
-      }
-      if (a.zero !== b.zero) reasons.push("hash");
-    }
-    if (key(b) === 0) reasons.push("zero");
-    if (a.material !== b.material) reasons.push("material");
-    if (a.stage !== b.stage) reasons.push("stage");
-    if (reasons.length) {
-      batches++;
-      breaks.push(`${i}→${i + 1}:${reasons.join("+")}`);
-    }
+function lengths(row: Sprite[]) {
+  const counts: number[] = [];
+  row.forEach((item, i) => {
+    if (!i || !same(row[i - 1], item)) counts.push(1);
+    else counts[counts.length - 1]++;
+  });
+  return counts;
+}
+function probe(index: number, item = highlight) {
+  const row = Array<Sprite>(30).fill(normal);
+  row.splice(Math.max(0, Math.min(row.length, index)), 0, item);
+  return row;
+}
+function firstBoundary(row: Sprite[]) {
+  let lo = 1, hi = row.length + 1;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (lengths(row.slice(0, mid)).length > 1) hi = mid;
+    else lo = mid + 1;
   }
-  return `${batches} 批；${breaks.join(" ") || "无断点"}`;
+  return lo <= row.length ? lo : 0;
 }
-
-const tests: [string, Partial<Item>, string][] = [
-  ["只调色", { tint: "gray" }, ""],
-  ["同名实例", { material: { ...shared } }, "material"],
-  ["另一纹理", { texture: "gift" }, "texture"],
-  ["另一层", { layer: 2 }, "layer"],
-  ["另一缓冲", { buffer: 1 }, "buffer"],
-  ["切换模板", { stage: "enabled" }, "stage"],
-  [
-    "两个差异",
-    { texture: "gift", material: { ...shared } },
-    "texture+material",
-  ],
+const list = Array<Sprite>(40).fill(normal).with(19, highlight);
+const first = firstBoundary(list);
+console.log(
+  `第 20 个按钮：${lengths(list).join("+")}，首个边界 ${first - 1}→${first}`,
+);
+const tests = [
+  probe(0),
+  probe(15),
+  probe(30),
+  probe(15, normal),
+  probe(15, { ...normal, stencil: 1 }),
 ];
-for (const [label, change, reason] of tests) {
-  const result = diagnose([base, { ...base, ...change }, base]);
-  console.log(`${label}：${result}`);
-  const expected = reason
-    ? `3 批；1→2:${reason} 2→3:${reason}`
-    : "1 批；无断点";
-  if (result !== expected) throw new Error(label);
-}
-const zero = { ...base, zero: true };
-const forced = diagnose([zero, zero]);
-console.log(`两个零哈希：${forced}`);
-if (forced !== "2 批；1→2:zero") throw new Error("零哈希不能当作可复用状态");
+const result = tests.map((r) => lengths(r).length);
+console.log(`队首/居中/队尾/恢复/模板：${result.join("/")}`);
+const reset = [
+  { tint: 100 },
+  { texture: "loose" },
+  { mat: { ...ordinary } },
+  { mat: { ...ordinary, blend: "add" } },
+  { layer: 2 },
+  { buffer: 1 },
+];
+const groups = reset.map((change) =>
+  lengths(probe(15, { ...normal, ...change })).length
+);
+console.log(`颜色/纹理/同值新材质/加法/分组/缓冲：${groups.join("/")}`);
+if (
+  lengths(list).join() !== "19,1,20" || first !== 20 ||
+  firstBoundary(tests[3]) !== 0 || result.join() !== "2,3,2,1,3" ||
+  groups.join() !== "1,3,3,3,3,3"
+) throw new Error("检查特殊项两侧的条件");

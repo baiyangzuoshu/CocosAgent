@@ -1,68 +1,91 @@
-# 第 29 课｜金币图片明明在项目里，为什么加载不到奖励图标？
+# 第 29 课｜编辑器导入系统与运行时资源系统的区别
 
-> Creator 3.8.7 · Web ｜ 导入、子资源、Bundle 索引与类型
+> Creator 3.8.7 · Web · Stage03 ｜ [LevelUp L029 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/03_Runtime_Assets/L029-编辑器导入系统与运行时资源系统的区别.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s29_bundle_lookup/README.md)
 
-公会悬赏榜的卡片能创建，金币位置却是空白。美术同事截了一张资源管理器的图：`assets/resources/icons/gold.png` 就在那里。脚本也写得很像那么回事：`resources.load('icons/gold.png', SpriteFrame, cb)`。打开网络面板，连一条失败的图片请求都没有。
+**本课目标：** 能为同一张图片找出导入身份、构建入口和运行时查询键。对静态绑定成功、动态加载失败的现象，先指出缺哪份证据，再选择修复位置。
 
-先猜：把后缀去掉就一定能用吗？如果传了 `SpriteFrame`，引擎会不会帮你把整张图裁成一帧？这节课只做一件事：在发出下载请求之前，判断调用方选中的到底是哪份资源。
+## 资源管理器里能看到头像，为什么加载失败？
 
-## 同一个金币，有几种名字？
+头像放在 `assets/game-data/avatars/player-01.png`。在 Inspector 把它拖到 Sprite 上能显示，代码调用 `resources.load('game-data/avatars/player-01.png', SpriteFrame, done)` 却得到错误。把磁盘绝对路径填进去有用吗？删除 `.meta` 让编辑器重新导入呢？先把这张照片从开发机追到玩家设备。
 
-**制作时**，图片是一个源文件。按 [3.8 资源工作流与手册索引](../../docs/3.x/04-assets-and-loading.md)，编辑器导入时维护 `.meta` 中的资源身份和导入设置。一个源文件可能产生多个对象，主资源与子资源各有标识。假设主 UUID 简写为 `G`，纹理和精灵帧可分别记作 `G@T` 和 `G@F`。这是帮助推理的代号，不能把字母当成真实后缀填回工程。若导入设置根本没有产生帧，脚本指定类型也不能凭空造出它。
+## 一、谁在读源文件？
 
-**构建时**，还要决定哪些资源进入哪个 Bundle，哪些能用相对路径寻址。场景里拖进去的引用可以按 UUID 跟随依赖加载；“能跟着场景出现”并不能推出“可以从 `resources` 按这个名字加载”。运行时消费的是打包后的配置，不是去开发者磁盘搜索 `.png` 或遍历 `.meta`。
+1. **编辑器导入。** AssetDB 发现新增或移动的资源，依据导入设置组织主资源、子资源、标识和依赖。源图供人修改，`.meta` 保存身份与配置，派生的导入数据供工具复用。缩略图出现，最多说明编辑器已经认识这张图。
+2. **构建。** 以选定场景、静态依赖、`resources` 和自定义 Bundle 等入口收集内容，生成目标平台的索引与文件。没有进入任何入口的图不应当作已发布；被静态引用收集，也不保证在 `resources` 里有路径。物理文件名还可能因压缩、合包和版本发生变化。
+3. **运行时。** Asset Manager 消费包配置与请求，恢复 Asset 对象交给组件。发布包不再请编辑器扫描开发机的 `assets/`。绝对路径和 `library/` 中的临时地址都不是资源协议。
 
-**运行时**，`resources` 是一个 [Bundle 实例](../../engine/3.8.7engine/cocos/asset/asset-manager/bundle.ts#L655)。如果金币按精灵帧方式导入，且该包提供了常见的子路径，就能像下面这样先查身份。代码用于 Creator 脚本，需在包初始化之后执行：
+只读核对[内置按钮的图片元数据](../../engine/3.8.7engine/editor/assets/default_ui/default_btn_normal.png.meta#L3)：主项是 image，[纹理](../../engine/3.8.7engine/editor/assets/default_ui/default_btn_normal.png.meta#L11)与[精灵帧](../../engine/3.8.7engine/editor/assets/default_ui/default_btn_normal.png.meta#L36)的子项不同。[Button.prefab 的引用](../../engine/3.8.7engine/editor/assets/default_prefab/ui/Button.prefab#L245)指向帧。这些文件说明身份关系，不是编辑器完整导入算法；[本版资源研究](../../docs/3.x/04-assets-and-loading.md)另列工作流。
+
+替换原头像的内容应保留其 `.meta`，移动或重命名通过编辑器进行。新增另一张资源让编辑器生成新的身份。删除旧 `.meta` 会冒丢失既有绑定的风险；手改 `library/`、`temp/` 或 `build/` 则会在下一次生成时失效。
+
+## 二、一张 PNG 有几种用法？
+
+Sprite 需要的是帧。纹理提供可采样的整页数据，帧另外记录取样矩形、旋转等信息；图集则可把多枚帧组织起来。加载成 `Texture2D` 并不会自动变成 `SpriteFrame`。先在资源管理器确认图片的导入设置确实产生了帧。
+
+固定头像可以在参与构建的场景或 Prefab 上直接绑定，保留原目录。按角色 ID 选择的本地头像，可以通过编辑器将图移至 `assets/resources/avatars/player-01.png`，再用下面的相对键。大量可单独更新的远程头像适合独立 Bundle，先取得包，再从那个包查询。把所有图片都放进 `resources` 会扩大收集范围，把大量固定依赖变成要自己管理的字符串和回调。
 
 ```ts
 import { resources, SpriteFrame } from 'cc';
 
-const key = 'icons/gold/spriteFrame';
-const info = resources.getInfoWithPath(key, SpriteFrame);
-console.log('候选帧', info?.uuid);
+resources.load('avatars/player-01/spriteFrame', SpriteFrame, (err, frame) => {
+    if (err || !(frame instanceof SpriteFrame)) {
+        console.error('头像类型或路径错误', err);
+        return;
+    }
+    console.log('取得头像帧', frame.name);
+});
 ```
 
-`info` 是配置信息，不是已经下载好的帧。查到了它，才有理由用同一对参数调用 `resources.load`。若资源在活动包里，接收调用的也要换成加载好的活动包。
+上面的打印只验证交付类型。实际赋给组件之前还要确认本次请求未过期，后两课继续做。
 
-## 把查表过程倒着走一遍
+## 三、源码核对与版本边界
 
-从 [Bundle.getInfoWithPath](../../engine/3.8.7engine/cocos/asset/asset-manager/bundle.ts#L108) 跟进去，[Config.getInfoWithPath](../../engine/3.8.7engine/cocos/asset/asset-manager/config.ts#L272) 先按规范化后的路径拿到候选数组，**再**在这个数组内按类型查找。同类或继承自指定类型的项可以命中；没有传类型就取第一项。查不到返回 `null`。这里没有“拿不到就去相邻子路径再找一次”。
+本版从 `cc` 模块导入 [resources 实例](../../engine/3.8.7engine/cocos/asset/asset-manager/bundle.ts#L655)。沿 [Bundle.getInfoWithPath](../../engine/3.8.7engine/cocos/asset/asset-manager/bundle.ts#L108) 进入 [Config.getInfoWithPath](../../engine/3.8.7engine/cocos/asset/asset-manager/config.ts#L272)，先按[规范化路径](../../engine/3.8.7engine/cocos/asset/asset-manager/helper.ts#L116)找候选，再按类型选中；不传类型取第一项。[_initPath](../../engine/3.8.7engine/cocos/asset/asset-manager/config.ts#L347) 会把同路径主项放在子项前。指定类型不会让加载器跳到另一个子路径搜索。
 
-[normalize](../../engine/3.8.7engine/cocos/asset/asset-manager/helper.ts#L116) 只处理开头的 `./` 或 `/`，不替你剥掉 `assets/resources/`，也不负责删文件扩展名。那为什么同一路径会有数组？回到建表的 [Config._initPath](../../engine/3.8.7engine/cocos/asset/asset-manager/config.ts#L347)：由 UUID 找到记录，写入路径与构造函数；已有同名候选时，配置标为子资源的项追加，其他项插到前面。所以即使某组数据不传类型也能跑，那也只是首项恰好符合预期。
+在 [PATH 分支](../../engine/3.8.7engine/cocos/asset/asset-manager/url-transformer.ts#L93) 观察实际包、键和类型。假设目标构建把 `spriteFrame` 和 `texture` 登记为独立子路径，去掉 `.png` 后还要选择相应子路径；没有生成帧就必须回到导入设置。迁移时不能只删除 `cc.` 前缀或照搬旧的同名路径。
 
-## 反向排查：从画得出来的那张卡片借证据
+回到开头的请求：文件不在这个包的动态根目录下，使用的又是源文件名。先换入口，再对齐类型和逻辑键。一次预览成功不能替代目标构建验证，预览资源服务、缓存、大小写与分发配置都可能不同。
 
-如果榜单上恰好还有一张用编辑器拖拽绑定的正常卡片，就有了很好的对照。把预制体序列化内容中对应字段的 `__uuid__` 记下来，去图片的导入信息里分辨它指向主图还是某个子项。再把上面查表得到的 `info.uuid` 与它比较。若两者不同，即使两个文件都叫金币，脚本也未必加载了同一件东西。若两者相同却仍不显示，先停止修改路径，接着检查加载错误和最终赋值对象。全程只读，别手改 UUID 碰运气。
+## 四、ImportRuntimeLab：五次只改变一项
 
-## 实验：路径筛一次，类型再筛一次
+在独立 3.8.7 工程中用编辑器创建 `ImportRuntimeLab.scene`、`StaticSprite`、`DynamicSprite`。将 `ResourceLoadProbe` 脚本挂到场景节点，绑定第二个 Sprite。导入 `assets/resources/import-lab/sample-icon.png`，另保留开头那张目录外的头像。
 
-在本课目录运行[独立实验](src/main.ts)。先遮住最后一行，猜猜如果先登记子项再登记主项，不传类型会返回谁。
+| 步骤 | 只做这个操作 | 要记录的证据 |
+| --- | --- | --- |
+| A | 把目录外的头像帧直接绑到 StaticSprite | 不调用动态加载时，静态字段能否还原 |
+| B | 用 `import-lab/sample-icon/spriteFrame` 请求 `SpriteFrame` | 记录类型，成功时交给 DynamicSprite |
+| C | 给正确键先加 `assets/resources/`，再只加 `resources/`，最后改用 `import-lab/sample-icon.png` | 每次只保留一种错误，记录查表结果和回调错误 |
+| D | 用 `import-lab/sample-icon/texture` 请求 `Texture2D` | 类型不同，别把纹理直接交给 Sprite 的帧字段 |
+| E | 先把静态节点也绑到样图，保存后经编辑器改名为 `sample-icon-v2.png` | 重建后核对静态引用、旧路径、新路径以及帧的 UUID |
+
+在本课目录运行[独立实验](src/main.ts)：
 
 ```powershell
 deno run src/main.ts
 ```
 
 ```text
-icons/gold.png SpriteFrame null
-icons/gold SpriteFrame null
-icons/gold/spriteFrame SpriteFrame G@F
-./icons/gold/spriteFrame Asset G@F
-cards/BountyCard Prefab P
-同路径 M S
+头像 静态=A@F 动态=null
+正确键 帧=S@F 纹理=S@T
+错误键 null null null
+改名后 旧键=null 新键=S@F 身份不变=true
 ```
 
-第一组手写的表把主图、纹理、帧放在不同路径。第二组刻意构造同路径冲突，不是在声称每张图片都按这种方式打包。把 `G@F` 行的 `path` 从 `framePath` 改成 `icon`，保留断言：第二个用例先报错，因为原来查不到的地方现在能查到了。不要为了通过测试硬改调用，先确认实际构建表属于哪一种。模型只演示候选选择，不实现导入器、UUID 解码、重定向或网络。
+模型给每张源图分配教学代号，再只为动态根内的项目建路径表。改名时保持子资源身份，总能用新键找到原帧。这里的 `null` 表示模型查表失败，不代表加载回调的全部参数。程序没有运行真实导入器、构建器或浏览器。改名时若生成了新的帧身份，最后一行的断言会怎样变？
 
-## 复验与反问
+## 五、工程排错与练习
 
-在 3.8.7 Web 调试构建里，取自己的测试图，通过编辑器检查它是否真的有帧子资源。在 `Config.getInfoWithPath` 断住，对比不带后缀、帧子路径两次查询的 `items` 和 `type`。若有候选但无匹配，检查导入类型；若根本无候选，先核对包名、路径大小写和构建内容。若已选中 UUID，再沿 [PATH 请求分支](../../engine/3.8.7engine/cocos/asset/asset-manager/url-transformer.ts#L93) 看是否重定向到尚未加载的包。这里给出的是复验方法，不是编辑器实测记录。
+**同名覆盖 `button-buy.png` 后部分界面还是旧图。** 先查源图是否确实更新、编辑器是否导入完毕、旧绑定的帧身份是否匹配；再查目标包及实际 URL，最后看 HTTP/CDN 返回了哪一版。不要先删全项目 `.meta` 来“刷新”。
 
-**面试追问：** 把 `SpriteFrame` 换成基类 `Asset`，能查到了，算修好吗？不算。候选范围变宽，主图也可能通过，赋给 `Sprite.spriteFrame` 的契约却没变。
+1. **概念：** 为什么非 `resources` 图片也能显示？
+2. **应用：** 按钮固定背景、启动字体、20 个可选头像、数百兆活动内容，各用什么入口？
+3. **排错：** 实际叫 `ui/Icon.png`，代码里的文件基名却是 `ui/icon`。Windows 预览似乎可用，目标包失败，先比什么？
+4. **迁移：** 把所有旧 `loadRes` 换成 `resources.load` 就结束了吗？
 
-**练习：** 场景中旧金币仍能显示，改了目录名后，动态新建的卡片全空。为什么先比较两份标识而不是重装编辑器？
+**参考答案：** ① 构建可沿场景或模板的静态依赖收集图片；不需要另一个路径入口。② 前两项优先静态绑定，本地小集合按需求动态查询，大型活动按独立包交付。③ 先逐字符比较大小写、包根、实际子资源键与类型，检查配置是否有记录，再看目标日志，不要假定预览总会忽略大小写。④ 还要审查扩展名处理、回调参数、旧资源所有权和释放时机。若改名时身份也变了，模型中保留旧帧的判断不再成立，实际还应检查原有静态字段。
 
-**推导：** 如果移动时保留了 `.meta`，场景保存的 UUID 仍可能有效；字符串路径却已过期。先比旧引用与新配置中的子资源 UUID，再用新相对路径和精确类型查表。**文件存在、身份延续和路径可寻址是三个分开验证的条件。**
+**小结：** 编辑器给资源身份，构建决定收集与寻址范围，运行时按包和类型取对象。**下一课**把已经找对的键交给加载器，看一次调用要等哪些工作结束。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：28 触摸取消](../s28_touch_cancel/README.md) · [下一课：30 加载管线](../s30_load_pipeline/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：28 触摸与遮挡](../s28_touch_cancel/README.md) · [下一课：30 资源加载](../s30_load_pipeline/README.md)

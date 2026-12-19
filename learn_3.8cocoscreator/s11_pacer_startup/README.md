@@ -1,39 +1,34 @@
-# 第 11 课｜游戏已经 run 了，榜单的第一帧为什么还没来？
+# 第 11 课｜game.init 与 game.run：启动后发生了什么
 
-> Creator 3.8.7 · Web ｜ 启动模板、Game、Pacer ｜ 第二阶段
+> Creator 3.8.7 · Web · Stage02 ｜ [LevelUp L011 原课：cc.game 启动后发生了什么](https://notes.yoyoufun.cn/002-cocos/进阶课程/02_Egine_Loop/L011-cc_game_startup.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s11_game_boot/README.md)
 
-启动页正常淡出，浏览器也在不断回调，悬赏榜的 `update` 却迟迟没打印。有人把 `game.run()` 后下一行的时间戳当成“首屏完成”，于是监控显示启动只花了几毫秒。问题出在哪个测量点？
+**本课目标：** 从游戏启动追到第一次组件更新，辨别游戏、场景、节点与组件的职责，判断是谁让某一条 `update` 日志消失的。
 
-本课要能区分五件事：初始化完成、开始接受帧回调、提出首场景请求、场景组件首次更新、首个可用画面。第 01 课读过 Pacer 如何筛选时间，这次追它把回调交给了谁。
+给 Child 挂上 `MyScript`，方法里只有 `this.node.x += 10`。项目中没有一行主动调用 `MyScript.update`，Child 为什么会走？把 Parent 关掉后，Child 的 `active` 明明还是 true，为什么又不走了？
 
-## 先确认自己看的究竟是哪一个入口
+## 1. 先找把游戏带起来的入口
 
-[Web 启动模板 Application.start](../../engine/3.8.7engine/templates/launcher/application.ejs#L24) 将配置交给 `game.init`，等 Promise 完成后才调用 `game.run()`。这是模板输入，不是说编辑器预览一定返回同名 JS。仓库已有[启动与预览研究](../../docs/3.x/01-startup-and-frame.md)记录过预览宿主自己加载当前场景的路径；不能把那次回调数量当作发布包的固定常数。
+从 `cc` 导出的 `game` 是游戏级对象。看 [Web 启动模板](../../engine/3.8.7engine/templates/launcher/application.ejs#L24)：宿主先等 `game.init(...)` 的 Promise，再调用 `game.run()`。用 2.x 的配置参数去找 `run(config, onStart)` 会漏掉这里的准备过程。
 
-打断点读 [Game.init](../../engine/3.8.7engine/cocos/game/game.ts#L734) 时，暂时折叠日志，只问每一段结束后多了什么能力：
+1. [初始化链](../../engine/3.8.7engine/cocos/game/game.ts#L734)先取得系统信息与 settings，然后在[基础设施阶段](../../engine/3.8.7engine/cocos/game/game.ts#L778)准备画布、图形设备、资源管理和 Pacer。Pacer 负责向 Game 交付节拍。
+2. [子系统阶段](../../engine/3.8.7engine/cocos/game/game.ts#L855)初始化 Director、Root 和内建资源，[项目阶段](../../engine/3.8.7engine/cocos/game/game.ts#L891)还要处理项目包、脚本、管线和启动画面。`init` 完成时，游戏具备运行条件，不能据此断言已画出首场景。
+3. [run](../../engine/3.8.7engine/cocos/game/game.ts#L1031)在未初始化时直接返回，正常路径调用 [resume](../../engine/3.8.7engine/cocos/game/game.ts#L603)。[Pacer 回调](../../engine/3.8.7engine/cocos/game/game.ts#L1062)可能先更新启动画面，之后才进入一次性的首场景分支。存在启动场景名时向 Director 发出请求。这个分支的标志在请求前就清掉了，后续的 `tick` 不能作为加载已完成的凭据。
 
-| 阶段 | 一个能定位的动作 | 仍不能断言 |
-| --- | --- | --- |
-| Base | `sys` 和 settings 初始化 | 已有图形设备 |
-| [Infrastructure](../../engine/3.8.7engine/cocos/game/game.ts#L778) | 找 Canvas，初始化设备、资源管理器、Pacer | 已经持续执行帧回调 |
-| [Subsystem](../../engine/3.8.7engine/cocos/game/game.ts#L855) | `director.init()`，载入内建资源，发引擎初始化事件 | 项目脚本和首场景都已就绪 |
-| [Project](../../engine/3.8.7engine/cocos/game/game.ts#L891) | 项目包、脚本、管线、预加载、启动画面 | 榜单首个像素已经呈现 |
+## 2. 从 Director 到第一次 update
 
-最后才设置 `_inited` 并发游戏初始化事件。一个有用的读法是搜事件的**发出位置**：[引擎初始化](../../engine/3.8.7engine/cocos/game/game.ts#L868)在前，[渲染管线设置成功时的事件](../../engine/3.8.7engine/cocos/game/game.ts#L1171)在项目阶段这条路径上更晚。不要只按常量名称猜时序。
+假定启动场景是 Main 且请求成功。[接管](../../engine/3.8.7engine/cocos/game/director.ts#L474)时写入当前场景并激活新树，[NodeActivator](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L158)安排加载与启用，[ComponentScheduler](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L532)按实际存在的方法登记。Game 的启动回调不是组件的 `start`。进入[正常 tick](../../engine/3.8.7engine/cocos/game/director.ts#L775)之后，组件的启动和逐帧方法才有执行机会，系统更新、组件晚更新与绘制也由 Director 排定。
 
-## run 是启动节拍，不是同步跑完整帧
+组件本身提供方法，Node 提供层级和位置。`onLoad` 适合准备自己的固定引用；`onEnable` 负责每次进入可用状态时的工作；`start` 只为第一次正式运行准备。这里假定脚本始终启用并实现了这些方法。先出现 `onLoad` 不保证随后一定进入 `update`，因为状态可以中途改变。
 
-[Game.run](../../engine/3.8.7engine/cocos/game/game.ts#L1031) 先保存可选的回调；未初始化或只在非预览编辑器中就返回。正常路径经 [resume](../../engine/3.8.7engine/cocos/game/game.ts#L603) 启动 Pacer。回调早在 [initPacer](../../engine/3.8.7engine/cocos/game/game.ts#L1090) 就绑定完毕，但绑定不代表已经调用。
+## 3. 为什么父节点不写 update 也能让孩子停下？
 
-真正的分叉在 [_updateCallback](../../engine/3.8.7engine/cocos/game/game.ts#L1062)。对已初始化的普通 Web 游戏：
+`active` 是 Child 自己的开关，`activeInHierarchy` 才反映当前场景中的父链。Parent 不需要提供任何更新方法，只要层级失活，子组件就会退出逐帧调度。反过来，一个没有 `update` 的空父节点完全可以拥有正常更新的孩子。
 
-- 启动画面仍在工作：只更新启动画面。
-- 第一次需要处理启动场景：清掉一次性标志。有场景名就请求加载，回调里启动 Director 动画并执行 `onStart`；没有场景名则直接走后两步。
-- 之后到达的回调才走 `director.tick(dt)` 分支。
+若只关闭 `MyScript.enabled`，同节点另一个脚本 `Observer` 还可执行；若关闭 Parent，两者都不能再正常更新；若使用 [game.pause](../../engine/3.8.7engine/cocos/game/game.ts#L591) 停止 Pacer，树外控制器的正常帧回调也会停止。不能指望停下的 `update` 负责恢复游戏。
 
-注意标志在请求**之前**就清掉了。不能仅凭一次 `tick` 证明异步加载已经完成，更不能用第一条 rAF 日志代替榜单首次更新。
+## 4. 启动与三种开关的对照实验
 
-## 实验：给两个启动过程各四个节拍
+前两行先观察启动过程，后五组再各用新实例做控制实验。正常与前三个开关组都让组件先更新一次，最后一组把关闭父节点挪到首次激活之前。第一行仅表示未初始化时调用 `run()`，不模拟启动画面。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -42,20 +37,27 @@ deno run src/main.ts
 ```
 
 ```text
-未启动 | 启动画面 → 启动画面 → 请求首场景 → tick
-未启动 | 请求首场景 → tick → tick → tick
+提前观察: run
+首次接管: init run Pacer 请求Main 接管 onLoad onEnable
+正常: 1 1 2 2 20
+停脚本: 1 1 2 2 10
+关父: 1 0 2 1 10
+停游戏: 1 1 1 1 10
+首次关父: 1 0 2 0 0
 ```
 
-竖线左侧故意在初始化前调用 `run`；右侧才是就绪后重新启动。只改变启动画面占用的回调数。两次都只发起一次请求，却在不同位置走入 tick。模型把异步初始化压成一个布尔值，**没有**模拟场景加载完成和真实绘制；它特意不输出“首屏已显示”。
+后五行按顺序记录 Child 自身活动位、层级活动位，以及从开始到本次结束的帧入口数、Observer 次数、Child 的 x。关父节点和停游戏都只走了 10，但前者仍有第二次帧入口；仅关闭脚本时 Observer 继续走。模型压缩了加载、激活与调度，既不产生真实浏览器回调，也不创建 Creator 节点。
 
-## 故障复验与面试题
+**Web 复验：** 在空场景建 Parent / Child，另设一个树外控制器。让两个脚本只记录前几次调用，附上 `director.getTotalFrames()`、两个活动位和脚本开关。分别重载测试三种条件，最后一组从独立调试入口调用 `game.resume()`。预览宿主可能自行选择当前场景，不要在项目组件里再 `run` 一遍。
 
-在带源码映射的 Web 调试包重新加载，依次记录 `init` 末尾、`resume`、`_updateCallback` 进入的分支、`runSceneImmediate`、榜单 `start` 和第一次 `update`。若只到 `init`，检查 Promise 拒绝和宿主是否实际调用 `run`；有 `tick` 却没有榜单脚本，检查当前场景、节点活动状态与脚本是否挂载。不要再启动一套游戏循环作为补救。
+## 过关练习与答案
 
-**练习：** 去掉启动画面，能否推断第一条 Pacer 回调必然执行榜单 `update`？不能。还要经过首次场景分支、场景接管和组件调度。要测“玩家何时能领取”，除了这些日志，还需记录数据就绪、画面与交互条件。
+- **概念：** 进入 Director 就等于 Child 已经更新吗？**答案：** 不等于。还要看当前树、组件方法、启用和登记状态，以及更新块有没有被跳过。
+- **应用：** 每次打开界面都要更新数据，放在 `start` 吗？**答案：** 对同一实例用 `onEnable` 或显式打开逻辑，重开不重新执行已完成的 `start`。
+- **排错：** 一帧里连续改 x、y、缩放，能从三次写入推出三次世界矩阵重算吗？**答案：** 不能。写入可能只标脏，是否在中间读取最新世界结果会改变计算时机。
 
-**总结：** `init` 组装，`run` 开始推进，Pacer 回调按状态选择工作。下一课只取已经进入 `Director.tick` 的一次正常回调。
+**小结：** 游戏提供帧机会，Director 协调场景，组件符合条件才获得调用。下一课跟随移动脚本和相机，拆开一次真正的帧。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：10 透明面板](../s10_board_states/README.md) · [下一课：12 帧内顺序](../s12_director_tick/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：10 活动按钮复盘](../s10_board_states/README.md) · [下一课：12 一帧的顺序](../s12_director_tick/README.md)

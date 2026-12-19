@@ -1,24 +1,47 @@
-# 第 13 课｜系统优先级调得再高，为什么金额还是晚了一帧？
+# 第 13 课｜Director 是什么，为什么它是引擎调度中心
 
-> Creator 3.8.7 · Web ｜ Director、当前 Scene、System 与两轮遍历
+> Creator 3.8.7 · Web · Stage02 ｜ [LevelUp L013 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/02_Egine_Loop/L013-Director是什么为什么它是引擎调度中心.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s13_manager_priority/README.md)
 
-榜单有一个数据系统，每帧把本地已领取金额汇总为 `total`。页头的组件在 `update` 里读它。玩家领取 25 金币后，数据系统本帧已经打印了 125，页头却还在打印 100。把系统优先级从 0 改成 300，问题依旧。先问一句：这两个回调真的在同一张排序表上吗？
+**本课目标：** 能解释谁跨帧保存当前 Scene、切换状态和暂停状态，区分点击、受理、激活与首帧，并选择恰当的排查入口。
 
-## 谁保存状态，谁负责推进？
+点击 Start 按钮，`onClickStart` 只调用 `director.loadScene('Battle')`。为什么是 Director，而不是按钮或 Game 持有“现在运行的是哪个场景”这个答案？如果点击后立刻找 Battle 中的 Player，能相信找到的对象吗？
 
-[director.getScene()](../../engine/3.8.7engine/cocos/game/director.ts#L630) 返回 Director 当前持有的场景引用，类型里有 `null`。Scene 管理本次运行的节点树，Card 上的脚本是树里节点持有的组件。Director 不是 Card 的共同父节点。它还有独立的系统集合，负责把不同工作接进同一帧。
+## 1. 从一帧走到下一帧，必须保留什么？
 
-读 [Director.init](../../engine/3.8.7engine/cocos/game/director.ts#L849) 时标出三件事：注册通用 Scheduler，创建并初始化 Root，遍历已有系统调用 `init`，随后发出初始化事件。这不是每张卡片打开时再初始化一次。把系统注册在反复开关的面板里，必须设计清楚谁负责撤销。
+打开 [Director 的成员声明](../../engine/3.8.7engine/cocos/game/director.ts#L296)，把字段按寿命分组：
 
-## 沿着注册点找真正的比较器
+- `_scene` 是当前运行的树，`_loadingScene` 是在途请求名。[getScene](../../engine/3.8.7engine/cocos/game/director.ts#L630) 返回的类型还有 `null`，不能假设每个回调里都存在当前树。
+- `_invalid` 和 `_paused` 决定一帧哪些阶段可进入；`_totalFrames` 保存累计帧数。帧节拍来自 Game/Pacer，[步长由 Game 计算](../../engine/3.8.7engine/cocos/game/game.ts#L1045)，Director 不需要亲自实现每一只钟。
+- `_nodeActivator` 与 `_compScheduler` 服务于场景里的组件；`_systems` 让系统能在换场景后继续接受调度。[Director.init](../../engine/3.8.7engine/cocos/game/director.ts#L849) 注册 Scheduler、建立 Root，并初始化已有系统。这些职责不需要向 Hierarchy 塞入若干管理器节点。
 
-[registerSystem](../../engine/3.8.7engine/cocos/game/director.ts#L701) 写入 `id` 和 `priority`，把对象推入数组，再排序。它本身没有按名字替换旧对象，也没有直接调用 `sys.init()`。`getSystem(name)` 使用查找，查到一个对象不能证明只注册过一个。`unregisterSystem` 接受实例，保存当初登记的对象有用。
+`game` 负责初始化与平台帧驱动，Director 在 [tick](../../engine/3.8.7engine/cocos/game/director.ts#L767) 给出工作阶段。组件调度器调用已登记的方法，系统有自己的更新逻辑，Root 接住绘制工作。Director 作为协调者不必知道 Battle 里角色如何扣血。
 
-[System.sortByPriority](../../engine/3.8.7engine/cocos/core/system.ts#L71) 在 a 的优先级低于 b 时返回正数，即高数值在前。常量 [LOW、MEDIUM、HIGH](../../engine/3.8.7engine/cocos/core/system.ts#L28) 分别是 0、100、200。还有个很大的 SCHEDULER 枚举值，但[这里实际注册 Scheduler](../../engine/3.8.7engine/cocos/game/director.ts#L854) 用的是 **200**。判断具体先后要找实参，不能只看名字。
+## 2. 一次点击，到底完成了几步？
 
-再回 [tick 的两个循环](../../engine/3.8.7engine/cocos/game/director.ts#L780)：组件 update 在系统更新之前；所有系统 update 完成才进入组件 lateUpdate。清理点之后才依次执行系统 postUpdate。并不是每个系统做完 update 立即做自己的 postUpdate。调大数值能让汇总早于另一个系统，却跨不过组件阶段。
+Button 负责把输入转成点击，脚本决定目标是 Battle，接下来才轮到 Director。[loadScene](../../engine/3.8.7engine/cocos/game/director.ts#L525)检查在途状态与 Bundle 索引，受理后保存目标名称。此时两份状态可以指向不同场景。[加载完成函数](../../engine/3.8.7engine/cocos/game/director.ts#L536)先清空在途标记，成功才转入 `runSceneImmediate`。接管时[清空当前树并清理](../../engine/3.8.7engine/cocos/game/director.ts#L461)，[安装和激活新树](../../engine/3.8.7engine/cocos/game/director.ts#L474)后才调启动回调。
 
-## 实验：一个生产者，三个读取位置
+这解释了两个不同故障。请求被拒绝时，不该一直等待回调；已经受理但随后报错时，不能按成功路径访问 Player。即使成功，`start` 与首个 `update` 还要等待组件阶段。业务状态放在明确的组件或服务里更容易按场景清理，不要借单例的寿命把每次切换都变成永久引用。
+
+## 3. DirectorLab：给当前树拍三次快照
+
+**Web 复验：** 建立 `DirectorLab`，另存为 `DirectorLabB`，都加入构建列表。在两边各放一个普通根节点，挂探针，在 `onLoad`、`onEnable`、`start` 和首次 `update` 记下当前场景、节点身份和帧号。在 A 侧按钮执行以下项目片段，刻意用同一个读取函数取三次值。
+
+```ts
+import { director } from 'cc';
+function enterB() {
+    const read = () => {
+        const scene = director.getScene();
+        return scene ? scene.name : '(none)';
+    };
+    console.log('before', read());
+    const accepted = director.loadScene('DirectorLabB', error => {
+        console.log(error ? 'failed' : 'callback', read());
+    });
+    console.log('after-request', accepted, read());
+}
+```
+
+把读取点放在请求前、请求刚返回、成功或失败回调。前两次之间没有显式等待。实验用手动交付把异步窗口固定下来，额外按一次按钮并让一个请求失败，记录在途名称与当前树是否分离。末行以新场景的第一个观察帧为 0，不表示切场景会让 Director 的全局帧号归零。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -27,22 +50,23 @@ deno run src/main.ts
 ```
 
 ```text
-汇总优先级 0: 组件100 系统100 晚读125 后处理125
-汇总优先级 300: 组件100 系统125 晚读125 后处理125
+before 当前/在途: DirectorLab/-
+after-request: true DirectorLab/DirectorLabB 连点: false
+failed:DirectorLab 重试: true
+before-launch:null onLoad:DirectorLabB onEnable:DirectorLabB callback:DirectorLabB
+tick: 帧0 start:DirectorLabB update:DirectorLabB
 ```
 
-另一个读取系统固定优先级 100。初始数据相同，汇总只加一次 25。唯一改变的是汇总系统的顺序，因而只有系统读取这一列改变。模型用几个函数代替真实注册和两轮遍历，不模拟帧中注册、相同优先级及场景切换。
+这是调用时序模型，第二次点击、完成和下一帧都由程序输入控制，不是网页实测。`before-launch` 打印的是当前树，不是事件携带的目标；入口处已经拿到新场景对象，查询却可以为空。真实包还要分别检查索引、路径大小写、请求错误和组件是否活动。
 
-## 怎么改才表达了真正的依赖？
+## 4. 概念、应用和诊断练习
 
-如果在本帧系统更新后读取就够，把页头刷新移到 `lateUpdate`，或者由汇总系统在提交新快照后通知显示层。若金额要等网络确认，调整阶段不能使尚未抵达的数据提前出现。可以把“领取中”和“已结算”作为两个可见状态，而不是把未确认金额当作到账金额。
+- **已有场景管理器，还要 Scene 吗？** **答案：** 要。Director 决定当前是哪棵树，Scene 承载具体节点与组件。它们的身份和寿命不同。
+- **只有一个脚本没有更新，先重启主循环吗？** **答案：** 先以同场景另一个脚本为参照。若它正常，查缺失者的 `enabled`、`activeInHierarchy`、登记与销毁状态；若全停，再查 `game.isPaused()`、Director 状态和帧入口。
+- **B 已运行，A 的按钮回调还在出现，说明切换失败吗？** **答案：** 先确认当前场景和实际触发对象，再查是否常驻、是否由事件总线持有旧函数、是否有仍在执行的独立定时任务。不能仅凭同名日志认定旧树还活着。
 
-**Web 复验：** 用两个不同 ID 的临时系统，一个执行 `total += 25`，一个只读，在同一帧另记一个组件的 `update` 与 `lateUpdate`。记录相同帧号、数值和系统名，测完按实例解除注册。重新进入场景若每帧多加 25，先查重复注册和旧引用；不要靠调低优先级掩盖多次更新。若没有任何系统日志，先确认当前 tick 是否暂停。
-
-**练习：** 把汇总挪到高优先级系统的 `postUpdate`，组件 `lateUpdate` 能否读到本帧这次汇总？
-
-**答案：** 不能。两个阶段的调用位置已经决定顺序，优先级只在各自遍历里生效。下一课观察另一种边界：场景请求被接受和场景真正接管也不是同一件事。
+**小结：** Director 让模块按正确时点合作，不替业务保存所有数据。下一课把“新树接管”拆成资源、实例、生命周期与释放。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：12 帧内顺序](../s12_director_tick/README.md) · [下一课：14 场景接管](../s14_scene_handoff/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：12 一帧的顺序](../s12_director_tick/README.md) · [下一课：14 场景接管](../s14_scene_handoff/README.md)

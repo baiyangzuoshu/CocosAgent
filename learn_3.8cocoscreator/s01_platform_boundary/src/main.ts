@@ -1,26 +1,47 @@
 export {};
 
-const opportunities = [12, 24, 36, 48, 109, 124];
-function trace(hz: number) {
-  let firstAllowed = 0;
-  const accepted: string[] = [];
-  for (const at of opportunities) {
-    const windowId = Math.floor(at / (1000 / hz));
-    if (windowId < firstAllowed) continue;
-    accepted.push(`${at}@${windowId}`);
-    firstAllowed = windowId + 1;
-  }
-  console.log(`${hz} Hz:`, accepted.join(" "));
-  return accepted.join(" ");
+type FileAPI = { getWritablePath: () => string };
+let calls = 0;
+function android(override: string, javaPath: string): FileAPI {
+  return {
+    getWritablePath() {
+      if (override) return override;
+      ++calls;
+      return javaPath ? `${javaPath}/` : "";
+    },
+  };
 }
-const targets = [60, 60, 30, 30, 45];
-const calls = targets.filter((value, i) => i > 0 && targets[i - 1] !== value);
-const slow = trace(30);
-const fast = trace(60);
-console.log("原生目标变化:", calls.join(" "));
-if (
-  slow !== "12@0 36@1 109@3" || fast !== "12@0 24@1 36@2 109@6 124@7" ||
-  calls.join() !== "30,45"
+function check(
+  name: string,
+  isNative: boolean,
+  api?: FileAPI,
+  canWrite = false,
 ) {
-  throw new Error("检查区间下限及目标是否变化");
+  const start = calls;
+  const path = isNative ? api?.getWritablePath() : undefined;
+  const result = !isNative
+    ? "浏览器存储"
+    : !api
+    ? "缺少绑定"
+    : !path
+    ? "目录为空"
+    : canWrite
+    ? "模拟写入成功"
+    : "模拟写入失败";
+  const line = `${name}: ${result} / Java ${calls - start}`;
+  console.log(line);
+  return line;
 }
+const files = android("", "files");
+const got = [
+  check("Web", false, files),
+  check("无实例", true),
+  check("空路径", true, android("", "")),
+  check("有路径", true, files),
+  check("已指定目录", true, android("override/", ""), true),
+];
+if (
+  got.join() !==
+    "Web: 浏览器存储 / Java 0,无实例: 缺少绑定 / Java 0,空路径: 目录为空 / Java 1,有路径: 模拟写入失败 / Java 1,已指定目录: 模拟写入成功 / Java 0" ||
+  calls !== 2
+) throw new Error("请检查环境分流和路径优先级");

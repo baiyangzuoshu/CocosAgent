@@ -1,37 +1,34 @@
 export {};
-
 type Point = [number, number];
-
-function project(density: number, includeOffset: boolean) {
-  const width = 1280 * density;
-  const height = 720 * density;
-  const left = includeOffset ? width / 2 : 0;
-  const viewportWidth = width / 2;
-  const hand: Point = [100, -50];
-  const ndc: Point = [hand[0] / 320, hand[1] / 360];
-  const screen: Point = [
-    left + (ndc[0] + 1) * viewportWidth / 2,
-    (ndc[1] + 1) * height / 2,
-  ];
-  const scale = 2 * density;
-  const uiWorld: Point = [
-    (screen[0] - width / 2) / scale + 320,
-    (screen[1] - height / 2) / scale + 180,
-  ];
-  const local: Point = [(uiWorld[0] - 320) / 2, uiWorld[1] - 180];
-  return { screen, uiWorld, local };
+const monster: Point = [100, 200];
+const height = 80, anchorY = 0.5;
+const top: Point = [monster[0], monster[1] + height * (1 - anchorY)];
+const hpLocal = ([x, y]: Point): Point => [(x - 480) / 2, y - 320];
+const hpWorld = ([x, y]: Point): Point => [480 + x * 2, 320 + y];
+function screenOf([x, y]: Point, [cx, cy]: Point, scale: number): Point {
+  const ndc = [(x - cx) * scale / 480, (y - cy) * scale / 320];
+  return [(ndc[0] + 1) * 480, (ndc[1] + 1) * 320];
 }
-
-function verify(label: string, got: Point, expected: Point) {
-  console.log(`${label}: ${got}`);
-  if (!got.every((n, i) => Math.abs(n - expected[i]) < 1e-7)) {
-    throw new Error(`${label} 预期 ${expected}`);
+function toUI([x, y]: Point): Point {
+  const ndc = [x / 480 - 1, y / 320 - 1];
+  return [400 + ndc[0] * 960, 300 + ndc[1] * 640];
+}
+const toScreen = (p: Point) => screenOf(p, [400, 300], 0.5);
+const screen = screenOf(top, [60, 160], 2), pan = screenOf(top, [80, 160], 2);
+const ui = toUI(screen), p = hpLocal(ui), wrong = hpLocal(screen);
+function verify(name: string, point: Point, expected: Point) {
+  if (point.some((v, i) => Math.abs(v - expected[i]) > 1e-6)) {
+    throw new Error(name + " 空间不相符");
   }
+  console.log(`${name}: ${point.map((v) => +v.toFixed(4))}`);
 }
-
-const first = project(1, true);
-verify("screen", first.screen, [1060, 310]);
-verify("uiWorld", first.uiWorld, [530, 155]);
-verify("local", first.local, [105, -25]);
-verify("withoutViewportOffset", project(1, false).local, [-55, -25]);
-verify("doubleDensity", project(2, true).local, first.local);
+verify("Monster头顶 World", top, [100, 240]);
+verify("MainCamera Screen", screen, [560, 480]);
+verify("UI World", ui, [560, 620]);
+verify("HpLayer Local", p, [40, 300]);
+verify("跳过UI反投影", wrong, [40, 160]);
+verify("投回屏幕", toScreen(hpWorld(p)), screen);
+verify("镜头右移20", pan, [520, 480]);
+if (toScreen(hpWorld(wrong)).every((a, i) => Math.abs(a - screen[i]) < 1e-6)) {
+  throw new Error("反例失效");
+}

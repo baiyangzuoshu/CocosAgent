@@ -1,34 +1,63 @@
-# 第 26 课｜第三次回到悬赏榜，为什么只领一次却刷新三遍？
+# 第 26 课｜场景切换、常驻节点与对象生命周期
 
-> Creator 3.8.7 · Web ｜ 场景切换、常驻根与订阅寿命 ｜ 进阶
+> Creator 3.8.7 · Web · Stage03 ｜ [LevelUp L026 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/03_Runtime_Assets/L026-场景切换常驻节点与对象生命周期.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s26_scene_subscriptions/README.md)
 
-第一次从大厅打开公会悬赏榜，领取后刷新一次。返回大厅，再进榜单，刷新两次；第三次变成三次。服务端记录每轮只有一笔奖励，客户端也只收到一次成功消息。你怀疑大厅的常驻服务反复创建了，但在创建处打印的编号一直是 1。
+**本课目标：** 在 Boot、Lobby、Battle 之间跟踪普通节点与常驻根，拦住重复初始化，给消息、计时器和异步回调明确的退出条件。
 
-先把日志拆开：发送时记录服务实例和消息流水，接收时记录面板实例与本次进入编号。**一个发布者发一次，完全可能有三个接收者。** 现在要回答两个问题：切场景时，谁留下了？谁还记得已经离开的面板？
+## 1. 第二次回到 Lobby，为什么同时响起两段音乐？
 
-## 大厅里有两个同名服务，只留哪一个？
+Boot 创建 `GameRoot`，下面有音乐、网络和玩家数据服务。进入 Lobby 后正常，切到 Battle，再次经过 Boot 回到 Lobby，音乐叠了两层。一条服务器消息还会让顶部数字刷新两遍，离开的战斗界面仍有输出。先分别给服务、消息和面板实例编号。两份播放器和一个播放器被两条回调驱动，修法完全不同。
 
-在大厅场景根下建 `GuildService`，把操作入口留在 `Canvas` 下。看 [director.addPersistRootNode](../../engine/3.8.7engine/cocos/game/director.ts#L878)：要求是节点且有 UUID，常驻表按 UUID 记账。当前场景有效时，无父节点的对象会被接到场景；已有父节点则要求是**当前场景的直接孩子**。把 Canvas 下的服务直接登记会被拒绝。还要注意[重新挂到非场景父级](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1458)会撤销常驻。
+## 2. 切场景改变了谁的所有权？
 
-沿 [runSceneImmediate](../../engine/3.8.7engine/cocos/game/director.ts#L406) 读大厅到榜单、再回大厅的两次切换。新场景先 `_load()`，接着迁移常驻根，之后才处理旧场景的销毁。第一次去榜单，服务被挂到新场景。返回时，若目的场景 UUID 等于登记时的 `_originalSceneId`，并且能找到同 UUID 的直接孩子，引擎销毁新载入的那份，把旧对象插回原位置。判断依据不是名字；同名不同 UUID 不会触发这次替换。
+普通 `Lobby/Canvas/TopBar` 的寿命随大厅结束。把 `GameRoot` 放在场景下，与 Canvas 平级，只让它携带确实跨场景使用的子树。不要把 TopBar 或临时弹窗放进去，也不要让它长期保存上一场景的 Label。
 
-[切换后半段](../../engine/3.8.7engine/cocos/game/director.ts#L445)中，非编辑器分支还调用资源自动释放逻辑，随后清空当前场景指针、执行延迟销毁，才进入新场景发起激活。服务能保留状态，靠的是同一对象被迁移，不是每次把旧状态重新反序列化。
+迁移到 3.8.7，使用 [director.addPersistRootNode](../../engine/3.8.7engine/cocos/game/director.ts#L878)。当前 Scene 有效时，无父节点可接入，有父节点则须直接属于当前 Scene；登记表按 UUID 区分，还记下 `_originalSceneId`。可用 [director.isPersistRootNode](../../engine/3.8.7engine/cocos/game/director.ts#L926) 验证。这里的 `director` 和 `isValid` 从 `cc` 导入。
 
-## 别错过 on 的第三个参数
+读 [runSceneImmediate](../../engine/3.8.7engine/cocos/game/director.ts#L406)：目标场景先初始化，再迁移常驻根。要[替换新场景中刚加载的对象](../../engine/3.8.7engine/cocos/game/director.ts#L420)，既要回到登记时的场景，又要有同 UUID 的直接孩子；引擎销毁那份新对象，旧对象插回它的位置。其他情况换父，不按名称合并。再看[旧场景退出段](../../engine/3.8.7engine/cocos/game/director.ts#L445)，先调用旧场景的 [destroy](../../engine/3.8.7engine/cocos/scene-graph/scene.ts#L101) 使普通孩子失活，随后才在非编辑器路径做自动释放检查。此时还没到[清理销毁队列](../../engine/3.8.7engine/cocos/game/director.ts#L464)和[激活新树](../../engine/3.8.7engine/cocos/game/director.ts#L480)的时刻。
 
-这两种代码看似一样，都能在第一次进榜时正常刷新：
+## 3. 只允许一个根在工作
+
+正式入口可以只让 Boot 创建。支持直接预览业务场景时，允许每个入口尝试自举，但要在订阅网络消息或播放音乐**之前**判重。以下是 `GameRoot` 组件的成员片段，假定它位于场景根层级：
 
 ```ts
-// service 为常驻节点，以下为两种互斥写法
-service.on('reward', () => this.refresh());
-service.on('reward', this.refresh, this);
+private static live: GameRoot | null = null;
+onLoad() {
+    const old = GameRoot.live;
+    if (old && old !== this && isValid(old, true)) {
+        this.node.destroy();
+        return;
+    }
+    director.addPersistRootNode(this.node);
+    if (!director.isPersistRootNode(this.node)) return;
+    GameRoot.live = this;
+    this.beginServices();
+}
+onDestroy() {
+    if (GameRoot.live === this) GameRoot.live = null;
+}
 ```
 
-第一种每次进入都创建新闭包，订阅表里没有显式的组件目标，闭包却能抓住旧的 `this`。另写一个长得相同的箭头函数去 `off`，不是原函数。[取消时比对函数与目标](../../engine/3.8.7engine/cocos/core/event/callbacks-invoker.ts#L300)，名字和代码文本都不算。
+`beginServices` 由项目实现，重复候选不能提前在其他组件里启动同一服务。候选被销毁后，也不能把真正根的静态引用清空。
 
-第二种把组件作为目标交给引擎。派发时会[检查目标](../../engine/3.8.7engine/cocos/core/event/callbacks-invoker.ts#L55)，对严格判定已无效的引擎对象[跳过并移除监听](../../engine/3.8.7engine/cocos/core/event/callbacks-invoker.ts#L347)。但禁用不等于销毁，隐藏的旧面板仍可能有效。若只想在面板启用时收消息，在 `onEnable` 订阅，在 `onDisable` 用 `service.off('reward', this.refresh, this)` 成对退订。不要为了修一个面板把其他人的同名订阅全清掉。
+## 4. 关闭、销毁和切换完成不是同一个时刻
 
-## 实验：固定一个服务，只改退出动作
+`onEnable` 用 `bus.on('coin-changed', this.refresh, this)` 订阅，`onDisable` 用同一消息源、同一回调和目标 `off`。显示期间的计时器也按原函数 `unschedule`，独立补间、外部计时器和连接按自己的协议停止。已经走过加载阶段的对象可在 `onDestroy` 做最终清理。请求 `destroy()` 不会把闭包里的变量变成 `null`。
+
+本版 [CallbacksInvoker.on](../../engine/3.8.7engine/cocos/core/event/callbacks-invoker.ts#L204) 会查重。若显式传入组件作为目标，派发时会[检查它的有效性](../../engine/3.8.7engine/cocos/core/event/callbacks-invoker.ts#L55)，[跳过并移除无效目标](../../engine/3.8.7engine/cocos/core/event/callbacks-invoker.ts#L347)。只停用的组件可能仍有效，匿名函数内部捕获的 `this` 也不等于显式传入的目标。[组件预销毁](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L405)会清自己的调度，不是业务总线的自动退订协议。
+
+例如进入大厅时开始加载头像，离开后可能才返回。每次请求保存当前编号，重新绑定或停用时递增；成功和失败写回之前都核对 [isValid(this, true)](../../engine/3.8.7engine/cocos/core/data/object.ts#L651)、组件是否仍启用、编号是否匹配。仅查有效性挡不住仍有效但已改绑的页面。服务要保存玩家数据，让 TopBar 主动订阅，不反向缓存场景控件。
+
+切换协调者也要有自己的状态。[director.loadScene](../../engine/3.8.7engine/cocos/game/director.ts#L525) 返回 `false` 时请求当场被拒绝，应直接恢复入口，不能等一个不会来的回调；受理后在失败或成功回调处理转场，不用固定延时猜新场景已准备好。退出账号时另使会话编号失效、停网络、清理玩家缓存。若服务不再需要，用 [director.removePersistRootNode](../../engine/3.8.7engine/cocos/game/director.ts#L911) 撤销常驻，再按需要销毁；撤销登记本身不等于清理所有订阅。
+
+## 5. PersistLabA 与 PersistLabB：对照四种退出
+
+在编辑器中创建 `PersistLabA.scene` 与 `PersistLabB.scene`，确保构建场景列表包含两者。准备 `LifecycleProbe` 组件，让 `onLoad`、`onEnable`、`start`、`onDisable`、`onDestroy` 各打印标签、对象编号与阶段。使用按钮从 A 切换到 B，再切回。
+
+1. 给 `SceneOnlyA` 挂探针，等首帧后切场景。查同一编号的停用和销毁，别把不同对象的日志拼成一条。
+2. 给成功登记的 `GameRoot` 标记 `PersistentRoot`。确认 B 中仍是原对象，正常切换没有因旧场景退出而销毁它。
+3. 在 B 加不同 UUID 的 `GameRootCandidate`，确认它被业务判重拒绝；回到 A 时区分引擎替换和业务拒绝。
+4. 不切场景，只把 `Panel.active` 从真改假再恢复。它应能重新启用，过程中不应出现销毁。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -37,24 +66,25 @@ deno run src/main.ts
 ```
 
 ```text
-只订不退 1新 1旧 2新 1旧 2旧 3新 退出后剩余 3
-成对退订 1新 2新 3新 退出后剩余 0
+Panel onEnable/onDisable/onEnable
+PersistLabB 释放检查时活动 false 保留旧根 1 拒绝候选 1
+SceneOnlyA onEnable/onDisable/onDestroy
+PersistLabA 释放检查时活动 false 保留旧根 1 拒绝候选 0
+保留闭包 1/2/3
+成对退订 1/1/1
 ```
 
-每轮只有一次广播。“旧”表示闭包读到已经退出的面板记录。两组都会断言返回大厅后保留同一服务，差别只在退出时是否移除原回调。模型用集合表示无目标闭包，简化了场景根迁移，不模拟 `CCObject` 销毁、监听顺序保证和资源释放。再试把 `delete(refresh)` 换成 `delete(() => refresh())`，为什么又回到了第一组？新函数从未登记过。
+程序只记录与题目有关的启停、销毁和重接，不模拟首帧调度。`释放检查时活动` 指初始活动的旧场景普通孩子，假定无别的脚本提前停用。它**不是资源是否已释放**。最后两行切换到另一组实验：每轮进入 Battle 创建一个新控制器，收到一次伤害消息；离开时不撤掉捕获旧对象的闭包，下一轮结算数就会增加。
 
-## Web 复验与练习
+## 6. 练习与答案
 
-在 3.8.7 的两个测试场景往返三次，记录服务 UUID、对象身份和每次广播命中的面板编号。先只输出编号，不让旧回调访问销毁后的节点。检查 [removePersistRootNode](../../engine/3.8.7engine/cocos/game/director.ts#L911)：它撤销登记并[解除相关资源引用](../../engine/3.8.7engine/cocos/asset/asset-manager/release-manager.ts#L148)，不等于马上销毁服务，也不替你取消业务订阅。
+- **概念：** `reference !== null` 为何挡不住退出后的写入？变量还保留着引用，但引擎对象可能已排队销毁；对象也可能没死，却早已不再负责这次任务。
+- **应用：** 崩溃上报和音乐播放器可以跨场景；账号 Token 和匹配队列属于一次会话，退出要重置，匹配取消也要结束队列；排行榜面板和战斗子弹由对应界面或战斗管理。服务常驻不代表所有数据永久有效。
+- **排错：** 第三次进 Lobby 时金币变化刷了三次。先数 `PlayerService` 实例和广播次数，再看接收方编号、`on/off` 参数及退出日志。一次广播命中三个旧编号时，查谁保留旧订阅；三次广播则先查发送端。不要靠清空整张总线掩盖错误。
+- **设计：** 正式版从 Boot 启动，开发时允许单独预览 Lobby、Battle。让各入口调用同一套幂等初始化，判重通过才产生副作用，分别测试直入和往返两条路径。
 
-**面试题：** 每次执行 `onEnable` 都调用 `on`，就一定会新增一条监听吗？看[登记条件](../../engine/3.8.7engine/cocos/core/event/callbacks-invoker.ts#L204)：在同一个回调表里，事件名、函数和目标都相同时会先查重。反复给同一对象登记同一方法，与每次进场创建新面板、每次新建闭包、每次重新 `bind` 都不同。查重也没回答“禁用时还要不要接收”，所以不应靠它替代对称退订。
-
-再看一组反例。如果发送端日志也随进场次数增长，而且每次消息编号都不同，先沿发送方追按钮监听或并发请求。此时即便每个面板都完美退订，剩下的唯一接收者也会被多次唤醒。先数发布，再数订阅，能少走一圈弯路。
-
-**练习：** 成对退订了，切走后异步头像仍然回写，为什么？退订不能撤回已启动的请求。[组件销毁清理](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L405)也不是取消所有外部异步工作的协议。回调里应确认[严格有效性](../../engine/3.8.7engine/cocos/core/data/object.ts#L651)及本次绑定编号；对象池里的卡片可能仍有效，却已经不是原来的任务。
-
-这一课是该退出的面板还在收消息。下一课换个方向：榜单根明明登记了监听，却一直等不到孩子的领取通知。
+**小结：** 场景负责普通子树，常驻服务负责更长的寿命；消息能否继续触达旧对象，还取决于订阅者是否退出。下一课改查一次触摸在父子节点间为何会触发多个命令。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：25 嵌套覆盖](../s25_prefab_overrides/README.md) · [下一课：27 事件传播](../s27_event_propagation/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：25 预制体覆盖](../s25_prefab_overrides/README.md) · [下一课：27 事件传播](../s27_event_propagation/README.md)

@@ -3,7 +3,7 @@
  * 全链路步骤号与本课 README 对应；保留上游代码，不是独立可运行模块。
  */
 
-/* 第 3 步 | engine/2.4.15engine/cocos2d/core/renderer/render-flow.js:236-246 */
+/* 第 3 步 | engine/2.4.15engine/cocos2d/core/renderer/render-flow.js:241-251 */
 RenderFlow.render = function (rootNode, dt) {
     _batcher.reset();
     _batcher.walking = true;
@@ -16,7 +16,7 @@ RenderFlow.render = function (rootNode, dt) {
     _forward.render(_batcher._renderScene, dt);
 };
 
-/* 第 4 步 | engine/2.4.15engine/cocos2d/core/renderer/render-flow.js:214-234 */
+/* 第 4 步 | engine/2.4.15engine/cocos2d/core/renderer/render-flow.js:219-239 */
 RenderFlow.visitRootNode = function (rootNode) {
     RenderFlow.validateRenderers();
 
@@ -62,7 +62,7 @@ function RenderFlow () {
     this._next = null;
 }
 
-/* 第 5 步 | engine/2.4.15engine/cocos2d/core/renderer/render-flow.js:169-185 */
+/* 第 5 步 | engine/2.4.15engine/cocos2d/core/renderer/render-flow.js:174-190 */
 function getFlow (flag) {
     let flow = null;
     let tFlag = FINAL;
@@ -81,7 +81,7 @@ function init (node) {
     r._func(node);
 }
 
-/* 第 6 步 | engine/2.4.15engine/cocos2d/core/renderer/render-flow.js:85-115 */
+/* 第 6 步 | engine/2.4.15engine/cocos2d/core/renderer/render-flow.js:85-120 */
 _proto._children = function (node) {
     let cullingMask = _cullingMask;
     let batcher = _batcher;

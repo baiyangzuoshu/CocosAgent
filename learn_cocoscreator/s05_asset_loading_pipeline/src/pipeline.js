@@ -3,7 +3,7 @@
  * 全链路步骤号与本课 README 对应；按上游语句摘录，不是独立可运行模块。
  */
 
-/* 第 4 步 | engine/2.4.15engine/cocos2d/core/asset-manager/pipeline.js:294-327 */
+/* 第 4 步 | engine/2.4.15engine/cocos2d/core/asset-manager/pipeline.js:268-301 */
     async (task) {
         var pipes = this.pipes;
         if (!(task instanceof Task) || pipes.length === 0) return;
@@ -39,7 +39,7 @@
         });
     }
 
-/* 第 11 步 | engine/2.4.15engine/cocos2d/core/asset-manager/pipeline.js:305-327 */
+/* 第 11 步 | engine/2.4.15engine/cocos2d/core/asset-manager/pipeline.js:279-301 */
     _flow (index, task) {
         var self = this;
         var pipe = this.pipes[index];

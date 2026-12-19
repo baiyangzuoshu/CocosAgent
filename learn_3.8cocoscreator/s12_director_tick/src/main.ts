@@ -1,34 +1,52 @@
 export {};
-let frame = 0;
-let updates = 0;
-let cleanups = 0;
-let refreshes = 0;
-let pending = 1;
-let amount = 0;
-const dirty = new Set<string>();
-function change(value: number) {
-  amount = value;
-  dirty.add("Amount");
-}
-function tick(invalid: boolean, paused: boolean) {
-  if (invalid) return "无帧";
+
+let x = 0, started = false, paused = false, cleanup = false;
+
+function frame(index: number, input: number) {
+  const log: string[] = ["begin"];
+  const dt = input;
+  const gameRoot = index !== 5;
+  const move = index !== 4;
+  if (index === 4) paused = false;
   if (!paused) {
-    ++updates;
-    cleanups += pending;
-    pending = 0;
+    if (gameRoot && move) {
+      if (!started) {
+        log.push("start");
+        started = true;
+      }
+      x += 100 * dt;
+      log.push(`update${x}`);
+      if (index === 2) {
+        paused = true;
+        cleanup = true;
+      }
+    }
+    log.push("systems");
+    if (gameRoot) log.push(`late:x${x}`);
+    if (cleanup) {
+      log.push("清理");
+      cleanup = false;
+    }
+    log.push("post");
   }
-  refreshes += dirty.size;
-  dirty.clear();
-  const report =
-    `帧${frame} 金额${amount} 更新${updates} 清理${cleanups} 刷新${refreshes}`;
-  ++frame;
-  return report;
+  log.push(gameRoot ? `draw${x}` : "隐藏", "end");
+  console.log(`${index}:`, log.join(" "));
+  return log.join();
 }
-change(70);
-change(90);
-const logs = [tick(false, true), tick(true, false), tick(false, false)];
-logs.forEach((line, i) => console.log(["暂停:", "停止:", "恢复:"][i], line));
+const frames = [1, 2, 3, 4, 5].map((i) => frame(i, 0.02));
 if (
-  logs[0] !== "帧0 金额90 更新0 清理0 刷新1" || logs[1] !== "无帧" ||
-  logs[2] !== "帧1 金额90 更新1 清理1 刷新1" || frame !== 2
-) throw new Error("暂停和停止的条件范围发生变化");
+  !frames[0].includes("start,update2") || !frames[1].includes("late:x4,清理") ||
+  frames[2].includes("late") || !frames[2].includes("draw4") ||
+  !frames[3].includes("late:x4") || frames[4].includes("late") ||
+  !frames[4].includes("隐藏")
+) throw new Error("检查逻辑、层级与绘制范围");
+const motion = [30, 60].map((fps) => {
+  let fixed = 0, timed = 0;
+  for (let i = 0; i < fps; ++i) {
+    fixed += 5;
+    timed += 300 / fps;
+  }
+  return `${fixed}/${timed}`;
+});
+console.log("30、60 次更新，按帧/按秒:", motion.join(" "));
+if (motion.join() !== "150/300,300/300") throw new Error("速度单位");

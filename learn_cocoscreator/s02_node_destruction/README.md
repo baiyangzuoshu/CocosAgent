@@ -1,5 +1,7 @@
 # 第 02 课：节点销毁，从 `destroy()` 到延迟清理
 
+> [2.4.15 精读目录](../README.md) · 配套主课：[L009 启停和销毁](../../learn_2.4cocoscreator/s09_destroy_boundary/README.md) · [L035 资源释放](../../learn_2.4cocoscreator/s35_release_queues/README.md)
+
 > `destroy()` 先标记并排队，再同步停用节点；真正的清理在延迟销毁队列处理时发生。
 
 本课依据 Creator **2.4.15 Web 运行时**源码。`src/` 按上游文件收录原码片段，标出全链路步骤号；它们不是示例程序或独立实现。README 解释调用顺序并链接到对应源码。
@@ -43,9 +45,9 @@
 
 ### 1. 节点先请求销毁，再同步停用
 
-`BaseNode.destroy()` 先调用父类对象销毁方法。只有首次请求成功，才把节点的 `active` 设为 `false`。
+`BaseNode.destroy()` 先调用父类对象销毁方法。只有首次请求成功，才把节点的 `active` 设为 `false`。这一层没有返回父方法的布尔值，普通 `cc.Node` 调用 `destroy()` 得到 `undefined`。
 
-[base-node.js:1059](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L1059)
+[base-node.js:1060](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L1060)
 
 源码摘录：[src/base-node.js](src/base-node.js)
 
@@ -97,11 +99,11 @@ Web 运行时的 `disableComp()` 检查 `IsOnEnableCalled`。因此 `onDisable()
 
 正常帧路径先执行组件 `update`、Scheduler、组件 `lateUpdate` 和 `EVENT_AFTER_UPDATE`，然后处理延迟销毁，最后进入渲染。这个调用位于 `!this._paused` 分支中。
 
-[CCDirector.js:114](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L114)
+[CCDirector.js:134](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L134)
 
 源码摘录：[src/CCDirector.js](src/CCDirector.js)
 
-场景切换的 `runSceneImmediate()` 也会显式调用 `_deferredDestroy()`；因此不能把“下一帧”当作所有场景下唯一的处理时机。[CCDirector.js:447](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L447)
+场景切换的 `runSceneImmediate()` 也会显式调用 `_deferredDestroy()`；因此不能把“下一帧”当作所有场景下唯一的处理时机。[CCDirector.js:444](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L444)
 
 ### 8. `deferredDestroy()` 固定本轮处理数量
 
@@ -131,13 +133,13 @@ Web 运行时的 `disableComp()` 检查 `IsOnEnableCalled`。因此 `onDisable()
 
 源码摘录：[src/CCNode.js](src/CCNode.js)
 
-`_onPreDestroyBase` 指向 `BaseNode` 的 `_onPreDestroy`；Creator 编辑器会再包一层撤销/重做处理。[base-node.js:1273](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L1273)
+`_onPreDestroyBase` 指向 `BaseNode` 的 `_onPreDestroy`；Creator 编辑器会再包一层撤销/重做处理。[base-node.js:1275](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L1275)
 
 ### 11. `BaseNode._onPreDestroy()` 先递归子节点，再销毁当前节点组件
 
 子节点通过 `_destroyImmediate()` 递归清理；当前节点的组件随后逐个 `_destroyImmediate()`。之后清除事件订阅、常驻节点引用，并在不是由父节点递归销毁时从父节点 `children` 中移除。
 
-[base-node.js:1207](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L1207)
+[base-node.js:1209](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L1209)
 
 源码摘录：[src/base-node.js](src/base-node.js)
 
@@ -151,7 +153,7 @@ Web 运行时的 `disableComp()` 检查 `IsOnEnableCalled`。因此 `onDisable()
 
 ### 13. `destroyComp()` 决定是否调用 `onDestroy()`
 
-Web 运行时只有组件定义了 `onDestroy`，且此前已经调用过 `onLoad`（`IsOnLoadCalled`）时，才执行 `onDestroy()`。所以“调用了节点 `destroy()`”不代表任意组件都一定收到 `onDestroy()`。
+Web 运行时只有组件定义了 `onDestroy`，且具有加载完成标志 `IsOnLoadCalled` 时，才执行 `onDestroy()`。没有实现 `onLoad` 的组件也可以[直接取得这个标志](../../engine/2.4.15engine/cocos2d/core/node-activator.js#L316)，而从未激活的组件未必有它。所以“调用了节点 `destroy()`”不代表任意组件都一定收到 `onDestroy()`。
 
 [node-activator.js:339](../../engine/2.4.15engine/cocos2d/core/node-activator.js#L339)
 

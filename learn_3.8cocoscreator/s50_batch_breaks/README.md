@@ -1,72 +1,73 @@
-# 第 50 课｜只加了一行调试代码，为什么一批奖章变成了三批？
+# 第 50 课｜哪些状态变化会打断合批
 
-> Creator 3.8.7 · Web ｜ 定位第一处分批、材质实例与观察副作用
+> Creator 3.8.7 · Web · Stage04 ｜ [LevelUp L050 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/04_Renderer/L050-哪些状态变化会打断合批.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s50_batch_diagnosis/README.md)
 
-同一张图集、同一个 Effect，三枚奖章本来一批。为了确认第二枚是否用了正确材质，你在刷新逻辑里打印 `silver.getMaterialInstance(0)`。颜色没变，索引没变，下一次检查却多了两个批次。调试代码不是只读的吗？
+**本课目标：** 解释普通状态中插入一个特殊状态会新增几段；从资源、Render State、几何和上下文四方面找到真正的打断点，并用移动与还原验证。
 
-这节课不靠经验列一张“不能合批清单”。目标是拿到一对相邻提交，指出具体是哪一项比较成立，再设计只改变这一项的反例。这里默认三枚都是正常可绘制的 Simple Sprite，所有缓冲和贴图都有效。
+## 列表第 20 个按钮加了发光材质，为什么前后都多出边界？
 
-## 第一步：别让探针改变被测对象
+原先一整排按钮共用默认 UI 材质，第 20 个换成闪白程序。如果前 19 个已经形成一段，下一个图元要求另一套状态，Renderer 只能先收尾。画完高亮项再遇到第 21 个，状态虽然恢复，原来的范围却已经封口。以 40 项为例，`19 + 1 + 20` 是三段，不是两种状态就一定两段。
 
-打开 [Renderer.getMaterialInstance](../../engine/3.8.7engine/cocos/misc/renderer.ts#L196)。它先检查共享材质；有共享材质、还没有实例时，会创建 `MaterialInstance` 并调用 `setMaterialInstance`。这一步会通知组件材质已改动。[UIRenderer._onMaterialModified](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L644) 标记 `passDirty`，待 [RenderData 刷新](../../engine/3.8.7engine/cocos/2d/renderer/render-data.ts#L462)后，记录的是实际参与绘制的材质。已存在实例时再取一次不会一直创建新对象。
+## 六种打断，四层证据
 
-如果只是观察，使用下面这段 Creator 脚本。它假设三个变量都是已初始化的 Sprite，并且材质已就绪：
+1. **纹理。** 对比实际 Texture 与 Sampler；同页不同帧通常只换 UV，另一个纹理对象即使像素一样仍可能改绑定。
+2. **程序与参数。** 材质名相同不能证明宏、Pass、参数布局和实际状态相同。它们与前项同属资源层。
+3. **混合与深度。** 加法发光不能直接用普通 Alpha 的固定因子。连同 Depth、Cull、颜色写掩码一起在实际 Pass 核实。
+4. **Mask 与 Stencil。** 进入时要写位、切到内容测试，退出还要恢复。它与上一项同属渲染状态，但会产生额外步骤。
+5. **相机和层。** 视口、清除、目标、队列和透明前后关系构成上下文。另一台相机可能把同一段再画一次，而不是在原段中拆开一次。
+6. **特殊组件和几何。** Graphics、Spine、Particle 的输入布局、数据来源或提交入口可能不同；即使材质不变，缓冲容量也可能迫使切换。
+
+先确认日志没有改变对象。[getMaterialInstance](../../engine/3.8.7engine/cocos/misc/renderer.ts#L196)在共享资源存在但实例尚未建立时会新建实例并通知组件。[UIRenderer._onMaterialModified](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L644)标记 Pass 需要更新，[RenderData 刷新](../../engine/3.8.7engine/cocos/2d/renderer/render-data.ts#L462)才取得新的材质。只想观察就读 [getRenderMaterial](../../engine/3.8.7engine/cocos/misc/renderer.ts#L249)，它优先返回已有实例，否则取共享资源。
+
+在 [commitComp](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L453) 收尾前记录新旧数据哈希、材质对象身份和模板阶段。即使数据哈希相等，新值为零也要求收尾。非零哈希由[缓冲、层和纹理](../../engine/3.8.7engine/cocos/2d/renderer/render-data.ts#L455)形成。与旧版普通 Sprite 不同，**这里还直接比较材质引用**。改混合因子可能经 [UIRenderer 的更新](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L605)引入实例，单纯改顶点色则不一定。
+
+[commitModel](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L599)能让前面的普通范围提前结束。若启用了 2D 排序，还要看[实际排序后的顺序](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L881)。仅记录 Sprite，可能会漏掉真正夹在它们之间的 Graphics。
+
+## 高亮按钮和列表 Mask 应该怎样处理？
+
+只在高亮期间使用独立程序；若效果能用顶点色表达，先试不改材质；也可以把光效独立放到允许的层。先证明图像等价，再数收益。把 `普通 A、高亮 B、普通 C` 改成 `A、C、B` 会改变叠放的半透明内容，不能为了合批任意换序。另一方面，给所有对象统一使用同一份自定义程序也不意味着一定拆批，关键在实际状态和提交路径。
+
+## 工程实验：BatchBreakProbe 移动同一个隔断
+
+创建 `Container`，放入 30 个连续的 `NormalSprite` 和 1 个 `SpecialSprite`。Normal 共用图集与材质；Special 只换独立纹理或不同程序的材质。先排除 Layout、额外排序、合图和重叠。以下片段使用 [setSiblingIndex](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L655)，索引从 0 开始。
 
 ```ts
-const a = gold.getRenderMaterial(0);
-const b = silver.getRenderMaterial(0);
-const c = bronze.getRenderMaterial(0);
-console.log(a === b, b === c, a === c);
+import { Node } from 'cc';
+function moveSpecial(container: Node, special: Node, index: number) {
+    if (special.parent !== container) return;
+    special.setSiblingIndex(Math.min(container.children.length - 1, Math.max(0, index)));
+}
 ```
 
-[getRenderMaterial](../../engine/3.8.7engine/cocos/misc/renderer.ts#L249) 优先返回已有实例，否则取共享资源。若结果是 `false, false, true`，说明第一和第三枚仍共用对象，中间那枚用了不同对象。只看名字、Effect、参数值，甚至只比较共享资源，都不能回答这个问题。
+分别传 0、15、30，记录实际顺序、首个边界和非空范围；再把特殊项放回中间，恢复材质与纹理。最后在原位置加 Mask 父节点，保证其他项的顺序不变。此轮另列模板清理、形状绘制与恢复。每步只改变一项，记录帧耗时、截图和 DrawCall，不能用理论分段数代替全帧统计。
 
-## 第二步：只抓第一对不连续的提交
-
-在 [commitComp 的条件判断](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L453)下断点，停在 `autoMergeBatches` 之前。此时 `this._currMaterial` 还是上一段状态，`mat` 是新来的数据。跨过去再看，旧状态就被覆盖了。首次建立状态不算从已有批次拆开，先确认上一段确实累积了索引。
-
-记录提交序号、节点标识、新旧 `dataHash`、材质是否严格相等与模板阶段。如果哈希变了，再回到 [updateHash](../../engine/3.8.7engine/cocos/2d/renderer/render-data.ts#L455) 分解缓冲编号、层、纹理哈希。纹理哈希来自[纹理对象创建时的标识](../../engine/3.8.7engine/cocos/asset/assets/texture-base.ts#L160)，并非图片内容的指纹。两张像素一样的独立纹理仍可能分开。
-
-不要直接把层级面板当成日志：有 2D 排序组件且启用相应分支时，[记录队列会按 priority 排序](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L881)。也不要用 `_currComponent` 冒充上一枚图标，它可能是整段开头的组件。保留每次进入的名称和原始数值，才找得到真正的相邻对。
-
-## 第三步：日志没有差异，为什么还是分开了？
-
-沿调用栈往外退一层。假设两次普通精灵的提交之间还有一次图形组件提交，而探针只记了普通精灵，那么日志里的两个邻居并不是真正的邻居。[commitModel](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L599) 在已有普通状态时会先把前面的数据收起来。等第二枚精灵到来，上一段已经结束，再比这两枚的材质当然找不到问题。
-
-把断点改到批次收尾函数，记下每次调用的来源和最终有没有生成非空范围。若调用来自一棵界面根的结束位置，还要先确认两枚图标是否真的属于同一棵根。排查的顺序是先证明它们有机会在同一段里，再问状态为什么不匹配。
-
-## 实验：每次只替换中间一枚
-
-在本课目录运行[独立实验](src/main.ts)：
+在本课目录运行[独立实验](src/main.ts)。第一行以 1 为起始序号，第二行模拟 31 项，第三行分别还原到居中基线再改一个条件。
 
 ```powershell
 deno run src/main.ts
 ```
 
-数字表示相邻的提交序号，冒号之后是分批的原因：
-
 ```text
-只调色：1 批；无断点
-同名实例：3 批；1→2:material 2→3:material
-另一纹理：3 批；1→2:texture 2→3:texture
-另一层：3 批；1→2:layer 2→3:layer
-另一缓冲：3 批；1→2:buffer 2→3:buffer
-切换模板：3 批；1→2:stage 2→3:stage
-两个差异：3 批；1→2:texture+material 2→3:texture+material
-两个零哈希：2 批；1→2:zero
+第 20 个按钮：19+1+20，首个边界 19→20
+队首/居中/队尾/恢复/模板：2/3/2/1/3
+颜色/纹理/同值新材质/加法/分组/缓冲：1/3/3/3/3/3
 ```
 
-第一行只改顶点调色的输入，不改材质对象。第二行用字段完全相同的新对象，进入和离开它各有一次边界。倒数第二行故意同时改纹理与材质；只修一项，批次仍不会下降。最后一行是特殊分支：两个哈希虽然相等，但新值为零仍要求收尾。
+这里用可读字段模拟相容性，固定普通单 Pass、无哈希碰撞与额外排序。模板组只数普通内容在不同上下文的连续区间，不生成真实 Mask。相同字段的新实例仍是不同引用，因此第三组也有进入与离开两处边界。
 
-模型用可读键代替实际哈希，逐项列出所有差异；源码的逻辑或会短路。这里假设缓存材质已同步、每段都有有效索引。`stage` 组只隔离比较项，不包含真实 Mask 额外的清理和进出栈操作。
+## 故障：100 个 ScrollView Item 各有一个圆头像 Mask
 
-## 如何证明是调试代码造成的？
+先在可复现页面记录目标区域的提交。临时禁用后一半，看异常边界还在不在，逐次缩小到一对邻居；若隐藏节点会触发布局或重新分配，就在固定帧的日志前缀上二分“是否已出现边界”。这项条件一旦成立就不再变回去；“总段数恰好是二”不满足这一点。模型用这种方法找出第 20 项，找到以后仍要恢复现场、单独换回它再验证。
 
-从同一个干净场景分别启动两次，先只读实际材质，再只对中间图标调用一次实例获取接口，等渲染数据刷新后复查。不要在已运行的第二组上删掉日志就宣布回退失败，实例可能已经留在组件上。若基线本来就不同，查自定义材质及 [Blend 状态不匹配时的实例化](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L605)。
+如果隔断来自每个头像的进出栈，尝试只保留可见项、用虚拟列表复用节点，或在裁剪边界等价时共用上层 Mask。预裁圆形 Alpha 与专门的裁剪程序也是候选，但可能把成本换成透明角、纹理内存或额外采样。全关 Mask 只能诊断，不能交付一个越界的页面。
 
-**面试追问：** 为了合批直接修改共享材质好吗？要看需求。只想改一枚却改了全榜，是错误的优化。可以用顶点色表达的差异不必改共享参数。
+## 练习与答案
 
-**练习：** 第二枚和第三枚同时改用同一个新材质对象，其他不变。参考答案：两批。若给它们各自复制一份相同字段的对象，仍然三批；决定结果的是相邻提交实际持有的引用。
+1. **概念：** 为什么特殊项从中间移到最后少一段？最后不再需要恢复到普通状态，只有进入边界。
+2. **应用：** 把第 20、21 个都改成同一特殊状态，40 项会有几段？`19 + 2 + 19`，仍三段；前提是两个特殊项相互兼容。
+3. **排错：** 恢复同一纹理仍没改善，是不是证明纹理无关？若还有材质或模板差异，另一条件足以保留两处边界。先重建单差异基线。
+
+**小结与验收：** 能用移动、二分与还原给出一条真实分批证据，而不是只指向一个材质名。第 51 课检查 Dynamic Atlas 到底能消除哪一种边界。
 
 ---
 

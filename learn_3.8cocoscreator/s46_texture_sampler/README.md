@@ -1,55 +1,90 @@
-# 第 46 课｜奖章图集只有几百 KB，打开榜单为什么多了 16 MiB？
+# 第 46 课｜Texture、Sampler、纹理格式与显存
 
-> Creator 3.8.7 · Web / WebGL2 ｜ Texture、Sampler、mipmap 与纹理预算
+> Creator 3.8.7 · Web / WebGL2 · Stage04 ｜ [LevelUp L046 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/04_Renderer/L046-Texture_Sampler_纹理格式与显存.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s46_texture_budget/README.md)
 
-公会悬赏榜改版，把所有奖章塞进一张 2048 × 2048 的 PNG。网络面板说下载很快，性能面板的纹理统计却跳了一截。美术把 PNG 再压小一半，数值没动；程序把线性过滤换成最近点，像素边缘变硬了，数值还是没动。这两次尝试究竟改了什么？
+**本课目标：** 分开记录文件、CPU 图像、运行时 Texture 与设备内存；从纹理格式、mipmap 和 Sampler 推导存储与读法，再定位切页峰值。
 
-这节课把问题分为三栏：**文件怎样传输，图形设备按什么格式存，着色器怎样读。** 先假设纹理只有一层、没有多重采样，构建后实际使用 RGBA8。不能仅凭文件扩展名认定这个前提成立。
+## 安装包只增加 8 MB，为什么运行内存会增加 60 MB？
 
-## 先把 16 算出来
+新增几张高清 PNG 后，低端机第一次进页面还会停顿。压缩包的增量能否排除图片嫌疑？不能。先画出时间线：源图经导入设置和构建选出目标文件，读取时有文件与缓冲，解码或转码得到像素数据，上传时还有暂存区和设备纹理。SpriteFrame 描述纹理上的区域，运行时对象和实际像素也分属不同的账本。**这些数据可能同时存在，却不一定同时释放。** 题中的两个增量不足以反推出具体分配。
 
-RGBA8 每个纹素有红、绿、蓝、Alpha 四个通道，每通道 8 位。透明区域也要存。`2048 × 2048 × 4 = 16,777,216` 字节，除以 `1024²` 正好 16 MiB。PNG 用重复部分节省了文件空间，但解码到同样的像素阵列、上传为同样格式，公式里没有任何一项变小。把 Sprite 的显示尺寸调到 64 × 64 也没改动原纹理尺寸。
+在 3.8.7 不要从旧版 `getTexture()` 抄一个调用。看 `spriteFrame.texture` 指向哪份纹理，再看 [SimpleTexture._assignImage](../../engine/3.8.7engine/cocos/asset/assets/simple-texture.ts#L187)。`ImageAsset` 有数据才调用 [uploadData](../../engine/3.8.7engine/cocos/asset/assets/simple-texture.ts#L151)，还得有有效级别、GFX 纹理和设备。数组视图交给 `copyBuffersToTexture`，图像源走 `copyTexImagesToTexture`；两者都不是把 PNG 文件名交给 Shader。
 
-接着读 [FormatSize](../../engine/3.8.7engine/cocos/gfx/base/define.ts#L2278)。未压缩格式可按宽高与单元字节数相乘；[ASTC 4×4 分支](../../engine/3.8.7engine/cocos/gfx/base/define.ts#L2326)按块算：横向 `ceil(w/4)` 块，纵向 `ceil(h/4)` 块，每块 16 字节。若设备和构建确实选用这个格式，同尺寸基础级是 4 MiB。它与“把 PNG 再压一遍”是两件事。目标设备可能不支持所选压缩格式，必须记录最终采用的格式。
+一张大背景和多个 UI 图标放在同一页，切换纹理的机会少了，首页只用一枚图标也可能带入整页。另一页的 Prefab、常驻节点或资源缓存还握着帧时，销毁眼前的 Sprite 不能证明纹理已释放。静态图集要按同屏时机、更新粒度和退出时间分组，不按“页数越少越好”分组。
 
-远处的小图标如果直接从大图采样，细线可能随移动而闪烁。mipmap 为缩小时的采样提供较低分辨率的副本。[FormatSurfaceSize](../../engine/3.8.7engine/cocos/gfx/base/define.ts#L2385) 按实际级数逐级累加，宽高分别减半向下取整，最小为 1。正方形大图的完整 RGBA8 链约为基础级的 `1 + 1/4 + 1/16 + … ≈ 4/3` 倍。细长纹理、截断链或压缩小图不能套这个比例。
+## 先算一个数量级，再讨论能否压缩
 
-## 读法变了，存储一定跟着扩建吗？
+`2048 × 2048 × 4 = 16,777,216 B = 16 MiB`。这里 4 来自每个 RGBA 通道 8 位，`1 MiB = 1024² B`，不含对齐和副本。只改节点显示尺寸，式子里的宽高不会变。
 
-沿 [TextureBase.setFilters](../../engine/3.8.7engine/cocos/asset/assets/texture-base.ts#L226) 看，`minFilter` 管缩小，`magFilter` 管放大；[setWrapMode](../../engine/3.8.7engine/cocos/asset/assets/texture-base.ts#L205) 管纹理坐标越界时重复还是贴住边缘。它们更新采样描述，有设备时再取对应 Sampler。这里没有把整张图片重新编码或上传。
+| 2048×2048 的逻辑格式 | 字节/纹素 | 基础级 |
+| --- | ---: | ---: |
+| RGBA8888 | 4 | 16 MiB |
+| RGB888 | 3 | 12 MiB |
+| RGB565 或 RGBA4444 | 2 | 8 MiB |
+| 单通道 8 位 | 1 | 4 MiB |
 
-`setMipFilter` 也会更新采样描述，但不要由此推断“开关和内存永远无关”。[SimpleTexture 创建底层纹理](../../engine/3.8.7engine/cocos/asset/assets/simple-texture.ts#L320)时会检查 mip 过滤与设备条件来确定级数；是否设置自动生成标志，还与离线 mip、压缩格式相关。创建前的配置和已创建后的单次 setter，要分开追。
+完整 mip 链把宽高逐级减半至 1，正方形每级面积只有上级的 `1/4`。`16 × (1 + 1/4 + 1/16 + …)` 约为 21.33 MiB。代价是多存、多生成或多传一些数据，收益是缩小时可采用更合适的分辨率，减轻闪烁和某些访问压力。短链与细长纹理不能照乘 4/3。
 
-另一个常见误判是把图集裁边问题归咎于整张纹理的寻址模式。假设奖章只占图集左半边，右半边是红色按钮。采到两者的分界处，线性过滤可能混进红色；这里坐标还在整张图集以内，改为钳制到纹理边缘并不会自动钳制到奖章矩形。此时优先核对打包留边、边缘扩展、实际 UV 和缩放比例。若只有缩小后才出现，继续检查低分辨率级别中两个图案是否已经混到一起。
+看 [FormatSize](../../engine/3.8.7engine/cocos/gfx/base/define.ts#L2278) 和 [FormatSurfaceSize](../../engine/3.8.7engine/cocos/gfx/base/define.ts#L2385)。例如 [ASTC 4×4](../../engine/3.8.7engine/cocos/gfx/base/define.ts#L2326) 要沿两个轴分别按块进位，`ceil(w/4) × ceil(h/4) × 16`。即使只剩 1×1 的一层，也不能算成一个字节。 选择 GPU 压缩格式时还要查设备支持、画质与回退路径。传输大小、CPU 解码成本、设备占用、采样效率是四个目标。Web、Android、iOS 要分别构建验证。
 
-## 实验：两张账单和一把采样尺
+## Texture 保存什么，Sampler 怎样读取？
 
-在本课目录运行[独立实验](src/main.ts)：
+用两个单通道纹素 0、200 做实验。它们的中心在 `u=0.25`、`0.75`。`u=0.375` 离第一个中心更近，Nearest 取 0，Linear 插值得 50。`u=1.25` 在 Clamp 时停到末端，在 Repeat 时绕到 `0.25`。`min` 和 `mag` 对应缩小与放大；mip 过滤还涉及读取哪些级别。像素风和普通 UI 的合适读法不同，Renderer 也未必能沿用同一状态。
+
+**3.8.7 读法。** 读 [TextureBase.setFilters](../../engine/3.8.7engine/cocos/asset/assets/texture-base.ts#L226)、[setWrapMode](../../engine/3.8.7engine/cocos/asset/assets/texture-base.ts#L205)，它们改采样描述，有设备时再取 Sampler，不要把修改过滤等同于重新编码图像。[底层纹理创建](../../engine/3.8.7engine/cocos/asset/assets/simple-texture.ts#L320)还会结合 mip 过滤、格式与设备配置决定级数。创建前的设置和存量纹理上的一次 setter 不是同一件事。
+
+## 工程实验：TextureProbe 比较三张图
+
+在编辑器中向 `assets/resources` 导入 `solid-1024.png`（纯色）、`noise-1024.png`（噪声）和 `photo-2048.png`（照片）。前两张均为 1024×1024，第三张 2048×2048。先排除图集，逐张记录文件字节数、Inspector 格式、尺寸、Filter、Wrap、mip。替换图片保留原 `.meta`，不要手改缓存或生成文件。以下为项目探针片段，等一组结束后再做下一组：
+
+```ts
+import { resources, Sprite, SpriteFrame, isValid } from 'cc';
+function show(target: Sprite, name: string) {
+    const start = performance.now();
+    resources.load(`${name}/spriteFrame`, SpriteFrame, (error, frame) => {
+        if (error || !frame || !isValid(target, true)) return;
+        const { width, height } = frame.texture;
+        console.log(name, width, height, performance.now() - start);
+        target.spriteFrame = frame;
+    });
+}
+// 例：show(target, 'solid-1024')，按实际子资源键核对。
+```
+
+分开记录“发起加载到回调”与“回调到首次有效绘制”。用帧捕获或时间线确认后者，给 `spriteFrame` 赋值不算已显示。再测稳态纹理读数；只改一个导入格式，重导并构建，在同设备复查画质、包体和两段时间。
+
+[上传后检查加载状态](../../engine/3.8.7engine/cocos/asset/assets/simple-texture.ts#L192)不等于首帧已经呈现。用 Performance 核对上传调用、首次材质准备、运行时合图与集中提交的帧。对比 [WebGL2Texture 统计累加](../../engine/3.8.7engine/cocos/gfx/webgl2/webgl2-texture.ts#L106)、[销毁扣减](../../engine/3.8.7engine/cocos/gfx/webgl2/webgl2-texture.ts#L145)及 [Profiler 读数](../../engine/3.8.7engine/cocos/profiler/profiler.ts#L587)，它们并不覆盖整个进程或浏览器的解码副本。
+
+## 独立推演：切页时哪几份数据共存？
+
+旧页还有一张 4096² 立绘，新页同时请求三张同尺寸立绘。假设均为 RGBA8、无 mip，旧页在转场结束前不释放，新页各保留一份设备像素；每批上传期间额外持有该批的解码副本，批次结束即归还。先预测并发三张与一次一张的峰值。这里特意忽略文件、驱动开销和共享物理内存，只算模型净载荷。
+
+在本课目录运行[独立实验](src/main.ts)。文件大小是合成样本，不是实测；四种格式按表格顺序输出。
 
 ```powershell
 deno run src/main.ts
 ```
 
 ```text
-RGBA8 1 级：16777216 B，16.00 MiB
-RGBA8 12 级：22369620 B，21.33 MiB
-ASTC4x4 1 级：4194304 B，4.00 MiB
-ASTC4x4 3 级：96 B，0.00 MiB
-灰度：0 / 0.25 / 0 / 1
+solid-1024.png：12 KiB → 4 MiB
+noise-1024.png：120 KiB → 4 MiB
+photo-2048.png：800 KiB → 16 MiB
+2048 各格式：16 / 12 / 8 / 4 MiB；RGBA 完整链：12 级 22369620 B
+同一数据换采样描述：0 / 50 / 200 / 0
+ASTC 4×4：2048² 用 4 MiB，5×7 用 64 B
+立绘每张 64 MiB；三张并行 / 逐张峰值：448 / 320 MiB
 ```
 
-第四行是陷阱：5 × 7、2 × 3、1 × 1 分别占 4、1、1 块，显示为 0.00 MiB 只是舍入。最后一行把黑白两个纹素中心放在 `u=0.25` 和 `0.75`。读 `0.375` 时最近点选黑色，线性插值走了四分之一；读 `1.25` 时重复寻址回到黑色，钳制则留在白色。四次读取共用同一份数据。模型只做单通道一维采样与逻辑字节计算，不模拟浏览器解码、设备格式选择或驱动分配。
+并行峰值 `(1 + 3 + 3) × 64 = 448 MiB`；串行最重的一批是 `(1 + 3 + 1) × 64 = 320 MiB`。最后旧图释放，两组都只剩 192 MiB。只看稳定值会错过退出前的危险时刻。可试过渡图、推迟非首屏立绘、限制并发或降低实际源尺寸，检查有没有把尖峰移到下一帧。
 
-## 真机数字对不上，从哪一项查？
+## 练习与答案
 
-在 WebGL2 测试页固定相机、窗口尺寸与其余资源，暂时排除动态合图，逐次只改变一项导入设置。记下创建前后纹理的宽、高、格式、`levelCount` 与 `layerCount`。跟到 [WebGL2Texture 的尺寸计算](../../engine/3.8.7engine/cocos/gfx/webgl2/webgl2-texture.ts#L68)和[统计累加](../../engine/3.8.7engine/cocos/gfx/webgl2/webgl2-texture.ts#L106)，再对照 [Profiler 读取的设备计数](../../engine/3.8.7engine/cocos/profiler/profiler.ts#L587)。没有变化先查是否复用了已加载纹理，多出一整页先查图集和渲染目标。这个计数不是进程内存，也没有告诉你驱动对齐、CPU 解码副本各占多少。
+1. **概念：** 两张 1024 图的 PNG 差十倍，像素量呢？同尺寸同 RGBA8 各为 4 MiB，PNG 压缩率没有进入公式。
+2. **应用：** 一张 4096² RGBA8888 的基础级是多少？`4096² × 4 / 1024² = 64 MiB`，完整 mip 链约 85.33 MiB。再查真实格式、级数与 CPU 副本。
+3. **排错：** 图标模糊或边缘带入邻图，改 Wrap 就够吗？先核对分辨率与缩放，再查过滤、压缩和 mip。图集内两帧相邻处仍在整页以内，Clamp 管不到内部边界，要查 UV、留边与挤边。若内存仍对不上，另数重复键、RenderTexture 和常驻页。
 
-再做一个反向检查。关闭榜单时记一次读数，重新打开同一组图标再记一次。如果第一次关闭后没有下降，第二次打开也没有再涨，先查已加载的图集是否仍被资源系统或其他界面持有，不要立刻认定泄漏。真正值得追的是反复打开后是否出现越来越多仍存活的底层分配。对照 [销毁时扣减尺寸](../../engine/3.8.7engine/cocos/gfx/webgl2/webgl2-texture.ts#L145) 和 [调整大小时先减旧值再加新值](../../engine/3.8.7engine/cocos/gfx/webgl2/webgl2-texture.ts#L201)，把新建、销毁、改尺寸分开记，才能解释设备总量为何变化。
-
-**面试追问：** 八个 SpriteFrame 共用这张图，基础级是 128 MiB 吗？不是。先数底层纹理分配，不能按引用次数乘八。
-
-**练习：** 若只保留 2048、1024、512 三个 RGBA8 级别，省下多少？参考推导：`16 + 4 + 1 = 21 MiB`，相对完整链仅省约 0.33 MiB。最大的成本还在第零级，优先验证能否降低源尺寸。若最大展示尺寸只有原图的一半，把宽高都减半，基础级就能从 16 MiB 降到 4 MiB；记得再检查放大演出和高分屏下的清晰度。
+**小结与验收：** 能交出三张图的文件与像素两套记录，说明首开尖峰落在哪一步，并写明哪些数字还需真机确认。第 47 课接着看：采到同一种颜色，写入目标后为什么会一层比一层暗？
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：45 片元颜色](../s45_sprite_shader/README.md) · [下一课：47 混合与测试](../s47_blend_depth_stencil/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：45 顶点和片元](../s45_sprite_shader/README.md) · [下一课：47 渲染状态](../s47_blend_depth_stencil/README.md)

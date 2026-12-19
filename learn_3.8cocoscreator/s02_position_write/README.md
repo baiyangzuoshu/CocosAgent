@@ -1,38 +1,40 @@
-# 第 02 课｜奖章的本地 x 已经变了，为什么世界坐标还没动？
+# 第 02 课｜this.node.x = 100 到底发生了什么
 
-> Creator 3.8.7 · Web ｜ Node 的读写入口、快照和失效通知
+> Creator 3.8.7 · Web · Stage01 ｜ [LevelUp L002 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/01_Creator2x_Foundation/L002-this.node.x到底发生了什么.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s02_position_copy/README.md)
 
-领取动画从卡片上的奖章出发。你先保存起点，移动奖章，再打印起点和终点。两个数字竟然一样。另一段旧的 JavaScript 则相反：明明把 x 改了，世界坐标还是旧的。两个现象看起来矛盾，却都要先问：**手里拿到的是数值、副本，还是引擎正在使用的对象？**
+**本课目标：** 同一帧先改 x、再改 y、角度和缩放，屏幕会出现四次变化吗？从 `this.node.x = 100` 这一行开始，把本地数据、脏标记、世界结果、渲染数据与绘制分开计数。
 
-## 只读不是冻结，也不是拍照
+## 一行代码返回了，谁还没工作？
 
-在脚本里预测下面三行输出的差别。假设初始本地位置为 `(8, 4, 3)`，没有别的脚本写位置。
+上一课先问“在哪个平台”。这次固定为 Web，脚本挂在 `Icon` 节点上。执行前它的本地 x 是 0。赋值返回后，在没有其他写入者的情况下，下一行读取 x 就能得到 100。此刻暂停脚本，并不能证明屏幕上已经多出一幅图。
+
+可以把引擎里的事分成两段。**写入者**记录新姿态，并指出哪些旧结果失效。**读取者**在需要世界位置、更新几何或提交图元时取得新结果。Dirty Flag 记录“哪部分旧结果不能再信任”，不是把历史上的每一个 x 都排队送去绘制。这也是为什么合并计算有可能，而中间读取仍可能让成本上升。
+
+## 第一步：同一帧写四个属性
 
 ```ts
-const view = medal.position;
-const start = medal.getPosition();
-const oldX = medal.position.x;
-medal.setPosition(28, 4);
-console.log(view.x, start.x, oldX);
+const icon = this.node;
+icon.x = 100;
+icon.y = 200;
+icon.angle = -45;
+icon.setScale(2, 2, 1);
 ```
 
-[实例属性 position](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1679) 直接返回 `_lpos`，类型是 `Readonly<Vec3>`。类型约束告诉调用者不能写分量，但它没有复制对象。合法写入修改原来的向量，`view.x` 随之变成 28。[getPosition](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2447) 把分量拷出去，所以 `start.x` 仍是 8。最后一个变量是数字，当然也是 8。高频采样可以把预先准备的 `Vec3` 传给 `getPosition(out)`；若帧帧覆盖同一个 out，就不能再把它当历史记录存很多份。
+这里还原原讲的二维姿态。旧接口的顺时针 45° 用本版 Z 轴 `angle = -45` 表示。`rotation` 在本版是四元数，`scale` 是向量；不要把旧式数字直接赋给这两个字段。这里只缩放 XY，Z 保留 1。
 
-## 一次正常写入做三件事
+- [x](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1699) 和 [y](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1715) 会把另外两个分量带入 [setPosition](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2422)。写 `_lpos` 后调用 `invalidateChildren`；有对应事件掩码时才通知。这个 Web 分支没有同值早退。
+- [angle](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1839) 更新旋转表示，[setScale](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2550) 写缩放。三种变化用各自的位告诉后续读取者哪些结果已经失效。
+- [position](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1679) 返回只读视图，并非数值快照。要比较改变前后，可用 [getPosition](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2447) 复制。绕过类型限制去改向量字段，会漏掉节点入口的失效传播和通知。
 
-读 [setPosition 的实现](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2422)，不要停在上面的重载声明：
+## 第二步：把 Icon 放到 Panel 下面
 
-1. 向量参数复制三个分量；数字参数没给 z 时**沿用原 z**。因此 `setPosition(28, 4)` 和 `setPosition(new Vec3(28, 4, 0))` 在这里并不等价。
-2. 调 `invalidateChildren(POSITION)`。除了自己，后代依赖的结果也可能失效。没在这一步把每个顶点传给 GPU。
-3. 满足事件掩码才发 `TRANSFORM_CHANGED`。这个分支没有先判断新旧位置相同。即使两个设置值相同，监听者也可能收到两次通知。
+Panel 只向右平移 40，Icon 的本地 x 是 100。把 Panel 移到 80，Icon 没有执行自己的 setter，世界 x 却从 140 变为 180。[失效传播](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2279)和[按需更新](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2311)是两件事。若在改 x 后立刻读取 `worldPosition`，再改 y、旋转与缩放，就给了引擎两次处理机会。
 
-本快照还有 [x 的 setter](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1699)。`medal.x = 28` 走 Node 入口，给整个 `medal.position` 赋向量也会转入 `setPosition`。而强行绕过类型限制去写 `medal.position.x`，左边的拥有者是向量，不是 Node。它不会自动回到上面第 2、3 步。别用这个技巧省一次函数调用。
+## 第三步：加入显示条件
 
-## 为什么这个错误并不每次出现？
+没有渲染组件的空叶子也会改变位置。给 Icon 加 Simple Sprite，沿[填充入口](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L98)看，变换版本变化或顶点脏时才需要[刷新世界顶点](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L68)。[Batcher2D](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L429)组织提交，后续管线再按相机可见性与 Pass 选择绘制。只改姿态、换帧改 UV、换材质改变批次、加相机增加观察次数，各有自己的证据。
 
-[worldPosition 的 getter](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1740) 会尝试更新世界变换。但 [updateWorldTransform](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2311) 看见没有待处理的脏位就返回。如果读取前缓存本来就失效，错误写入的数值可能顺带被算进去；若缓存刚更新过，结果可能一直停在原地。父级稍后又移动，看起来就像自己“好了”。复现前要先固定缓存状态。
-
-## 对照实验：先读一次世界坐标
+## 实验：什么时候需要第二次计算？
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -41,20 +43,25 @@ deno run src/main.ts
 ```
 
 ```text
-绕过入口: 28 8 108 108
-合法写入: 128 3 2 2
+只读末态: 100,200,-45,2,140,180,1,1
+中间读取: 100,200,-45,2,140,180,2,1
+空节点 / 单相机 / 双相机 / 双 Pass: 0,1,2,2
 ```
 
-模型把父级简化为平移 100。第一行依次为引用、拷贝、写前世界 x、绕开入口后的世界 x。第二行是恢复正常写入后世界 x、z、累计通知数和累计重算数。先读一次完成预热，两次正常写入之间没有读，最后只补算一次。断言检验的是这个读写顺序，不是说一次真实帧最多重算一次。
+前四项是四次写入后的本地参数，接着是 Panel 在 40、80 时的世界 x。倒数第二项**只数第一次移动父级之前**的姿态重算，最后一项是在实验末尾重写相同 x 时走到标脏请求的次数。再次设置相同的 x 也走到失效入口；这并不保证每个后代又被重算一遍。模型用一个脏位代表整份姿态，只求原点的世界 x，下一讲再展开矩阵。末行另设只有一个独立绘制对象、每个组合均有效且不与其他对象合批，不能拿乘法代替设备实测。
 
-## 在 Web 里怎样区分写错和后来又被改了？
+**Web 复验：** 在相同初始场景各跑一次。第一组连续改完再读世界位置，第二组在 x 后插一次读取。记录写入口、实际重算分支和目标绘制；不要在第一组的监听器或调试表达式里偷偷取世界位置。若画面不动，先核对局部值，再查后写入者、父级和相机。
 
-给 Medal 临时监听 `Node.EventType.TRANSFORM_CHANGED`，记录掩码与当前帧号，卸载时用同一函数解除监听。在 `setPosition` 和 `updateWorldTransform` 分别下条件断点，只看目标实例。先用合法赋值复验 28、8、8；不要把非法写法放进项目。日志要写数字，别展开控制台里稍后才读取的对象。监听器如果还主动读世界坐标，也会改变原本想统计的重算时机。
+## 练习与参考答案
 
-**练习：** 同一帧先写 28 再写 38，中间插入一次世界位置读取，结果和成本各有什么变化？
+1. **四次写入是否必有四幅画面？** 没有。同步赋值没有将四个中间状态各呈现一次。
+2. **能否保证世界矩阵只算一次？** 不能。读点、父级变化以及后续写入都会影响重算。实验中两个结果相同，但中途读取组多了一次消费。
+3. **只改一次 x，绘制却变多，该盯住 x 吗？** 先确认是否新增可见对象、相机或 Pass，以及材质、纹理和遮罩是否打断合批。若仅覆盖面积变化，绘制次数也可能不变。
 
-**答案：** 在本课只有父平移的条件下，末值仍为 138；中间可以读到 128，多一次同步机会。通知、重算和绘制是三个不同的计数。下一课把父级也放进实验，观察哪些后代真正参加了计算。
+## 本课小结
+
+属性写入决定本地状态，读取时机决定何时补算，渲染条件决定有没有绘制。下节课把 `Panel / Icon` 展开，看看为什么一个父级就能改变整组孩子的世界位置。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：01 平台分支](../s01_platform_boundary/README.md) · [下一课：03 世界变换](../s03_world_chain/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：01 C++ 与 JSB](../s01_platform_boundary/README.md) · [下一课：03 世界矩阵](../s03_world_chain/README.md)

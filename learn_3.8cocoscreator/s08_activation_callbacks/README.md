@@ -1,24 +1,55 @@
-# 第 08 课｜倒计时组件已经禁用，为什么 onLoad 还会执行？
+# 第 08 课｜onLoad、start、update 到底什么时候执行
 
-> Creator 3.8.7 · Web ｜ 层级激活、一次性初始化和反复启停
+> Creator 3.8.7 · Web · Stage01 ｜ [LevelUp L008 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/01_Creator2x_Foundation/L008-onLoad_start_update到底什么时候执行.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s08_enable_lifetime/README.md)
 
-为了避免未开服的悬赏提前倒计时，你在 Inspector 里取消了 Clock 的启用勾选。开榜时它还是在 `onLoad` 订阅了全局秒钟。后来把订阅移到 `start`，第一次开榜正常，第二次打开却不再刷新。问题不是某个回调失灵，而是这两段代码要求的生存时间不同。
+**本课目标：** 同一个面板开关三次，为什么初始化只执行一次，而点一下按钮却可能执行三次业务回调？从一个组件实例的时间线判断哪段代码应写在 `onLoad`、`start`、`update` 或成对的启停回调里。
 
-## 给节点和组件各记一笔
+## 先看一生，再看一帧
 
-假设 `Board / Card` 上的 Card 自身 `active = true`。关掉 Board 不会把 Card 的本地开关也改成 false，但 Card 的 `activeInHierarchy` 会随祖先退出活动层级。读 [Node.active](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L195) 和 [activeInHierarchy](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L223) 时先分清本地意愿与整条路径的结果。
+上一讲把点击和业务拆成了不同组件。现在让按钮在第一次进入活动场景之前就挂好脚本，脚本起初启用，所有回调都正常返回。只观察这一个实例：
 
-Clock 还有自己的 `enabled`。[enabledInHierarchy](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L156) 要同时满足组件启用和节点层级活动。这是判断运行资格的重要条件，但不能反推出组件是否已经做过 `onLoad`。
+| 时机 | 发生什么 | 放在这里的工作 |
+| --- | --- | --- |
+| 第一次随节点加载 | `onLoad` | 找到 Icon、Button 等固定引用，准备自己的字段 |
+| 每次进入有效启用状态 | `onEnable` | 接收当前页面所需的输入或消息 |
+| 第一次取得启动机会 | `start` | 使用同一批已完成加载的引用做一次初始化 |
+| 正常更新帧 | `update(dt)`、`lateUpdate(dt)` | 前者推进运动，后者可读取先前写入的位置 |
+| 退出启用状态 | `onDisable` | 停止这轮订阅，保留能再次使用的状态 |
+| 实例真正清理 | 符合条件时 `onDestroy` | 归还由实例拥有的资源，断开外部引用 |
 
-## 激活不是顺着每个组件把所有回调跑完
+`new`、挂到节点、进入活动场景、组件启用、经过第一次更新不是同一步。反例：先让节点入场，但脚本取消勾选。随后短暂启用，在启动阶段到来前立刻停用。你可能已经看到了 `onLoad`、`onEnable`、`onDisable`，却还没有 `start`。
 
-跟进 [NodeActivator.activateNode](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L158)。对普通批量激活，先递归收集，再按 preload、onLoad、onEnable 分阶段调用。不能假设第一个脚本的 `onEnable` 一定排在第二个脚本的 `onLoad` 之前。
+## 3.8.7 的两个入口
 
-关键证据在 [activateComp](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L195)：先严格检查对象是否有效，再根据标志安排首次预加载和首次加载；到 [第 223 行](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L223) 才根据 `_enabled` 和节点状态决定是否继续启用。所以**随节点第一次进入激活流程的禁用组件仍可能加载**。反过来，一个始终在不活动祖先下的节点，不能只靠 `enabled = true` 强迫它进入更新。
+从 [NodeActivator.activateNode](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L158) 看普通整树激活：递归收集后分批执行 preload、onLoad 和 onEnable。[activateComp](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L195)安排首次加载之后，才[检查 `_enabled`](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L223)。因此节点入场时脚本即使禁用也可能完成加载。整棵树从未激活是另一种情况。
 
-组件启用后，[调度器登记](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L392) 与真正执行 `start` 也不是同一步。[登记条件](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L532)会看 `IsStartCalled`；[禁用时](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L407) 暂停目标并移走尚未执行的 start 或后续更新。一次启用若没等到启动阶段就结束，不能据此断定 start 已经运行。
+然后看 [Director.tick](../../engine/3.8.7engine/cocos/game/director.ts#L778) 与调度器。[登记时](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L532)检查 `internalStart` 和 `IsStartCalled`，[停用时](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L407)撤掉尚未执行的启动与后续更新。真正调用分别发生在 [startPhase](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L473)、[updatePhase](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L503)。最终 [destroyComp](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L240)还会检查加载完成标志；[没定义 onLoad](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L219) 也可取得这个标志。
 
-## 实验：在第一次 start 前关掉一次
+下面是业务组件内部的片段，`Button` 和 `Node` 从 `cc` 导入。按钮上已有 Button，不另配点击入口：
+
+```ts
+private icon: Node | null = null;
+private button: Button | null = null;
+onLoad() {
+    this.icon = this.node.getChildByName('Icon');
+    this.button = this.getComponent(Button);
+}
+onEnable() { this.node.on(Button.EventType.CLICK, this.onClick, this); }
+start() { console.log('首次准备', !!this.icon, !!this.button); }
+update(dt: number) { this.node.x += 100 * dt; }
+onDisable() { this.node.off(Button.EventType.CLICK, this.onClick, this); }
+private onClick() { console.log('click'); }
+```
+
+[Node.on](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1251)交给[节点事件处理器](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L208)。[回调表](../../engine/3.8.7engine/cocos/core/event/callbacks-invoker.ts#L205)会按类型、回调和目标检查已有项。不能只数执行了几次 `on` 就断言有几份监听。
+
+## 工程案例：按钮重开后回调越来越多
+
+把 `onEnable` 中的回调改成 `() => this.onClick()`，`onDisable` 再创建一份长得一样的箭头函数去取消。每次调用都会创建不同的函数对象，旧的没有移除。第三次打开时旧的两份还在。反过来，把唯一一次注册放在 `start`，第一次退出就解除，重开时又没有人补回。把同一方法、同一目标和同一事件类型成对放到启停回调中，才能与这一轮的寿命一致。
+
+`TOUCH_END` 也可以在启停时配对订阅，但它报告一次触摸的结束，不保证满足 Button 的按下、取消与可交互条件。只想执行一次按钮业务，就不要把触摸结束和 `click` 都接到同一份提交逻辑。
+
+## 实验：把运动时间和回调次数分开
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -27,24 +58,32 @@ deno run src/main.ts
 ```
 
 ```text
-开榜但禁用: load
-短暂启用: enable disable
-重新启用并过一帧: enable start update
-关榜再开: disable enable update
+生命周期: load enable disable enable start update disable enable update disable destroy
+移动距离: 16ms 1.6 / 32ms 3.2
+第三次打开后点击: 3 / 1 / 1 / 0
 ```
 
-第二组在同一段同步代码里先启用后禁用，没有经过更新。第三组才第一次 start。第四组复用同一实例，不是销毁后重新创建。模型只保留一个组件的稳定状态转换，不模拟激活期间再次改树、编辑器执行模式和动态插入队列。
+第一行只跟一个实例：第一次启用后立刻停用，第二次启用才有 `start`，第三次启用直接更新。这里省略未实现的回调和延迟清理的等待。第二行分别用每秒 100 个单位乘 `0.016` 和 `0.032` 秒。如果不乘 `dt` 而逐帧加固定数，速度会受更新频率影响。第三行做四组独立实验，每组三次打开、前两次关闭，最后才点击。固定事件类型和目标，用集合比较函数身份，不模拟真实触摸和全部框架队列。
 
-## 如何安排真正的订阅？
+| 注册和解除方式 | 第三次打开后点一次 | 原因 |
+| --- | --- | --- |
+| 开与关分别创建闭包 | 3 | 前两份旧函数仍在 |
+| 启停用同一方法配对 | 1 | 只有本轮的监听 |
+| 重复注册同一方法，不解除 | 1 | 同一监听表会查重，但不保证关窗期间已停止接收事件 |
+| 只在 `start` 注册，每次停用解除 | 0 | 重开没有第二次 `start` |
 
-固定的节点引用和一次性准备可以放在 `onLoad`；仅在榜单开启时需要的监听，用 `onEnable` 注册，`onDisable` 用同一个方法和目标移除。每次开启先从任务截止时间刷新一次界面，不要等下一次秒钟事件。若把注册放 `start`、清理放 `onDisable`，第一次关闭就把唯一一次注册清掉了。业务自己的全局事件源不会因为组件停更就自动忘掉它。
+**Web 复验：** 给每个实例一个标识，记启停、帧号、按钮发出点击和业务收到点击的次数。若只有一次发出却进三次业务，查回调身份和 Inspector 接线；若三次来自不同组件，先查是否重复实例化。
 
-**Web 复验：** 让 Controls 留在 Board 外面。给 Clock 的各回调打印实例标识、帧号和两个启用字段，先在编辑器禁用它，再打开 Board。检查短暂启停两次操作之间是否穿过了帧边界。每次都有 load 时，先核对是不是列表每次都创建了新实例。
+## 练习与参考答案
 
-**练习：** `addComponent(Clock)` 后立刻设置 `enabled = false`，能保证不进入 `onLoad` 吗？
+1. **在 `onLoad` 里能假定其他所有脚本都准备完了吗？** 不能。它适合本实例自己的准备；同批依赖可放到首次 `start`，异步数据仍需明确的完成信号。
+2. **只禁用脚本会关掉按钮图片吗？** 不会因此停掉同节点的 Sprite；关掉父节点则影响整组。
+3. **空 `update` 是否像没写一样？** 它仍是函数，能进入更新队列。只有点击时才需要工作的脚本应删掉空回调。
 
-**答案：** 不能。已经活动的节点在[添加组件返回前](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1136)就可能调用激活流程。把必须依赖外部数据的行为放到显式初始化入口，不要赌回调时机。下一课再区分停用和销毁。
+## 本课小结
+
+加载和首次启动属于实例，启停属于每一轮使用，`dt` 属于当帧。下一讲分别控制节点、单项能力和对象本身的寿命。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：07 重复点击](../s07_claim_command/README.md) · [下一课：09 延迟销毁](../s09_deferred_destroy/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：07 组合设计](../s07_claim_command/README.md) · [下一课：09 启停和销毁](../s09_deferred_destroy/README.md)

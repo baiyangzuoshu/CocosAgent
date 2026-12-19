@@ -1,0 +1,67 @@
+# 第 11 课｜cc.game 启动后发生了什么
+
+> Creator 2.4.15 · Web · Stage02 ｜ [LevelUp L011 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/02_Egine_Loop/L011-cc_game_startup.html) · [3.8.7 同课](../../learn_3.8cocoscreator/s11_pacer_startup/README.md)
+
+**本课目标：** 从游戏启动追到第一次组件更新，辨别游戏、场景、节点与组件的职责，判断是谁让某一条 `update` 日志消失的。
+
+给 Child 挂上 `MyScript`，方法里只有 `this.node.x += 10`。项目中没有一行主动调用 `MyScript.update`，Child 为什么会走？把 Parent 关掉后，Child 的 `active` 明明还是 true，为什么又不走了？
+
+## 1. 先找把游戏带起来的入口
+
+`cc.game` 是游戏级入口。项目宿主把配置和启动回调交给 [run](../../engine/2.4.15engine/cocos2d/core/CCGame.js#L199)，它调用 [prepare](../../engine/2.4.15engine/cocos2d/core/CCGame.js#L187)。第一次准备可能要等预览脚本；已经准备过时，回调反而可以在当前调用栈里执行。不要把 `run` 的下一行当成统一的就绪点。
+
+把 [_prepareFinished](../../engine/2.4.15engine/cocos2d/core/CCGame.js#L146) 分成三个检查点：
+
+1. [初始化渲染器与系统事件](../../engine/2.4.15engine/cocos2d/core/CCGame.js#L123)，发引擎初始化事件。Director 在[构造时](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L48)已订阅它，收到后准备调度器和管理器。
+2. 选择帧预约方式，等待内建资源初始化。进入回调才设置准备标志、调用 [_runMainLoop](../../engine/2.4.15engine/cocos2d/core/CCGame.js#L306)。这次调用先预约浏览器回调，不会同步跑完一帧。
+3. 游戏初始化事件和 `onStart` 在预约之后。假定宿主在这里用 `cc.director.loadScene('Main')` 发出请求；`run` 本身并没有写死一个场景名。当前场景的编辑器预览还可能由预览宿主另行接管。
+
+## 2. 从 Director 到第一次 update
+
+场景加载成功后，[Director 设置当前树并调用激活](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L453)。[NodeActivator](../../engine/2.4.15engine/cocos2d/core/node-activator.js#L219) 分批安排加载和启用。组件完成启用后，[ComponentScheduler 依据已有方法登记](../../engine/2.4.15engine/cocos2d/core/component-scheduler.js#L422)。[普通 Web 帧](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L115)进入未暂停分支才有 `startPhase`、`updatePhase`，之后还有普通 Scheduler、晚更新和绘制。
+
+注意 `cc.game` 的 `onStart` 是启动入口的回调，不是某个组件的 `start`。前者可以提出加载请求，后者要等实例已经出现。
+
+组件本身提供方法，Node 提供层级和位置。`onLoad` 适合准备自己的固定引用；`onEnable` 负责每次进入可用状态时的工作；`start` 只为第一次正式运行准备。这里假定脚本始终启用并实现了这些方法。先出现 `onLoad` 不保证随后一定进入 `update`，因为状态可以中途改变。
+
+## 3. 为什么父节点不写 update 也能让孩子停下？
+
+`active` 是 Child 自己的开关，`activeInHierarchy` 才反映当前场景中的父链。Parent 不需要提供任何更新方法，只要层级失活，子组件就会退出逐帧调度。反过来，一个没有 `update` 的空父节点完全可以拥有正常更新的孩子。
+
+若只关闭 `MyScript.enabled`，同节点另一个脚本 `Observer` 还可执行；若关闭 Parent，两者都不能再正常更新；若使用 [cc.game.pause](../../engine/2.4.15engine/cocos2d/core/CCGame.js#L65) 取消外层帧预约，树外控制器的正常帧回调也会停止。不能指望停下的 `update` 负责恢复游戏。
+
+## 4. 启动与三种开关的对照实验
+
+前两行先观察启动过程，后五组再各用新实例做控制实验。正常与前三个开关组都让组件先更新一次，最后一组把关闭父节点挪到首次激活之前。第一行仅表示准备尚未完成时截取的调用点，不代表 `run` 失败。
+
+在本课目录运行[独立实验](src/main.ts)：
+
+```powershell
+deno run src/main.ts
+```
+
+```text
+提前观察: run
+首次接管: run prepare 预约 onStart 请求Main 接管 onLoad onEnable
+正常: 1 1 2 2 20
+停脚本: 1 1 2 2 10
+关父: 1 0 2 1 10
+停游戏: 1 1 1 1 10
+首次关父: 1 0 2 0 0
+```
+
+后五行按顺序记录 Child 自身活动位、层级活动位，以及从开始到本次结束的帧入口数、Observer 次数、Child 的 x。关父节点和停游戏都只走了 10，但前者仍有第二次帧入口；仅关闭脚本时 Observer 继续走。模型压缩了加载、激活与调度，既不产生真实浏览器回调，也不创建 Creator 节点。
+
+**Web 复验：** 在空场景建 Parent / Child，另设一个树外控制器。让两个脚本只记录前几次调用，附上 `cc.director.getTotalFrames()`、两个活动位和脚本开关。分别重载测试三种条件，最后一组从独立调试入口调用 `cc.game.resume()`。预览宿主可能自行选择当前场景，不要在项目组件里再 `run` 一遍。
+
+## 过关练习与答案
+
+- **概念：** 进入 Director 就等于 Child 已经更新吗？**答案：** 不等于。还要看当前树、组件方法、启用和登记状态，以及更新块有没有被跳过。
+- **应用：** 每次打开界面都要更新数据，放在 `start` 吗？**答案：** 对同一实例用 `onEnable` 或显式打开逻辑，重开不重新执行已完成的 `start`。
+- **排错：** 一帧里连续改 x、y、缩放，能从三次写入推出三次世界矩阵重算吗？**答案：** 不能。写入可能只标脏，是否在中间读取最新世界结果会改变计算时机。
+
+**小结：** 游戏提供帧机会，Director 协调场景，组件符合条件才获得调用。下一课跟随移动脚本和相机，拆开一次真正的帧。
+
+---
+
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：10 活动按钮复盘](../s10_invisible_row/README.md) · [下一课：12 一帧的顺序](../s12_director_loop/README.md)

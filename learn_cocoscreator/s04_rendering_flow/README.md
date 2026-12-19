@@ -1,5 +1,7 @@
 # 第 04 课：渲染流程，从场景节点到 WebGL draw call
 
+> [2.4.15 精读目录](../README.md) · 配套主课：[L037 渲染全程](../../learn_2.4cocoscreator/s37_render_flow/README.md) · [L042 组装顶点](../../learn_2.4cocoscreator/s42_quad_buffer/README.md) · [L048 绘制提交](../../learn_2.4cocoscreator/s48_webgl_draw/README.md) · [L054 渲染复习](../../learn_2.4cocoscreator/s54_claim_render_lab/README.md)
+
 > 场景树遍历如何变成顶点/索引缓冲、Camera 的绘制项，最后到达 WebGL？
 
 本课依据 Creator **2.4.15 WebGL 运行时**源码。第 01 课已经指出 `renderer.render(scene, dt)` 会遍历场景树；本课继续追踪它怎样生成几何数据、建立批次、按 Camera 组织绘制，直到 `gl.drawElements()` / `gl.drawArrays()`。`src/` 是上游源码摘录，按整条调用链编号，不是示例程序或独立实现。

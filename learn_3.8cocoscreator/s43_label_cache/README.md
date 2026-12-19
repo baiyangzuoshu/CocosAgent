@@ -1,30 +1,45 @@
-# 第 43 课｜倒计时每帧赋值，Label 就会每帧重画文字吗？
+# 第 43 课｜Label 为什么通常比 Sprite 更复杂
 
-> Creator 3.8.7 · Web ｜ Label、文本排版、字形缓存 ｜ 更新频率
+> Creator 3.8.7 · Web · Stage04 ｜ [LevelUp L043 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/04_Renderer/L043-Label为什么通常比Sprite更复杂.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s43_label_refresh/README.md)
 
-公会悬赏榜里几十张卡都有倒计时。每一帧，脚本都算剩余时间、拼出 `00:02`，然后赋给 `label.string`。同事看到代码就说：「60 帧就是每秒上传 60 张文字纹理，全部换成 CHAR 就好。」另一个人说：「反正字符串大多没变，完全不用管。」两种说法都跳过了中间步骤。
+**本课目标：** 把一次 Label 更新拆成文本输入、排版、字形、几何、布局与批次，比较静态、逐帧和按秒显示的成本来源。
 
-给一次更新分四本账：业务格式化了几次，字符串真正变化了几次，排版做了几次，文字图像或字形又产生了多少次新数据。先固定系统字体、字号和内容框，不开自动布局，不主动强制刷新。
+## 活动页只有一个倒计时，为什么整个页面都跟着忙？
 
-## 第一道拦截比缓存更早
+`remain` 每帧减去 dt，脚本又把 `remain.toFixed(2)` 写入 Label。玩家只需要知道还剩几秒，界面却持续显示小数。即使只有一行字在变，字体测量、节点宽度和旁边的控件也可能在变。先把计算剩余时间和刷新显示分开。
 
-[Label.string](../../engine/3.8.7engine/cocos/2d/components/label.ts#L222) 先把空值归成空串，其他输入转成字符串，再与旧值比较。相同就返回，不同才保存并标脏。连续 60 帧传入 `00:02`，若起初显示别的内容，只会由这条 setter 路径产生一次有效变化。但你在赋值前已经做掉的时间换算、补零和拼接不会被退还。
+## 两个屏幕矩形，输入有什么不同？
 
-还要把「标脏次数」和「处理次数」分开。[UIRendererManager](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer-manager.ts#L58) 对同一轮的组件去重；同时，字符串不变也不是永远免更新，尺寸、颜色、字体等输入仍可能触发工作。读 [Label.updateRenderData](../../engine/3.8.7engine/cocos/2d/components/label.ts#L961)，强制更新还有重选组装器和字体纹理的路径。不要为了立即取得宽度，就在每帧对整张榜单强制刷新。
+Simple Sprite 已有帧和纹理区域。Label 还要读取文本、字体、字号、行高、对齐、可用宽度和溢出规则。先决定换行和每段文字的位置，再取得字形或绘制整段文字，组织顶点、UV、颜色与索引，最后才能与其他几何一起考虑材质、纹理和批次。最终即使只剩一个矩形，准备这个矩形的工作也可能很重。
 
-## 同一个 Label，实际由谁组装？
+### 3.8.7：比较、排队与字形准备
 
-先打开 [Label 组装器选择](../../engine/3.8.7engine/cocos/2d/assembler/label/index.ts#L33)。若字体是 `BitmapFont`，先选 `bmfont`；否则 `CHAR` 走 `letter`；剩余走 `ttf`。所以缓存选项 `BITMAP` 不等于换成了位图字体资源。
+[Label.string](../../engine/3.8.7engine/cocos/2d/components/label.ts#L222)把空值规范成空串，比较后相同就返回，不要沿用旧版 `markForRender` 的判断。[管理器](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer-manager.ts#L58)还会对一轮处理中的同一组件去重。若刚进入 setter 就返回，拼接与格式化的业务开销仍已发生。另一方面，尺寸和字体等变化也可能使几何失效，不能把文本不变理解成永不更新。
 
-**整段文字路径。** [TTFUtils.updateRenderData](../../engine/3.8.7engine/cocos/2d/assembler/label/ttfUtils.ts#L114) 在几何脏时准备样式和布局，交给 `TextProcessing` 计算文本，再写回实际字号、节点尺寸和四个点。跟到 [文字绘制与上传](../../engine/3.8.7engine/cocos/2d/assembler/label/text-processing.ts#L527)，可以看到按行调用 `fillText`、有描边时调用 `strokeText`，并在画布尺寸有效等条件下上传。最后屏幕上可能只是[一个四边形](../../engine/3.8.7engine/cocos/2d/assembler/label/ttf.ts#L44)，不代表生成它的纹理没有成本。`BITMAP` 还会在满足条件时[尝试动态合图](../../engine/3.8.7engine/cocos/2d/assembler/label/ttfUtils.ts#L209)，不保证每个平台都成功。
+[组装器选择](../../engine/3.8.7engine/cocos/2d/assembler/label/index.ts#L33)：BitmapFont 优先走位图字体，普通字体在 `CHAR` 时走 letter，其他情况走 ttf。整段路径由 [TTFUtils](../../engine/3.8.7engine/cocos/2d/assembler/label/ttfUtils.ts#L114)组织样式与测量，交给 [TextProcessing](../../engine/3.8.7engine/cocos/2d/assembler/label/text-processing.ts#L527)绘制与上传；逐字路径从 [LetterFont](../../engine/3.8.7engine/cocos/2d/assembler/label/letter-font.ts#L36)查到[字符与样式键](../../engine/3.8.7engine/cocos/2d/assembler/label/font-utils.ts#L407)，即使字形命中也要[按新内容排版](../../engine/3.8.7engine/cocos/2d/assembler/label/bmfontUtils.ts#L96)。
 
-**按字形复用。** [LetterFont](../../engine/3.8.7engine/cocos/2d/assembler/label/letter-font.ts#L36) 使用共享字形图集。[查字形](../../engine/3.8.7engine/cocos/2d/assembler/label/font-utils.ts#L407) 时把字符编码与样式标识组合，缺失才尝试生成并插入。看 [computeHash](../../engine/3.8.7engine/cocos/2d/assembler/label/font-utils.ts#L453)，字号、字体、颜色和部分描边信息都可能影响复用。两行相同的数字换了颜色，也可能需要不同字形。命中缓存仍要按本次字符串[排版并生成几何](../../engine/3.8.7engine/cocos/2d/assembler/label/bmfontUtils.ts#L96)，而且图集有容量限制。
+## 每帧算时间，不等于每帧都要写文本
 
-## 为什么只少了一个数字，旁边的按钮也动了？
+`CacheMode.BITMAP` 不等于换了一份 BitmapFont 资源。整段稳定标题、重复数字和不断出现新字符的聊天窗口，缓存命中率与内存代价不同。字体、字号、颜色、描边都可能改变复用条件。不要在还没数过有效文本变化时就全局切换缓存策略。
 
-设剩余时间由 `100` 变成 `99`。沿整段文字路径进入 [溢出策略分支](../../engine/3.8.7engine/cocos/2d/assembler/label/text-processing.ts#L215)，`NONE` 会测量段落宽度，`SHRINK` 尝试缩小字号并计算换行，`RESIZE_HEIGHT` 则可能随换行改变高度。排版结果回写节点尺寸后，父布局可能再调整相邻控件。先在固定宽度的倒计时容器里测试，比较数值切换前后的实际字号、内容宽度和行数；若抖动跟着行数走，只改缓存方式很难解决占位问题。
+若需求只显示整数秒，以下方法放在组件里，`shown` 初始为 `-1`，绑定新活动时也重置。若产品需要精确到百分之一秒，改成整秒显示就改变了需求，这不能算等价优化。
 
-## 实验：把秒和毫秒分开统计
+```ts
+refresh(remaining: number) {
+    const seconds = Math.ceil(Math.max(0, remaining));
+    if (seconds === this.shown) return;
+    this.shown = seconds;
+    this.label.string = String(seconds);
+}
+```
+
+### `1111` 变 `8888`，长度没变，是否需要测量？
+
+比例字体下字符前进宽度可能不同，字数并不能保证占位相同。查 [TextProcessing 的溢出策略](../../engine/3.8.7engine/cocos/2d/assembler/label/text-processing.ts#L215)和 [Layout 对孩子尺寸的监听](../../engine/3.8.7engine/cocos/ui/layout.ts#L763)。自动宽度可能引起邻居重排；固定宽度仍可能出现换行、缩小字号或高度变化。用固定外层容器隔离 Layout 时，也要验证完整文案有没有被裁掉。
+
+## LabelCostProbe：把三种频率分别记下来
+
+在 `Canvas` 下建 `StaticLabels`、`DynamicLabels` 和 `Control`。前两组各放 100 个同字体、字号、材质的 Label，每轮只开一组。静态组预热后不再写值；动态组先逐帧显示累计秒数的两位小数，再只在整数秒变化时显示整数，给每项追加序号。Web 中先固定字体，再单独固定宽高观察父布局，比较首次和稳定阶段的 CPU、纹理、DrawCall 与帧时间。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -33,18 +48,27 @@ deno run src/main.ts
 ```
 
 ```text
-seconds: formats=120 changes=2 glyphs=4
-gated: formats=2 changes=2 glyphs=4
-milliseconds: formats=120 changes=120 glyphs=11
-recolor: formats=120 changes=2 glyphs=6
+静态: 写0 申请0 变化0 新字形键0
+逐帧小数: 写12000 申请12000 变化12000 新字形键12
+逐帧写整数: 写12000 申请200 变化200 新字形键11
+按秒写整数: 写200 申请200 变化200 新字形键11
+内容宽20→32 固定占位32→32
 ```
 
-模拟两秒共 120 次采样。每帧格式化整秒，`formats=120 changes=2`；先比较显示秒数再格式化，得到 `2,2`，显示序列不变。切换到毫秒精度，字符串有效变化变成 120 次。最后只在第二秒换一种文字颜色，两个整秒字符串所需的简化字形键从 4 个变成 6 个。模型假定每帧最多写一次且缓存无限，只统计业务和键集合，不会排版、上传，也不能给出真实耗时。
+实验用 60 Hz、两秒的 120 个样本。动态组起始为空，每次写后假定当帧消费。第二列统计申请更新的简化次数，不是实际纹理上传；字形列仅计单一样式下出现过的不同字符。额外把同一份整数文本每帧都写入，与按秒写对比：两条路径逐帧显示完全相同，本版 setter 早退使申请数相同，但前者仍然做了 12000 次赋值。最后给 1 和 8 假设 5、8 单位宽度，验证固定外框能隔离尺寸差异。模型没有真实字形绘制、换行和 GPU 上传。
 
-**Web 复验与练习。** 固定行数，先比较两种整秒写法，再保持输出完全相同，只切换缓存方式。分别记录首次展示和稳定滚动时的脚本耗时、排版入口次数、纹理上传与占用。复用卡片时重置上次显示值，否则新任务恰好剩余同一秒数就可能漏刷新。
+## 聊天频道越聊越慢
 
-**面试追问：数字少就必选 CHAR 吗？** 先看变化频率与样式数量。稳定样式的高频数字值得测字形复用；几乎不变的标题则要比较整段纹理的生成次数、常驻占用和实际批次，不能仅凭字符数定方案。
+上千条消息同时驻留时，不能只数 Label。先把历史数据与可见节点分开，虚拟化滚动窗口，再逐次比较普通文字、不同汉字、富文本与表情。分别记录活跃节点、首次字形出现的尖峰、字体纹理页和滚动布局。限制必要的样式组合，避免把整个字库无条件预热。若批次增加，找相邻图文的实际纹理、材质及顺序。
+
+## 练习与答案
+
+- **概念：** 字形缓存全命中，文字更新就免费吗？**答案：** 字符串处理、排列、几何与布局仍可能执行。
+- **应用：** 倒计时只显示整数，应该降低模拟频率还是显示频率？**答案：** 保留时间基准和计算，跨显示边界时才改文本。
+- **排错：** DrawCall 没动但整页重排怎么办？**答案：** 先冻结文本，再固定占位，检查尺寸、换行、Layout 和 Widget；首次出现某个字才抖动则重点查字形生成与上传。
+
+**小结：** 文本更新的代价由变化频率、字集、排版约束和缓存策略共同决定。下一课追踪 Sprite 或 Label 使用的材质参数究竟属于谁。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：42 四边形组装](../s42_sprite_assembler/README.md) · [下一课：44 材质实例](../s44_material_instance/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：42 几何组装](../s42_sprite_assembler/README.md) · [下一课：44 材质与程序](../s44_material_instance/README.md)

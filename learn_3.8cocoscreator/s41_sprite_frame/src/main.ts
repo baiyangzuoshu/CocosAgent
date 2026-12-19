@@ -1,77 +1,49 @@
 export {};
-
-type Mode = "RAW" | "TRIMMED" | "CUSTOM";
-type Frame = {
-  texture: object;
-  raw: number;
-  rect: number;
-  offset: number;
-  u: number;
-};
-const atlas = {};
-const bronze: Frame = { texture: atlas, raw: 64, rect: 48, offset: 0, u: 0 };
-const gold: Frame = { texture: atlas, raw: 80, rect: 60, offset: 4, u: 0.25 };
-
-function swap(previous: Frame, next: Frame) {
-  if (previous === next) {
-    return { frameChanged: false, textureChanged: false, u: previous.u };
+const atlas = { width: 256 };
+const placeholder = { texture: atlas, raw: [100, 100], rect: [100, 100], x: 0 };
+const icon = { texture: atlas, raw: [100, 100], rect: [60, 80], x: 64 };
+function size(frame: typeof icon, mode: "RAW" | "TRIMMED" | "CUSTOM") {
+  return mode === "CUSTOM"
+    ? [100, 100]
+    : mode === "RAW"
+    ? frame.raw
+    : frame.rect;
+}
+for (const mode of ["RAW", "TRIMMED", "CUSTOM"] as const) {
+  const before = size(placeholder, mode), after = size(icon, mode);
+  console.log(
+    `${mode}: ${after.join("×")} 按钮左缘${before[0] + 8}→${after[0] + 8}`,
+  );
+  if (after.join() !== (mode === "TRIMMED" ? "60,80" : "100,100")) {
+    throw new Error("占位尺寸不符");
   }
-  return {
-    frameChanged: true,
-    textureChanged: previous.texture !== next.texture,
-    u: next.u,
-  };
 }
-function size(mode: Mode, frame: Frame, current: number) {
-  if (mode === "RAW") return frame.raw;
-  if (mode === "TRIMMED") return frame.rect;
-  return current;
-}
-function edges(width: number, frame: Frame, trim: boolean) {
-  const half = width / 2;
-  if (trim) return [-half, half];
-  const inset = (frame.raw - frame.rect) / 2;
-  const scale = width / frame.raw;
-  return [
-    -half + (frame.offset + inset) * scale,
-    half + (frame.offset - inset) * scale,
+const u = [icon.x, icon.x + icon.rect[0]].map((x) => x / icon.texture.width);
+console.log(`同页${placeholder.texture === icon.texture} U=${u.join("..")}`);
+if (u.join() !== "0.25,0.484375") throw new Error("采样范围不符");
+function geometry(w: number, h: number, inset: number) {
+  const [frameW, frameH] = icon.rect;
+  const repeats = [
+    (w - 2 * inset) / (frameW - 2 * inset),
+    (h - 2 * inset) / (frameH - 2 * inset),
   ];
-}
-
-for (
-  const [mode, expected] of [["RAW", 80], ["TRIMMED", 60], [
-    "CUSTOM",
-    64,
-  ]] as const
-) {
-  const before = size(mode, bronze, 64);
-  const after = size(mode, gold, before);
-  console.log(`${mode}=${after} (before=${before})`);
-  if (after !== expected) throw new Error(`${mode} 宽度不符`);
+  const extra = inset > 0 ? 2 : 0;
+  const [cols, rows] = repeats.map((n) => Math.ceil(n + extra));
+  const grid = cols * rows;
+  const pairs = [[4, 6], [4 * 4, 9 * 6], [grid * 4, grid * 6], [4, 6]].map(
+    (pair) => pair.join("/"),
+  );
+  return { pairs, visible: w * 0.5 };
 }
 for (
-  const [trim, left, right] of [[true, -32, 32], [false, -20.8, 27.2]] as const
+  const [w, h, tiled] of [[200, 100, "112/168"], [320, 160, "200/300"]] as const
 ) {
-  const [l, r] = edges(64, gold, trim);
-  console.log(`trim=${trim} edges=${+l.toFixed(2)},${+r.toFixed(2)}`);
-  if (Math.abs(l - left) > 1e-6 || Math.abs(r - right) > 1e-6) {
-    throw new Error("裁边计算错误");
+  const { pairs, visible } = geometry(w, h, 10);
+  console.log(
+    `${w}×${h}: Simple/Sliced/Tiled/Filled ${pairs.join(" ")} 半条宽${visible}`,
+  );
+  if (pairs.join() !== `4/6,16/54,${tiled},4/6` || visible !== w / 2) {
+    throw new Error("几何数量不符");
   }
 }
-const differentTexture = { ...gold, texture: {} };
-for (
-  const [name, next, frame, texture] of [
-    ["sameFrame", bronze, false, false],
-    ["sameTexture", gold, true, false],
-    ["newTexture", differentTexture, true, true],
-  ] as const
-) {
-  const state = swap(bronze, next);
-  console.log(name, state);
-  if (
-    state.frameChanged !== frame || state.textureChanged !== texture ||
-    state.u !== next.u
-  ) {
-    throw new Error(`${name} 帧与纹理判断不符`);
-  }
-}
+if (geometry(120, 80, 0).pairs[2] !== "8/12") throw new Error("核对无边框分支");

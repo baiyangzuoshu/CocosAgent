@@ -1,56 +1,108 @@
 export {};
 
-type Row = { name: string; links: Record<string, number> };
+type RecordRow = { kind: string; edges: Record<string, number> };
 class Part {
-  links: Record<string, Part> = {};
-  constructor(readonly name: string) {}
+  refs: Record<string, Part> = {};
+  text = "";
+  frame?: { name: string };
+  constructor(readonly kind: string) {}
 }
-
-function restore(rows: Row[]) {
-  const objects = new Map<number, Part>();
+const records: RecordRow[] = [
+  { kind: "Prefab", edges: { data: 1 } },
+  {
+    kind: "ShopItem",
+    edges: { view: 2, Icon: 3, Name: 4, Price: 5, BuyButton: 6 },
+  },
+  {
+    kind: "ShopItemView",
+    edges: { node: 1, icon: 3, nameLabel: 4, priceLabel: 5 },
+  },
+  { kind: "Sprite", edges: {} },
+  { kind: "Label", edges: {} },
+  { kind: "Label", edges: {} },
+  { kind: "Button", edges: {} },
+];
+function deserialize(rows: RecordRow[]) {
+  const table = new Map<number, Part>();
+  let hits = 0;
   function read(index: number): Part {
-    const previous = objects.get(index);
-    if (previous) return previous;
+    const known = table.get(index);
+    if (known) {
+      hits++;
+      return known;
+    }
     const row = rows[index];
-    if (!row) throw new Error(`无效记录 ${index}`);
-    const part = new Part(row.name);
-    objects.set(index, part);
-    for (const [key, id] of Object.entries(row.links)) {
-      part.links[key] = read(id);
+    if (!row) throw new Error("找不到引用目标");
+    const part = new Part(row.kind);
+    table.set(index, part);
+    for (const [key, id] of Object.entries(row.edges)) {
+      part.refs[key] = read(id);
     }
     return part;
   }
   const root = read(0);
-  return { root, count: objects.size };
+  console.log("递归构造", table.size, "复用", hits);
+  if (hits !== 4) throw new Error("引用未复用");
+  return root;
 }
-
-function trial(target: number) {
-  const rows: Row[] = [
-    { name: "榜单资源", links: { scene: 1 } },
-    { name: "榜单", links: { card: 2 } },
-    { name: "悬赏卡", links: { parent: 1, claim: 3, focus: target } },
-    { name: "领取", links: { owner: 2 } },
-    { name: "领取", links: { owner: 2 } },
+const template = deserialize(records).refs.data;
+template.refs.Icon.frame = { name: "coin" };
+function instantiate(name: string, x: number, product: string) {
+  const copies = new Map<Part, Part>();
+  function copy(src: Part): Part {
+    const known = copies.get(src);
+    if (known) return known;
+    const dst = new Part(src.kind);
+    copies.set(src, dst);
+    dst.frame = src.frame;
+    dst.text = src.text;
+    for (const [key, value] of Object.entries(src.refs)) {
+      dst.refs[key] = copy(value);
+    }
+    return dst;
+  }
+  const root = copy(template);
+  const view = root.refs.view;
+  const fields = view.refs;
+  const bindings = [
+    fields.icon === root.refs.Icon,
+    fields.nameLabel === root.refs.Name,
+    fields.priceLabel === root.refs.Price,
   ];
-  const { root, count } = restore(rows);
-  const scene = root.links.scene;
-  const card = scene.links.card;
-  const { claim, focus } = card.links;
-  const loop = card.links.parent === scene && claim.links.owner === card;
-  const names = claim.name === focus.name;
-  const alias = claim === focus;
-  console.log(
-    `指向 ${target}：构造 ${count}，回指 ${loop}，同名 ${names}，同对象 ${alias}`,
-  );
-  return { count, loop, names, alias };
+  if (fields.node !== root || !bindings.every(Boolean)) {
+    throw new Error("引用不属于当前商品");
+  }
+  fields.nameLabel.text = product;
+  console.log(name, x, root.refs.Name.text, "内部绑定", bindings.join("/"));
+  return { root, view, active: false };
 }
-
-const shared = trial(3);
-const separate = trial(4);
+const a = instantiate("ShopItem-A", -180, "Potion");
+const b = instantiate("ShopItem-B", 180, "Sword");
+const shared = !!a.view.refs.icon.frame &&
+  a.view.refs.icon.frame === b.view.refs.icon.frame;
+console.log(
+  "独立节点",
+  a.root !== b.root,
+  "独立脚本",
+  a.view !== b.view,
+  "共享帧",
+  shared,
+);
+const calls: string[] = [];
+function attach(item: typeof a, parentActive: boolean) {
+  if (!item.active && parentActive) {
+    item.active = true;
+    calls.push(item.root.refs.Name.text);
+  }
+}
+attach(a, true);
+attach(b, false);
+console.log("已激活", calls.join(","));
+if (calls.join() !== "Potion") throw new Error("未激活父级不应触发加载");
+attach(b, true);
+console.log("父级启用后", calls.join(","));
 if (
-  !shared.loop || !separate.loop || !shared.names || !separate.names ||
-  !shared.alias || separate.alias ||
-  shared.count !== 4 || separate.count !== 5
-) {
-  throw new Error("回指和别名必须按记录索引而不是名字还原");
-}
+  a.root === b.root || a.view === b.view ||
+  a.view.refs.icon === b.view.refs.icon || !shared ||
+  template.refs.Name.text !== "" || calls.join() !== "Potion,Sword"
+) throw new Error("实例身份或激活次序错误");

@@ -1,60 +1,93 @@
-# 第 52 课｜头像裁剪、进度环、骨骼和礼花，哪一个拖慢了榜单？
+# 第 52 课｜Mask、Graphics、Spine、Particle 的特殊渲染成本
 
-> Creator 3.8.7 · Web ｜ Mask、Graphics、Spine、ParticleSystem2D
+> Creator 3.8.7 · Web · Stage04 ｜ [LevelUp L052 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/04_Renderer/L052-Mask_Graphics_Spine_Particle的特殊渲染成本.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s52_special_renderers/README.md)
 
-策划把榜首卡片做成了动态名片：头像用圆形 Mask，进度环每帧描一遍，旁边站着 Spine 角色，领取时喷礼花。美术问，删掉哪一个最省？如果你只看层级面板，它们都只有一个节点；如果你只看 DrawCall，又会漏掉还没走到绘制的工作。
+**本课目标：** 将四类组件分别放在 CPU 更新、几何生成、提交状态、片元覆盖四列中分析，做独立开关对照，不用节点数替代性能证据。
 
-先给每种组件找一个可观察、可单独改变的量。不要把模板深度、三角形数、动画分段和粒子数加起来，给出一个没有单位的“性能分”。
+## 活动页只有 30 个节点，为什么比 300 个普通 Sprite 更慢？
 
-## Mask：进入次数不等于最大深度
+活动页有圆头像 Mask、一条动态 Graphics 折线、两套 Spine 角色和全屏粒子，另一页只有同材质的静态四边形。若只比较节点数，既看不到骨骼求值和路径三角化，也不知道有多少透明粒子同时覆盖一个像素。先给这四组各找一个可单独变化的量，再开性能工具。
 
-[Mask 选择承载组件](../../engine/3.8.7engine/cocos/2d/components/mask.ts#L374)：图片模板用 Sprite，其他类型走 Graphics；矩形和椭圆会根据尺寸、锚点等[重建轮廓并填充](../../engine/3.8.7engine/cocos/2d/components/mask.ts#L410)。因此换成图片模板能改变轮廓的生成方式，但并未消除模板阶段。
+## 1. Mask：深度和进入次数是两个计数
 
-[Batcher2D._insertMaskBatch](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L1034) 先收尾并重置状态，压栈，准备清模板模型的批次。遮罩形状写当前层的位，子内容测试有效位，离开子树时[再收尾并弹栈](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L966)。两枚并排头像先后进入两次，最多同时占一层；列表裁剪里再套头像也是进入两次，峰值却是两层。不能用最大深度倒推一帧进入了几次，更不能凭节点数给所有项目指定固定的额外 DrawCall。
+[Mask 选择承载组件](../../engine/3.8.7engine/cocos/2d/components/mask.ts#L374)，图片模板用 Sprite，其余形状可用 [Graphics 构轮廓](../../engine/3.8.7engine/cocos/2d/components/mask.ts#L410)。沿 [Batcher2D 插入遮罩批次](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L1034)追到[子树结束时恢复](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L966)。先收尾、清理模板位、写区域、测试内容，再回到父层；不能只数最深同时使用了几位。
 
-## Graphics：先问轮廓有没有重建
+列表中并排 100 个圆头像套在一个 View 里，即使最大嵌套深度只有 2，也可能在普通内容之间反复切换模板状态。改变圆形分段影响轮廓数据，改变嵌套关系才改变深度，两者应分两轮测。
 
-[Graphics.stroke](../../engine/3.8.7engine/cocos/2d/components/graphics.ts#L587) 和 [fill](../../engine/3.8.7engine/cocos/2d/components/graphics.ts#L604) 会标记需要上传并调用各自的 assembler。看 [Web 填充分支](../../engine/3.8.7engine/cocos/2d/assembler/graphics/webgl/graphics-assembler.ts#L336)：简单路径可固定第一个顶点，按扇形追加索引；复杂路径走 Earcut 三角化。描边还要处理线宽、连接和端点，不适合用圆环的控制点数量直接估算。
+## 2. Graphics：`lineTo` 不是最终的三角形
 
-[Graphics._render](../../engine/3.8.7engine/cocos/2d/components/graphics.ts#L690) 在有需要时上传数据，再走 `commitModel`。保留已经画好的轮廓和每帧 `clear` 后重画，即使画面相同，前者也可能省下重复构网。先让进度不变，比较两种写法，再决定要不要改资源。
+线宽、连接方式、端点和曲线精度都会改变扩展出的网格。100 次路径命令不等于 100 个三角形。看 [Graphics.stroke](../../engine/3.8.7engine/cocos/2d/components/graphics.ts#L587)、[Web 描边扩展](../../engine/3.8.7engine/cocos/2d/assembler/graphics/webgl/graphics-assembler.ts#L149)。[填充](../../engine/3.8.7engine/cocos/2d/assembler/graphics/webgl/graphics-assembler.ts#L336)另有简单扇形与复杂路径三角化。[Graphics._render](../../engine/3.8.7engine/cocos/2d/components/graphics.ts#L690)按需上传后走 `commitModel`，不要套用普通 Sprite 的提交规则。 如果折线静止，保存第一次绘制的结果就可能省去重复清空与构网；最终仍需把结果画出来。
 
-## Spine：一套骨骼可以提交多段
+## 3. Spine：动画与绘制准备分开看
 
-[动画推进](../../engine/3.8.7engine/cocos/spine/skeleton.ts#L1077) 有缓存与实时两条路，[取得网格与提交](../../engine/3.8.7engine/cocos/spine/skeleton.ts#L1163)也分开看。`_render` 遍历绘制列表，有纹理的段把索引起点、数量、纹理和材质交给 `commitMiddleware`。缓存动画可改变数据来源，并不能自动让不同材质的段合成一段。
+时间线采样、骨骼变换、插槽和事件是一组工作；蒙皮、裁剪、附件纹理与混合顺序是另一组。分开跟 [updateAnimation](../../engine/3.8.7engine/cocos/spine/skeleton.ts#L1077)、[准备网格](../../engine/3.8.7engine/cocos/spine/skeleton.ts#L1163)和[遍历绘制列表](../../engine/3.8.7engine/cocos/spine/skeleton.ts#L1186)。[commitMiddleware](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L546)还检查是否允许合并、MeshBuffer、纹理、材质哈希、索引连续性和层。这里比的是材质哈希，不能用第 49 课普通 Sprite 的对象引用判断取代。
 
-[中间件合并判断](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L546) 要求前后允许合并、同 MeshBuffer、同底层纹理、相同材质哈希、索引连续且同层。这里比较的是材质哈希，不是普通 Sprite 那一行对象比较。四段材质为 `A A B A` 时，即便其他条件满足，也只能把最前面的两段合起来。
+做两个诊断组：保留最后姿态但停止时间推进；在能独立控制渲染的条件下保持动画求值而排除绘制。先验证两端函数确实分别停下或继续。把整个节点停用会同时改变两条链，移出屏幕也不保证关闭动画。换装后若附件顺序从普通、普通、普通变成普通、加法、普通，即使贴图没换也可能多两个状态段。
 
-## ParticleSystem2D：停发不等于模拟清零
+## 4. Particle：同数粒子也可能差 1024 倍覆盖
 
-[lateUpdate](../../engine/3.8.7engine/cocos/particle-2d/particle-system-2d.ts#L868) 在未结束时推进 [Simulator.step](../../engine/3.8.7engine/cocos/particle-2d/particle-simulator-2d.ts#L332)。先限制时间步长并判断发射，再按当前粒子数申请每粒四顶点、六索引。逐粒扣寿命；死亡时[交换移除并缩小数据范围](../../engine/3.8.7engine/cocos/particle-2d/particle-simulator-2d.ts#L460)。`stopSystem()` 关闭发射，旧粒子仍可消耗模拟时间。[是否可渲染和如何提交](../../engine/3.8.7engine/cocos/particle-2d/particle-system-2d.ts#L1227)另有条件，不能从存活数直接推导屏幕上还显示多少粒。
+本课对照的是 `ParticleSystem2D`，不是同名于旧版的三维 `ParticleSystem`。从 [lateUpdate](../../engine/3.8.7engine/cocos/particle-2d/particle-system-2d.ts#L868)到 [Simulator.step](../../engine/3.8.7engine/cocos/particle-2d/particle-simulator-2d.ts#L332)，步长先被限制，再发射和申请几何；[死亡交换移除](../../engine/3.8.7engine/cocos/particle-2d/particle-simulator-2d.ts#L460)会缩小数据范围。停止发射后仍有旧粒子，实际提交还得查[可绘制条件](../../engine/3.8.7engine/cocos/particle-2d/particle-system-2d.ts#L1227)。
 
-这里还有一个会影响复现实验的细节。两个设备同样经历一次很长的卡顿，并不代表模拟器会把整段时间用于扣减寿命。它会先截断过大的时间步长，[组装器初始化上限](../../engine/3.8.7engine/cocos/particle-2d/particle-system-2d-assembler.ts#L46)时用到了游戏帧间隔。对比时除了记现实经过的秒数，还应记录实际参与模拟的步长。
+比较 100 个 16×16 和 100 个 512×512 的半透明粒子。以每粒四顶点六索引估算，都要处理 400 顶点、600 索引。若几何完整落在目标内，面积之比却是 `(512/16)² = 1024`。逐粒面积求和已经包含重复覆盖，不要再乘一次平均层数。实际片元开销还要结合位置、裁剪、透明留白和程序。
 
-若礼花消失之后整张卡片也不见了，先检查组件挂在哪个节点。[模拟结束的处理](../../engine/3.8.7engine/cocos/particle-2d/particle-system-2d.ts#L1212)在满足自动移除条件时会销毁该节点，而不仅仅是把粒子数组清空。把一次性礼花放到独立子节点，才能让它的生命周期和长期复用的卡片分开。
+## 工程实验：SpecialRenderProbe 与 GraphicsProbe
 
-## 实验：四个计数器，四种单位
+在编辑器创建 `MaskGroup`、`GraphicsGroup`、`SpineGroup`、`ParticleGroup`，`ControlPanel` 放在四组之外。先全关，分别单开，再全开回归。Spine 仅使用项目已有且获准使用的测试资源；没有就标为未测，不造假资源或序列化文件。以下项目片段展示独立选择和折线绘制：
 
-在本课目录运行[独立实验](src/main.ts)：
+```ts
+import { Graphics, Node } from 'cc';
+function setOnly(groups: Node[], selected: number) {
+    groups.forEach((node, i) => { node.active = i === selected; });
+}
+function redraw(g: Graphics, seconds: number) {
+    g.clear();
+    g.moveTo(-300, 0);
+    for (let n = 0; n !== 100; ++n) {
+        const phase = 0.2 * n + 3 * seconds;
+        g.lineTo(6 * n - 300, 80 * Math.sin(phase));
+    }
+    g.stroke();
+}
+```
+
+先只调一次 `redraw`，再在 `update(dt)` 累加时间逐帧调用。另做一轮固定 `seconds` 却仍每帧调用以隔离重建代价。保持窗口、相机、路径样式和播放区间一致，逐组填 CPU Frame、DrawCall、画面面积和下表指标。
+
+| 组 | CPU 与几何 | 提交与片元 |
+| --- | --- | --- |
+| Mask | 形状更新、分段数 | 入栈次数、最大深度、裁剪范围 |
+| Graphics | 每秒重建次数与实际索引量 | 几何提交、描边或填充覆盖 |
+| Spine | 求值次数、网格顶点、裁剪 | 记录每段的纹理、混合和重叠区域 |
+| Particle | 活跃粒子、有效时间步与顶点数 | 透明混合、单粒尺寸与总覆盖 |
+
+在本课目录运行[独立实验](src/main.ts)。列表按外层一个 Mask 加每项一个头像 Mask 计算；折线对照 60 帧；两套骨架按各自三个可合并附件计算，不跨角色合批。
 
 ```powershell
 deno run src/main.ts
 ```
 
 ```text
-Mask 进入数/最大深度：2/1，2/2
-Graphics 三角形：6，30
-Spine 关闭/开启合并后的段数：4，3
-停发后检查数/剩余顶点/剩余索引：3/8/12，2/4/6，1/0/0
+MaskGroup 进入/深度：101/2 → 13/2
+GraphicsGroup 静态/逐帧 lineTo：100/6000
+SpineGroup 两套角色换装前后状态段：2 → 6
+ParticleGroup 400 顶点 600 索引，覆盖 25600 → 26214400，倍率 1024
 ```
 
-模型用成对符号表示遮罩进出，只计算 8 和 32 点凸多边形的扇形填充；骨骼段固定同层、同缓冲；粒子剩余寿命为 5、15、25 毫秒，每步扣 10 毫秒。它不运行动画库、模板测试或真实发射器，四行不能用来排名耗时。
+这些是条件明确的计数，不是实测 CPU/GPU 时间。模型没有真正三角化、蒙皮、写模板或发射粒子。Web 快照的条件也不能充当原生中间件的测试结果。
 
-**Web 复验。** 固定列表位置和动画时间段，每轮恢复基线，只取消一种工作：去掉一层裁剪、停止重复画环、固定骨骼姿态、取消本次礼花。分别记进入次数、构网调用、绘制段和活粒子数，再看 CPU 火焰图与相同画面区间的帧耗时。若停发的首帧仍慢，先验证旧粒子是否已经消失。
+## 两个项目排错题
 
-**面试追问：** 为什么图形提交数没变，动画仍可能优化成功？因为每帧生成数据的 CPU 工作可以减少。
+**100 个 Item 只有 12 个可见，为什么还要管理那么多 Mask？** `ScrollView/View/Content` 下保留全部节点并不会自动变成虚拟列表。先记录实际遍历，再试只保留可见项与少量预备项。第一行的 13 是不设预备项的理想模型。预裁圆图能省模板，但会改变透明角、纹理内存和边缘质量。
 
-**练习：** 把第三个骨骼段的材质哈希也设成 A，但让最后一段起点从 18 变为 20。参考答案：开启合并时仍有两段，末尾的索引缺口不能靠相同材质跨过去。
+**Spine 换装后 DrawCall 激增怎么办？** 按绘制顺序列出插槽、附件、图集页、混合与裁剪，找第一处差异。若状态段没变而 CPU 增高，检查网格复杂度、活跃实例、事件回调和更新频率，不要盲目合图。
+
+## 练习与答案
+
+1. **概念：** 同样一个节点，为什么工作量不同？固定四边形、反复三角化的路径和多附件动画都可能只占一个节点。
+2. **应用：** 静态折线改成画一次，提交次数不变，是不是无效？检查路径扩展和 CPU 时间，减少的可能是构网而非绘制。
+3. **排错：** 粒子 DrawCall 不高却掉帧，先动什么？锁定数量只减边长，再单独减少活跃数。前者主要检验面积与混合压力，后者还会改变模拟和几何。
+
+**小结与验收：** 保留四轮开关和一次组合回归，每组写出最可能的成本及一条反例。第 53 课把大粒子与透明面板放到同一张覆盖预算里。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：51 动态合图](../s51_dynamic_atlas/README.md) · [下一课：53 透明覆盖](../s53_overdraw/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：51 动态合图](../s51_dynamic_atlas/README.md) · [下一课：53 填充率](../s53_overdraw/README.md)

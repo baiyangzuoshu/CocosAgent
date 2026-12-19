@@ -1,40 +1,47 @@
-# 第 44 课｜只给一张悬赏卡加高亮，为什么整页都亮了？
+# 第 44 课｜Material、Effect、Technique、Pass、Shader 的关系
 
-> Creator 3.8.7 · Web ｜ Material、MaterialInstance、Effect、Technique、Pass ｜ 参数归属
+> Creator 3.8.7 · Web · Stage04 ｜ [LevelUp L044 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/04_Renderer/L044-Material_Effect_Technique_Pass_Shader的关系.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s44_material_variant/README.md)
 
-美术做了一份高亮材质，暴露浮点参数 `highlight`，0 表示普通，1 表示点亮。A、B 两张悬赏卡用了同一份自定义材质。你在 A 的点击回调里拿到 `getSharedMaterial(0)` 并把高亮设为 1，B 也亮了。更难解释的是，调试时只是打印了两张卡的 `material`，复现条件就变了。
+**本课目标：** 从一次受击闪白追到参数所有者与实际 Pass，判断哪些变化适合顶点颜色、材质参数或不同的绘制方案，并预测合批边界。
 
-本课先假定两张卡都没有材质实例，当前 Pass 确实使用这个**示例自定义参数**。内置 Sprite 材质没有名为 `highlight` 的通用开关。排查顺序是：先查谁持有这个值，再查哪个绘制程序会读它。
+## 明明只打中一个敌人，为什么 20 个敌人一起闪白？
 
-## 三种「拿材质」的不同后果
+战斗画面里有 20 个敌人，都使用同一张角色图和同一套材质。要求一人受击，只白 0.1 秒。有人把 `flashStrength` 从 0 调到 1，所有敌人同时亮了。先问一个可以验证的问题：这 20 个 Sprite 的着色输入，是从同一个可变值读取，还是各有独立覆盖？仅有相同的图片并不足以回答。这里的 `HitFlashEffect` 与 `flashStrength` 是假设项目已提供的自定义效果和参数，不是内建 Sprite 的属性。
 
-[UIRenderer.updateMaterial](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L531) 在配置自定义材质时，会把它放到共享槽 0。沿继承关系读 `Renderer` 的三个方法：
+## 一次绘制需要哪些东西？
 
-- [getSharedMaterial](../../engine/3.8.7engine/cocos/misc/renderer.ts#L163) 返回槽里的共享对象。若 A、B 的实际渲染材质都指向它，改这个对象当然会被两者看见。
-- [getRenderMaterial](../../engine/3.8.7engine/cocos/misc/renderer.ts#L249) 有实例就返回实例，否则回退到共享对象。适合不主动创建实例地检查实际引用，**不保证拿到的是私有对象**。
-- [getMaterialInstance](../../engine/3.8.7engine/cocos/misc/renderer.ts#L196) 没有共享材质时返回空；有共享材质又没有实例时才创建，记下所属组件和槽号。重复读取同一有效槽会复用。特别注意 [material getter](../../engine/3.8.7engine/cocos/misc/renderer.ts#L100) 正是调用这个方法，打印它并非纯观察。
+上一课算出的顶点与 UV 解决几何和采样地址。还有实际纹理、变换、调色和闪白强度等数据，以及如何执行和写回的规则。按从底层计算往上选择的次序反查：
+
+1. **Shader。** 顶点程序处理位置，片元程序可以按强度把采样值混向白色。查[内置 Sprite 的两段程序](../../engine/3.8.7engine/editor/assets/effects/for2d/builtin-sprite.effect#L22)可学习输入输出，但不要假定这个内置程序带有自定义闪白逻辑。
+2. **Pass。** 查看[同一 Effect 的顶部](../../engine/3.8.7engine/editor/assets/effects/for2d/builtin-sprite.effect#L2)，除了选择 `vert` 和 `frag`，它还制定混合、深度与剔除规则。更改混合因子不是在改片元公式。
+3. **Technique。** 每套方案可有若干 Pass。普通方案只画角色；描边方案可先画轮廓再画主体。看 [Material._createPasses](../../engine/3.8.7engine/cocos/asset/assets/material.ts#L423)，只遍历选中的方案，带 `switch` 且宏未启用的 Pass 会跳过。
+4. **Effect。** [EffectAsset](../../engine/3.8.7engine/cocos/asset/assets/effect-asset.ts#L305)组织可用方案和 Shader 信息。[Pass 初始化](../../engine/3.8.7engine/cocos/render-scene/core/pass.ts#L216)取得实际需要的程序。方案写在资源里，不代表当前相机队列执行了它。
+5. **Material。** 同一个 Effect 和 `enemy.png` 可以配成两份材质：`Normal` 的强度为 0，`Hit` 的强度为 1。[setProperty](../../engine/3.8.7engine/cocos/asset/assets/material.ts#L303)会按名称和 Pass 处理，必须先有对应[参数句柄](../../engine/3.8.7engine/cocos/asset/assets/material.ts#L479)。
+
+## 3.8.7 中，读取材质也可能改变实验
+
+在 [UIRenderer 的材质设置](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L531)确认自定义材质与槽号。`getSharedMaterial(0)` 取[共享槽](../../engine/3.8.7engine/cocos/misc/renderer.ts#L163)，若大家实际都用它，改共享材质就能复现全员闪白。先用 [getRenderMaterial(0)](../../engine/3.8.7engine/cocos/misc/renderer.ts#L249)比较实际引用，不要为了打印而访问 [material getter](../../engine/3.8.7engine/cocos/misc/renderer.ts#L100)，它可能触发实例化。
+
+[getMaterialInstance(0)](../../engine/3.8.7engine/cocos/misc/renderer.ts#L196)为已有共享资源的槽惰性创建实例，重复获取会复用。[实例](../../engine/3.8.7engine/cocos/render-scene/core/material-instance.ts#L56)从父配置建立 PassInstance；若先改错了共享值，再创建实例，初始状态可能已经被污染。迁移旧脚本时，不要把取共享对象和取实例混成一个 `getMaterial` 习惯。
 
 ```ts
-import { Sprite } from 'cc';
-
-function select(a: Sprite, b: Sprite) {
-    const before = a.getRenderMaterial(0);
-    console.log('共享实际材质', !!before && before === b.getRenderMaterial(0));
-    a.getMaterialInstance(0)?.setProperty('highlight', 1);
-}
+const local = this.enemy.getMaterialInstance(0);
+if (!local) return;
+local.setProperty('flashStrength', 1);
+this.scheduleOnce(() => local.setProperty('flashStrength', 0), 0.1);
 ```
 
-[MaterialInstance 构造](../../engine/3.8.7engine/cocos/render-scene/core/material-instance.ts#L56) 从父材质复制配置，创建对应的 PassInstance。[Material.copy](../../engine/3.8.7engine/cocos/asset/assets/material.ts#L370) 仍引用同一个 Effect，并非把纹理、程序等资源全深拷贝一遍。反过来，如果先污染共享值，再创建实例，初始值也可能已经是 1。更换共享材质时还要注意旧实例会被清理，别把旧引用永久存在复用卡片上。
+片段假定 `enemy` 是有有效自定义材质的 Sprite，观察期间不换槽、不复用、只命中一次。这里的 0.1 是调度时间，实际恢复要等调度推进；复用或连续受击要撤销旧计时并恢复正确对象。
 
-## 参数到底交给了谁？
+## 隔离状态之后，为什么提交数可能增加？
 
-可以把 [EffectAsset](../../engine/3.8.7engine/cocos/asset/assets/effect-asset.ts#L305) 看成一份绘制方案集合，含多个可选 Technique 和 Shader 信息。材质选定其中一套，并提供宏、状态与参数。[Material._createPasses](../../engine/3.8.7engine/cocos/asset/assets/material.ts#L423) 遍历所选 Technique 的 Pass 描述，带开关且未启用的会跳过。每个有效 Pass 有自己的程序与渲染状态，[初始化](../../engine/3.8.7engine/cocos/render-scene/core/pass.ts#L216) 时会尝试取得相应 Shader 变体。
+普通 UI 的 [commitComp](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L453) 会比较数据哈希、零哈希、材质引用和模板阶段等。即使把闪白值恢复为零，实例身份仍可能不同。不要拿一个参数相等推断它会重新合批。
 
-[setProperty](../../engine/3.8.7engine/cocos/asset/assets/material.ts#L303) 未指定 Pass 索引时会尝试所有适用的 Pass，按参数句柄判断能否上传。改一个浮点值和切换编译宏不是一回事。若实例引用已经分开，画面仍完全没变，下一步检查当前 Technique、实际启用的 Pass、属性名和程序是否真的使用它，不要再复制一份材质碰运气。
+如果乘色已经满足需求，可把颜色放进每对象顶点，不必逐个分配材质。但黑色采样乘白依旧是黑，不足以表达真正的闪白。需要混白时用独立强度，或按普通、受击两个同步状态复用有限的配置。额外轮廓、溶解等则可能需要修改 Effect 或新增 Pass，必须重新估算绘制和覆盖，不能破坏透明顺序换取少一次提交。
 
-把这条链反过来走也很有用。假设高亮方案原本有底图和外发光两个 Pass，第二个带开关。若开关未开启，运行时可能只建立底图那一个。即使材质文件里看得见发光配置，向不存在的第二个 Pass 写值也不会凭空产生绘制。先比较 `material.passes.length` 与当前方案，再下断点看 [属性上传入口](../../engine/3.8.7engine/cocos/asset/assets/material.ts#L479) 能否取得句柄。若所有尝试都失败，`setProperty` 会发出警告。诊断时用上面提到的实际渲染引用，不要为打印长度又额外创建实例。
+## Web 最小对照：30 个连续 Sprite
 
-## 实验：让一次读取改变结果
+用编辑器在 Canvas 下建 30 个相同的 Sprite，连续排列，统一帧和测试材质，打开 Profiler。记录稳定总数；再改变一个已暴露参数，记下哪些 Sprite 同步变色。恢复基线后，只给中间一个对象配置独立状态，再把这个特殊对象移到末尾。保证图像不重叠、相机、缓冲、遮罩和其他状态固定。观察视觉、相邻批次与 DrawCall，统计面板自己的绘制不要算成目标的开销。不要直接编辑材质或资源序列化文件。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -43,17 +50,24 @@ deno run src/main.ts
 ```
 
 ```text
-shared: A=1 B=1 owner=shared,shared
-privateA: A=1 B=0 owner=instance,shared
-readB: A=1 B=0 owner=shared,instance
+共享写入 0/99/100ms: 20,20,0
+单独覆盖 0/99/100ms: 1,1,0
+30个对象 基线/中间/末尾/中间恢复: 1,3,2,3
+ABCD / ABDC: 3 / 2
+方案: 主体 / 轮廓+主体
 ```
 
-三组各用一对全新的卡。改共享值，输出 `A=1 B=1`；只改 A 的实例，得到 `A=1 B=0`；先读 B 的 `material` 再改共享值，得到 `A=1 B=0`，但这次创建实例的是 B。模型只复制一个标量并比较对象身份，不编译 Shader，不模拟 GPU 上传。
+前两行是对同一需求的两种所有权模型：在 0、99、100 毫秒分别统计受影响数量，采用理想的 100 毫秒窗口，不模拟调度器。第一组写共享值，第二组先创建一个独立实例再写。后续按实际引用划分连续段，恢复参数不替你撤销实例。最后一行比较两套方案，假定所有列出的 Pass 都存在且匹配当前阶段；它不是实测提交记录。
 
-**Web 复验与练习。** 使用确有对应属性的测试材质，先只记录 `getRenderMaterial(0)` 的引用相等性，再为 A 创建实例并重新比较。不要直接改项目公共内置材质。检查 [commitComp](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L453) 的材质比较：即使参数值一样，不同实例也可能打断连续合批。
+## 常见故障与练习
 
-**面试追问：是不是每个按钮都应预先实例化？** 不必。如果需求只是统一图片乘色，优先验证 Sprite 自身的顶点颜色能否表达。只有确实需要单独控制材质参数的单元再隔离，复用回列表时恢复普通状态，并用真实批次验证代价。
+- **概念：** 同一个 Shader 能否有不同混合状态？**答案：** 可以。程序计算与 Pass 状态是两层。材质不同也不必先怀疑着色算法。
+- **应用：** 全部按钮切夜间色、单角色闪白、改变面板混合、加外轮廓、只换图片，各从哪改？**答案：** 依次考虑公共主题参数、对象级强度、Pass 状态、带额外 Pass 的方案、SpriteFrame 和纹理。都先确认影响范围。
+- **排错：** A、B、D 正常，C 独立闪白，为什么 `A B C D` 与 `A B D C` 不同？**答案：** 假设 C 必然断开连续状态，前者普通段被截成两段，共三段；后者只切换一次，共两段。仍要核对实际纹理、宏、模板、顺序和设备结果。
+- **参数已变，画面却不变或消失？** 查实际槽、属性名与类型、当前方案和宏；再查纹理、顶点位置、片元输出、混合与深度模板测试，最后看构建目标的编译日志。
+
+**小结：** 先决定参数该由谁持有，再看当前方案里谁真正读取它。下一课进入两个 Shader 阶段，解释为什么四个顶点也可能让 GPU 忙不过来。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：43 文字缓存](../s43_label_cache/README.md) · [下一课：45 片元颜色](../s45_sprite_shader/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：43 文字刷新](../s43_label_cache/README.md) · [下一课：45 顶点和片元](../s45_sprite_shader/README.md)

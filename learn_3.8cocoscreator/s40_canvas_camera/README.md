@@ -1,36 +1,46 @@
-# 第 40 课｜按钮已经挂到 Canvas 下，为什么相机仍然看不到？
+# 第 40 课｜Camera、可见性判断与渲染顺序
 
-> Creator 3.8.7 · Web ｜ RenderRoot2D、Layer、Visibility、Priority ｜ 可见性排查
+> Creator 3.8.7 · Web · Stage04 ｜ [LevelUp L040 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/04_Renderer/L040-Camera可见性判断与渲染顺序.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s40_group_camera/README.md)
 
-悬赏榜中弹出一个「领取」按钮，层级面板里它排在最后，节点和 Sprite 都已启用，世界坐标也在屏幕中央。把它的兄弟顺序再往后调，没有效果；临时把 UI 相机的可见层全选，它出现了。另一个同事说：「那就让两台相机都看所有层，绝不会漏。」先想想，这样可能让按钮被提交几次？
+**本课目标：** 在双相机场景中分开检查激活、可见范围、分组筛选、绘制顺序和最终写入，用对照判断屏外对象还有哪些成本。
 
-本课把问题拆成三关：节点是否进入了收集范围，批次是否对这台相机可见，最后写入的颜色有没有被覆盖。用普通 Web 路径、两个相机、同一个渲染场景和同一个窗口来讨论。
+## SkillCamera 已经启用，为什么预览特效只在编辑器里看得见？
 
-## 第一关：谁把这棵树交给批处理器？
+战斗场景新加了技能预览镜头。`Effect` 节点在画面中央，激活着，SpriteFrame 和材质也都正常，Sprite 的颜色 alpha 是 255。把场景编辑器里看到的内容当成运行相机的输出，容易漏掉一个关键条件：**这个 Sprite 在不在 SkillCamera 负责的范围内？**
 
-[Canvas.onEnable](../../engine/3.8.7engine/cocos/2d/framework/canvas.ts#L203) 调用父类方法。[RenderRoot2D](../../engine/3.8.7engine/cocos/2d/framework/render-root-2d.ts#L44) 在启用时执行 `addScreen`，停用或销毁时移除。这里的 screen 是批处理器登记的渲染根，不是为这棵树专开一块显示屏。Canvas 还可在 [屏幕对齐逻辑](../../engine/3.8.7engine/cocos/2d/framework/canvas.ts#L223) 中调整所关联相机的正交高度和位置；这并不意味着其他相机就无法看见这个根下的内容。
+## 镜头除了位置还决定什么？
 
-[Batcher2D.walk](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L906) 看激活状态、级联透明度和子节点顺序。普通分支里，即使按钮自己的颜色不透明，祖先令累计透明度接近零也可能挡住整段收集。先确认按钮能走到 `commitComp`，再讨论相机；如果没走到，调相机优先级没法补回缺失的数据。
+相机确定观察变换、投影范围、输出目标和视口；还会过滤可见层，决定进入这个目标时是否清除颜色、深度或模板。给每一台镜头各留一行配置，不能把两台相机的条件混在一起。
 
-## 第二关：看按钮自己的 Layer
+1. `active` 只表示节点自己的开关。先看 `activeInHierarchy`，再看渲染组件是否实际启用。脚本在运行不代表有可用的几何和材质。
+2. 计算世界位置、尺寸和缩放，投影到该镜头的视口。层筛选是另一道条件，不能因为点在中央就略过。
+3. 即使符合提交条件，也可能被后续清屏、遮挡、深度或模板测试挡掉。若输出是 RenderTexture，还要查它在哪里被显示。
 
-[Node.layer 的 setter](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1965) 更新本节点、通知自己的 UI 组件并发事件，这里没有递归把值传给所有子节点。运行时仅改弹窗父节点，不应假设按钮也改了层。编辑器可能另有批量操作，核对时直接读最终渲染节点。
+### 3.8.7 的 Layer 如何参与判断？
 
-[commitComp](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L453) 在切换批次状态时记录组件节点的层，生成批次时写入 [visFlags](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L733)。跟到 Web 自定义管线的 [_recordUI](../../engine/3.8.7engine/cocos/rendering/custom/executor.ts#L1188)，核心判断可以写成：
+以普通 Web UI 为例，[Canvas 启用](../../engine/3.8.7engine/cocos/2d/framework/canvas.ts#L203)时由 [RenderRoot2D](../../engine/3.8.7engine/cocos/2d/framework/render-root-2d.ts#L44)登记渲染根。[Batcher2D.walk](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L906)先核对激活与累计透明度。能走到 `commitComp` 才有几何可交给相机。
+
+迁移时不要把旧 `groupIndex` 当作 Layer，运行时只改父节点的 [layer](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1965) 也不会递归替孩子改值。[批处理器](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L467)读取组件节点的层，写入 [visFlags](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L733)。带 UI 阶段的 WebPipeline 在 [_recordUI](../../engine/3.8.7engine/cocos/rendering/custom/executor.ts#L1188)检查 `camera.visibility & batch.visFlags` 是否非零，并继续匹配 Pass 阶段。假设 World 位 2、Skill 位 4，SkillCamera 仅接纳 2，就会漏掉特效。这个按位与不等于对每个 UI 矩形做空间裁剪，也不同于 3D 模型的视锥测试。
+
+同一镜头内先看兄弟次序与是否启用[额外 2D 排序](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L881)。相机间看 [Root._frameMoveEnd](../../engine/3.8.7engine/cocos/root.ts#L790) 的 `priority` 升序，以及相机[清屏](../../engine/3.8.7engine/cocos/misc/camera-component.ts#L251)、[视口与输出目标](../../engine/3.8.7engine/cocos/misc/camera-component.ts#L473)。旧版 `depth` 和节点 `zIndex` 不是这里的相机与 UI 次序接口。
+
+## 多开一台相机能解决漏画吗？
+
+同一对象被两个镜头接纳时，两次都可能提交，增加筛选、状态切换、绘制和目标写入。两个半透明图元也不能为合批任意交换先后：在黑背景上按常见直通 alpha 混合，半透明红后叠半透明蓝得到 `(0.25,0,0.5)`，反过来红、蓝权重互换。先说清要改的是相机顺序、同一相机内的对象顺序，还是对象自身的多个 Pass。
+
+## CameraProbe：两台相机各负责一个 Layer
+
+编辑器中建 `WorldCamera`、`SkillCamera`、各挂 Sprite 的 `WorldGroupNode` 和 `SkillGroupNode`，在 `Canvas` 下放 `StatusLabel` 单独显示结果。将两枚 UI Sprite 置于有效的 Canvas 渲染根下，在编辑器分别指定 World、Skill 层。让两个 Sprite 互不遮挡，先让前一台清颜色、后一台保留颜色，两台各自只接纳对应层。
 
 ```ts
-const eligible = (camera.visibility & batch.visFlags) !== 0;
+const cameras = [this.worldCamera, this.skillCamera];
+for (const cam of cameras) {
+    console.log(cam.node.name, cam.enabledInHierarchy, cam.visibility, cam.priority, cam.clearFlags, cam.rect);
+}
+console.log(this.target.activeInHierarchy, this.target.layer);
 ```
 
-两个掩码有重叠位即可，不要求完全相等。用教学位值举例：榜单层 `0010`，弹窗层 `0100`。相机只看 `0010` 时，按钮 `0100` 被跳过；改成 `0110`，两者都通过。通过后还有 Pass 的阶段匹配等条件，不能直接下结论说屏幕上已有按钮。这是 UI 批次路径，不是把 3D 模型裁剪代码照搬过来。
-
-## 第三关：什么顺序，排的是谁？
-
-普通树遍历中的兄弟顺序影响组件进入队列的先后，启用额外 2D 排序时还要看 [记录与排序](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L881)。另一条线是 [Root._frameMoveEnd](../../engine/3.8.7engine/cocos/root.ts#L790)，把相机按 `priority` 从小到大排好再交给管线。后面的相机若在同一目标上清除颜色，前面已经画出的按钮仍可能消失。要核对目标、视口与清屏设置，不能拿兄弟顺序去解决跨相机清屏。
-
-这三个旋钮在 [Camera 组件](../../engine/3.8.7engine/cocos/misc/camera-component.ts#L215) 上相邻，作用却互不替代。举个排查顺序：先只关掉后一台相机，若按钮恢复，说明原来那条 UI 路径至少能够单独工作；再恢复后一台相机，只去掉它的颜色清除。如果按钮仍消失，下一步检查后绘制的不透明背景是否覆盖了它。不能把「禁用第二台相机有效」直接解释成「只要关掉清屏就行」。
-
-## 实验：消失和重复，哪一个是层的问题？
+只撤掉 SkillCamera 的 Skill 位，再恢复；接着分别调顺序、颜色清除、缩小技能视口。每轮只改一个条件。下列模型把世界与特效记作 W、S，两者是同一目标中不同位置的贡献。清除按全目标处理，假定每个命中的对象只有一个有效 Pass。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -39,18 +49,29 @@ deno run src/main.ts
 ```
 
 ```text
-missing: buttonHits=0 target=world,board
-fixed: buttonHits=1 target=world,board,button
-twice: buttonHits=2 target=world,button,board,button
-lateClear: buttonHits=1 target=world
+各看一组 更新/命中/留色: 1/1/WS
+漏选技能 更新/命中/留色: 1/0/W
+移出视口 更新/命中/留色: 1/1/W
+停用技能 更新/命中/留色: 0/0/W
+两机都看技能 更新/命中/留色: 1/2/WSS
+世界后画并清屏 更新/命中/留色: 1/1/W
 ```
 
-先让 UI 相机漏掉弹窗层，`buttonHits=0`。只改可见掩码，得到 1。再让另一台相机也能看到弹窗，得到 2。最后让只画场景的相机排到 UI 后面并清颜色，按钮通过筛选 1 次，最终列表里却没有它。模型将窗口简化成保留绘制名称的列表，不模拟像素重叠、深度、混合或管线合并。
+命中只统计技能对象。第三行没有改相机，特效只是移出几何可见范围，因而仍能通过层检查；第四行是真正停用，更新也停止。最后一行特效曾命中却被后画的 WorldCamera 清除。模型不模拟真实裁剪、场景清除范围或像素着色。
 
-**Web 复验与练习。** 对同一按钮记录 `node.layer`、每台相机的 `visibility`、目标和优先级。一次只改一个掩码位，在 `_recordUI` 观察是哪台相机通过筛选；若使用另一条管线，先找对应 UI 阶段。不要长期保留全选作为修复。
+## 两个现场问题
 
-**面试追问：为什么按钮能响应却不一定看得见？** 响应只能证明相应事件路径到达了业务代码，不能替代批次、相机和最终颜色的证据。按上面三关找最早丢失的位置，比在层级面板反复拖节点更有用。
+- **屏外还是卡。** 只改掩码，再只停用渲染组件，最后停用相关动画与逻辑。比较 `update`、布局、变换和提交。大地图可以分区，长列表可虚拟化；停用会触发生命周期，不能一律销毁。
+- **加小地图后主画面变黑。** 逐台禁用定位冲突，再恢复小地图，只去掉清色，核对目标、视口、实际清除范围和顺序。若仍异常，再查背景覆盖或模板，不能只改节点层级。
+
+## 练习与答案
+
+- **概念：** 激活能证明最终可见吗？**答案：** 不能，还缺渲染状态、相机、视口和像素结果。
+- **应用：** 让两台都看 Skill 是可靠修复吗？**答案：** 只适合诊断，可能重复绘制。按职责恢复各自的可见范围。
+- **排错：** 相机不画了，脚本还在跑是否异常？**答案：** 不异常。相机过滤与调度开关不是一回事。若层检查通过却没有结果，再从材质、Mask、后续清屏和目标平台的程序错误取证。
+
+**小结：** 将“存在”“更新”“被镜头接纳”“最终看见”分列检查。下一课回到 Sprite，观察一次换帧怎样改变绘制数据。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：39 跨相机换算](../s39_coordinate_spaces/README.md) · [下一课：41 换帧尺寸](../s41_sprite_frame/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：39 坐标空间](../s39_coordinate_spaces/README.md) · [下一课：41 精灵渲染数据](../s41_sprite_frame/README.md)

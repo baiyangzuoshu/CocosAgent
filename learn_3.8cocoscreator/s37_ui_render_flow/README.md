@@ -1,39 +1,41 @@
-# 第 37 课｜悬赏卡这一帧没刷新，为什么还会被画出来？
+# 第 37 课｜Cocos Creator 3.8.7 渲染流程总览
 
-> Creator 3.8.7 · Web ｜ Director、UIRendererManager、Root、Batcher2D ｜ 渲染入口
+> Creator 3.8.7 · Web · Stage04 ｜ [LevelUp L037 原课：Cocos 2.x 渲染流程总览](https://notes.yoyoufun.cn/002-cocos/进阶课程/04_Renderer/L037-Cocos2x渲染流程总览.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s37_render_flow/README.md)
 
-公会悬赏榜有两张卡。A 刚领完奖励，同一帧里先换成「结算中」，又换成「已领取」；B 从打开界面起就没变过。把断点打在 `UIRenderer.updateRenderer`，可能只停在 A 一次。那 B 靠什么留在画面里？是引擎把上一帧的屏幕存下来，又把 A 贴上去了吗？
+**本课目标：** 从排行榜的 100 次文字赋值追到像素，分别找出 CPU 更新、绘制提交和 GPU 执行的证据。
 
-先固定条件：普通 Web 预览，已完成首帧，两个 Sprite 都在同一个启用的 Canvas 下，材质与图片有效，没有遮罩、静态子树或额外排序。给自己出三道预测题：**本帧谁更新数据？谁提交几何？谁最终被相机画出？** 这三个问题要去不同的地方找证据。
+## 只更新战力数字，为什么排行榜卡了一帧？
 
-## 先在帧循环里找到分界
+服务器推送了一批战力。排行榜已经打开，100 个 Item 的头像、排名和位置都没动，脚本只把每个 `player.power` 转成字符串交给 `powerLabel`。这段循环很快结束，画面却顿了一下。要是把计时器只放在循环两端，漏掉了什么？
 
-打开 [Director.tick](../../engine/3.8.7engine/cocos/game/director.ts#L767)，先跳过脚本调度部分，找到 `BEFORE_DRAW`。其后的两行值得分开打断点：
+先接上前三阶段：Node 和组件持有状态，帧循环决定消费时机，加载系统交付纹理、字体与帧。现在再看一次绘制的五层工作：**场景状态 → 渲染组件 → 组装器与 RenderData → 批次和绘制 → GPU 与目标像素**。若 UI 最终没有绘制，也不能据此抹掉前面已经做完的工作。
 
-```ts
-uiRendererManager.updateAllDirtyRenderers();
-this._root!.frameMove(dt);
-```
+## 哪一层知道要画什么？
 
-第一行处理需要更新的 UI 组件，第二行推进整帧渲染。两行都在 `_paused` 的条件块之外，但仍受 `_invalid` 控制。所以暂停 Director 的逻辑更新，不能单凭这一点断定 UI 绘制也停了。反过来，进入 `BEFORE_DRAW` 也不代表屏幕一定刷新过。
+拿 `StartButton` 作对照。空节点可以移动，挂上 Button 可以负责交互，业务脚本决定何时开始游戏；这些都不能替 Sprite 指定采样区域。Sprite 消费帧、尺寸、颜色等信息。Label 还要解释文字、样式和可用宽度。对排行榜而言，改成更宽的数字可能先要求重新排版、产生新字形，再因尺寸改变触发父 Layout。一百次赋值不一定要做一百次这些工作，但下游不在业务循环中结束。
 
-## 第一行：处理「数据有变」的组件
+沿 [Label.string](../../engine/3.8.7engine/cocos/2d/components/label.ts#L222) 查看：规范化后的文本与旧值相同就返回，不同才继续标脏。[UIRendererManager](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer-manager.ts#L58) 按当前处理版本去重。同一帧连续写几次战力，可能只准备最后一种结果，但每次写前的 `String(...)` 都已执行。普通 Web 的 [TTF 路径](../../engine/3.8.7engine/cocos/2d/assembler/label/ttfUtils.ts#L114)才处理字体、尺寸与绘制输入。
 
-[UIRenderer.onEnable](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L367) 注册组件并请求更新。换帧时，标脏操作会把已有渲染数据的 `vertDirty` 设为真，再通知管理器。看 [markDirtyRenderer](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer-manager.ts#L58)：组件必须仍在册，并且它记录的版本不同于管理器当前版本，才会入队。
+## 数据为什么不是写一次就画一次？
 
-这就解释了 A 的两次赋值。两次 setter 都可能做工作，但同一轮处理之前，队列里通常只有一个 A。轮到 [updateRenderer](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L471)，组装器拿到的是当时的组件状态，再由组件判断 `_canRender()`，保存 `_renderFlag`。管理器处理完清空队列、版本递增。去重单位是**管理器的一轮**，不是永久忽略同一组件，更不是拦下第二次业务赋值。
+不要照搬 RenderFlow 的节点位。读 [Director.tick](../../engine/3.8.7engine/cocos/game/director.ts#L767)，绘制前先让管理器处理脏组件，再进 [Root.frameMove 的内部步骤](../../engine/3.8.7engine/cocos/root.ts#L756)。[组件更新](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L471)让组装器准备数据、保存是否可绘制；有管线和相机时，[Batcher2D](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L273)仍然沿登记的渲染根遍历。静止组件也能提交，不是只画这帧变脏的那几项。
 
-再做一个反例：如果 A 的最后一次赋值是把帧清空呢？[基类检查](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L511) 要求有共享材质、组件启用且颜色透明度大于零；[Sprite 还要检查帧和纹理](../../engine/3.8.7engine/cocos/2d/components/sprite.ts#L584)。这时 A 更新过数据，却不会通过本次提交判断，正好与 B 相反。
+[Simple](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L52) 准备 UV 与局部矩形，提交时还可能改写世界位置、追加索引。[commitComp](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L429)组织连续几何。选用带 UI 阶段的 WebPipeline，[执行器](../../engine/3.8.7engine/cocos/rendering/custom/executor.ts#L1188)检查层和 Pass 阶段；沿[记录命令](../../engine/3.8.7engine/cocos/rendering/custom/web-pipeline-types.ts#L1025)到[普通 WebGL2 索引绘制](../../engine/3.8.7engine/cocos/gfx/webgl2/webgl2-commands.ts#L2631)。其他管线或原生后端需另查。
 
-## 第二行：重新收集本帧要画的内容
+| 单独改变 | 先核对什么 | 反例 |
+| --- | --- | --- |
+| `node.setPosition` | 局部位置与世界顶点 | 不需换纹理 |
+| `sprite.color` | [组件调色](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L546)与颜色槽 | 本版不靠旧的 `node.color` |
+| `sprite.spriteFrame` | 帧、UV、UI 尺寸及底层纹理 | 同页切图未必拆批 |
+| `label.string` | 内容、字体缓存、排版、布局与几何 | 相同文本可早退，但业务拼接已完成 |
 
-[Root 的普通帧路径](../../engine/3.8.7engine/cocos/root.ts#L756) 先移除场景旧批次，从窗口收集相机。管线存在且有相机时，才进入 2D 批处理器的更新和缓冲上传等步骤。注意顺序：前一行的脏队列处理并不以这里找到相机为前提。
+## 提交了，还缺哪一步？
 
-[Batcher2D.update](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L273) 遍历的是登记过的渲染根，而不是刚才的脏队列。[walk](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L906) 沿节点树收集，受激活状态、级联透明度等条件限制。普通分支进入组件的 `fillBuffers` 时要看 `_renderFlag`。B 上一轮得到的可绘制状态仍然有效，就能继续提交。相邻组件有机会合成一个批次；批次进入场景后，还有相机可见性、Pass 等筛选。**两次组件提交既不等于两次绘图命令，也不证明两个像素都看得见。**
+顶点程序先输出裁剪空间位置，三角形经光栅化产生候选片元。片元程序采样、计算颜色，测试和混合决定最终写进目标的值；后续绘制还可能覆盖它。因而要分开量：CPU 准备数据看矩阵、文字、布局与几何调用栈；CPU 与驱动提交看缓冲、材质切换、DrawCall；GPU 执行另看覆盖、采样、带宽和设备计时。提交函数返回并不证明屏幕已经更新。
 
-这里复用的是准备好的数据，而不是靠保留上一帧的屏幕截图。想验证两者的区别，可以让 A、B 的父节点一起移动：两张卡应该都能跟随，而 B 的图片仍不需要重新加载。
+## RenderFlowProbe：每次只动一种输入
 
-## 实验：排队一次，提交几次？
+在编辑器里给 `Canvas` 添加 `MoveGroup`、`ColorGroup`、`LabelGroup` 和组外的 `ControlPanel`。前两组各放 100 个同图集 Sprite，末组放 100 个同样式 Label。每轮只激活待测组，先记该组静止基线；在同一包、分辨率和设备各重复三次，记录 CPU Frame、DrawCall、帧时间与可用的 GPU 计时。模式 1 用 `100 × sin(t)` 移父级，模式 2 把绿色和蓝色通道设为 `floor(127 × (1 + sin(t)))`，模式 3 逐帧显示累计时间，模式 4 仅在整数秒变化时写。移动用 `moveGroup.setPosition(x, y, z)` 保留原 y、z；调色给每个 Sprite 的 `color` 赋 `new Color(255, g, g)`。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -42,22 +44,27 @@ deno run src/main.ts
 ```
 
 ```text
-1: update=A,B submit=A,B A=可领取 B=可领取
-2: update=A submit=A,B A=已领取 B=可领取
-3: update=- submit=A,B A=已领取 B=可领取
-4: update=B submit=- A=已领取 B=已过期
-5: update=- submit=A,B A=已领取 B=已过期
-6: update=A submit=B A= B=已过期
+0: 0 / 0 / 0 / 0 / 120
+1: 120 / 11900 / 0 / 0 / 120
+2: 12000 / 0 / 9000 / 0 / 120
+3: 12000 / 0 / 0 / 12000 / 120
+4: 200 / 0 / 0 / 200 / 120
 ```
 
-第一轮初始化。第二轮连续改 A 两次，只更新 A，提交仍是 A、B，A 的数据已是「已领取」。第三轮没人更新，仍提交两张卡。第四轮去掉所有相机再改 B，B 的数据更新了，提交列表却为空。恢复相机后不再标脏，两张卡又能提交。最后用空串模拟清空 A 的帧，更新的是 A，提交的却只有 B。
+实验用 `0 ≤ t < 2` 的 120 个等距样本，不计初始化。列依次是业务写入、受移动影响的 Sprite 次数、实际调色差异、文字差异和简化绘制次数。计时组初始空串，调色组从白色开始。把同组组件按一个非空批次、一个可见相机和一个匹配 Pass 计。这是故意固定提交条件的反例，不是对真实字体纹理、批次或帧耗时的预测。
 
-实验只模拟注册、去重、状态缓存和收集门槛；没有纹理、GPU 或真实指令，`submit` 数的是通过提交条件的组件。源码中上述 `Batcher2D.update` 在 JSB 分支直接返回，不应把实验当作原生执行记录。
+## 战力滚动一秒，先改哪里？
 
-**Web 复验与练习。** 等界面稳定后，在业务脚本的同一次 `update` 内连续替换 A 的两个有效 SpriteFrame。用节点名过滤断点，分别在 `updateRenderer` 与 [Sprite._render](../../engine/3.8.7engine/cocos/2d/components/sprite.ts#L580) 记帧号，再留一帧不操作。若 B 也更新，查布局是否改了尺寸，而不是先删掉更新逻辑。
+如果 DrawCall 平稳但 CPU 上升，先冻结数字动画，保留相同的可见列表；再分别固定数字栏宽度、减少显示刷新、只刷新视口附近 Item，观察文字与布局调用。插值仍可高频计算，动画结束立即停止无用更新。画面不变先核对写入、激活和相机；批次变化先比较边界两侧的纹理、材质与遮罩。
 
-**面试追问：清空脏队列能让界面不再消耗渲染时间吗？** 不能。它会丢失必要的数据更新，却不取消后面的遍历、批次构造与绘制。接下来把 B 的父节点挪动十个单位，看看连图片都没换时，究竟是哪一步改了顶点。
+## 练习与答案
+
+- **概念：** 100 节点能推导出 100 次绘制吗？**答案：** 空节点可以没有绘制，连续图元可能合批，多 Pass 或多镜头又可能重复绘制。
+- **应用：** 同帧改位置、调色、换图，只查位置脏标记够吗？**答案：** 不够，还要核对颜色、UV、尺寸和绑定的纹理。
+- **排错：** DrawCall 从 50 降到 10，帧时间没变怎么办？**答案：** 分三轮分别冻结文字与 Layout、缩小透明覆盖、预热纹理解码和上传。只在某一轮改善，就沿对应的时间线再验证，不凭次数给 GPU 定责。
+
+**小结：** 先找谁使缓存失效，再查谁准备数据、谁提交、谁处理像素。下一课只动一个父节点，追踪 Transform Dirty 如何改变后代的世界矩阵。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：36 安全退出](../s36_board_teardown/README.md) · [下一课：38 世界顶点](../s38_transform_vertices/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：36 资源全程复盘](../s36_board_teardown/README.md) · [下一课：38 变换与顶点](../s38_transform_vertices/README.md)

@@ -1,41 +1,45 @@
-# 第 05 课｜把奖章移到特效层，怎样消掉起飞前的那一下跳动？
+# 第 05 课｜Node 到底是什么，为什么它是 Creator 的核心
 
-> Creator 3.8.7 · Web ｜ 换父、逆变换与层级事件
+> Creator 3.8.7 · Web · Stage01 ｜ [LevelUp L005 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/01_Creator2x_Foundation/L005-Node到底是什么为什么它是Creator的核心.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s05_flight_parent/README.md)
 
-领取成功，卡片马上会被列表回收。奖章还要飞 0.4 秒，所以先把它移到列表外的 Overlay，再播放动画。录屏慢放时，第一帧它先往左跳，之后才平滑飞向页头。把动画时长改成两倍，跳跃距离完全不变。此时最有用的实验是**先去掉动画，只留换父**。
+**本课目标：** 在层级管理器选中 `StartButton`，检查器里还有 Sprite、Button、StartGameScript。哪一个才是按钮？把图片组件移掉以后，什么还在？
 
-## 一条线上的两套尺子
+## 先拆一个开始按钮
 
-暂时不用旋转，只看 x。旧父 Card 的世界原点为 120，每个局部单位对应世界 2 个单位；新父 Overlay 原点是 -20，比例为 0.5。Medal 的局部 x 为 15。
+上两讲讨论了位置与父子变换。现在在主界面建一个普通 Node，命名为 `StartButton`，把它放在 `MainPanel` 下面。先不挂渲染组件，改变它的 x，再给它加一个图标子节点。虽然父节点自己没有图案，图标已经能跟着它移动。
 
-- 原位置：`120 + 2 × 15 = 150`。
-- 直接保留局部值换父：`-20 + 0.5 × 15 = -12.5`。跳动发生在补间开始之前。
-- 希望新世界值仍为 150，就反解 `-20 + 0.5 × x = 150`，得到新局部 x 为 340。
+| 观察到的名字 | 身份 | 改它能验证什么 |
+| --- | --- | --- |
+| StartButton | 树中的节点 | 修改坐标、换父级、控制整组激活 |
+| Sprite | 渲染组件 | 换图片，不需要新建一个节点 |
+| Button | 交互组件 | 识别按压、取消和有效点击 |
+| StartGameScript | 自定义组件 | 解释一次有效点击要开始哪场游戏 |
+| Icon、Text、RedPoint | 可以各自放置的子节点 | 继承父级变换，也可有各自的组件和开关 |
 
-`340` 数字大得像算错了，实际上新坐标系一格只值半个单位。检查对错不应比较两次局部位置是否一样，而应代回各自父变换，比世界位置。
+为什么不把位置放在 Sprite 上？想象移除背景图片后，文字、点击区域和红点还需要原来的父级坐标。若每种能力都保存一份父指针和姿态，移动按钮就得同步好几份状态。Node 让它们共享一处位置和层级，不限制某个节点必须画什么。
 
-## 读 setParent 时，盯住旧世界结果在哪里保存
+## 五项职责，沿源码各找一处证据
 
-[Node.setParent](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L492) 第二个参数默认是 `false`。传 `true` 时先在旧层级上调用 `updateWorldTransform()`，再换 `_parent`。若顺序反过来，算出来的就不是离开前的姿态了。
+1. **父子关系。** [Node 的父指针和孩子](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L373) 是树结构。[setParent](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L492) 维护兄弟索引及两端列表。`PARENT_CHANGED` 发出时 `_parent` 已换，但旧父移除和新父追加还在后面。
+2. **空间。** [Node.position](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1679) 描述相对父级的位置。UI 矩形和[锚点](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L151)由 UITransform 管理，Node 不需要自己持有图片。默认换父保留本地变换；要求保持世界姿态还要检查矩阵是否可逆。
+3. **活动状态。** [active](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L195) 保存自身开关；[activeInHierarchy](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L223) 是实际层级结果。换父后还要[结合新父重新判断](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1487)。
+4. **组件挂载。** [组件数组](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L388)与子节点数组不同。[addComponent](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1126) 把组件关联到自己，再发添加事件并按层级状态激活它。Button 还[要求同节点的 UITransform](../../engine/3.8.7engine/cocos/ui/button.ts#L175)。
+5. **事件。** [Node.on](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1240) 提供监听入口，Button 会[登记](../../engine/3.8.7engine/cocos/ui/button.ts#L702)和[解除](../../engine/3.8.7engine/cocos/ui/button.ts#L729)节点触摸。输入识别与脚本直接调用方法不是同一条路径。
 
-进入 [_onSetParent](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2073)。有新父时先刷新新父世界变换。常规可逆、无错切分支中，[求逆、相乘、分解](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2111)做的是 `新局部矩阵 = 逆(新父世界矩阵) × 旧世界矩阵`，结果写回局部旋转、位置和缩放。没有新父时有直接采用世界分量的分支。最后让后续依赖失效。
+从 `cc` 导入 `Button` 后，在 MainPanel 的脚本里查看：
 
 ```ts
-const before = medal.getWorldPosition();
-medal.setParent(overlay, true);
-const after = medal.getWorldPosition();
-console.log(before.x, after.x, medal.position.x, medal.activeInHierarchy);
+const start = this.node.getChildByName('StartButton');
+if (start) console.log(start.active, start.activeInHierarchy, start.getComponent(Button));
 ```
 
-这段代码应放在第一次补间写位置**之前**。如果还用 Card 坐标下保存的起点初始化补间，下一行又把刚算好的局部值覆盖回去了。目标点也应转到 Overlay 的坐标系，可从 [convertToNodeSpaceAR](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L550) 找到相同的逆变换思路。
+## 关闭父节点，会改掉每个孩子自己的 active 吗？
 
-## 有哪些情况不能靠一个 true 解决？
+让 StartButton 自身为真、RedPoint 自身为假。关闭 MainPanel 后，StartButton 仍愿意活动，但它到场景的活动路径断了。正常渲染、Button 系统触摸和 StartGameScript 的逐帧更新都受影响。恢复 MainPanel，StartButton 可以回来，原先关闭的 RedPoint 仍然关闭。若只是移除 Sprite，节点和其他组件不会因此自动销毁。按钮是否还能点，另查尺寸、命中、可交互性和实际绑定。
 
-[行列式接近零](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2085) 时进入警告和另算分支，不能依赖不可逆的缩放来保持世界姿态。非均匀缩放叠加旋转可能产生无法用单组局部 SRT 精确表达的剪切。换相机后世界点一致也未必对应同一个屏幕像素。换到未激活的父级下，还可能从调度和显示路径中退出。
+## 项目排错：空节点是不是免费的？
 
-另一个陷阱是把 `PARENT_CHANGED` 当作整棵树已更新完毕。[事件发出时](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L513) `_parent` 已经更新，旧父移除和新父追加却还在后面。普通换父流程要检查两边 `children` 的最终内容，等 `setParent` 返回再读。
-
-## 实验：只改变保留策略
+活动页在 `Content` 和 `Icon` 之间又包了几层空容器。没有自己的图元，不等于没有树维护、激活或变换成本。先问每层是否提供了独立的分组、坐标或开关。再查 [getChildByName](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L576) 的循环：只比较直接孩子，找到第一个匹配就停。每帧从头查找一个固定图标是否必要？固定结构可在编辑器绑定或初始化时缓存；重建节点后则需要更新引用。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -44,18 +48,23 @@ deno run src/main.ts
 ```
 
 ```text
-出发: 150
-沿用局部: 15 -12.5
-保持世界: 340 150
-零缩放: 无法反解
+MainPanel 关闭: 1,0,0
+MainPanel 恢复: 1,1,0
+两次查找 / 缓存一次: 6 / 3
 ```
 
-两列分别是新局部值和还原的世界值。模型对零缩放主动拒算，用来解释数学边界，不是引擎的警告实现。Web 复验时建同一相机下的两个活动父级，关闭布局与动画，每次从相同初始状态测一组。若 before、after 已接近，再看首次补间写入；若坐标正确却消失，查激活、层及遮罩。
+前两行是 StartButton 本地开关、实际活动和 RedPoint 实际活动。第三行在三个孩子中把 Icon 放最后，比较两次现查与只查一次的名字比较数。模型只验证稳定树状态和查询次数，不测性能。Web 中用面板外的脚本关闭和恢复父级，再记子级状态及回调次数，避免让已停用的脚本负责恢复自己。
 
-**练习：** 新父只有平移 10，比例 1。能否把旧世界坐标直接赋给新局部位置？
+## 面试与练习
 
-**答案：** 不能，局部应为 `150 - 10 = 140`。直接赋 150 会多走 10。空间问题解决后，下一课再检查卡片脚本有没有找到真正要改的对象。
+**问题：** 为什么 StartButton 的名字里有 Button，却仍要查组件？能否用 `getChildByName('Sprite')` 找到背景？节点很多时是否一定多出同样数量的绘制？
+
+**参考答案：** 名字是节点的业务标识，不保证挂有某个组件。查孩子和查同节点组件用的是两张表；除非另建了叫 Sprite 的子节点，前一种查找与图片组件无关。空容器也会有管理成本，但是否绘制取决于渲染能力和可见条件，不能按节点数计 DrawCall。
+
+## 本课小结
+
+Node 把空间、树关系、活动资格和不同能力放在一起。下一课保留头像节点与点击，只让旋转脚本休息。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：04 SRT 与锚点](../s04_srt_anchor/README.md) · [下一课：06 组件查找](../s06_component_lookup/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：04 Transform 分量](../s04_srt_anchor/README.md) · [下一课：06 组件与脚本](../s06_component_lookup/README.md)

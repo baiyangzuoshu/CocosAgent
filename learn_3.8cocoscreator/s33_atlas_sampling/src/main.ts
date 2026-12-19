@@ -1,59 +1,64 @@
 export {};
-
 type Texture = { width: number; height: number };
-type Frame = {
-  texture: Texture;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  rotated: boolean;
-};
+class Frame {
+  constructor(
+    readonly texture: Texture,
+    readonly x: number,
+    readonly y: number,
+    readonly size: number,
+  ) {}
 
-function uv(frame: Frame) {
-  const { x, y, width, height, rotated, texture: tex } = frame;
-  const left = x / tex.width;
-  const top = y / tex.height;
-  const right = (x + (rotated ? height : width)) / tex.width;
-  const bottom = (y + (rotated ? width : height)) / tex.height;
-  if (left < 0 || top < 0 || right > 1 || bottom > 1) {
-    throw new Error("取样区域越界");
+  uv() {
+    const tex = this.texture;
+    return [
+      this.x / tex.width,
+      this.y / tex.height,
+      (this.x + this.size) / tex.width,
+      (this.y + this.size) / tex.height,
+    ];
   }
-  return rotated
-    ? [left, top, left, bottom, right, top, right, bottom]
-    : [left, bottom, right, bottom, left, top, right, top];
 }
-
-const sheet = { width: 256, height: 128 };
-const gold = {
-  texture: sheet,
-  x: 64,
-  y: 32,
-  width: 64,
-  height: 32,
-  rotated: false,
-};
-const chest = { ...gold, x: 128, rotated: true };
-const atlas = new Map<string, Frame>([["gold", gold], ["chest", chest]]);
-const textures = new Set<Texture>();
-for (const [key, frame] of atlas) {
-  textures.add(frame.texture);
-  console.log(key, uv(frame).join(","));
+const sheet = { width: 2048, height: 2048 };
+const atlas = new Map<string, Frame>();
+for (let i = 0; i < 100; i++) {
+  atlas.set(
+    `icon_${String(i + 1).padStart(3, "0")}`,
+    new Frame(sheet, (i % 10) * 128, Math.floor(i / 10) * 128, 128),
+  );
 }
-const bytes = [...textures].reduce(
-  (sum, tex) => sum + tex.width * tex.height * 4,
-  0,
+const visible = [...atlas.values()].slice(0, 10);
+function bytes(frames: Frame[]) {
+  const textures = new Set(frames.map((f) => f.texture));
+  return [...textures].reduce((n, t) => n + t.width * t.height * 4, 0);
+}
+const first = atlas.get("icon_001")!;
+const second = atlas.get("icon_002")!;
+const mip0 = bytes(visible);
+console.log(
+  `items.plist 帧数=${atlas.size} 显示=${visible.length} 基础级=${
+    mip0 / 2 ** 20
+  } MiB`,
 );
-console.log("帧", atlas.size, "纹理", textures.size, "RGBA8 字节", bytes);
+console.log(
+  `只留一个=${bytes([first]) / 2 ** 20} MiB 另加一页=${
+    bytes([first, new Frame({ ...sheet }, 0, 0, 128)]) / 2 ** 20
+  } MiB`,
+);
+const a = { frame: first }, b = { frame: first };
+const same = a.frame === b.frame;
+a.frame = second;
+console.log(
+  `换前同帧=${same} 换后同帧=${a.frame === b.frame} 换后同页=${
+    a.frame.texture === b.frame.texture
+  }`,
+);
+console.log("两个矩形 UV", first.uv().join(), second.uv().join());
+const small = bytes([new Frame({ width: 512, height: 512 }, 0, 0, 128)]);
+console.log(`512×512=${small / 2 ** 20} MiB`);
 if (
-  uv(gold).join() !== "0.25,0.5,0.5,0.5,0.25,0.25,0.5,0.25" ||
-  uv(chest).join() !== "0.5,0.25,0.5,0.75,0.625,0.25,0.625,0.75"
-) {
-  throw new Error("核对旋转标记、宽高和顶点次序");
-}
-if (
-  atlas.get("gold") !== gold || atlas.has("gold.png") || textures.size !== 1 ||
-  bytes !== 131072
-) {
-  throw new Error("检查帧键和共享纹理身份");
-}
+  atlas.size !== 100 || visible.length !== 10 || mip0 !== 16777216 ||
+  bytes([first]) !== mip0 || small !== 1048576 || !same ||
+  a.frame === b.frame || a.frame.texture !== b.frame.texture ||
+  first.uv().join() !== "0,0,0.0625,0.0625" ||
+  second.uv().join() !== "0.0625,0,0.125,0.0625"
+) throw new Error("帧区域和整页存储应分别计量");

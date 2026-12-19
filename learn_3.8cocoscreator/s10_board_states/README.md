@@ -1,38 +1,48 @@
-# 第 10 课｜阶段复盘：榜单已经淡出，为什么还能领取奖励？
+# 第 10 课｜阶段复习：从 API 到引擎数据流
 
-> Creator 3.8.7 · Web ｜ 场景树与组件综合实验 ｜ 第一阶段验收
+> Creator 3.8.7 · Web · Stage01 ｜ [LevelUp L010 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/01_Creator2x_Foundation/L010-Stage01阶段复习从API到引擎数据流.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s10_invisible_row/README.md)
 
-测试报告只有一句：“关闭榜单，点一下原来领取按钮的位置，奖励到账。”把报告拆开问：关闭指透明度归零还是退出活动层级？到账是这次点击提交了命令，还是上次的响应晚到了？
+**本课目标：** 不先翻 API 文档，解释四个动作：把节点移到 x=100、停掉某个脚本、让按钮不可操作、永久移除它。每次说出状态存在哪里、谁会读取、能否恢复。
 
-这一课不增加 API 清单。你的任务是在纸上预测一次操作会影响**画面、更新、点击、业务请求**中的哪几项，再设计能推翻自己判断的实验。
+## Stage01 知识树：从一次写入开始
 
-## 搭一张能复现问题的悬赏卡
+| 前面的问题 | 找到的对象 | 接着问什么 |
+| --- | --- | --- |
+| L001 平台 | 脚本、引擎、浏览器或原生绑定 | 这个包实际走哪一条实现？ |
+| L002–L004 坐标 | 本地分量、脏标记和世界矩阵 | 谁写入，谁第一次要求世界结果？ |
+| L005–L007 结构 | Node、组件和事件接线 | 谁持有位置，谁画图，谁处理操作？ |
+| L008–L009 时间 | 加载标志、启用状态、更新队列和销毁队列 | 这次有效、下次还能用、已经清理，是一回事吗？ |
 
-在 Creator 3.8.7 用编辑器创建下列结构。Board 是 Canvas 下的普通节点；确保 UI 相机能看到它、Claim 有非零尺寸、按钮已绑定，且没有其他遮罩。保留调试控制器在 Board 外面，这样关闭 Board 后仍可切换对照条件。
+先复算一次 `Root / Panel / Button`。只有平移时，父级从 100 移到 200，Button 的本地 x 始终是 30，世界 x 却从 130 变到 230。再把父级设回 100，水平比例改成 2，世界 x 变成 160。哪一次需要直接修改子节点的 x？一次都不需要。若再插入相机，不能把这三个数字直接当屏幕位置。
+
+## 综合案例：ActivityButton
+
+在编辑器用普通节点创建 `ActivityButton`。它有背景 Sprite、Button 和 `ActivityButtonScript`，另有名为 `RedPoint` 的子节点。它的脚本在 `onLoad` 保存引用，在 `onEnable` 订阅点击，在 `onDisable` 解除。用外部 Controls 操作，不要让被停用的对象负责恢复自己。下面几种情形分别从初始状态做起。
+
+**一、执行 `this.node.x = 100`。** 从 [Node.x](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1699) 进入 [setPosition](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2422)，写入 `_lpos` 并传播失效。[世界变换](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2311)按需同步；[Simple Sprite](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L106) 会按变换版本和顶点脏位决定是否改写几何。之后还要满足相机、材质和提交条件才可能留下像素。写入不等于绘制。
+
+**二、执行 `activityButton.active = false`。** [递归反激活](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L288)让 RedPoint 一起退出活动层级，孩子的本地开关可以保持原样。业务脚本获得停用机会，[组件调度器](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L407)暂停目标并撤销更新；重新入场可再次 `onEnable`，已经完成的 [start](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L532) 不重来。
+
+**三、只设置 Button 的 `interactable = false`。** 用 `activityButton.getComponent(Button)` 取组件，先处理空值。[交互开关](../../engine/3.8.7engine/cocos/ui/button.ts#L228)改变的是按钮响应，不必使整棵树退出。正常的[触摸结束路径](../../engine/3.8.7engine/cocos/ui/button.ts#L888)会检查资格，背景、其他脚本和红点仍可工作。不要用 [UIOpacity](../../engine/3.8.7engine/cocos/2d/components/ui-opacity.ts#L63)代替禁交互，[UITransform.hitTest](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L460)并不按图像像素透明度命中。
+
+**四、执行 `activityButton.destroy()`。** [节点方法](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1367)首次受理返回 `true` 并让节点退出活动层级；[正常帧的清理](../../engine/3.8.7engine/cocos/game/director.ts#L790)在 `AFTER_UPDATE` 之后而非 `END_FRAME`。受理不等于已清理，也不能让下一次打开复用该对象。
+
+**动手复验：** 初始让 RedPoint 自己开着。收起整颗按钮，再从外部恢复，观察脚本是否重新订阅。下一轮只锁交互，检查红点、脚本和配置的点击入口。最后再用新实例申请销毁，分别记录返回时和清理后的有效性。假设普通点击命中，未另接原始触摸事件。不要为了验证销毁去重新激活一个已经排队的对象。
+
+## 阶段综合练习：父级关着，孩子开着
+
+在另一个测试区创建下面这棵树，方括号里是组件。Root 始终活动，Panel 一开始关闭，两个孩子自己都打开，脚本和按钮均已启用。先不运行，预测能否显示、点击、更新。
 
 ```text
-Canvas
-├─ Controls
-└─ Board [UITransform, UIOpacity]
-   └─ BountyCard [Clock]
-      ├─ Medal [Sprite]
-      ├─ Amount [Label]
-      └─ Claim [Sprite, Button, ClaimPresenter]
+Root
+└─ Panel
+   ├─ StartButton [Sprite, Button, StartButtonScript]
+   └─ TimeLabel [Label, CountDownScript]
 ```
 
-Clock 只做一件事：累计 `update` 次数。ClaimPresenter 只从一个入口计数，不发真实奖励。每组从相同初始状态开始，点击前先确认一次正常点击确实能命中。否则你测到的“修复”可能只是按钮一开始就没接好。
-
-## 顺着四条路径找证据
-
-**淡出改变了什么？** [UIOpacity.opacity](../../engine/3.8.7engine/cocos/2d/components/ui-opacity.ts#L63) 限制数值范围并同步局部透明度。在这段 setter 中找不到设置 `node.active` 或 `button.interactable` 的动作。透明度为零可以让玩家看不到卡片，却没有替业务声明“退出”。
-
-**时钟为什么还在走？** [组件的层级启用条件](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L156) 取决于自身开关和所属节点的最终激活状态。若只是把金额文本移出可视区域，也没有让 [update 调用队列](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L503) 自动丢掉 Clock。
-
-**按钮怎么能被点中？** [UITransform.hitTest](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L460) 逐个检查相机、层和窗口，将点转换到局部，补偿锚点，再查矩形与遮罩。这里不读取贴图的每个透明像素。满足命中和完整按下、抬起等条件后，[Button](../../engine/3.8.7engine/cocos/ui/button.ts#L888) 还检查可交互与启用状态。单看透明度，不能推出触摸必然被拒绝。
-
-**点击一定发请求吗？** 引擎没有“这条悬赏已领”这个事实。请求入口还要查当前任务 ID、是否在途、是否已结算。这是业务规则。用同一个请求 ID 串起点击、提交和响应，才能区分这次误点与上次回包。
-
-## 先猜，再运行六组对照
+1. Panel 关闭时，StartButton 的 `active` 和 `activeInHierarchy` 各是什么？两个脚本能否运行？
+2. 打开 Panel 后，只让时间停止变化，仍显示原数字，该改哪个对象？
+3. 恢复计时但暂时不允许点击开始按钮。若点一下仍有业务响应，首先检查什么？
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -41,37 +51,42 @@ deno run src/main.ts
 ```
 
 ```text
-初始 1111
-淡出 0111
-停表 1011
-禁领 1100
-已领 1110
-关闭 0000
+Panel=100: 130
+Panel=200: 230
+Panel=100 scale=2: 160
+ActivityButton 收起 / 禁交互 / 申请销毁: 001 / 101 / 000
+父级关闭: 10000
+父级打开: 11111
+只停倒计时: 11110
+只禁按钮交互: 11011
+再次关闭: 10000
 ```
 
-先找出哪两组的第一位都是 0，再按表头解码后三位。1 表示成立。假定相机、触点、按钮监听都正确，点击发生在开关设置之后。每行只改一个条件。
+**参考答案：** 第四行三组结果对应 ActivityButton 的三次独立操作。每组依次表示红点在活动层级、可正常点击、实例可复用。收起和申请销毁的前两位相同，第三位不同。
 
-| 操作 | 可见 | 钟走 | 点击 | 提交 |
-| --- | ---: | ---: | ---: | ---: |
-| 初始 | 1 | 1 | 1 | 1 |
-| Board 透明度 0 | 0 | 1 | 1 | 1 |
-| Clock 禁用 | 1 | 0 | 1 | 1 |
-| Button 不可交互 | 1 | 1 | 0 | 0 |
-| 仅业务已领 | 1 | 1 | 1 | 0 |
-| Board 不激活 | 0 | 0 | 0 | 0 |
+后五行从左到右是 StartButton 自身活动、层级活动、能产生正常按钮点击、开始脚本能更新、倒计时能更新。假设两个脚本都实现了 `update`，场景正常推进，尺寸、相机和命中都符合。父级关闭时孩子只保留第一位。第二问停 CountDownScript，不关闭 TimeLabel。第三问只改 Button 的交互资格；若仍有业务响应，查是不是绕过了按钮的其他输入或直接调用。模型演算的是资格，不替代实际点击和设备绘制。
 
-这张表是给定前提的预测，不是设备测量。模型不执行真实输入派发、绘制、异步请求或销毁。Web 复验时在 `hitTest`、`_onTouchEnded`、业务提交处分别记录节点名和计数，每组只测一次轻点。若点击记录为 0 却有第 2 次提交，应找别的入口；若点击为 1 而提交为 2，回看第 07 课。
+## 现场排查与阶段错题
 
-## 设计一次不会误领的关闭流程
+- **按钮点不了。** 在 Web 先记当前实例、父级与自身活动、Button 启用与交互，再查遮挡、命中、按下与取消，最后数配置事件和脚本监听。不能从一条缺失的业务日志直接断言输入系统坏了。
+- **关面板后还有消息。** 检查是组件更新、独立服务、已发出的请求还是另一份实例。`active = false` 不会删除任意外部订阅。
+- **移动一次就卡。** 分开记录写位置次数、世界变换消费范围和实际绘制。不要为了统计重算次数而在每次写入后强制读取世界位置。
 
-要求退出动画仍可见，但从点击关闭的瞬间就不能领取。先切业务状态到关闭中，立即禁用领取交互，按需求停 Clock；保留节点运行淡出，完成后才把 Board 设为不活动。下一次打开前，用新数据重置透明度、交互和计时。若允许动画中重开，旧的完成回调还得验证是否仍是这一次关闭。
+## 面试速答与过关标准
 
-**闭卷练习：** 把 Medal 在淡出前移到独立特效层，为什么它仍可能显示？为什么它还可能跳一下？
+1. **Node 是什么？** 保存自己的变换、层级、活动状态和组件关联的场景对象。
+2. **Component 是什么？** 挂在节点上的一项能力。Sprite 提供显示，Button 处理交互，业务脚本解释这次点击。它们共享节点的位置。
+3. **Local 与 World 有什么区别？** 本地结果相对父级；世界结果还组合了祖先的变换。子节点本地没动，父级仍能移动它。
+4. **DirtyFlag 为什么有用？** 先标记旧结果不再适用，允许多次写入后按需计算。中途主动读取最新结果，仍可能触发多次计算。
+5. **`active` 与 `activeInHierarchy` 何时不同？** 孩子自己打开但父级关着，前者真、后者假。
+6. **`active` 和 `enabled` 改的是谁？** 前者能让整棵子树退出活动层级，后者只改变指定组件的启用意愿。
+7. **`active = false` 与 `destroy()` 能互换吗？** 暂时收起保留实例，重新打开不重复已完成的 `start`；销毁开启不可复用的清理流程，资源寿命另算。
+8. **空 `update` 为什么也有成本？** 方法存在就可能被登记和逐帧调用。没有逐帧任务的脚本可以不实现它。
 
-**答案：** 它已经不再继承 Board 的层级状态，先确认新父是否活动及相机是否能看见它；默认换父会保留局部变换，需在适用条件下用 `setParent(overlay, true)` 保持世界变换。跨相机还要重新换算。若只是换了父级，没有请求销毁，不能凭动画结束推断图片已释放。
+## 本课小结
 
-**过关标准：** 给出一条错误猜测、一个能排除它的对照、一次状态记录，并指出真实项目还缺哪项证据。下一阶段从“Clock 有资格工作”继续追问：第一帧是谁送来的？
+过关时交一份可核对的记录：一次位置写入到世界结果的计算，五组开关预测，实际回调顺序和一条能排除错误解释的对照。Stage02 将从游戏启动开始，追问谁让已经具备资格的组件收到第一帧。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：09 延迟销毁](../s09_deferred_destroy/README.md) · [下一课：11 启动节拍](../s11_pacer_startup/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：09 启停和销毁](../s09_deferred_destroy/README.md) · [下一课：11 游戏启动](../s11_pacer_startup/README.md)

@@ -1,26 +1,41 @@
-# 第 15 课｜scheduleOnce 传 0，为什么这一轮没有回调？
+# 第 15 课｜Scheduler 和 ComponentScheduler 分别负责什么
 
-> Creator 3.8.7 · Web ｜ 组件调度、通用 Scheduler 和计时器的首次更新
+> Creator 3.8.7 · Web · Stage02 ｜ [LevelUp L015 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/02_Egine_Loop/L015-Scheduler和ComponentScheduler分别负责什么.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s15_callback_timer/README.md)
 
-领取成功后，想让“已领取”提示稍后出现。脚本在 `start` 中调用 `this.scheduleOnce(show, 0)`，同时保留一条 `update` 日志。你知道定时器所在的系统会在组件 update 之后运行，于是预测本帧就能看到提示。断点证明 Scheduler 确实进了，可 `show` 一次都没有执行。少看了哪一层？
+**本课目标：** 分辨生命周期队列与通用时间任务，能解释为什么空 `update` 也有成本，为什么直接向 Scheduler 登记并不保证任务脱离组件寿命。
 
-## 名字都带 Scheduler，入口却不同
+一张列表有 100 个 Item，每个 Item 都在 `update` 里扣时间、格式化并设置 Label，但屏幕只显示整秒。引擎怎样找到每帧要调用的对象？若改成一个管理器每秒刷新可见项，省掉的究竟是哪部分？
 
-[Director.tick](../../engine/3.8.7engine/cocos/game/director.ts#L778) 先调组件调度器的 `startPhase` 和 `updatePhase`，再遍历已注册系统。普通组件的 `update` 由 [ComponentScheduler](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L503) 负责。它不是下文定时器数组中的一项。
+## 1. 先看两类登记，再看一帧中的相遇点
 
-[Component.scheduleOnce](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L483) 则展开成 `this.schedule(callback, 0, 0, delay)`。看看 [schedule 的末尾](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L459)：从 Director 拿通用 Scheduler，查询目标暂停状态，再用组件自己作为 target 登记。它在 [Director 初始化](../../engine/3.8.7engine/cocos/game/director.ts#L854) 时已注册为系统。[Scheduler.update](../../engine/3.8.7engine/cocos/core/scheduler.ts#L441) 局部调整 dt，推进自己的负、零、正更新列表，再处理目标下的定时器。不要把这三组列表误认成整个场景的组件队列。
+假设场景有一万个节点，只有三百个组件实现逐帧更新。若每次都遍历所有节点寻找方法，很多检查与本帧状态无关。引擎在组件激活、停用时维护调用集合，这不等于渲染器也不需要遍历场景。
 
-## 计时器第一次收到 dt 做什么？
+1. **组件调度。** [激活器](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L158)安排首次加载和启用，之后 [ComponentScheduler](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L392) 接收可用组件。[登记时](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L532) 分别查 `internalStart`、`internalUpdate`、`internalLateUpdate`，这些内部访问器对应项目脚本里的三个生命周期方法。
+2. **普通调度。** [Component.schedule](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L450) 使用 `director.getScheduler()`，目标是当前组件；[scheduleOnce](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L483) 用首次延迟和零次额外重复表示一次性任务。[Scheduler.update](../../engine/3.8.7engine/cocos/core/scheduler.ts#L441) 先处理自己的优先级列表，再推进各目标的计时器。
+3. **相遇的位置。** 普通 Scheduler 是 [Director 初始化时登记的 System](../../engine/3.8.7engine/cocos/game/director.ts#L854)，本路径优先级为 200。[tick](../../engine/3.8.7engine/cocos/game/director.ts#L780) 在组件 `update` 之后、`lateUpdate` 之前遍历系统，组件执行次序不负责给系统排序。
 
-跟踪一个全新的 [CallbackTimer](../../engine/3.8.7engine/cocos/core/scheduler.ts#L249)。`_elapsed` 初始值不是 0，而是 -1。到 [update 的第一层判断](../../engine/3.8.7engine/cocos/core/scheduler.ts#L282) 就能看出：
+## 2. 任务频率和目标寿命是两个选择
 
-- 第一次进入只把累计量和执行计数置零，不吃掉这一轮 dt，也不比较阈值。
-- 此后才累加。带初始延迟时第一次达到 delay 就触发，扣掉 delay 并退出首次延迟模式。普通周期达到 interval 时触发一次并清零，并没有循环把所有遗漏周期逐个补齐。
-- 有限重复的结束条件是 `_timesExecuted > _repeat`。所以 repeat 为 0 也能执行一次，为 3 则最多四次。回调收到的是 [触发时的累计量](../../engine/3.8.7engine/cocos/core/scheduler.ts#L320)，未必刚好是填写的 interval。
+持续移动要读每帧 `dt`，用 `update` 更直接。一秒刷新一次、延时打开窗口可以用 `schedule` 或 `scheduleOnce`。普通调度仍在主线程的帧内，不保证到点立即执行，也不会把繁重工作移到其他线程。[CallbackTimer](../../engine/3.8.7engine/cocos/core/scheduler.ts#L282) 首次只把累计量从 -1 变为 0，之后才累加；周期到达时最多触发一次。不要拿回调次数当现实经过秒数。
 
-因此先找“第一次进入该 timer.update 是哪次”，再数推进次数。若在组件 `start` 里注册且本帧能被 Scheduler 遍历，本帧完成初始化，下一次有效的 Scheduler 更新才有机会执行零延迟回调。若在本帧调度器已经跑完后才注册，起点又移了一轮。
+[组件停用](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L407)时，调度器撤销更新登记，并让 [pauseTarget](../../engine/3.8.7engine/cocos/core/scheduler.ts#L1078) 暂停这个目标下已有的计时器。 因此直接取 Scheduler 却仍传 `this`，不能得到一只独立于页面的“全局时钟”。如果计时必须跨页面继续，用树外的独立组件作为目标，并让它负责清理。暂停不等于注销。
 
-## 实验：喂入 40、40、70、350、100 毫秒
+## 3. 回到 100 个倒计时
+
+先标记每帧方法调用数，再标记实际格式化的行数。100 个 Item 连跑 60 帧，就是 6000 次 `update`；若一个管理器按帧累计，满一秒只刷新 12 个可见项，就是 60 次管理器调用与 12 次行处理。两种计数不能直接换算成耗时。若每个 Item 都需要平滑进度条，改成整秒跳变反而破坏需求。
+
+## 4. SchedulerProbe：三种登记来源
+
+**Web 复验：** 把 SchedulerProbe 挂在活动节点上，另设一个不随该节点停用的 `service` 组件。用不同函数打标，分开记录 `update`、下列三种登记及 `onDisable`。先在 `onLoad` 登记一次，约 3 秒后关闭节点，再等 1 秒；对照组只把最后一行的目标改为 `service`。
+
+```ts
+this.schedule(this.halfSecond, 0.5);
+this.scheduleOnce(this.onceOnly, 1.2);
+const scheduler = director.getScheduler();
+scheduler.schedule(this.heartbeat, this, 1, macro.REPEAT_FOREVER, 0, false);
+```
+
+这些是组件内片段，`director` 与 `macro` 从 `cc` 导入。`heartbeat` 只打印时间，不依赖旧目标的字段。底层调用刻意传齐六个参数：[3.8.7 的三到五实参简写分支](../../engine/3.8.7engine/cocos/core/scheduler.ts#L597)会把第四项当作暂停标志，而不是按完整签名保留 `repeat`。测试结束按原函数和实际目标注销，独立服务的任务不会由旧页面自动善后。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -29,24 +44,21 @@ deno run src/main.ts
 ```
 
 ```text
-一次，延迟 0: 2@40
-一次，延迟 100: 3@110
-周期 100，repeat 1: 3@110 4@350
-周期 100，持续: 3@110 4@350 5@100
+同一组件: 30 6 1200 1000,2000,3000
+独立服务: 30 6 1200 1000,2000,3000,4000
+列表: 逐项/管理器/可见行 6000 60 12
 ```
 
-`3@110` 表示第三次推进触发，传给回调的是累计 110 毫秒。第一个 40 没有参与相加。第四次虽给了 350，也只记录一次。为方便心算，模型使用整数毫秒，真实 API 用秒；这里只模拟未暂停、回调不重入的情况。
+模型先用 `dt=0` 让定时器完成初始化，之后每 100 ms 推进一次。前三列数字分别是每帧更新数、半秒回调数和一次性回调的触发毫秒；最后一列是心跳出现的时刻。3 秒这轮处理完才关闭页面。实际 Web 中用秒计时，还有浮点和帧间隔差异。最后一行另算列表成本，不是跑分。
 
-## 为什么重复设置没有重新倒计时？
+## 练习与答案
 
-回到 [定时器登记的查重分支](../../engine/3.8.7engine/cocos/core/scheduler.ts#L625)：同一 target 下找到相同 callback 对象，会更新 interval 后返回，而不是重新初始化 repeat、delay 和累计时间。每次写一个新箭头函数又是另一个对象。确实需要重新计时，就保留同一个函数引用，先 `unschedule` 再登记。
+- **概念：** `update(){}` 什么也不做，能否零成本保留？**答案：** 它仍是可登记的方法，会有队列维护和调用开销。
+- **应用：** 每 0.1 秒刷金币的界面已经不可见，如何排除无用工作？**答案：** 将任务归属页面，用原函数成对登记和注销；若只是透明或被盖住，还要显式暂停刷新。相同文本不重复写回。
+- **排错：** 节点关闭后还有心跳，说明层级失活失效吗？**答案：** 先比对目标身份、最后一次有效时刻与在途异步回调，再决定查哪一层。
 
-**Web 复验：** 同一脚本的 `start` 和 `lateUpdate` 各登记一个不同的一次性函数，后者只登记一次。给两次注册和两次回调同时打印 `director.getTotalFrames()` 与传入秒数。确认场景未暂停、组件一直启用。想测时间误差时撤掉断点，断点本身会改变 dt。
-
-**练习：** 每秒减 1 的活动倒计时遇上长帧，为什么越来越慢？
-
-**答案：** 回调次数不是逝去的秒数。展示剩余时间应按可信的截止时刻计算，计时器只负责提醒界面重读。下一课改动的不是计时器，而是组件队列本身。
+**小结：** 逐帧方法看组件队列，时间任务看目标和累计量。下一课追踪同一实例如何加入、退出并重新进入这些集合。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：14 场景接管](../s14_scene_handoff/README.md) · [下一课：16 帧中添加](../s16_midframe_component/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：14 场景接管](../s14_scene_handoff/README.md) · [下一课：16 登记与移除](../s16_midframe_component/README.md)

@@ -1,57 +1,48 @@
-# 第 06 课｜卡片上明明有金额 Label，为什么改动的是排名？
+# 第 06 课｜Component 是什么，为什么逻辑要挂在组件上
 
-> Creator 3.8.7 · Web ｜ 组件装配、查找范围与明确引用
+> Creator 3.8.7 · Web · Stage01 ｜ [LevelUp L006 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/01_Creator2x_Foundation/L006-Component是什么为什么逻辑要挂在组件上.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s06_label_lookup/README.md)
 
-悬赏榜最早每张卡只有一个金额文本。你用 `card.getComponentInChildren(Label)` 更新奖励，运行几周都正常。美术加了排名角标，奖励就写进了排名。把角标的 `active` 关掉，错误仍在。先别猜缓存问题：旧代码到底承诺找“金额”，还是找“第一个 Label”？
+**本课目标：** `AvatarNode` 上的头像要继续显示，玩家也能点开详情，但现在不应旋转。该停整个节点，还是只停一个组件？为什么一个空 `update` 也值得检查？
 
-## 把有歧义的查询放进一棵小树
+## 为什么把逻辑挂在组件上
 
-```text
-Card [Label:活动名]
-├─ Decor (active=false)
-│  └─ Rank [Label:排名]
-├─ Amount [Label:金额]
-└─ Claim [Button]
-```
-
-假设各 Label 已经挂载。先给三个调用写下答案，再去看源码。
-
-| 查询 | 起点和停止条件 | 此例结果 |
-| --- | --- | --- |
-| `getComponent(Label)` | [本节点匹配](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L896)，取首个 | 活动名 |
-| `getComponentInChildren(Label)` | [从 children 开始](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L975)，命中即停 | 排名 |
-| `getComponentsInChildren(Label)` | [先收集自己，再递归孩子](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1016) | 活动名、排名、金额 |
-
-特别留意单数和复数的起点并不相同。跟进 [_findChildComponent](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L340)：轮到 Decor 时，先查 Decor 自己，再把它的后代查完，之后才可能轮到 Amount。**深度优先不保证最近的匹配先出现。** 匹配过程没有按 `activeInHierarchy` 过滤。组件能被找到与它能否进入 update 是两道题。
-
-## 为什么 Claim 上还有一个没手动添加的组件？
-
-换个方向读：查询是在现有组件列表里找，添加则可能改变列表结构。[Button 的依赖声明](../../engine/3.8.7engine/cocos/ui/button.ts#L175)要求 UITransform。`claim.addComponent(Button)` 进入 [Node 的依赖检查](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1100)，同一节点已具备就复用，没有就递归添加，父节点上的 UITransform 不满足这个条件。
-
-随后才是[构造、赋 node、加入列表、发事件、按层级状态激活](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1126)。直接 `new` 一个组件实例不等于完成了这些动作。也不能因为 Scene 是一种 Node 就随意把脚本挂在 Scene 对象本身：[Scene.addComponent](../../engine/3.8.7engine/cocos/scene-graph/scene.ts#L125) 在此版明确报错，应使用普通场景节点。
-
-## 修改需求表达，而不是调整层级碰运气
-
-卡片的固定槽位适合显式绑定。将下面脚本挂在 Card，把 Amount 上的 Label 拖入属性栏，保存 Prefab。这里故意让缺失引用尽早报错，而不是查找另一个 Label 顶上。
+上节课的 `StartButton` 已经能随面板移动。现在给它一张图、一个 Button，再加一个 `StartGameScript`。玩家按下时改变视觉状态、抬起时确认点击、最后请求进入游戏，是不同职责。按钮不需要知道业务场景叫什么。把点击接到脚本，在它的 `onClickStart` 中发起场景请求即可。
 
 ```ts
-import { _decorator, Component, Label } from 'cc';
-const { ccclass, property } = _decorator;
+import { _decorator, Component, director } from 'cc';
 
-@ccclass('RewardSlot')
-export class RewardSlot extends Component {
-    @property(Label) amount: Label | null = null;
-
-    refresh(coins: number) {
-        if (!this.amount) throw new Error('Card 缺少金额绑定');
-        this.amount.string = String(coins);
-    }
+@_decorator.ccclass('StartGameScript')
+export class StartGameScript extends Component {
+    onClickStart() { director.loadScene('Game'); }
 }
 ```
 
-如果目标是“统一更换卡片里所有文本的字体”，复数查询反而合理。选 API 之前先把需求里的量词写出来：本节点一个、任意后代一个、整棵子树全部、还是指定业务对象。
+这不是要求所有业务都继承组件。价格计算只需要数据，可以写成普通函数。需要节点引用、参与启停和接收逐帧调用的那部分，才需要一个接入场景时序的实例。只定义了一个类，或者自己调用一次方法，并不等于引擎已经在替它调度。
 
-## 实验：只交换前两个孩子
+## 同样叫组件，各自拿什么做输入？
+
+| 职责 | 常见对象 | 变化从哪里来 |
+| --- | --- | --- |
+| 显示 | Sprite、Label、Graphics、RichText | 图片、字串、路径等内容 |
+| 交互 | Button、Toggle、ScrollView | 命中、按压、滑动和可交互状态 |
+| 排列 | Layout、Widget | 尺寸、子节点和对齐约束 |
+| 动画 | Animation、骨骼动画组件 | 剪辑、轨道与播放时间 |
+| 业务 | StartGameScript、RotateScript | 游戏规则、用户命令或时间步长 |
+
+## 源码：一个实例怎样获得工作机会
+
+1. [Component](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L58) 有 [node](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L188) 引用。用 [Node.addComponent](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1062) 添加时会先查[同节点依赖](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1100)，再[关联、入列，并按条件激活](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1126)。例如 [Button 要求 UITransform](../../engine/3.8.7engine/cocos/ui/button.ts#L175)，父节点上的那一份不能替代。
+2. 在组件中调用 [this.getComponent](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L288)，实际把查询交回所属 Node。传 `Sprite` 是找本节点的组件，不是找名字叫 Sprite 的子节点。
+3. [enabled](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L132) 控制单个组件，[enabledInHierarchy](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L156) 还要看节点当前是否在活动层级里。
+4. [update 是可选方法](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L529)。`internalUpdate` 把方法交给[组件调度器](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L536)，它检查是否为函数，不检查里面有没有业务。空函数仍会进入[逐帧调用](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L503)。
+
+## 工程案例：让 AvatarNode 可点但不再转动
+
+固定一个活动头像，Sprite 和 Button 都启用，`RotateScript.update(dt)` 是唯一旋转来源。把 `avatar.active` 设为 false，三个能力一起退出，子节点也受到影响。改成 `rotateScript.enabled = false`，只停止当前脚本，图片和按钮仍有工作资格。若只想禁点，应另查按钮的 `interactable`。
+
+在编辑器中给头像脚本保存明确的 `RotateScript` 实例，分别测试上述两种操作。记录图片是否仍在、一次正常点击产生的日志和旋转方法调用数。若脚本不再更新，图像却还在转，沿节点旋转写入的调用栈找另一条 Animation、Tween 或旋转中的父节点。不要继续禁用不相干的组件。
+
+## 独立实验：没写更新和空更新相同吗？
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -60,17 +51,25 @@ deno run src/main.ts
 ```
 
 ```text
-装配: UITransform,Button
-原顺序: 活动名 排名 活动名,排名,金额 金额
-交换后: 活动名 金额 活动名,金额,排名 金额
+正常: 显示1 点击1 调用3 转角30
+停用节点: 显示0 点击0 调用0 转角0
+停用脚本: 显示1 点击1 调用0 转角0
+空方法: 显示1 点击1 调用3 转角0
+没有方法: 显示1 点击1 调用0 转角0
 ```
 
-最后一列始终是显式保存的目标。模型只实现类型名称、简单依赖和查找顺序，不模拟装饰器、继承或反序列化。Web 复验时保留角标不活动，分别打印三种查询返回的 `node.name`，再交换顺序。若所有结果都是空，先确认脚本拿到的是 Card 实例而非模板或兄弟节点。
+每行都从 0° 开始。普通旋转速度为每秒 100°，三次各推进 0.1 秒。假设可见、命中、无拦截等其他条件始终满足，前两列只描述资格。最后两行得到了相同的角度，却不是同一种调度成本；不能把次数直接换算成某台手机的毫秒数。
 
-**练习：** 查找只在 `onLoad` 做一次并缓存，能修复这次错误吗？
+## 面试与练习
 
-**答案：** 只能减少查找次数。第一次已经选错，缓存就会稳定地指向排名。下一课即使找对了 Claim，还要检查同一个动作被接入业务多少次。
+**问题：** `AvatarNode`、Sprite、Button、RotateScript 谁拥有位置？只想让旋转暂停，能否在 `update` 里每帧立刻 `return`？关父级后把组件勾回来能强制更新吗？
+
+**参考答案：** 位置由节点统一持有。若没有其他必需行为，直接停 RotateScript 更贴合需求；提前返回已经发生了调用，停用还能让启停回调配对。组件开关不能让节点越过不活动的父级。若只靠事件就能完成工作，去掉不必要的 `update` 更直接。
+
+## 本课小结
+
+节点决定一组能力是否在场，组件决定哪一项能力工作。下一课把这些能力重新组合，解决商品项、红点和倒计时的复用问题。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：05 换父](../s05_reparent/README.md) · [下一课：07 重复点击](../s07_claim_command/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：05 Node 的职责](../s05_reparent/README.md) · [下一课：07 组合设计](../s07_claim_command/README.md)

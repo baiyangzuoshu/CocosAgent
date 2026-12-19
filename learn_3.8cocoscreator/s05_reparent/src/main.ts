@@ -1,23 +1,36 @@
 export {};
-type Axis = { zero: number; unit: number };
-const project = (axis: Axis, x: number) => axis.zero + axis.unit * x;
-function unproject(axis: Axis, world: number) {
-  return axis.unit === 0 ? undefined : (world - axis.zero) / axis.unit;
+type NodeState = { active: boolean; children: NodeState[]; name: string };
+const child = (name: string, active = true): NodeState => ({
+  name,
+  active,
+  children: [],
+});
+const dot = child("RedPoint", false);
+const start = child("StartButton");
+start.children.push(child("Text"), dot, child("Icon"));
+const panel = child("MainPanel", false);
+panel.children.push(start);
+function probe(label: string) {
+  const live = panel.active && start.active;
+  const state = [start.active, live, live && dot.active].map(Number).join();
+  console.log(`${label}:`, state);
+  return state;
 }
-const card = { zero: 120, unit: 2 };
-const overlay = { zero: -20, unit: 0.5 };
-const start = 15;
-const world = project(card, start);
-const direct = project(overlay, start);
-const solved = unproject(overlay, world);
-if (solved === undefined) throw new Error("正常坐标轴必须可逆");
-const restored = project(overlay, solved);
-const singular = unproject({ ...overlay, unit: 0 }, world);
-console.log("出发:", world);
-console.log("沿用局部:", start, direct);
-console.log("保持世界:", solved, restored);
-console.log("零缩放:", singular ?? "无法反解");
+const hidden = probe("MainPanel 关闭");
+panel.active = true;
+const visible = probe("MainPanel 恢复");
+let comparisons = 0;
+function getChildByName(name: string) {
+  return start.children.find((item) => {
+    ++comparisons;
+    return item.name === name;
+  }) ?? null;
+}
+const icon = getChildByName("Icon");
+const once = comparisons;
+const again = getChildByName("Icon");
+console.log("两次查找 / 缓存一次:", comparisons, "/", once);
 if (
-  direct !== -12.5 || solved !== 340 || restored !== world ||
-  singular !== undefined
-) throw new Error("逆变换复核失败");
+  !icon || icon !== again || hidden !== "1,0,0" || visible !== "1,1,0" ||
+  comparisons !== 6 || once !== 3
+) throw new Error("活动状态和查询范围不符");

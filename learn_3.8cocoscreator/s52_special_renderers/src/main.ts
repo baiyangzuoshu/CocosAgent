@@ -1,67 +1,64 @@
 export {};
-
-function maskDepth(events: string) {
-  let depth = 0, peak = 0, entries = 0;
-  for (const action of events) {
-    if (action === "+") {
+const groups = ["MaskGroup", "GraphicsGroup", "SpineGroup", "ParticleGroup"];
+function select(index: number) {
+  const enabled = groups.map((_, i) => i === index);
+  if (enabled.filter(Boolean).length !== 1) throw new Error("每轮只开一组");
+  return groups[index];
+}
+function masks(visible: number) {
+  let entries = 0, depth = 0, peak = 0;
+  for (const ch of "+" + "+-".repeat(visible) + "-") {
+    if (ch === "+") {
       entries++;
       peak = Math.max(peak, ++depth);
-    } else if (--depth < 0) throw new Error("模板栈下溢");
+    } else depth--;
   }
   if (depth !== 0) throw new Error("遮罩未退出");
   return `${entries}/${peak}`;
 }
-function fan(points: number) {
-  const indices: number[] = [];
-  for (let i = 2; i < points; i++) indices.push(0, i - 1, i);
-  return indices.length / 3;
-}
-
-type Segment = { tex: string; hash: number; start: number; count: number };
-function runs(parts: Segment[], enabled: boolean) {
-  let previous: Segment | undefined;
-  let groups = 0;
-  for (const part of parts) {
-    if (
-      !enabled || !previous || previous.tex !== part.tex ||
-      previous.hash !== part.hash ||
-      previous.start + previous.count !== part.start
-    ) {
-      groups++;
+const clip = [masks(100), masks(12)];
+console.log(`${select(0)} 进入/深度：${clip.join(" → ")}`);
+function lineCount(dynamic: boolean) {
+  let commands = 0, endpoint = 0;
+  for (let frame = 0; frame < 60; frame++) {
+    if (!dynamic && frame > 0) continue;
+    for (let i = 0; i < 100; i++) {
+      endpoint = 80 * Math.sin(frame / 60 * 3 + 0.2 * i);
+      commands++;
     }
-    previous = part;
   }
-  return groups;
+  return { commands, endpoint };
 }
-const parts = [0, 6, 12, 18].map((start) => ({
-  tex: "guild",
-  hash: 1,
-  start,
-  count: 6,
-}));
-parts[2].hash = 2;
-const masks = [maskDepth("+-+-"), maskDepth("++--")];
-const triangles = [fan(8), fan(32)];
-const segments = [runs(parts, false), runs(parts, true)];
-console.log(`Mask 进入数/最大深度：${masks.join("，")}`);
-console.log(`Graphics 三角形：${triangles.join("，")}`);
-console.log(`Spine 关闭/开启合并后的段数：${segments.join("，")}`);
+const once = lineCount(false), redraw = lineCount(true);
+console.log(
+  `${select(1)} 静态/逐帧 lineTo：${once.commands}/${redraw.commands}`,
+);
 
-let lives = [5, 15, 25];
-const frames: string[] = [];
-while (lives.length > 0) {
-  const before = lives.length;
-  lives = lives.map((ms) => ms - 10).filter((ms) => ms > 0);
-  frames.push(`${before}/${lives.length * 4}/${lives.length * 6}`);
+function skeleton(additive: boolean) {
+  const segments = [0, 1, 2].map((i) => ({
+    hash: i === 1 && additive ? 2 : 1,
+    start: i * 6,
+    count: 6,
+  }));
+  return segments.filter((s, i) =>
+    !i || s.hash !== segments[i - 1].hash ||
+    s.start !== segments[i - 1].start + segments[i - 1].count
+  ).length;
 }
-console.log(`停发后检查数/剩余顶点/剩余索引：${frames.join("，")}`);
-if (masks.join() !== "2/1,2/2" || triangles.join() !== "6,30") {
-  throw new Error("检查遮罩或扇形三角化");
-}
+const counts = [false, true].map((add) =>
+  Array.from({ length: 2 }, () => skeleton(add)).reduce((a, b) => a + b, 0)
+);
+
+console.log(`${select(2)} 两套角色换装前后状态段：${counts.join(" → ")}`);
+const live = 100;
+const cover = [16, 512].map((edge) => live * edge * edge);
+console.log(
+  `${select(3)} ${live * 4} 顶点 ${live * 6} 索引，覆盖 ${
+    cover.join(" → ")
+  }，倍率 ${cover[1] / cover[0]}`,
+);
 if (
-  segments.join() !== "4,3" ||
-  runs([{ ...parts[0] }, { ...parts[1], start: 9 }], true) !== 2
-) {
-  throw new Error("检查材质哈希和索引连续性");
-}
-if (frames.join() !== "3/8/12,2/4/6,1/0/0") throw new Error("检查存活粒子");
+  clip.join() !== "101/2,13/2" || once.commands !== 100 ||
+  redraw.commands !== 6000 || once.endpoint === redraw.endpoint ||
+  counts.join() !== "2,6" || cover.join() !== "25600,26214400"
+) throw new Error("不能用同一个单位代表四组成本");

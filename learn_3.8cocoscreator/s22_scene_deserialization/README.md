@@ -1,36 +1,48 @@
-# 第 22 课｜场景文件里全是数字，谁把卡片和按钮接回去？
+# 第 22 课｜Scene 和 Prefab 的序列化数据如何还原成运行时对象
 
-> Creator 3.8.7 · Web ｜ 场景、预制体与反序列化 ｜ 进阶
+> Creator 3.8.7 · Web · Stage03 ｜ [LevelUp L022 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/03_Runtime_Assets/L022-Scene和Prefab序列化数据如何还原成运行时对象.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s22_scene_records/README.md)
 
-公会悬赏榜支持手柄操作。打开卡片，焦点应该落到“领取”按钮上。策划在编辑器里把同一个按钮拖给了 `claim` 和 `focus`；你保存场景，退出再打开，两个字段仍指向同一个对象。可文件里没有内存地址，更不可能把一个活着的按钮存到磁盘。
+**本课目标：** 用商城商品 `ShopItem` 区分文件、资源和实例，追踪 Inspector 中三条组件引用的恢复过程，并检验“对象已创建”和“脚本已运行”是否同时成立。
 
-先猜两种还原方式。第一种把每个字段里的内容读一遍，各造一个按钮。第二种只造一个按钮，让两个字段去找它。两种做法打印出来的名字可以完全一样。**当你禁用 `claim` 时，`focus` 会不会跟着变？** 本课要在代码里找出决定答案的那一步。
+## 1. 只拖过一次属性，为什么两份商品都有图标和价格？
 
-## 在模板上做一道找路题
+在编辑器中为 `ShopItem` 添加四个孩子：`Icon` 上放 Sprite，`Name` 和 `Price` 各放一个 Label，`BuyButton` 上放 Button。根脚本 `ShopItemView` 的 `icon`、`nameLabel` 和 `priceLabel` 分别绑定前三个组件。把整棵子树保存成 `ShopItem.prefab`。下次打开商城，业务代码没有重新查找任何子节点，怎么就能让一份显示 Potion，另一份显示 Sword？
 
-打开快照自带的 [scene-2d.scene](../../engine/3.8.7engine/editor/assets/default_file_content/scene/scene-2d.scene#L3)，从 0 开始给最外层数组编号，内嵌的向量和数组不要另算。先不搜索节点名，只跟 `__id__` 走：
+先区分三样东西。磁盘上的 `.scene` 和 `.prefab` 保存结构化描述。加载得到的场景资源或模板资源有类型和字段。真正显示在商城中的两行，则各有节点、脚本和组件。把一份模板加载两次和用同一模板做两个实例，不是同一个实验。
 
-```text
-0  SceneAsset.scene       → 1  Scene
-1  Scene._children[0]     → 2  Canvas 节点
-2  Node._parent           → 1  Scene
-2  Node._components[0]    → 5  UITransform
-5  UITransform.node       → 2  Canvas 节点
+## 2. 保存的是值和连线，不是下次运行时的地址
+
+序列化把可持久化的值、类型和关系写成记录。组件的 `node` 又指回所属节点，直接把引用展开成嵌套对象会遇到环。同文件里的对象可以用记录号定位；图片等外部依赖要靠另一套资源身份。反序列化要构造相应类，再恢复普通字段与引用。只执行 `JSON.parse` 得到的短记录不会自己获得 `getComponent` 方法。
+
+在快照的 [scene-2d.scene](../../engine/3.8.7engine/editor/assets/default_file_content/scene/scene-2d.scene#L3) 中，从零数最外层记录：`SceneAsset` 的 `scene` 指向 1，场景首个孩子指向 2，2 的组件指向 5，[第 5 项的 node](../../engine/3.8.7engine/editor/assets/default_file_content/scene/scene-2d.scene#L171) 又指回 2。换到 [Button.prefab](../../engine/3.8.7engine/editor/assets/default_prefab/ui/Button.prefab#L3)，第 0 项换成 `cc.Prefab`，`data` 指向本文件的 1 号节点。不能把两个文件中相同的编号当成同一实例。
+
+从 [deserialize](../../engine/3.8.7engine/cocos/serialization/deserialize.ts#L938) 选动态分支：[从根进入](../../engine/3.8.7engine/cocos/serialization/deserialize-dynamic.ts#L451)，[按类型构造后立刻登记](../../engine/3.8.7engine/cocos/serialization/deserialize-dynamic.ts#L540)，再填属性。遇到[内部索引](../../engine/3.8.7engine/cocos/serialization/deserialize-dynamic.ts#L687)时先查表，没有才递归构造。因此走到 `2 → 5 → 2` 的最后一步时，即使 2 还没填完，也能认回它。若登记放在递归之后，回指就会重复构造。编译格式采用单独的实例与引用解析流程，不能假设所有 Web 包都会命中动态分支。
+
+## 3. 从资源进入运行时的两条路径
+
+- **场景**：`director.loadScene` [找到 Bundle](../../engine/3.8.7engine/cocos/game/director.ts#L525)，[Bundle.loadScene](../../engine/3.8.7engine/cocos/asset/asset-manager/bundle.ts#L470) 委托资源系统还原场景与依赖。[runSceneImmediate](../../engine/3.8.7engine/cocos/game/director.ts#L399) 从 `SceneAsset` 取得 `Scene`；[Scene._load](../../engine/3.8.7engine/cocos/scene-graph/scene.ts#L175) 首次初始化先展开嵌套预制体并应用引用覆盖，之后才由 Director [激活新场景](../../engine/3.8.7engine/cocos/game/director.ts#L480)。
+- **预制体**：`Prefab` 是 [Asset 的子类](../../engine/3.8.7engine/cocos/scene-graph/prefab/prefab.ts#L75)，`data` 指向模板根。[instantiate](../../engine/3.8.7engine/cocos/serialization/instantiate.ts#L125) 遇到它会走 [Prefab._instantiate](../../engine/3.8.7engine/cocos/scene-graph/prefab/prefab.ts#L168)，返回可挂载的节点而不是另一份模板资产。迁移到 3.8.7 时，`director`、`Prefab`、`instantiate` 都从 `cc` 模块导入。
+
+`ShopItemView.icon` 应当指向**本次实例**的 Sprite，而 Sprite 持有的 SpriteFrame 可以来自同一份外部资源。比较两个非空帧是否相等，不能替代比较两个组件是否独立。[挂接后检查层级活动](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1487)，因此即使 `instantiate` 已返回，组件也不必完成 `onLoad`、`onEnable` 和 `start`。先填商品数据再挂入，避免在父级赋值期间触发的回调读到旧值。
+
+## 4. SerializationLab：验证两份商品
+
+在独立工程新建 `SerializationLab` 场景。只用编辑器保存预制体，在 Canvas 上的 `LabController` 中声明模板属性 `shopItemPrefab`，拖入资源。下面是 `start` 内的项目片段，`ShopItemView` 为已导入的业务类，字段按前述类型声明并已绑定：
+
+```ts
+for (const [index, product] of ['Potion', 'Sword'].entries()) {
+    const row = instantiate(this.shopItemPrefab);
+    row.name = index === 0 ? 'ShopItem-A' : 'ShopItem-B';
+    row.setPosition(index === 0 ? -180 : 180, 0);
+    const view = row.getComponent(ShopItemView)!;
+    view.nameLabel.string = product;
+    console.log(row.name, row.activeInHierarchy, view.icon.node.parent === row,
+        view.nameLabel.node.parent === row, view.priceLabel.node.parent === row);
+    this.node.addChild(row);
+}
 ```
 
-对照 [第 5 项的 node 字段](../../engine/3.8.7engine/editor/assets/default_file_content/scene/scene-2d.scene#L171)。从场景看是父子树，把反向引用和组件算上就有环。文件本身没有循环嵌套，因为回去的路只存了数字。把这份文本交给 `JSON.parse`，拿到的是形如 `{ "__id__": 2 }` 的普通对象，不是能调用 `getComponent` 的节点。
-
-换成 [Button.prefab](../../engine/3.8.7engine/editor/assets/default_prefab/ui/Button.prefab#L3)。这里第 0 项是 `cc.Prefab`，`data` 指向第 1 项的模板节点；上一份文件第 1 项却是场景。索引只在当前文档内有意义。**读出模板**与**按模板做出一张运行时卡片**也不是同一次操作。
-
-## 还没填完字段，为什么就敢登记？
-
-从 [deserialize](../../engine/3.8.7engine/cocos/serialization/deserialize.ts#L938) 进来。字符串先解析，随后看格式：未强制编译格式且数据不是编译格式时才走动态分支。另一支用 `parseInstances` 得到根索引，按需 `dereference`，再取结果。不要因为编辑器里的文件是可读文本，就认定 Web 构建必走下面这条路。
-
-动态分支遇到顶层数组时[从第 0 项进入](../../engine/3.8.7engine/cocos/serialization/deserialize-dynamic.ts#L451)。以带类型标签的节点为例，[按类型查类并构造](../../engine/3.8.7engine/cocos/serialization/deserialize-dynamic.ts#L540)后，若有全局索引，先把新对象放入本次的 `deserializedList`，再让 `_deserializeInto` 填字段。接着看[对象字段赋值](../../engine/3.8.7engine/cocos/serialization/deserialize-dynamic.ts#L687)：读到数字索引，先查表；有就复用，没有才去对应记录递归创建。
-
-现在追一次 `2 → 5 → 2`。填 Canvas 的组件时，Canvas 尚未填完，但已经登记；填组件的 `node` 时立刻能取回刚才那个 Canvas。若把登记移到递归之后，第二次回到 2 仍会查空。提前登记既防止重复创建，也给反向引用留了一条能走通的路。此时得到的对象可能还没填完，别在构造函数里据此读取整棵场景。
-
-## 实验：同名的两个领取按钮
+首轮把两份都挂到活动 Canvas，观察两边文案并分别打印组件身份。第二轮让 B 先挂在一个未激活容器下，记录挂入前后、`onLoad`、`start`，然后启用容器。预期 B 先有内部引用，稍后才进入加载阶段。还要逐项比对组件的具体节点名，两个 Label 同属一个父级也可能绑反。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -39,24 +51,28 @@ deno run src/main.ts
 ```
 
 ```text
-指向 3：构造 4，回指 true，同名 true，同对象 true
-指向 4：构造 5，回指 true，同名 true，同对象 false
+递归构造 7 复用 4
+ShopItem-A -180 Potion 内部绑定 true/true/true
+ShopItem-B 180 Sword 内部绑定 true/true/true
+独立节点 true 独立脚本 true 共享帧 true
+已激活 Potion
+父级启用后 Potion,Sword
 ```
 
-两轮只改变 `focus` 指向的记录。第一轮第 4 项不可达，模型没为它分配对象。第二轮多造了一个同名按钮，父级回指仍然正确，坏的是两个字段之间的共享关系。把比较条件换成名字，就会漏报第二轮的问题。模型只演示索引、递归与身份，不读取 Creator 文件，不模拟类注册、外部依赖或编译格式。
+第一行的 4 次复用包括脚本回指根一次，以及后续沿子项再次遇到三个已创建的组件。这里先访问 `view` 再访问孩子；引用相等性比查表次数更重要。 模型把叶节点和其组件压成一项，另用一张映射表克隆模板；末两行只模拟第二轮的激活资格，不实现真实生命周期或从磁盘读取工程。
 
-再试一个故障：在模型里把 `trial(4)` 改成 `trial(9)`。这次不是名字相同而指向不同，它根本取不到记录。模型会主动抛出“无效记录”的错误，方便和错误绑定区分。真实资源合并冲突后，不要手工改数组序号来消掉一条报错；一个记录可能被多处引用，改对一处也可能让别处静默指向了错误对象。应回到编辑器检查绑定及其引用来源。
+## 5. 出故障时，沿哪条线查？
 
-## Web 复验与排错
+若线上更新后出现 Missing Script，先核对类与资源包版本。[非编辑器资源反序列化](../../engine/3.8.7engine/cocos/asset/asset-manager/deserialize.ts#L56)传入 [safeFindClass](../../engine/3.8.7engine/cocos/misc/missing-script.ts#L53)，查类失败会报告并返回 `undefined`；这条[动态路径返回 null](../../engine/3.8.7engine/cocos/serialization/deserialize-dynamic.ts#L542)。不要把编辑器里的占位脚本当成 Web 必然行为。 检查脚本是否可编译、类型是否注册、脚本和 `.meta` 是否配套，再检查预制体是否保存了正确的脚本。不要手改文件中的类型或索引。
 
-在 3.8.7 测试场景的卡片组件上声明两个可序列化的 `Node` 字段，先绑定同一个子节点，保存后预览。在 `onLoad` 比较 `this.claim === this.focus`。再复制一个同名节点，只改第二个绑定。若动态分支断点没进，回入口看实际数据格式；若进入了但字段没值，先看类型解析和字段是否真的存入文件，不要先改执行顺序。
+**练习与答案**
 
-**面试题：** 两张卡的脚本都引用同一个工具提示节点，能靠分别复制两份节点数据保持这个关系吗？不能。两份内容在读取时会变成两个对象，改第一份文字不会同步到第二份。反序列化不光要恢复值，还要保留哪些引用原本就相等；用同一个索引指向同一条记录才表达了这个约束。
+- **概念：** 资源已加载就有一行商品了吗？加载的是模板；业务还要创建实例并挂入可激活的树。构造函数也不是读取所有 Inspector 字段的可靠时刻。
+- **应用：** `Enemy` 有 `Body/Sprite` 和 `HpBar/ProgressBar`，创建 100 个会怎样？100 份根、控制器、各自的 Body 和 HpBar；改一个进度不应改变另一个。相同纹理可共享，直接改共享材质则可能波及其他敌人。
+- **排错：** 预览时 `nameLabel` 为空怎么办？按顺序核对控制器绑定的 Prefab、运行时选中的包与版本、脚本是否挂在根上、字段是否仍参与序列化、Inspector 拖的是不是 Name 上的 Label、是否保存并重新导入，最后在挂入前与 `onLoad` 后各检查一次，排除业务代码清空了字段。
 
-**练习：** 能从“组件已经有 `node`”推出“组件已经 `onLoad`”吗？不能。[Scene._load](../../engine/3.8.7engine/cocos/scene-graph/scene.ts#L175) 首次初始化还要展开嵌套实例、应用引用覆盖、批量处理节点；[场景激活](../../engine/3.8.7engine/cocos/scene-graph/scene.ts#L194)才交给激活器处理。恢复对象关系和进入生命周期回答的是两个问题。
-
-**追问：** 按钮图片不在这份数组里，为什么还能恢复？回到对象字段分支，往下找 `__uuid__`。那里没有立即给字段赋上图片，只记下了谁在等它。
+**小结：** 内部关系要在本份实例中重建，外部依赖则可能共享。下一课追踪 `Icon` 使用的图片，弄清楚它移动目录后为什么仍能被找到。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：21 倒计时复盘](../s21_loop_lab/README.md) · [下一课：23 资源身份](../s23_asset_identity/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：21 主循环复盘](../s21_loop_lab/README.md) · [下一课：23 资源身份](../s23_asset_identity/README.md)

@@ -1,70 +1,84 @@
-# 第 34 课｜活动包已经发了新版，为什么老玩家看旧图，新玩家却报错？
+# 第 34 课｜Asset Bundle、远程资源、CDN 与版本管理
 
-> Creator 3.8.7 · Web ｜ Bundle、版本入口、资源 URL 与发布一致性
+> Creator 3.8.7 · Web · Stage03 ｜ [LevelUp L034 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/03_Runtime_Assets/L034-AssetBundle远程资源CDN与版本管理.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s34_bundle_versions/README.md)
 
-公会悬赏榜切换到节庆活动。线上配置已经指向 `v2`，老玩家保持标签页不关，看到的仍是旧奖章；新玩家重新打开，能进活动，却有一张奖励图返回 404。运维核对了新版配置文件，确实存在。
+**本课目标：** 理解 Bundle 的组织边界，区分客户端、CDN 与源站的版本选择，能定位入口成功但依赖失败的原因，并提出可回滚的交付次序。
 
-先猜：这是一个缓存问题，还是两个独立问题？如果在开发者工具里禁用 HTTP 缓存，两组人一定能看到同一份资源吗？这节课从请求发出之前开始，追到浏览器实际要拿的文件名。
+## `summer` 已经上传，为什么有的人还在看旧活动？
 
-## 第一个断点放在网络之前
+运营把夏日活动的新内容放到 CDN。清空缓存重测，开发机正常；有的玩家直接看到新页面，有的仍看见旧图，还有的能打开新版配置，随后图片却报 404。先把三组现象分别记在纸上，不要把“清缓存”当作统一答案。
 
-在 Creator 业务脚本里可能写成这样，假设项目已把 `festival` 配置为远程包，`version` 使用本次发布的真实入口版本串：
+## 一、Bundle 解决什么问题？
+
+启动界面、登录和大厅必须随首包可用；夏日场景、图集、声音与配置只在活动期间需要。把后者组织到 `summer` 后，可以在进入时再取得配置，并以包内相对路径加载资源。包描述一组依赖与加载入口，不承诺所有素材都打进同一个压缩文件，也不承诺拿到包对象时活动已经可玩。
+
+对比两种需求：一张有明确地址的远程图片可查 `assetManager.loadRemote`；包含脚本入口、模板和子依赖的活动则先取 Bundle，再请求内部资源。网络断开、证书、跨域、边缘节点未同步、版本不匹配、缓存损坏和本地解码都能在不同阶段让后者失败。
+
+## 二、先看版本选择，再看 CDN
+
+把一次发布记成三种身份：业务模块叫 `summer`，构建选定入口版本 `v2`，文件实际还有各自的请求 URL。发布清单应能核对根地址、客户端兼容范围、入口版本、依赖版本、文件大小和内容摘要。这是业务发布约定，不是声称引擎的配置已替你完成所有校验。
+
+**3.8.7 Web 源码与迁移。** [loadBundle](../../engine/3.8.7engine/cocos/asset/asset-manager/asset-manager.ts#L709) 先按 `basename` 查进程内包表，命中时异步交回同名对象，这条路径不先比较新 `version`。未命中后用 `loadAny` 请求 `bundle` 并交给[工厂](../../engine/3.8.7engine/cocos/asset/asset-manager/factory.ts#L81)，不要将[单文件 loadRemote](../../engine/3.8.7engine/cocos/asset/asset-manager/asset-manager.ts#L651) 的 URL 缓存行为混进来。
+
+默认 [downloadBundle](../../engine/3.8.7engine/cocos/asset/asset-manager/downloader.ts#L100) 对普通包名先检查 `remoteBundles` 名单。在名单中则按远程前缀、`remote/` 和包名寻址，否则在 `assets/` 下查找；完整 URL 另走判断。入口版本来自参数或构建配置，决定 `config.v2.json` 与 `index.v2.js`。再按 [Config._initVersion](../../engine/3.8.7engine/cocos/asset/asset-manager/config.ts#L412) 与 [combine](../../engine/3.8.7engine/cocos/asset/asset-manager/url-transformer.ts#L190) 区分导入文件的 `ver` 和原始图片的 `nativeVer`，不要把 `v2` 套到每个文件名上。
+
+下载器以下还有多层缓存。浏览器命中有效 HTTP 响应就不必访问 CDN；边缘节点命中也不必回源。如果同一个 URL 被覆盖，旧响应可能尚未过期。适合长期缓存的内容使用不可变版本地址；负责选择版本的可变入口要明确重验证策略。下载缓存存在不等于已经反序列化、上传或实例化。退出活动时应作废页面请求、解除监听和动态持有，再判断哪些共享资源还在使用。
+
+## 三、BundleProbe：先在本地把两种失败分开
+
+用 3.8.7 编辑器把测试目录配置为 `bundle-lab`，放入 `panel.prefab` 和它静态引用的一张图。启动场景不要直接引用模板。在 `BundleProbe` 组件里绑定 `container`，让 `generation` 从 0 开始。打开方法的核心如下，关闭时先递增代次并清理当前实例与持有。从 `cc` 导入 `assetManager`、`Prefab`、`isValid`、`instantiate`。
 
 ```ts
-import { assetManager, Prefab } from 'cc';
-
-assetManager.loadBundle('festival', { version }, (err, bundle) => {
-    if (err) { console.error('活动包入口', err); return; }
-    bundle.load('cards/BountyCard', Prefab, onCard);
+const ticket = ++this.generation;
+const current = () => ticket === this.generation && isValid(this, true)
+    && isValid(this.node, true);
+assetManager.loadBundle('bundle-lab', (entryError, bundle) => {
+    if (!current()) return;
+    if (entryError || !bundle) { console.error('包入口', entryError); return; }
+    bundle.load('panel', Prefab, (assetError, prefab) => {
+        if (!current() || !isValid(this.container, true)) return;
+        if (assetError || !prefab) { console.error('包内资源', assetError); return; }
+        this.container.addChild(instantiate(prefab));
+    });
 });
 ```
 
-读 [AssetManager.loadBundle](../../engine/3.8.7engine/cocos/asset/asset-manager/asset-manager.ts#L709)。它先用 `path.basename(nameOrUrl)` 得到包名，再查 `bundles`。若已有同名包，异步把现有对象交回并结束；在这个分支里，根本不需要拿 `version` 去和服务端比较。同样，换了地址前缀但末段仍相同，也要检查是否提前返回。没有新请求，浏览器的 HTTP 缓存策略还没有机会起作用。
+- **A，分层失败。** 先故意写错包名，再修正包名只写错 `panel` 路径。确认两个错误来自不同回调。若内部查询在发网络请求前失败，还要查类型和[是否缺少重定向包](../../engine/3.8.7engine/cocos/asset/asset-manager/url-transformer.ts#L93)。
+- **B，取包后立刻关闭。** 两个异步出口都要验票，不能把关页等同于取消所有使用者的下载。
+- **C，目标构建。** 在 Web 调试包中核对构建日志、包配置、真实入口文件与依赖响应。只通过源配置和重新构建修正，不就地改产物。
 
-未命中才设置 `ext = 'bundle'` 等选项发起加载。成功后进入 [createBundle](../../engine/3.8.7engine/cocos/asset/asset-manager/factory.ts#L81)，还会按配置中的 `data.name` 查找并按需初始化包。包名、入口地址和发布版本是三个字段，不要只在日志里打印一个活动 ID。
+## 四、把发布顺序倒过来试一次
 
-## 入口成功只说明走到了下一层
-
-看默认 Web [downloadBundle](../../engine/3.8.7engine/cocos/asset/asset-manager/downloader.ts#L100)。传入普通名称时，是否在远程包名单中决定使用远程前缀还是本地 `assets/`；完整 URL 另走判断。这里用显式 `options.version` 或构建配置中的版本，形成 `config.v2.json` 与 `index.v2.js` 这样的入口文件名。两路完成后汇总错误。这个过程不等于把所有卡片、图标及其依赖全部加载完成。
-
-再看包内资源。[Config._initVersion](../../engine/3.8.7engine/cocos/asset/asset-manager/config.ts#L412) 把导入文件和原生文件的版本分别写到 `ver` 和 `nativeVer`。在 [combine](../../engine/3.8.7engine/cocos/asset/asset-manager/url-transformer.ts#L190) 中，已有 URL 的项直接跳过；普通项按 `isNative` 选择基址与版本，取覆盖后的 UUID 或原 UUID，再拼分片目录、版本后缀与扩展名。这里的原生文件可以是 Web 上的一张图片，不是说游戏正在跑原生应用。
-
-```text
-festival/config.v2.json
-festival/index.v2.js
-festival/import/ab/ab12.i2.json
-festival/native/ab/ab12.n2.png
-```
-
-这是简化的示意，`ab12` 是缩写，文件版本 `i2` 和 `n2` 不必等于入口的 `v2`。合并包、字体特例和 [跨包重定向](../../engine/3.8.7engine/cocos/asset/asset-manager/url-transformer.ts#L93) 还可能改变实际取件路径。排错应记录最终 URL，而不是在地址栏凭源文件名猜。
-
-还有一种看似相同的“缺件”不值得立刻补传。假设活动包和常驻大厅都依赖金币，实际配置将它重定向到公共包。查路径时若目标包还没装入，路径分支就会报出需要先加载指定包；如果公共包已就绪，则会取那边的配置继续查同一 UUID。此时即使在活动目录上传一份同名金币，也不能修好错误的依赖顺序。区分这两种故障很便宜：检查失败发生时浏览器有没有发出资源请求、异常里是否出现目标包名、最终请求的基址到底属于谁。
-
-## 实验：让同一个发布错误呈现两种症状
-
-在本课目录运行[独立实验](src/main.ts)。先完整发布旧包，再只放新包前面三个文件。对比复用进程和模拟冷启动的结果：
+在本课目录运行[独立实验](src/main.ts)。将一个版本缩为配置、脚本、导入描述和一张原图。先完整发布旧版并保留一个会话，再故意只准备新版前三件。
 
 ```powershell
 deno run src/main.ts
 ```
 
 ```text
-请求=v1 冷启 实际=v1 完整
-请求=v2 命中 实际=v1 完整
-请求=v2 冷启 实际=v2 festival/native/ab/ab12.n2.png
-请求=v2 冷启 实际=v2 完整
+初始=取得 v1 老会话=复用 v1
+入口先切 404 https://cdn.example.invalid/remote/summer/native/cd/cd34.t2.png
+完整发布=取得 v2 回滚=取得 v1
+区分错误 入口失败 内部路径失败 页面已取消
+CDN 固定键=v1 版本键=v2
 ```
 
-把 `publish(next, 3)` 改成 `publish(next, 4)`。第三行不再缺件，故障用例的断言会失败；第二行仍旧命中 `v1`。说明部署修复和进程内切换是两件事。模型用集合模拟远端文件，用清空局部 Map 表示另开干净进程，不实现脚本执行、HTTP 缓存、资源对象缓存和在途请求；不要在真实项目中照搬清表动作。
+`cd34` 是教学缩写。模型以集合模拟文件和包对象，末行另设一个没有过期机制的键值缓存，不访问外部网络。把 `publish(v2, 3)` 改为完整发布，新会话的缺件应消失，但老会话仍可能复用原对象。若旧依赖已删除，即使入口能回退，旧版也未必可用。
 
-## 发布与复验
+## 五、配置成功、图片 404 的故障记录
 
-发布时先上传一套完整、不可变的版本文件，按新配置验证下游依赖可取，再切换对外版本入口。为仍使用旧配置的客户端保留旧件及回滚窗口。已运行标签页可在合适时机提示重新载入；若要求进程内热切换，需另行设计脚本、在途请求、旧对象与共享依赖的过渡。这是业务发布策略，不是 `loadBundle` 自动提供的事务。
+先核对客户端选中的清单、包名与配置响应，再沿配置找到真正失败的最终 URL。记录 HTTP 状态、缓存来源、文件内容标识、边缘节点请求标识和上传完成时间。若入口切换早于贴图上线，就存在稳定失败的时间窗。对照组要使用新会话，并验证不同分发节点，而不是只在源站看目录。
 
-在 3.8.7 Web 调试构建，先观察同名分支，再用新页面对比 Network 的入口与失败项，在 `combine` 检查 `item.config`、`nativeVer` 和最终 URL。若入口已错，先查版本选择；若只有图片失败，查配置指向的精确文件及响应。这里只给出复验步骤，未实际执行远程发布。
+稳妥的发布次序是先上传完整不可变版本，复核大小、内容与依赖可达性，再切换业务入口并监测错误率。保留旧版支持窗口，必要时退回旧入口。使用可信 HTTPS 来源，限制下载大小、等待时间、缓存空间和重试次数；短暂网络错误可退避重试，稳定缺件要修发布，不能每帧重发。
 
-**面试练习：** 调 [removeBundle](../../engine/3.8.7engine/cocos/asset/asset-manager/asset-manager.ts#L497) 后重载，能证明旧版已完全退场吗？不能。这里销毁的是包的配置入口并移出包表，不是逐个销毁所有被引用的资源，更不会替你卸掉旧业务状态。**先定位命中了哪一层，再决定切换哪一层。**
+## 练习与参考答案
+
+- **概念：** 入口返回成功能证明模板可用吗？**答案：** 不能，包内键、类型、重定向、依赖文件和解析都可能失败。
+- **应用：** 为什么版本入口最后切换？**答案：** 它一旦可见，用户就可能马上请求任一依赖；先验证依赖可用才能消除混合版本窗口。
+- **排错：** 禁用浏览器缓存后仍显示旧图怎么办？**答案：** 先看进程内是否直接返回同名包，再查边缘响应、清单与实际文件。[removeBundle](../../engine/3.8.7engine/cocos/asset/asset-manager/asset-manager.ts#L497) 只处理包配置和登记，不能替你安全结束所有已加载对象的使用。
+
+**小结：** 分发内容、选择版本、运行时加载和归还资产是四项不同责任。**下一课**关闭一个已有大量节点的页面，检验 `destroy()` 到底结束了哪一项。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：33 图集采样](../s33_atlas_sampling/README.md) · [下一课：35 释放时机](../s35_release_timing/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：33 图集与帧](../s33_atlas_sampling/README.md) · [下一课：35 节点与资源释放](../s35_release_timing/README.md)

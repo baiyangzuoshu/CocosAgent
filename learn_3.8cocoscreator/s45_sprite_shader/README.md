@@ -1,42 +1,40 @@
-# 第 45 课｜开启灰度后，已领取的奖章为什么还带着橙色？
+# 第 45 课｜Vertex Shader 和 Fragment Shader 分别做什么
 
-> Creator 3.8.7 · Web ｜ 内置 Sprite Effect、顶点与片元程序、插值 ｜ 逐行算颜色
+> Creator 3.8.7 · Web · Stage04 ｜ [LevelUp L045 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/04_Renderer/L045-VertexShader和FragmentShader分别做什么.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s45_sprite_program/README.md)
 
-领取成功后，策划要求把奖章置灰。脚本已经设置 `sprite.grayscale = true`，图案明暗也确实变了，但整枚奖章仍偏橙。关掉之前的高亮动画，颜色才恢复正常。要不要让美术再出一张灰度图？先回答一个更小的问题：内置着色器是把**采样结果**变灰，还是把**所有颜色相乘后的结果**变灰？
+**本课目标：** 沿顶点输入、裁剪、光栅化、插值和片元输出解释 GPU 工作量，用全屏模糊和大小 Sprite 对照分辨瓶颈。
 
-本课使用内置材质、普通 RGBA 图片和 Web 的 Simple Sprite，排除自定义材质、后处理、额外遮罩。要能从一个顶点属性追到一个片元的返回值，并说清它离屏幕最终像素还差什么。
+## 全屏模糊只增加一个 DrawCall，低端设备为什么明显变慢？
 
-## 先选对程序，再读算式
+弹窗打开后，背景用一个铺满窗口的四边形模糊。Profiler 中绘制次数只多一次，帧时间却上升。四个顶点看起来微不足道，但覆盖 `1920×1080` 的矩形里有多少可能被处理的位置？如果每个位置还要多次读取附近的纹理，数顶点能看出代价吗？
 
-[Sprite.changeMaterialForDefine](../../engine/3.8.7engine/cocos/2d/components/sprite.ts#L539) 根据纹理格式和灰度状态选择内置材质类型。对照 [普通材质](../../engine/3.8.7engine/editor/assets/default_materials/ui-sprite-material.mtl#L10) 和 [灰度材质](../../engine/3.8.7engine/editor/assets/default_materials/ui-sprite-gray-material.mtl#L10)：两者使用同一个 Effect，均启用 `USE_TEXTURE`，这里的关键差别是 `IS_GRAY`。有自定义材质时必须回头查实际材质，不能假定仍执行这套代码。
+## Vertex Shader 把什么交给下一阶段？
 
-打开 [builtin-sprite.effect](../../engine/3.8.7engine/editor/assets/effects/for2d/builtin-sprite.effect#L2)，先读顶部 `CCEffect`。它指定 `sprite-vs:vert` 与 `sprite-fs:frag`，还声明深度、混合、剔除等状态。下方的两个 `CCProgram` 才是本次要追的计算。`#if` 表示着色器变体的条件，不能把所有分支当成每个片元都顺序执行。
+它读取位置、纹理坐标和颜色等顶点属性。位置不是直接写成最终像素，而要输出裁剪空间坐标；可以同时计算变形，传出 UV、颜色等供后续插值。若输入仍在局部空间，常见形式是 `P × V × W × position`。若 CPU 已经给出世界位置，则通常只剩 `P × V`。重复乘世界矩阵会把物体移错位置。
 
-## 顶点程序：给出位置，也交出颜色和 UV
+读 [builtin-sprite.effect 的顶点程序](../../engine/3.8.7engine/editor/assets/effects/for2d/builtin-sprite.effect#L31)，`a_position`、`a_texCoord`、`a_color` 是顶点输入。只有开启 `USE_LOCAL` 才乘 `cc_matWorld`。[Simple 组装器](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L68)已能写出世界位置，普通分支再乘 `cc_matViewProj`。开启像素对齐则先到 View 空间取整；采样 RenderTexture 时还要看 UV 翻转条件。
 
-[vert](../../engine/3.8.7engine/editor/assets/effects/for2d/builtin-sprite.effect#L31) 接收位置、纹理坐标和颜色。`USE_LOCAL` 打开才乘 `cc_matWorld`；前面学过的 [Simple 组装器](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L68) 已能在 CPU 端写入世界顶点，因此不能无条件再乘一次世界矩阵。普通分支用 `cc_matViewProj` 得到裁剪空间位置。若启用像素对齐，则先到观察空间，取整再投影；从渲染纹理采样时还有 UV 翻转处理。
+## 有了四个顶点，为什么会有上百万片元？
 
-程序将颜色和 UV 传给后续阶段。三角形覆盖的片元不只拿到某个角的值，还会用插值结果。举个三个裁剪空间 w 相同的例子：三个顶点 UV 为 `(0,1)`、`(1,1)`、`(0,0)`，某处权重为 `0.5、0.25、0.25`，插出 `(0.25,0.75)`。普通 Sprite 四角同色，插值后仍是同色；若自己写渐变顶点，就能观察到角与角之间的过渡。透视下 w 不相同，不能照搬这个屏幕线性加权模型。
+索引组织三角形。经过裁剪、透视除法和视口映射，光栅化根据屏幕覆盖产生候选片元，并给每处提供插值输入。片元程序可以采样纹理、结合颜色或丢弃片元。深度、模板和混合等还会影响最后写入的颜色。同一个像素可以先后收到背景、半透明面板、文字和特效的贡献；重叠绘制会增加工作，不能把最终屏幕像素数当作精确着色次数。
 
-## 片元程序：顺序决定颜色
+跟到 [内置 Sprite 的 frag](../../engine/3.8.7engine/editor/assets/effects/for2d/builtin-sprite.effect#L76)。当 `USE_TEXTURE` 开启，会[读取纹理](../../engine/3.8.7engine/editor/assets/chunks/builtin/internal/embedded-alpha.chunk#L3)，可选灰度分支后再乘插值颜色，最后调用 [ALPHA_TEST](../../engine/3.8.7engine/editor/assets/chunks/builtin/internal/alpha-test.chunk#L9)。这展示了一个具体的片元程序及其宏条件，**它不是模糊 Shader**；下面九采样是另设的后处理负载。
 
-沿 [frag](../../engine/3.8.7engine/editor/assets/effects/for2d/builtin-sprite.effect#L76) 读下来，初值是白色，启用纹理时通过 [采样函数](../../engine/3.8.7engine/editor/assets/chunks/builtin/internal/embedded-alpha.chunk#L3) 取得颜色。假设本次采样为 `(0.8,0.4,0.2,0.8)`，插值后的顶点色是 `(1,0.5,0.25,0.5)`。
+## 哪些数据每个顶点不同，哪些是一整次绘制共用的？
 
-```text
-灰度亮度 = 0.2126×0.8 + 0.7152×0.4 + 0.0722×0.2 = 0.4706
-灰度采样 = (0.4706, 0.4706, 0.4706, 0.8)
-再乘颜色 = (0.4706, 0.2353, 0.11765, 0.4)
-```
+- **Attribute** 可为每个顶点提供独立值。例如 100 个 Sprite 用不同顶点色，在其他状态相容时仍有机会合批。
+- **Uniform** 是本次绘制共享的输入，如矩阵、采样器、偏移。如果只有一个普通颜色 Uniform 却要表达 100 种颜色，必须换数据组织方式或增加提交。
+- **Varying** 是从顶点阶段传向片元阶段的跨阶段数据。本版 Effect 中可对照顶点的 `out` 与片元的 `in`，例如 `uv0` 和 `color`。在裁剪坐标 `w` 相同的三角形中，三个 UV 为 `(0,1)、(1,1)、(0,0)`，给定权重 `0.5、0.25、0.25`，插值结果为 `(0.25,0.75)`。透视下不能忽略 `w` 的差异。
 
-答案就在最后一步：灰度分支改的是采样 RGB，后面的 `o *= color` 又把它染了色。处理本例先检查高亮动画和卡片复用时有没有恢复中性顶点色，不必重做图片。
+顶点侧优先查网格量与变形；片元侧先看覆盖、采样、混合与中间目标带宽。保持几何只改覆盖，再保持覆盖只改几何，才有证据区分两者。Shader 源码行数和绘制次数都不能替代计时。
 
-最后还调用 [ALPHA_TEST](../../engine/3.8.7engine/editor/assets/chunks/builtin/internal/alpha-test.chunk#L9)。只有对应宏启用时才按小于阈值丢弃；Effect 中声明默认阈值 0.5 不等于默认就丢弃所有半透明像素。即使返回了片元颜色，也还没算它和背景的混合。
+## 把模糊的工作量算出来
 
-## 用相反的顺序检验推论
+开头的一次绘制是单次全屏处理，不能把它偷换成两个 Pass。现在另设可分离模糊：先横向、再纵向，两个 Pass 每个候选片元各取 9 个样点。`1920 × 1080 × 2 × 9 = 37,324,800` 次理论纹理采样；宽高都减半后为 `9,331,200`。这还没算场景重画、中间 RenderTexture 写入、最后放大合成。单层全屏约 207 万个位置，画四遍约 829 万个，输入的矩形仍然很简单。
 
-如果先把原采样乘橙色，RGB 会变成 `(0.8,0.2,0.05)`；随后才按相同权重求灰度，三个通道都会是 `0.31673`。它和上面的结果不只是亮度不同，连有没有色相都不同。反过来，若顶点色本来就是纯白，两种顺序输出相同，光看截图根本无法判断先后。为了让实验有判别力，刻意选择三个通道不等的顶点色，并用同一张纹理中同一采样点比较。
+## ShaderStageProbe：100 小图与 10 大图
 
-## 实验：只改顶点色，再只改测试开关
+用编辑器准备 `SmallSprites`（100 个 `32×32`）和 `LargeSprites`（10 个 `1000×1000` 半透明图），统一 SpriteFrame 与材质。在 Web 预览中轮流只开小图、只开大图、两组同时开，记录 DrawCall 和帧时间。随后只改大图的非零透明度，再只缩小几何，最后换分辨率复验。用 Sprite 的颜色 alpha 做非零透明度对照；设成 0 可能不再通过 [UIRenderer 的可绘制检查](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L511)，不能把它当作只改变混合值。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -45,19 +43,28 @@ deno run src/main.ts
 ```
 
 ```text
-uv=0.25,0.75
-normal+tint: 0.8,0.2,0.05,0.4
-tint+gray: 0.31673,0.31673,0.31673,0.4
-gray+tint: 0.4706,0.2353,0.11765,0.4
-gray+neutral: 0.4706,0.4706,0.4706,0.4
-threshold=0.5: discard
-threshold=0.4: 0.4706,0.2353,0.11765,0.4
+插值UV: 0.25,0.75
+全屏位置2073600 四层8294400
+九采样 单次18662400 双Pass37324800 半宽半高双Pass9331200
+SmallSprites: 顶点400 覆盖102400
+LargeSprites: 顶点40 覆盖10000000
+同时启用: 顶点440 覆盖10102400
 ```
 
-预期 `uv=0.25,0.75`，`gray+tint` 得到上面的橙色结果，`tint+gray` 是反序对照，`gray+neutral` 三通道相等。保持原乘色，开启测试且阈值为 0.5 时丢弃，降到 0.4 时保留。模型给定采样值，用 CPU 模拟插值与片元公式，不运行 Shader 编译、真实采样或颜色混合。
+小图数量更多，却只覆盖 102400 点次；大图假定各自完整落在窗口内，重叠也重复计数。估算未模拟裁剪、早期测试、缓存、辅助片元或多重采样。透明纹理中 alpha 为零的像素，可能需要先采样才知道透明，不能与引擎在 CPU 端整节点跳过混为一谈。
 
-**Web 复验与面试追问。** 保持图片和灰度开关不动，只把 Sprite 的 RGB 调为白色，保留原 alpha，并暂停写颜色的动画。若片元三通道相等，截图却仍偏色，能断定程序错了吗？不能。半透明灰色叠在彩色背景上也会偏色。换成中性背景，分别检查片元输出与混合结果，再判断问题属于哪个阶段。
+## 弹窗背景的优化与排错
+
+静态背景先测试只在弹窗打开时捕获一次；动态背景则要核对允许的刷新频率。单独试降采样、减小采样核、限定模糊区域，每次同时检查清晰度、边缘、合成和目标设备帧时间。原生平台黑屏先查目标后端的编译日志、宏、精度和资源绑定；图集缝隙先核对 UV、过滤、寻址与留边。当前课程只给出 Web 静态路径与预算模型。
+
+## 练习与答案
+
+- **概念：** 顶点程序必须输出最终屏幕坐标吗？**答案：** 需要的是裁剪空间位置，之后还有除法、视口变换和光栅化。
+- **应用：** 两个九采样 Pass 都只用一半宽高，采样工作只减半吗？**答案：** 理论上降到四分之一，不能据此声称整帧快四倍。
+- **排错：** 一个 DrawCall 仍慢，先查哪里？**答案：** 对比覆盖面积、采样次数和目标分辨率，同时检查 CPU 时间。有 GPU 计时再判断具体瓶颈，不能仅据帧间隔定责。
+
+**小结：** 顶点决定几何如何进入裁剪空间，片元工作随覆盖与算法放大。下一课再拆纹理、采样器、格式和显存预算。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：44 材质实例](../s44_material_instance/README.md) · [下一课：46 纹理预算](../s46_texture_sampler/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：44 材质与程序](../s44_material_instance/README.md) · [下一课：46 纹理预算](../s46_texture_sampler/README.md)

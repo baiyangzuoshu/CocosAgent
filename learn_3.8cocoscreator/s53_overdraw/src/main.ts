@@ -1,57 +1,56 @@
 export {};
+const targets = [[1280, 720], [1920, 1080], [2560, 1440]];
+const budgets = targets.map(([w, h]) => w * h * 6);
+console.log(`六层 720p / 1080p / 1440p：${budgets.join(" / ")}`);
 
-type Mode = "full" | "discard" | "tight" | "hidden";
-function draw(mode: Mode, scale = 1) {
-  const w = 8 * scale, h = 4 * scale;
-  const pixels = new Float64Array(w * h);
-  let quads = 0, samples = 0, kept = 0;
-  for (let layer = 0; layer < 4; layer++) {
-    const base = layer === 0;
-    const opacity = base ? 1 : mode === "hidden" ? 0 : 0.5;
-    if (opacity === 0) continue;
-    quads++;
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const inside = x >= w / 4 && x < w * 3 / 4 && y >= h / 4 &&
-          y < h * 3 / 4;
-        if (!base && mode === "tight" && !inside) continue;
-        samples++;
-        const textureAlpha = base || inside ? 1 : 0;
-        const a = textureAlpha * opacity;
-        if (mode === "discard" && a < 0.5) continue;
-        kept++;
-        const index = y * w + x;
-        const src = base ? 1 : 0;
-        pixels[index] = src * a + pixels[index] * (1 - a);
-      }
-    }
-  }
-  const report = [quads, samples, kept, samples / pixels.length].join(" / ");
-  console.log(`${mode} ${w}×${h}：${report}`);
-  return { report, pixels };
-}
-const full = draw("full");
-const discard = draw("discard");
-const tight = draw("tight");
-const hidden = draw("hidden");
-const large = draw("full", 2);
-if (
-  full.report !== "4 / 128 / 128 / 4" ||
-  discard.report !== "4 / 128 / 56 / 4" ||
-  tight.report !== "4 / 56 / 56 / 1.75"
+function layers(
+  count: number,
+  scale = 1,
+  opacity = 150,
+  width = 1920,
+  height = 1080,
+  taps = 1,
 ) {
-  throw new Error("区分几何覆盖与采样后丢弃");
+  const items = Array.from(
+    { length: 8 },
+    (_, i) => ({
+      active: i < count,
+      alpha: opacity / 255,
+      parentAlpha: 1,
+      scale,
+      page: "A",
+    }),
+  );
+  const visible = items.filter((n) =>
+    n.active && n.parentAlpha * n.alpha > 1e-6
+  );
+
+  const area = visible.reduce(
+    (total, n) => total + width * n.scale * height * n.scale,
+    0,
+  );
+  const runs =
+    visible.filter((item, i) => !i || item.page !== visible[i - 1].page).length;
+  return { runs, area, samples: area * taps };
 }
+const groups = [1, 4, 8].map((n) => layers(n));
+console.log(
+  `1080p 段/覆盖：${groups.map((g) => `${g.runs}/${g.area}`).join(" ")}`,
+);
+const small = layers(8, 0.5), half = layers(8, 1, 150, 960, 540);
+console.log(`八层半边长 / 半宽高目标：${small.area} / ${half.area}`);
+const opacity = [150, 50, 0].map((alpha) => layers(1, 1, alpha).area);
+console.log(`整层 150 / 50 / 0：${opacity.join(" / ")}`);
+const large = 1024 ** 2, center = 100 ** 2;
+const shade = [1, 4].map((taps) => layers(4, 1, 150, 1920, 1080, taps).samples);
+console.log(
+  `透明留边：${large} → ${center}；四层一次 / 四次采样：${shade.join(" / ")}`,
+);
 if (
-  hidden.report !== "1 / 32 / 32 / 1" || large.report !== "4 / 512 / 512 / 4"
-) {
-  throw new Error("检查透明度或分辨率");
-}
-if (
-  full.pixels.some((v, i) =>
-    v !== discard.pixels[i] || v !== tight.pixels[i]
-  ) ||
-  full.pixels[10] !== 0.125 || hidden.pixels[10] !== 1
-) {
-  throw new Error("优化改变了可见区域或对照组失效");
-}
+  budgets.join() !== "5529600,12441600,22118400" ||
+  groups.some((g) => g.runs !== 1) ||
+  groups.map((g) => g.area).join() !== "2073600,8294400,16588800" ||
+  small.area !== 4147200 || half.area !== small.area ||
+  opacity.join() !== "2073600,2073600,0" ||
+  shade.join() !== "8294400,33177600" || large - center !== 1038576
+) throw new Error("检查目标尺寸、可见层数、采样数与覆盖范围");

@@ -1,68 +1,94 @@
 export {};
-
-type Texture = {
-  id: string;
-  w: number;
-  h: number;
+type ImageInfo = {
+  id: number;
+  width: number;
+  height: number;
   compressed: boolean;
-  min: string;
-  mag: string;
-  mip: string;
+  linear: boolean;
 };
-function texture(id: string): Texture {
-  return {
-    id,
-    w: 5,
-    h: 5,
-    compressed: false,
-    min: "linear",
+function images(count: number, width = 64): ImageInfo[] {
+  return Array.from(
+    { length: count },
+    (_, id) => ({ id, width, height: 64, compressed: false, linear: true }),
+  );
+}
+
+function eligible(img: ImageInfo) {
+  const packable = !img.compressed && img.width <= 512 && img.height <= 512;
+  const sampler = {
+    min: img.linear ? "linear" : "nearest",
     mag: "linear",
     mip: "none",
   };
-}
-const side = 16;
-const space = 2;
-const maxSize = 6;
-let x = space, y = space, nextY = space;
-const placed = new Map<string, { x: number; y: number }>();
-function pack(t: Texture, rectX = 0) {
-  if (t.compressed || t.w > maxSize || t.h > maxSize) return "不可打包";
-  if (t.min !== "linear" || t.mag !== "linear" || t.mip !== "none") {
-    return "采样不符";
-  }
-  let point = placed.get(t.id);
-  if (!point) {
-    if (x + t.w + space > side) {
-      x = space;
-      y = nextY;
-    }
-    nextY = Math.max(nextY, y + t.h + space);
-    if (nextY > side) return "页满";
-    point = { x, y };
-    placed.set(t.id, point);
-    x += t.w + space;
-  }
-  const left = point.x + rectX;
-  return `${left},${point.y} u=${left / side}`;
+  return packable && sampler.min === "linear" && sampler.mag === "linear" &&
+    sampler.mip === "none";
 }
 
-const a = texture("A");
-const cases: [Texture, number, string][] = [
-  [a, 0, "2,2 u=0.125"],
-  [a, 3, "5,2 u=0.3125"],
-  [{ ...texture("点采样"), mag: "nearest" }, 0, "采样不符"],
-  [{ ...texture("压缩图"), compressed: true }, 0, "不可打包"],
-  [{ ...texture("大图切片"), w: 8 }, 1, "不可打包"],
-  [texture("B"), 0, "9,2 u=0.5625"],
-  [texture("C"), 0, "2,9 u=0.125"],
-  [texture("D"), 0, "9,9 u=0.5625"],
-  [texture("E"), 0, "页满"],
-];
-for (const [t, rectX, expected] of cases) {
-  const result = pack(t, rectX);
-  console.log(`${t.id}：${result}`);
-  if (result !== expected) throw new Error(`检查 ${t.id} 的资格或放置位置`);
+function collect(
+  input: ImageInfo[],
+  enabled: boolean,
+  interrupted = false,
+  side = 2048,
+) {
+  let x = 2, y = 2, nextY = 2, pages = 0, places = 0;
+  const states: string[] = [], starts: number[] = [];
+  const slots = new Map<number, number>();
+  for (const img of input) {
+    let tex = `source${img.id}`;
+    if (enabled && eligible(img)) {
+      if (!pages) pages++;
+      if (!slots.has(img.id)) {
+        if (x + img.width + 2 > side) {
+          x = 2;
+          y = nextY;
+        }
+        if (y + img.height + 2 > side) {
+          x = 2;
+          y = 2;
+          nextY = 2;
+          pages++;
+          slots.clear();
+        }
+        slots.set(img.id, x);
+        nextY = Math.max(nextY, y + img.height + 2);
+        x += img.width + 2;
+        places++;
+      }
+      starts.push(slots.get(img.id)! / side);
+      tex = `atlas${pages}`;
+    }
+    states.push(tex);
+    if (interrupted) states.push("font");
+  }
+  const runs = states.filter((s, i) => s !== states[i - 1]).length;
+  return { pages, places, starts, runs };
 }
-const bytes = side * side * 4;
-console.log(`整张源图占位 ${placed.size} 次，图集基础级 ${bytes} B`);
-if (placed.size !== 4 || bytes !== 1024) throw new Error("复用或预算异常");
+const shop = images(50), experiment = images(30);
+const sample = collect(shop, true);
+console.log(
+  `商城 50 张：${collect(shop, false).runs}→${sample.runs} 段，前两张 u=${
+    sample.starts.slice(0, 2).join()
+  }`,
+);
+const pairs = [false, true].map((interrupted) =>
+  [false, true].map((on) => collect(experiment, on, interrupted).runs).join("→")
+);
+console.log(`30 张关闭→开启：连续 ${pairs[0]}，交错 ${pairs[1]}`);
+const large = collect(images(30, 1024), true);
+const nearest = collect(
+  experiment.with(14, { ...experiment[14], linear: false }),
+  true,
+);
+const small = collect(experiment, true, false, 200);
+console.log(
+  `超宽/中间点采样/缩小页：${large.runs}/${nearest.runs}/${small.runs} 段`,
+);
+const repeat = collect([...experiment, ...experiment], true);
+const bytes = repeat.pages * 2048 ** 2 * 4;
+console.log(`两轮共 ${repeat.places} 次占位，页净载荷 ${bytes / 2 ** 20} MiB`);
+if (
+  sample.runs !== 1 || sample.starts[1] !== 68 / 2048 ||
+  pairs.join() !== "30→1,60→60" || large.runs !== 30 || nearest.runs !== 3 ||
+  small.pages !== 4 || small.runs !== 4 || repeat.places !== 30 ||
+  bytes !== 16777216
+) throw new Error("请分别检查资格、页位置、状态连续性和复用");

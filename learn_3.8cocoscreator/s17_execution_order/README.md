@@ -1,24 +1,32 @@
-# 第 17 课｜奖章和数字都在 update，数字为什么总慢一步？
+# 第 17 课｜update、lateUpdate 与 executionOrder
 
-> Creator 3.8.7 · Web ｜ executionOrder、阶段边界与数据依赖
+> Creator 3.8.7 · Web · Stage02 ｜ [LevelUp L017 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/02_Egine_Loop/L017-update_lateUpdate与executionOrder.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s17_execution_order/README.md)
 
-奖章飞向页头，旁边的奖励数字应该跟着走。两个组件，一个每帧把奖章 x 加 10，一个读取奖章 x 更新数字。逐帧看，数字总落在奖章上一帧的位置。把数字节点拖到层级面板末尾似乎好了；下次对象池复用，问题又出现。你改的是绘制层级，还是建立了可靠的数据依赖？
+**本课目标：** 用状态生产者和读取者的关系选择 `update`、`lateUpdate` 与 `executionOrder`，能重现相机落后一帧并排除多个写入者造成的抖动。
 
-## 先写出“谁产出，谁读取”
+Player 在 `update` 中移动，Camera 需要跟随，HUD 又要显示角色位置。三个脚本都写在 `update` 中，把 Camera 在层级面板里往下拖，问题似乎消失了。重新启用角色后，为什么又慢一步？
 
-假设初值 0。第一帧读取者先看到 0，写入者再把值改成 10。第二帧读取者看到 10，写入者改成 20。两次跟踪值都真实，只是读取比生产早。先把坐标转换、插值和渲染器排除，直接给同一个普通数值加日志，便能复现这种迟一帧的现象。
+## 1. 先列数据依赖，不要先调数字
 
-[executionOrder 装饰器](../../engine/3.8.7engine/cocos/core/data/decorators/component.ts#L49) 说明较小的值先执行，影响 `onLoad`、`onEnable`、`start`、`update`、`lateUpdate`，不用于规定 `onDisable` 和 `onDestroy` 的顺序。沿[装饰器工厂](../../engine/3.8.7engine/cocos/core/data/decorators/utils.ts#L123)到[组件类的属性注册](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L758)，可以看到非零数值如何落在类的 `_executionOrder` 上。它是类级约定，不是每张卡片自带一个可随意改的队列下标。
+角色负责产生当前位置，相机只读这个位置，再写自己的位置；HUD 可以读角色，或依赖相机算出的投影结果。假设 Player 每次 x 加 10，初值是 0。若 Camera 先读，前两帧分别取到 0、10；实际角色位置已经是 10、20。即使没有掉帧也会形成固定偏差。
 
-## 为什么有两种排序方法？
+把主计算放在 `update`、依赖结果的同步放在 `lateUpdate`，能跨过两者之间已经完成的工作。若 HUD 读的是相机结果，两者又都在晚更新，还得明确同一阶段谁先谁后。批量把所有方法都改成 `lateUpdate` 只会让依赖整体后移。
 
-[OneOffInvoker](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L136) 面对一次性的一批回调，先按负、零、正收集，调用前对负组和正组排序，依次调用并清掉本批。它适合先收一批、用一次的工作。
+## 2. 执行次序只在所属队列内比较
 
-[ReusableInvoker](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L175) 面对逐帧复用的队列。零组追加；非零组用 [sortedIndex](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L43) 找插入位置。这样启用时维护顺序，后面执行时按负、零、正遍历，不必每帧重新排序。相同优先级的内部位置不表达业务依赖，尤其零组还可能在删除时换位。
+在 `@ccclass('PlayerProbe')` 下方、类声明上方写 `@executionOrder(-10)`，这里的 `executionOrder` 来自 `_decorator`。核对[装饰器说明](../../engine/3.8.7engine/cocos/core/data/decorators/component.ts#L49)和[类元数据](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L758)。较小的数值在同一轮相应回调中先执行；影响 `onLoad`、`onEnable`、`start`、`update`、`lateUpdate`，不规定 `onDisable` 和 `onDestroy`。
 
-注意第 13 课的系统排序是大数在前。两种数值分别作用在不同集合里。给组件写 `@executionOrder(999)` 只会把它的 update 往同阶段后面放，不能让它越过 [System.update 的调用位置](../../engine/3.8.7engine/cocos/game/director.ts#L780)。
+[OneOffInvoker](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L137) 对一次性任务在调用前排序；[ReusableInvoker](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L175) 为逐帧回调维护可复用列表，非零组在登记时按 [sortedIndex](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L43) 找位置。两者都区分负、零、正三组，零组的偶然先后不能代替显式依赖。
 
-## 实验：数字读数 / 奖章帧末位置
+[系统排序](../../engine/3.8.7engine/cocos/core/system.ts#L71)反而是大数在前，但它不跟组件共用一个集合。[tick](../../engine/3.8.7engine/cocos/game/director.ts#L780) 在组件更新和晚更新之间安排系统更新，动画或 Tween 可能在这里写位置。给 Camera 的 `update` 配 +1000 仍不能跨到系统之后。
+
+不要按节点树视觉顺序推断回调顺序。不同激活批次、帧中登记、同序项移除都可能影响观察结果。即便排序正确，若角色脚本、动画和相机都写 Player 的同一属性，最后读到谁的结果仍取决于最后一次写入。推荐先选一个位置生产者，必要时把动画的局部偏移放到独立子节点。
+
+## 3. Player、Camera、HUD 对照实验
+
+**Web 复验：** 建三个同父节点，分别挂 `PlayerProbe`、`CameraProbe`、`HudProbe`。给后两者显式绑定同一个 Player。Player 执行 `this.node.x += 10`；Camera 把 `this.player.x` 赋给自己的 x；HUD 读取 Player 和 Camera 的 x，三者都记录实例、帧号和阶段。若只打印各自的 `this.node.x`，却从未绑定或同步目标，那三份日志并没有测量同一项依赖。
+
+先不配执行次序，记录进入场景和重新启用的结果；然后把 Player 的次序设为 -10，Camera 保留 0，HUD 在 +10 的晚更新读数。让一个后写者在两次组件阶段之间再加 2。最后把 Camera 的读取也移到晚更新。在独立实验中把第一组固定为相机先读，避免把某一次登记次序当成公共规则。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -27,24 +35,23 @@ deno run src/main.ts
 ```
 
 ```text
-先读: 0/10 10/20 20/30
-先写: 10/10 20/20 30/30
-系统再写: 10/12 22/24 34/36
-晚读: 12/12 24/24 36/36
+相机先读: 0/10/0 10/20/10
+玩家先写: 10/10/10 20/20/20
+中途再写: 10/12/10 22/24/22
+相机晚读: 12/12/12 24/24/24
+HUD 抢先: 12/12/0 24/24/12
 ```
 
-第二组只把写入者移到读取者前面。第三组额外让一个系统在组件更新后加 2，即便组件排序正确，结果又错开了。第四组只把读取挪到晚更新。模型每次从 0 重置，按数值排出不同的调用顺序，不模拟同序实例、动态启停或真正的坐标变换。
+每格依次是 Camera 读到的位置、HUD 读到的 Player 位置、HUD 读到的 Camera 位置。第三组中 Player 的 `update` 已经先跑，Camera 却仍落后 2。末组保持相机晚读，但故意让 HUD 在相机之前进行晚更新。模型只计算一个标量，后写者是受控输入，不模拟真实动画、物理或相机投影。
 
-## 在项目中怎样选？
+## 4. 练习与答案
 
-若两者都必须在组件 update 内，明确指定生产者较小的次序，例如在 `@ccclass('MedalMover')` 下方、类声明上方放 `@executionOrder(-20)`，消费者保持 0。若展示要跟随本轮系统更新后的结果，就用 `lateUpdate`。更简单的做法是由同一个控制器计算一次位置，分别通知两个视图，避免它们互读中间态。
+- **概念：** `lateUpdate` 是屏幕出现前的最后一步吗？**答案：** 不是，其后还有收尾、变换与绘制。它只说明处于哪个组件阶段。
+- **应用：** 怎样避免 HUD 依赖整套脚本的全局排序？**答案：** 先让控制器算好位置快照，再显式同步角色、相机和界面，或仅为确有同阶段依赖的一对组件指定次序。
+- **排错：** 角色被 UI 脚本“拉回”，先提高 UI 的次序吗？**答案：** 先列出所有写入者，在同帧核对读写对象和坐标空间。去掉 UI 对角色的写入，再逐个恢复 Tween、动画和物理，找第一处偏差。
 
-**Web 复验：** 先禁用动画、Tween 和布局，只记录实例名、帧号和写前写后数值。再单独开启一个后写系统。若数值一致但画面有偏差，回到第 04、05 课核对空间，不要继续增加优先级。
-
-**练习：** 给读取者设成 -1000 的 `lateUpdate` 能早于写入者的普通 `update` 吗？
-
-**答案：** 不能。先确定阶段，再比较同阶段的次序。动态添加时还要问是否已登记，调序不能让没入队的对象提前执行。下一课看一个已经入队的组件怎样在遍历途中退出。
+**小结：** 先分阶段，再排同阶段的次序，最后确认数据只有一个明确来源。下一课在正在执行的队列里切换组件和节点开关。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：16 帧中添加](../s16_midframe_component/README.md) · [下一课：18 帧中停用](../s18_disable_in_update/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：16 登记与移除](../s16_midframe_component/README.md) · [下一课：18 帧中开关](../s18_disable_in_update/README.md)

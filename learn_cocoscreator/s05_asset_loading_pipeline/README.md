@@ -1,5 +1,7 @@
 # 第 05 课：资源加载管线，从 `cc.loader` 到 AssetManager Task
 
+> [2.4.15 精读目录](../README.md) · 配套主课：[L029 导入与运行时](../../learn_2.4cocoscreator/s29_bundle_lookup/README.md) · [L030 加载管线](../../learn_2.4cocoscreator/s30_asset_tasks/README.md) · [L032 资源依赖](../../learn_2.4cocoscreator/s32_ref_ownership/README.md) · [L036 资源复习](../../learn_2.4cocoscreator/s36_board_recycle/README.md)
+
 > 调用 `cc.loader.loadRes()` 后，路径怎样变成请求项，经过下载、解析和依赖装配，再回到完成回调？
 
 本课参照[《Cocos Creator 资源加载流程剖析（一）》](https://www.cnblogs.com/ybgame/p/10576884.html)的源码阅读方式：从 API 入口追到队列/任务，再跟踪管线阶段与结果回传。但该文讨论的是较早期 `CCLoader` / `LoadingItems` 架构；本课严格依据仓库 **Creator 2.4.15 Web 运行时**，沿实际存在的 `cc.loader` 兼容层和 `AssetManager.Task` 管线分析。`src/` 是上游源码摘录，不是示例程序或独立实现。

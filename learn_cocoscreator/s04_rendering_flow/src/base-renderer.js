@@ -75,7 +75,7 @@
       stageInfo.items = stageItems;
     }
 
-/* 第 13 步 | engine/2.4.15engine/cocos2d/renderer/core/base-renderer.js:280-348 */
+/* 第 13 步 | engine/2.4.15engine/cocos2d/renderer/core/base-renderer.js:280-354 */
   _draw (item) {
     const device = this._device;
     const programLib = this._programLib;
@@ -146,7 +146,7 @@
         this._setProperty(prop);
       }
 
-/* 第 13 步 | engine/2.4.15engine/cocos2d/renderer/core/base-renderer.js:351-414 */
+/* 第 13 步 | engine/2.4.15engine/cocos2d/renderer/core/base-renderer.js:357-422 */
       // cull mode
       device.setCullMode(pass._cullMode);
 

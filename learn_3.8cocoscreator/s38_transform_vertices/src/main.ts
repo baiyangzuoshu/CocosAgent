@@ -1,63 +1,60 @@
 export {};
-
-type Point = [number, number];
-let parentX = 100;
-let matrixX = 0;
-let matrixDirty = true;
-let version = 1;
-let nodeVersion = version;
-let cachedVersion = -1;
-let vertDirty = true;
-let local: Point[] = [];
-let world: Point[] = [];
-
-function geometry(anchor: number) {
-  local = [[0, 0], [40, 0], [0, 20], [40, 20]].map((
-    [x, y],
-  ) => [x - 40 * anchor, y - 20 * anchor]);
-  vertDirty = true;
+function icon(x: number, scale: number) {
+  return [x + 20 * scale, 50 + 10 * scale].join();
 }
-function readMatrix() {
-  if (matrixDirty) {
-    matrixX = parentX;
-    matrixDirty = false;
+const positions = [icon(100, 1), icon(200, 1), icon(200, 2)];
+for (const [i, name] of ["初始", "移动父级", "再缩放"].entries()) {
+  console.log(`${name}: ${positions[i]}`);
+}
+if (positions.join("/") !== "120,60/220,60/240,70") {
+  throw new Error("父级平移不能再乘自身缩放");
+}
+function writes(eager: boolean) {
+  let x = 0, parentWorld = 0, childWorld = 20, rebuilds = 0;
+  let parentDirty = false, childDirty = false;
+  const cachedVersion = 3;
+  let nodeVersion = cachedVersion;
+  function read() {
+    if (!childDirty) return;
+    if (parentDirty) {
+      parentWorld = x;
+      parentDirty = false;
+      rebuilds++;
+    }
+    childWorld = parentWorld + 20;
+    childDirty = false;
+    rebuilds++;
   }
-  return matrixX;
-}
-function move(dx: number) {
-  parentX += dx;
-  matrixDirty = true;
-  nodeVersion = version;
-}
-function submit(name: string, expected: Point, shouldRewrite: boolean) {
-  const before = matrixDirty;
-  const rewrite = nodeVersion !== cachedVersion || vertDirty;
-  if (rewrite) {
-    const x0 = readMatrix();
-    world = local.map(([x, y]) => [x0 + x, 50 + y]);
-    cachedVersion = nodeVersion;
-    vertDirty = false;
+  for (const next of [100, 120, 150]) {
+    x = next;
+    parentDirty = childDirty = true;
+    nodeVersion = 4;
+    if (eager) read();
   }
-  const indices = [0, 1, 2, 1, 3, 2];
+  if (!eager) read();
+  const needsVertices = nodeVersion !== cachedVersion;
   console.log(
-    `${name}: matrixDirty=${before} rewrite=${rewrite} corner=${
-      world[0]
-    } indices=${indices.length}`,
+    `${
+      eager ? "边写边读" : "合并读取"
+    }: x=${childWorld} 重算${rebuilds} 顶点待更新${needsVertices}`,
   );
-  if (world[0].join() !== expected.join() || rewrite !== shouldRewrite) {
-    throw new Error(`${name} 世界顶点缓存不符`);
-  }
-  version++;
+  if (
+    childWorld !== 170 || !needsVertices || childDirty ||
+    rebuilds !== (eager ? 6 : 2)
+  ) throw new Error("求值与刷新顶点不能混为一谈");
 }
-geometry(0.5);
-submit("initial", [80, 40], true);
-move(10);
-readMatrix();
-submit("move+read", [90, 40], true);
-submit("still", [90, 40], false);
-geometry(0);
-submit("anchor", [110, 50], true);
-move(5);
-version++;
-if (nodeVersion === version) throw new Error("跳过收集后应已进入下一轮");
-submit("returnAfterSkip", [115, 50], true);
+writes(false);
+writes(true);
+function path(deep: boolean, changed: number) {
+  let node = 300, visits = 1;
+  while (node !== changed && node > 0) {
+    node = deep ? node - 1 : 0;
+    visits++;
+  }
+  return visits;
+}
+const work = [path(false, 0), path(true, 0), path(true, 300)];
+console.log(
+  `失效路径: 平铺改根${work[0]} 深链改根${work[1]} 深链改叶${work[2]}`,
+);
+if (work.join() !== "2,301,1") throw new Error("按失效路径计数");

@@ -1,30 +1,38 @@
 export {};
-const frameMs = 1000 / 50;
-const toStep = (gap: number) => gap > 1000 ? frameMs : Math.max(0, gap);
-function observe(label: string, pauseAt: number) {
-  let wall = 0;
-  let component = 0;
-  let scheduler = 0;
-  let draws = 0;
-  for (const [i, gap] of [20, 2000, 80].entries()) {
-    wall += gap;
-    const dt = toStep(gap);
-    if (i !== pauseAt) {
-      component += dt;
-      scheduler += dt * 0.5;
-    }
-    ++draws;
+
+const rates = [30, 60, 120];
+const budget = rates.map((fps) => (1000 / fps).toFixed(2));
+const movement = rates.slice(0, 2).map((fps) => {
+  let fixed = 0, seconds = 0;
+  for (let i = 0; i < fps; i++) {
+    fixed += 5;
+    seconds += 300 / fps;
   }
-  console.log(
-    `${label}: 现实${wall} 组件${component} 调度${scheduler} 绘制${draws}`,
-  );
-  return [wall, component, scheduler, draws].join();
+  return `${fixed}/${seconds}`;
+});
+function clock(gap: number, target: number) {
+  return gap > 1000 ? 1000 / target : Math.max(0, gap);
 }
-const normal = observe("正常", -1);
-const paused = observe("中间暂停", 1);
-const boundary = [toStep(1000), toStep(1001)];
-console.log("阈值两侧:", ...boundary);
+const five = [30, 60].map((target) => clock(5000, target).toFixed(2));
+const dt = 100;
+const scale = 0.5;
+const longInput = 2.5;
+let stored = 0;
+const fixedSteps = [12, 35, 13].map((gap) => {
+  stored += gap;
+  const count = Math.floor(stored / 20);
+  stored -= count * 20;
+  return `${count}+${stored}`;
+});
+console.log("预算 ms:", budget.join(" "));
+console.log("按帧/按秒:", movement.join(" "));
+console.log("五秒差 目标30/60 ms:", five.join(" "));
+console.log("半速 组件/调度 ms:", dt, dt * scale);
+console.log("直接移动/限幅:", 300 * longInput, 300 * Math.min(longInput, 0.1));
+console.log("固定步:", fixedSteps.join(" "));
 if (
-  normal !== "2100,120,60,3" || paused !== "2100,100,50,3" ||
-  boundary.join() !== "1000,20"
-) throw new Error("不要混用三个时间来源");
+  budget.join() !== "33.33,16.67,8.33" ||
+  movement.join() !== "150/300,300/300" || five.join() !== "33.33,16.67" ||
+  clock(1000, 30) !== 1000 || dt * scale !== 50 ||
+  fixedSteps.join() !== "0+12,2+7,1+0"
+) throw new Error("预算、步长或时间修正错误");

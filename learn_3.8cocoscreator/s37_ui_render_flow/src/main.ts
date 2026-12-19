@@ -1,70 +1,56 @@
 export {};
-
-class Card {
-  queuedVersion = -1;
-  content = "可领取";
-  prepared = "";
-  canRender = false;
-  constructor(readonly name: string) {}
-}
-
-const a = new Card("A");
-const b = new Card("B");
-const registered = new Set([a, b]);
-const dirty: Card[] = [];
-let version = 0;
-
-function change(card: Card, text: string) {
-  card.content = text;
-  if (registered.has(card) && card.queuedVersion !== version) {
-    dirty.push(card);
-    card.queuedVersion = version;
-  }
-}
-
-function frame(
-  cameras: number,
-  expectedUpdate: string,
-  expectedSubmit: string,
-) {
-  const updated: string[] = [];
-  for (const card of dirty) {
-    card.prepared = card.content;
-    card.canRender = card.prepared.length > 0;
-    updated.push(card.name);
-  }
-  dirty.length = 0;
-  version++;
-
-  const submitted: string[] = [];
-  if (cameras > 0) {
-    for (const card of [a, b]) {
-      if (card.canRender) submitted.push(card.name);
-    }
-  }
-  const changes = updated.join() || "-";
-  const draws = submitted.join() || "-";
-  console.log(
-    `${version}: update=${changes} submit=${draws} A=${a.prepared} B=${b.prepared}`,
+const count = 100;
+function probe(mode: number) {
+  let writes = 0, moved = 0, tinted = 0, changed = 0, draws = 0;
+  let previousSecond = -1, x = 0;
+  const group = Array.from(
+    { length: count },
+    () => ({ channel: 255, text: "", worldX: 0 }),
   );
-  if (
-    updated.join() !== expectedUpdate || submitted.join() !== expectedSubmit
-  ) {
-    throw new Error(`第 ${version} 轮更新或提交列表不符`);
+  for (let tick = 0; tick < 120; tick++) {
+    const t = tick / 60;
+    if (mode === 1) {
+      writes++;
+      x = 100 * Math.sin(t);
+      for (const item of group) {
+        if (item.worldX !== x) {
+          item.worldX = x;
+          moved++;
+        }
+      }
+    } else if (mode === 2) {
+      const g = Math.floor(127 * (1 + Math.sin(t)));
+      for (const item of group) {
+        writes++;
+        if (g !== item.channel) {
+          tinted++;
+          item.channel = g;
+        }
+      }
+    } else if (mode === 3 || (mode === 4 && Math.floor(t) !== previousSecond)) {
+      previousSecond = Math.floor(t);
+      const text = String(mode === 3 ? t : previousSecond);
+      for (const item of group) {
+        writes++;
+        if (item.text !== text) {
+          changed++;
+          item.text = text;
+        }
+      }
+    }
+    const batches = group.length ? [{ visFlags: 2, phase: "ui" }] : [];
+    draws += batches.filter((batch) =>
+      (batch.visFlags & 2) && batch.phase === "ui"
+    ).length;
   }
+  const row = [writes, moved, tinted, changed, draws];
+  console.log(`${mode}: ${row.join(" / ")}`);
+  return row;
 }
-
-change(a, a.content);
-change(b, b.content);
-frame(1, "A,B", "A,B");
-change(a, "结算中");
-change(a, "已领取");
-frame(1, "A", "A,B");
-if (a.prepared !== "已领取") throw new Error("没有读到最后一次写入");
-frame(1, "", "A,B");
-change(b, "已过期");
-frame(0, "B", "");
-if (b.prepared !== "已过期") throw new Error("相机数量不应阻止准备数据");
-frame(1, "", "A,B");
-change(a, "");
-frame(1, "A", "B");
+const [idle, move, color, frequent, seconds] = [0, 1, 2, 3, 4].map(probe);
+if (
+  idle[0] !== 0 || move[0] !== 120 || move[1] !== 11900 || color[0] !== 12000 ||
+  color[2] <= 0 || color[2] >= 12000 || frequent[3] !== 12000 ||
+  seconds[3] !== 200 ||
+  [idle, move, color, frequent, seconds].some((v) => v[4] !== 120)
+) throw new Error("核对输入频率、父级影响与提交条件");

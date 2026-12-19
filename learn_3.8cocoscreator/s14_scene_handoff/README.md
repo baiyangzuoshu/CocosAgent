@@ -1,40 +1,33 @@
-# 第 14 课｜loadScene 返回 true，为什么读到的还是大厅？
+# 第 14 课｜Scene 是什么，加载和切换场景时发生了什么
 
-> Creator 3.8.7 · Web ｜ 场景请求、接管与首次可用画面
+> Creator 3.8.7 · Web · Stage02 ｜ [LevelUp L014 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/02_Egine_Loop/L014-Scene是什么加载和切换场景时发生了什么.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s14_scene_handoff/README.md)
 
-大厅点击“公会悬赏”后调用 `director.loadScene('Board')`，下一行马上从 `director.getScene()` 查找排行榜。冷启动时找不到，玩家再点一次又收到警告。有人建议延迟一帧再找。问题是：一帧之后，如果文件还在下载呢？
+**本课目标：** 区分场景文件、场景资源、运行时场景树和当前树，能从切换时间线解释常驻对象、加载卡顿和内存峰值。
 
-## 分清立即返回和稍后回调
+从 Login 进入 Main，再点击进入 Battle。若文件名就代表当前场景，为什么下载结束了，Main 里的脚本还要退出、Battle 的组件还要激活？上一课观察了 Director 的当前引用，这一课追它所指的对象。
 
-从 [Director.loadScene](../../engine/3.8.7engine/cocos/game/director.ts#L525) 开始，先把所有 `return` 圈出来。已有 `_loadingScene` 时直接拒绝；在已登记的 Bundle 中找不到提供目标场景信息的对象，也返回 false。这两个分支不会替本次请求再安排一个成功回调。只在回调里关闭加载遮罩，会漏掉同步拒绝。
+## 1. 从资源到运行对象
 
-找到 Bundle 后发出 `BEFORE_SCENE_LOADING`，设置加载标志，调用 `bundle.loadScene`，返回 true 表示此请求被受理。[完成回调](../../engine/3.8.7engine/cocos/game/director.ts#L536)先清掉加载标志。失败把错误交给回调；成功才进入 `runSceneImmediate`。下面假定按钮已经完成了防重复处理，单独展示两类结果：
+`.scene` 文件描述节点、组件和引用。运行时 [SceneAsset](../../engine/3.8.7engine/cocos/asset/assets/scene-asset.ts#L37) 是资源，持有 `scene`；其中的 [Scene](../../engine/3.8.7engine/cocos/scene-graph/scene.ts#L45) 继承 Node，才是承载 Canvas、Camera 和业务组件的树根。`director.getScene()` 指向当前运行对象，不是磁盘文件，也不是未来要装入的树。
 
-```ts
-const accepted = director.loadScene('Board', (err, scene) => {
-    if (err) {
-        console.warn('受理后失败', err);
-        return;
-    }
-    console.log('场景已接管', scene?.name);
-});
-if (!accepted) console.warn('本次请求未受理');
-```
+[Bundle.preloadScene](../../engine/3.8.7engine/cocos/asset/asset-manager/bundle.ts#L519) 预取资源；[Bundle.loadScene](../../engine/3.8.7engine/cocos/asset/asset-manager/bundle.ts#L460) 可交付 SceneAsset；[Director.loadScene](../../engine/3.8.7engine/cocos/game/director.ts#L525) 在加载成功后继续 `runSceneImmediate`。已有实例时另有 [runScene](../../engine/3.8.7engine/cocos/game/director.ts#L506)，通过 `END_FRAME` 延后接管。不要把这条等待加到普通加载回调上。
 
-如果已有请求在途，第二次失败不应顺手撤掉第一次请求的遮罩。把界面状态与请求身份对应起来。成功回调也别继续操作已经随大厅销毁的按钮。
+## 2. 加载耗时与场景接管是两段工作
 
-## 接管过程中，哪一刻能读到新树？
+请求进入包索引后，时间可能花在读取、下载、依赖解析、反序列化和对象创建上。资源可用以后，还要按本版源代码继续：
 
-读 [runSceneImmediate](../../engine/3.8.7engine/cocos/game/director.ts#L394) 时同时记两列：函数手里的 `scene` 参数，和 `director.getScene()` 会返回的 `_scene`。
+1. [取出 Scene 并准备新树](../../engine/3.8.7engine/cocos/game/director.ts#L394)。[Scene._load](../../engine/3.8.7engine/cocos/scene-graph/scene.ts#L175) 可展开嵌套 Prefab、应用覆盖并标注场景归属。新旧两棵树可能短暂共存。
+2. 迁移通过 [director.addPersistRootNode](../../engine/3.8.7engine/cocos/game/director.ts#L878) 登记的根节点。[替换条件](../../engine/3.8.7engine/cocos/game/director.ts#L416)还检查目标场景与常驻根原始场景的身份，不能只比较节点名。
+3. [先请求销毁有效旧树](../../engine/3.8.7engine/cocos/game/director.ts#L445)，[Scene.destroy](../../engine/3.8.7engine/cocos/scene-graph/scene.ts#L101) 让旧孩子失活。非 EDITOR 路径接着检查资源自动释放。当前树置空后，[清理待销毁对象](../../engine/3.8.7engine/cocos/game/director.ts#L464)。旧组件的 `onDestroy` 不能靠 `getScene().name` 找旧名字。
+4. [写入并激活新树](../../engine/3.8.7engine/cocos/game/director.ts#L474)，重置 Root 累计时间，启动 Director 动画，再调用启动回调、发启动后事件。新脚本的 `onLoad`、`onEnable` 可先于回调，`start`、首次更新和绘制还得另外观察。
 
-1. 取出实际 Scene，执行 [Scene._load](../../engine/3.8.7engine/cocos/scene-graph/scene.ts#L175)。首次处理会展开嵌套 Prefab、应用覆盖、做批量初始化；还会遍历设置节点场景归属。这时有新对象不代表它已成为当前场景。
-2. [处理常驻根](../../engine/3.8.7engine/cocos/game/director.ts#L416)，必要时替换相同身份的节点。请求销毁旧场景，非 EDITOR 分支还会调用资源自动释放逻辑。
-3. [当前场景置空并清理](../../engine/3.8.7engine/cocos/game/director.ts#L461)，随后运行相应回调并发 `BEFORE_SCENE_LAUNCH`。此时事件参数能拿到新场景，查询当前场景却可能得到空。
-4. 写 `_scene`，执行 [Scene._activate](../../engine/3.8.7engine/cocos/scene-graph/scene.ts#L194)，重置累计时间，启动 Director 动画。成功回调先于 [AFTER_SCENE_LAUNCH](../../engine/3.8.7engine/cocos/game/director.ts#L493)。这不是“玩家已经看见一帧”的通知。
+这里的释放检查不等于立即释放所有纹理。登录会话或跨场景音乐可以常驻，旧场景的一次性按钮没有这样的需要。全局事件、回调闭包、定时器、对象池都可能保留已退出的对象。旧树不再显示只是第一条证据。
 
-手里已有场景对象时还会遇到 [runScene](../../engine/3.8.7engine/cocos/game/director.ts#L506)，它用一次 `END_FRAME` 监听延后执行接管。不能因为名字相似，就把这层延迟加到 `loadScene` 成功回调的直接调用链里。
+## 3. 工程写法与 SceneProbe 实验
 
-## 实验：手动决定请求何时完成
+让独立的切换控制器负责 Loading 遮罩。`loadBattle()` 先拒绝第二次点击，再记录本次请求身份、打开遮罩、调用 `director.loadScene('Battle', done)`。若同步返回 false，撤掉**本次**等待状态；若受理后失败，提示重试；若成功，不再访问旧页面按钮。该回调不是所有远程业务数据都已返回的保证。
+
+**Web 复验：** 建 SceneA、SceneB，在两棵树的普通根节点上分别挂 `SceneProbe`。用 `onLoad` 缓存所属场景名；在 `onEnable`、`start`、首次 `update`、`onDisable`、`onDestroy` 记时间和实例标识。测试 `director.loadScene('SceneB', done)` 时记录请求、资源完成断点、回调和首次绘制。对照 Network 与主线程记录：文件到达后才出现的长任务，不能全算作下载。后续纹理上传也不在仅测请求返回的区间里。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -43,19 +36,22 @@ deno run src/main.ts
 ```
 
 ```text
-受理/连点: true false Lobby
-失败: error:Lobby
-重试: true
-成功: prepare:Lobby before:null activate:Board callback:Board after:Board
-未知场景: false
+迁移:SceneB SceneA.onDisable 释放检查 SceneA.onDestroy 当前:null SceneB.onLoad SceneB.onEnable 回调:SceneB SceneB.start SceneB.update
+加载/接管/到首帧: 70/16/13
+成对注销: 0,0,0
+漏掉注销: 2,4,6
 ```
 
-把异步完成抽成手动调用，才可以稳定地把第二次点击塞进等待窗口。模型不模拟资源释放或场景内容，冒号右边始终是当前场景。Web 复验时用两个已加入构建场景列表的场景，在常驻调试节点记录[三个场景事件](../../engine/3.8.7engine/cocos/game/director.ts#L198)、回调、Board 首次 `start` 与第一次绘制事件。分别记录参数和查询结果，慢网下再试连点。找不到场景先查构建列表和 Bundle 是否已加载。
+第一行是一次 A 到 B 的受控接管，常驻根随场景迁移。第二行把人工输入的时间戳换成三个区间，单位为毫秒。最后两行在三轮 A/B 往返后各取一次稳定样本，数仍被服务持有的旧探针。数字不是设备实测，也没有模拟完整的引擎缓存、垃圾回收和显存分配。
 
-**练习：** 进入 Board 后金额来自另一条异步请求，应该在哪个事件关闭“数据准备中”？
+## 4. 练习与答案
 
-**答案：** 没有一个场景事件天然保证金额可用。等当前页面的数据请求成功并绑定，或明确进入错误状态。把场景可用、数据可用、首帧可见分开记录，延迟一帧不能替代这些条件。
+- **概念：** SceneAsset 可用就等于 B 在运行吗？**答案：** 不等于，检查是否已由 Director 接管和激活。
+- **应用：** 切换中快速点两次，有一次返回 false，能立刻关闭遮罩吗？**答案：** 先核对请求身份，第二次拒绝不能取消第一次仍有效的等待。
+- **排错：** B 首次出现时内存比 A 高，是否泄漏？**答案：** 比较反复往返后的同条件稳定值。临时峰值可能来自新旧对象共存；若每轮都多一个旧实例，沿常驻根、订阅和缓存追实际持有者。
+
+**小结：** 场景切换同时改变对象归属、激活和调度关系。下一课看新组件的更新和计时器为什么由两套队列负责。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：13 系统优先级](../s13_system_order/README.md) · [下一课：15 定时器](../s15_timer_first_tick/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：13 Director 分工](../s13_system_order/README.md) · [下一课：15 两套调度器](../s15_timer_first_tick/README.md)

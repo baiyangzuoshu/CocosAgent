@@ -1,34 +1,40 @@
-# 第 25 课｜同一个预制体嵌了两次，为什么只有右边显示双倍奖励？
+# 第 25 课｜Prefab 实例、属性覆盖与组件引用
 
-> Creator 3.8.7 · Web ｜ 嵌套 Prefab、属性覆盖与对象引用 ｜ 进阶
+> Creator 3.8.7 · Web · Stage03 ｜ [LevelUp L025 原课](https://notes.yoyoufun.cn/002-cocos/进阶课程/03_Runtime_Assets/L025-Prefab实例属性覆盖与组件引用.html) · [2.4.15 同课](../../learn_2.4cocoscreator/s25_prefab_sync/README.md)
 
-公会悬赏榜顶端有一行推荐位 `FeaturedRow`。里面放了两份同一个 `Card` 预制体，两张卡都有同名的奖章组件。活动要求只把右边的文字改成“双倍”，并让榜单脚本的 `featured` 字段指向右边的奖章。前者是一个字符串，后者是一个能被脚本调用的组件对象。
+**本课目标：** 分析 `CommonButton` 三份实例的差异，区分应用、还原、解除关联与运行时赋值；验证内部组件绑定在模板变化后是否还可靠。
 
-先想一个看似省事的办法：在模板里找名为 `Badge` 的组件，把字改了。这样两边都会继承新默认值。换成保存“第二个孩子”呢？只要美术在左边插一个装饰节点，地址就变了。我们需要的线索是：**哪一次嵌入、其中哪个对象、它的哪个属性**。
+## 1. 买、卖、关闭三个按钮，为何没有一起变绿？
 
-## 从两张同号的奖章说起
+制作 `CommonButton`，包含 `Background/Sprite`、`Title/Label` 和 `CommonButtonView`。模板大小 `240 × 80`，标题默认 `Button`，背景最初是蓝色。在场景里放 `BuyButton`、`SellButton` 和 `CloseButton`，文字分别为“购买”“出售”“关闭”。美术把公共背景换成绿色，购买变了，出售还是蓝的，关闭按钮的尺寸也和模板不一样。先查改的是模板还是场景中的一个实例。
 
-打开 [PrefabInfo](../../engine/3.8.7engine/cocos/scene-graph/prefab/prefab-info.ts#L219)，分清 `asset`、`fileId` 与 `instance`。模板资源告诉你按什么创建；节点或组件在模板中的 `fileId` 区分模板内的对象；[PrefabInstance](../../engine/3.8.7engine/cocos/scene-graph/prefab/prefab-info.ts#L150)还有自己的 `fileId` 和实例差异记录。两份 Card 来自同一模板，内部奖章沿用同一个局部标识，单拿它无法区分左右。
+## 2. 默认值和实例差异由谁合并？
 
-[generateTargetMap](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L104) 从当前根建表。向下遇到**非本次根**的嵌套实例，就以它的实例 `fileId` 开一层子表；节点和组件分别用 `prefab.fileId` 和 `__prefab.fileId` 在当前层登记。于是，从推荐行的表出发可以这样读，短字只是示意，不是真实文件标识：
+Override 描述的是实例有意偏离默认值的部分。假设三个标题都各自保留，仅 Sell 保留背景差异：理想的逐属性合并会保住这三个标题，Sell 以外都跟随模板变绿。**这个推演有前提：编辑器确实保存了差异，且运行时按相应规则应用。**
 
-```text
-localID = ["右", "章"]             在推荐行的表中定位组件
-propertyPath = ["style", "caption"]  从组件出发定位要写的字段
-value = "双倍"                        写入普通值
-```
+3.8.7 要沿实例差异表查，不用单个同步开关解释。看 [PrefabInfo](../../engine/3.8.7engine/cocos/scene-graph/prefab/prefab-info.ts#L219) 的 `asset`、`fileId`、`instance`，再看 [PrefabInstance](../../engine/3.8.7engine/cocos/scene-graph/prefab/prefab-info.ts#L150)。每个实例有自己的差异记录。同一模板在不同位置的 `Title` 可以有相同的模板内标识，仍须定位到具体哪次实例化。
 
-[getTarget](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L137) 逐段查表。如果起点已经是右卡自己的表，就不应再多走一段“右”。排错时先确认表的根，再比路径；不要把这串地址当场景文件里的 `__id__`，更不是按名字执行 `find`。
+[场景初始化](../../engine/3.8.7engine/cocos/scene-graph/scene.ts#L181) 先展开嵌套实例。[expandPrefabInstanceNode](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L380) 构造模板内容，生成目标表，按顺序处理新增节点、移除组件、新增组件，再应用属性覆盖。[建表时](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L104)，嵌套实例可以有自己的子表；[按 localID 查对象](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L137)和[按 propertyPath 找字段](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L259)是两步。把 Sell 的底色改回蓝，只影响这次实例对应的背景字段。
 
-## 根已经在场景里，为什么还要展开？
+**文案正确，为什么点击仍作用在另一份按钮上？** 数值覆盖不能替你修复组件绑定。场景展开后还要[应用目标引用覆盖](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L317)，它写入的是找到的对象本身，而不是某个属性值。排错时分别核对写入方、目标所在实例及其局部标识。
 
-场景中可以先有一个代表实例的根。[createNodeWithPrefab](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L42) 保留根的父级、标志和 UUID，把模板内容实例化到这个已有对象上，再恢复这些信息。这样，其他对象先前认得的根不必被悄悄换掉。
+## 3. 保存到哪一端，是三个不同的选择
 
-沿 [expandPrefabInstanceNode](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L380) 看尚未展开的实例：填充根，建目标表，挂入额外孩子，移除指定组件，挂入额外组件，最后应用属性覆盖并标记已展开。显式递归时先处理孩子，再应用父层差异；[常用的嵌套入口](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L410)则遍历已记录的实例根，不能笼统说每次都递归扫描全场景。
+- **Apply** 从实例指向模板。只在确实应该推广时使用，否则活动页独有的字体、动画和尺寸可能蔓延到全项目。
+- **Revert** 从模板恢复实例。检查是恢复一个字段还是整份内容，合法的本地差异也可能丢失。
+- **Unlink** 让现有树不再跟随这份模板。它不是删除按钮，也不是每次遇到同步问题都应采用的修复。
 
-右卡文字走[属性覆盖](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L269)：先取对象，再拆出字段路径末段，走到属性拥有者后写值。找不到目标或中间对象会跳过；数组下标和 `ValueType` 另有处理。榜单的 `featured` 走[引用覆盖](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L317)：解析写入方，必要时通过 `sourceInfo` 定位；再从目标实例表中解析奖章，把**对象本身**写给来源字段。[Scene._load](../../engine/3.8.7engine/cocos/scene-graph/scene.ts#L181) 把这一步放在展开之后，此时才有相应的实例对象可指。
+这些词表示操作目的，实际按钮名称和粒度需在对应编辑器确认。预览中改 Label 是另一回事：那一行代码改了当前进程的组件，不会自动保存场景或资源。
 
-## 实验：命中也可能改错卡
+## 4. 组件引用是可复用结构的一部分
+
+把脚本的 `titleLabel` 与 `background` 分别绑到自己子树里的组件，不要指向某个特定商城场景的控制器。让使用方把命令和展示数据传入 `bind(caption, onPress)`，重绑时替换旧回调。运行时先核对两个引用都非空，再比较 `view.titleLabel === button.getChildByName('Title')!.getComponent(Label)`。两个按钮文字碰巧一样，不能证明连线正确。
+
+把 `titleLabel` 重命名为 `captionLabel` 时，旧记录不会因为你理解这两个名字近似就自动迁移。参考[动态读取旧字段名](../../engine/3.8.7engine/cocos/serialization/deserialize-dynamic.ts#L123)涉及的 `formerlySerializedAs` 规则，检查项目采用的迁移方式。它不能找回已删除的子组件，也不保证所有覆盖路径已更新；重开模板和引用它的场景逐一检查。版本合并时连同脚本、Prefab、场景和配套元数据一起检查，避免只接受外观变化。
+
+## 5. PrefabOverrideLab：做四次受控操作
+
+在独立工程里通过编辑器建立上述三份实例。先确保 Sell 确实保存了蓝色差异。若模板原来就是蓝色，重新点一次蓝色可能不会产生任何覆盖；可先把模板基线改为另一种颜色，再为 Sell 单独选蓝，确认差异。把模板背景改绿，再只还原 Sell 的颜色。接着将 Buy 的高度改为 100，确认可以推广后将该变化应用到模板；核对 Close 的本地高度 64 是否保留。 最后一轮只在运行中把 Buy 的标题改成“运行时文字”。停止预览并重开，比较标题、底色和高度，再对一份试验副本测试解除关联。不要直接改内部 ID 或资源文件。
 
 在本课目录运行[独立实验](src/main.ts)：
 
@@ -37,25 +43,23 @@ deno run src/main.ts
 ```
 
 ```text
-右：命中 true 左=普通 右=双倍 推荐指向右=true
-左：命中 true 左=双倍 右=普通 推荐指向右=true
-旧：命中 false 左=普通 右=普通 推荐指向右=true
+改模板 购买/绿/80 出售/蓝/80 关闭/绿/64
+还原出售 购买/绿/80 出售/绿/80 关闭/绿/64
+应用高度 购买/绿/100 出售/绿/100 关闭/绿/64
+预览 运行时文字/绿/100 出售/绿/100 关闭/绿/64
+重开 购买/绿/100 出售/绿/100 关闭/绿/64
 ```
 
-三轮只换属性覆盖地址的第一段。第二轮地址有效但定位错误，第三轮地址过期；推荐引用用独立的地址，因此一直指向右卡。模型从建好的两层表开始，只写固定的两段属性路径，不模拟编辑器保存和完整展开过程。
+模型每次展开都从新模板开始，按实例应用少量普通字段，`view.titleLabel` 简化为对本次实例属性对象的引用。每组输出按 Buy、Sell、Close 排列，列内是标题、背景、高度。Sell 的蓝色被还原后重新跟随绿，Close 仍保留自己的高度。模型不执行真实资源保存、复杂属性寻址、嵌套增删或编辑器 Undo。
 
-## Web 复验与练习
+## 6. 练习与答案
 
-在测试工程的推荐行中嵌入两份相同卡片，只覆盖右侧文案；由外部组件绑定右侧奖章并保存。预览时在建表、属性写入和引用赋值处分别看 `localID`、`propertyPath` 和实际对象。若某处断点没命中，先检查保存产物到底把差异记在哪一层，以及是否已经在 [Prefab.onLoaded](../../engine/3.8.7engine/cocos/scene-graph/prefab/prefab.ts#L209) 处理过。
+- **概念：** 春节页应用特例后几十个按钮都改变了，应该逐个还原实例吗？先查模板差异。若公共默认值已被污染，应先找回正确的公共版本，再把节日变化留在活动实例或专用模板里。还原到错误模板只会扩大影响。
+- **设计：** 商城显示价格和购买，仓库显示数量和使用，奖励预览显示概率且无按钮。图标、标题、通用排版可放公共模板；少量样式差异留在实例，价格、数量、概率及命令从业务注入。若无按钮页的布局和交互长期不同，拆成独立变体比保留大量例外更清楚。
+- **排错：** 宽度从 200 调到 260，20 份里只有 12 份变化。不要删除重建；先比较一份正常和一份异常的保存数据。检查模板是否正确保存并完成导入、实例是否保持关联、8 份差异中是否有宽度覆盖、目标和属性路径是否仍有效，再比较激活前后尺寸，排除 Widget、Layout 或脚本再次写入。
 
-**练习：** 右卡文字已经是“双倍”，点推荐入口却跳到左卡。有人打算把属性覆盖再执行一次，能解决吗？先在实验里把 `resolve(targets, ['右', '章'])` 的首段改为“左”，但保持第一轮文案地址不变。两份文字仍然正确，推荐指向右的断言却会失败。重复写字符串修不了对象引用；应该沿来源字段和目标实例表去查。
-
-还有一种更容易漏掉的情况：组件位置没换，只把 `style.caption` 改成 `appearance.caption`。这次查表仍能找到原组件，走旧的中间字段却可能找不到拥有者。记录“第一段失败的位置”比只报一句“覆盖无效”更有用。
-
-**面试题：** 把右卡的奖章删掉，再加一个同名同类型组件，能保证旧覆盖仍生效吗？不能。若局部标识改变，名字相同也接不上原地址。应在编辑器重新检查覆盖和引用，而不是手改序列化文件去碰运气。
-
-推荐行只需要在当前榜单里找到两张卡。若把奖章引用交给跨场景的公会服务，离开榜单后它是否还有效？下一课把对象查找换成对象寿命问题。
+**小结：** 同步外观、恢复引用和注入运行数据是不同职责。下一课让场景切换，检验一份被服务持有的按钮引用还能用多久。
 
 ---
 
-[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：24 实例化](../s24_prefab_clone/README.md) · [下一课：26 常驻根](../s26_persistent_roots/README.md)
+[课程首页](../README.md) · [全部课次](../课程大纲.md) · [上一课：24 实例化](../s24_prefab_clone/README.md) · [下一课：26 常驻与退出](../s26_persistent_roots/README.md)

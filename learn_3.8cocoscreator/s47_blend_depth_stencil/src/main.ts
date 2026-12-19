@@ -1,66 +1,70 @@
 export {};
-
-type RGB = [number, number, number];
-function over(src: RGB, dst: RGB, alpha: number): RGB {
-  return [
-    src[0] * alpha + dst[0] * (1 - alpha),
-    src[1] * alpha + dst[1] * (1 - alpha),
-    src[2] * alpha + dst[2] * (1 - alpha),
-  ];
+const over = (s: number, d: number, a: number) => s * a + d * (1 - a);
+function darken(alpha: number) {
+  let light = 1;
+  return Array.from({ length: 3 }, () => light = over(0, light, alpha));
 }
-const black: RGB = [0, 0, 0];
-const red: RGB = [1, 0, 0];
-const blue: RGB = [0, 0, 1];
-let white: RGB = [1, 1, 1];
-for (let i = 0; i < 3; i++) white = over(black, white, 0.5);
-console.log("三层黑幕：" + white.join());
-
-function compose(frontFirst: boolean, write: boolean) {
-  const front = { color: blue, z: 0.2 };
-  const back = { color: red, z: 0.8 };
-  let depth = 1;
-  let result = black;
-  for (const fragment of (frontFirst ? [front, back] : [back, front])) {
-    if (fragment.z >= depth) continue;
-    result = over(fragment.color, result, 0.5);
-    if (write) depth = fragment.z;
+const half = darken(0.5);
+console.log(`白底三层半黑：${half.join(" → ")}`);
+const size = 800;
+const origins = [0, 200, 400];
+const points = [100, 300, 500];
+const samples = points.map((x) => {
+  let value = 1;
+  for (const left of origins) {
+    if (left <= x && x < left + size) value = over(0, value, 100 / 255);
   }
-  return result.join();
+  return value.toFixed(3);
+});
+console.log(`800×800 交叠亮度：${samples.join(" / ")}`);
+if (
+  half.join() !== "0.5,0.25,0.125" || samples.join() !== "0.608,0.369,0.225"
+) throw new Error("分开计算半透明与 100/255");
+const red = { color: [1, 0, 0], depth: 0.2 },
+  green = { color: [0, 1, 0], depth: 0.8 };
+function paint(layers: typeof red[], write = false) {
+  let depth = 1, rgb = [0, 0, 0];
+  for (const layer of layers) {
+    if (layer.depth >= depth) continue;
+    rgb = rgb.map((d, i) => over(layer.color[i], d, 0.5));
+    if (write) depth = layer.depth;
+  }
+  return rgb.join();
 }
 const colors = [
-  compose(false, false),
-  compose(true, false),
-  compose(true, true),
+  paint([red, green]),
+  paint([green, red]),
+  paint([red, green], true),
 ];
-console.log("红蓝 / 蓝红 / 蓝红且写深度：" + colors.join(" / "));
+console.log(`红绿 / 绿红 / 红先写深度：${colors.join(" / ")}`);
+if (colors.join("|") !== "0.25,0.5,0|0.5,0.25,0|0.5,0,0") {
+  throw new Error("混合次序和深度写入是两个变量");
+}
 
-const stencil = [0, 0, 0, 0];
+const marks = [0, 0, 0, 0];
 let depth = 0;
-function enter(inside: boolean[]) {
-  const bit = 1 << depth++;
-  for (let i = 0; i < stencil.length; i++) {
-    stencil[i] &= ~bit;
-    if (inside[i]) stencil[i] |= bit;
+function enter(area: boolean[]) {
+  const write = 1 << depth++;
+  for (let i = 0; i < marks.length; ++i) {
+    marks[i] = (marks[i] & ~write) | (area[i] ? write : 0);
   }
 }
-function visible() {
+function compare() {
   const ref = (1 << depth) - 1;
-  return stencil.map((s) => Number((s & ref) === ref)).join("");
+  return marks.map((v) => Number((v & ref) === ref)).join("");
 }
 enter([true, true, false, false]);
 enter([false, true, true, false]);
-const nested = visible();
+const nested = compare();
 depth--;
-const outer = visible();
-console.log(`模板值：${stencil.join()}；内层：${nested}；退出内层：${outer}`);
-if (
-  white.some((c) => c !== 0.125) ||
-  colors.join("|") !== "0.25,0,0.5|0.5,0,0.25|0,0,0.5"
-) {
-  throw new Error("检查覆盖顺序或深度写入");
+const outer = compare();
+console.log(`Stencil 阶段：${marks.join()} → ${nested} → ${outer}`);
+
+if (marks.join() !== "1,3,2,0" || nested !== "0100" || outer !== "1100") {
+  throw new Error("退出内层后仍要保留外层条件");
 }
-if (stencil.join() !== "1,3,2,0" || nested !== "0100" || outer !== "1100") {
-  throw new Error("检查模板位");
-}
-enter([true, false, false, false]);
-if (visible() !== "1000") throw new Error("复用内层位之前没有清除旧内容");
+const blendRuns = (states: string[]) =>
+  states.filter((s, i) => s !== states[i - 1]).length;
+const split = [blendRuns(["alpha", "alpha"]), blendRuns(["alpha", "add"])];
+console.log(`同纹理的混合状态段：${split.join(" → ")}`);
+if (split.join() !== "1,2") throw new Error("固定混合因子不能跨段共享");

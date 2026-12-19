@@ -1,72 +1,60 @@
 export {};
-
-const shared = { effect: "sprite" };
-type Icon = {
-  frame: string;
-  texture: string;
-  material: typeof shared;
-  vertexOffset: number;
-  buffer: number;
-  layer: number;
-  stage: string;
+const defaults = { program: "sprite", blend: "alpha" };
+const icon = {
+  frame: "iconA",
+  page: "atlas",
+  material: defaults,
+  layer: 1,
+  stage: 0,
+  buffer: 0,
 };
-function icon(frame: string, texture: string, vertexOffset: number): Icon {
-  return {
-    frame,
-    texture,
-    material: shared,
-    vertexOffset,
-    buffer: 0,
-    layer: 1,
-    stage: "disabled",
-  };
+type Item = typeof icon;
+const label = {
+  ...icon,
+  page: "font",
+  material: { program: "font", blend: "alpha" },
+};
+const ring = { ...icon, material: { program: "ring", blend: "alpha" } };
+
+function compatible(a: Item, b: Item) {
+  const key = (x: Item) => [x.buffer, x.layer, x.page].join(":");
+  return key(a) === key(b) && a.material === b.material && a.stage === b.stage;
 }
-function key(icon: Icon) {
-  return `${icon.buffer}:${icon.layer}:${icon.texture}`;
+function indices(offsets: number[]) {
+  return offsets.flatMap((offset) => [0, 1, 2, 1, 3, 2].map((i) => offset + i));
 }
-function collect(icons: Icon[]) {
-  const indices = new Map<number, number[]>();
-  const ranges: string[] = [];
-  let current: Icon | undefined;
-  let firstIndex = 0;
-  function flush() {
-    if (!current) return;
-    const count = indices.get(current.buffer)!.length - firstIndex;
-    if (count > 0) ranges.push(`${current.texture}@${firstIndex}+${count}`);
-  }
-  for (const item of icons) {
-    if (!indices.has(item.buffer)) indices.set(item.buffer, []);
-    const ib = indices.get(item.buffer)!;
-    if (
-      !current || key(current) !== key(item) ||
-      current.material !== item.material ||
-      current.stage !== item.stage
-    ) {
-      flush();
-      current = item;
-      firstIndex = ib.length;
-    }
-    const v = item.vertexOffset;
-    ib.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
-  }
-  flush();
-  const summary = ranges.join(" | ");
-  console.log(`${icons.map((i) => i.frame).join(" ")}：${summary}`);
-  return { summary, indices };
-}
-const gold = icon("金", "A", 8);
-const silver = icon("银", "A", 0);
-const bronze = icon("铜", "A", 12);
-const glow = icon("光", "B", 4);
-const one = collect([gold, silver, bronze]);
-const split = collect([gold, silver, glow, bronze]);
-const ordered = collect([gold, silver, bronze, glow]);
+const pair = indices([0, 4]);
+const recycled = indices([8, 0]);
+console.log(`同缓冲两图：${pair.join()}；复用块：${recycled.join()}`);
 if (
-  one.summary !== "A@0+18" || split.summary !== "A@0+12 | B@12+6 | A@18+6" ||
-  ordered.summary !== "A@0+18 | B@18+6"
-) {
-  throw new Error("检查收尾和索引起点");
+  pair.join() !== "0,1,2,1,3,2,4,5,6,5,7,6" ||
+  recycled.join() !== "8,9,10,9,11,10,0,1,2,1,3,2"
+) throw new Error("索引必须相对各自顶点块");
+
+function runs(items: Item[]) {
+  return items.filter((item, i) => !i || !compatible(items[i - 1], item))
+    .length;
 }
-if (one.indices.get(0)?.slice(0, 12).join() !== "8,9,10,9,11,10,0,1,2,1,3,2") {
-  throw new Error("索引必须使用各自的顶点偏移");
-}
+const baseline = Array.from({ length: 100 }, () => icon);
+const middle = (item: Item) => runs(baseline.with(49, item));
+const checks = [
+  runs(baseline),
+  middle({ ...icon, frame: "iconB" }),
+  middle({ ...icon, page: "other" }),
+  middle(ring),
+  middle({ ...icon, stage: 1 }),
+  middle({ ...icon, buffer: 1 }),
+  middle({ ...icon, material: { ...defaults } }),
+];
+console.log(`100 个 Sprite：${checks.join(" / ")}`);
+const between = runs([...baseline.slice(0, 50), label, ...baseline.slice(50)]);
+const grouped = runs([...baseline, label]);
+console.log(`Label 居中 / 移到末尾：${between} / ${grouped}`);
+const wall = Array.from({ length: 200 }, () => [icon, label, ring]);
+const interleaved = runs(wall.flat());
+const byLayer = runs([0, 1, 2].flatMap((i) => wall.map((entry) => entry[i])));
+console.log(`200 项：逐项 ${interleaved} 段，按层 ${byLayer} 段`);
+if (
+  checks.join() !== "1,1,3,3,3,3,3" || between !== 3 || grouped !== 2 ||
+  interleaved !== 600 || byLayer !== 3
+) throw new Error("检查同页、材质身份、缓冲与相邻顺序");

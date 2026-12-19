@@ -3,7 +3,7 @@
  * 片段按本课调用链编号；保持引擎源码内容，不是独立可运行模块。
  */
 
-/* 第 1 步 | engine/2.4.15engine/cocos2d/core/utils/base-node.js:1059-1063 */
+/* 第 1 步 | engine/2.4.15engine/cocos2d/core/utils/base-node.js:1060-1064 */
     destroy () {
         if (cc.Object.prototype.destroy.call(this)) {
             this.active = false;
@@ -25,7 +25,7 @@
                 }
             }
 
-/* 第 11 步 | engine/2.4.15engine/cocos2d/core/utils/base-node.js:1207-1256 */
+/* 第 11 步 | engine/2.4.15engine/cocos2d/core/utils/base-node.js:1209-1258 */
     _onPreDestroy () {
         var i, len;
 

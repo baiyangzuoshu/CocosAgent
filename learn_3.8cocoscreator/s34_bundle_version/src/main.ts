@@ -1,67 +1,77 @@
 export {};
-
-type Version = {
-  name: string;
-  entry: string;
-  uuid: string;
-  imported: string;
-  native: string;
-};
-const old: Version = {
-  name: "festival",
-  entry: "v1",
-  uuid: "ab12",
-  imported: "i1",
-  native: "n1",
-};
-const next: Version = { ...old, entry: "v2", imported: "i2", native: "n2" };
+type Release = { entry: string; meta: string; image: string };
+const v1: Release = { entry: "v1", meta: "f1", image: "t1" };
+const v2: Release = { entry: "v2", meta: "f2", image: "t2" };
 const cdn = new Set<string>();
-const bundles = new Map<string, Version>();
-function files(v: Version) {
-  const prefix = `${v.name}/`;
-  const key = `${v.uuid.slice(0, 2)}/${v.uuid}`;
+const server = "https://cdn.example.invalid/";
+const remote = new Set(["summer"]);
+const root = remote.has("summer") ? `${server}remote/summer` : "assets/summer";
+function files(version: Release) {
   return [
-    `${prefix}config.${v.entry}.json`,
-    `${prefix}index.${v.entry}.js`,
-    `${prefix}import/${key}.${v.imported}.json`,
-    `${prefix}native/${key}.${v.native}.png`,
+    `${root}/config.${version.entry}.json`,
+    `${root}/index.${version.entry}.js`,
+    `${root}/import/ab/ab12.${version.meta}.json`,
+    `${root}/native/cd/cd34.${version.image}.png`,
   ];
 }
-function publish(v: Version, count = 4) {
-  for (const path of files(v).slice(0, count)) cdn.add(path);
+function publish(version: Release, n = 4) {
+  for (const path of files(version).slice(0, n)) cdn.add(path);
 }
-function open(v: Version) {
-  const hit = bundles.get(v.name);
-  const current = hit ?? v;
-  const [config, script, ...payload] = files(current);
-  if (!hit) {
-    for (const path of [config, script]) {
-      if (!cdn.has(path)) throw new Error(`入口未就绪 ${path}`);
+function session() {
+  const loaded = new Map<string, Release>();
+  return (
+    release: Release,
+    name = "summer",
+    path = "panel",
+    cancelled = false,
+  ) => {
+    const hit = loaded.get(name);
+    const current = hit ?? release;
+    const [config, script, ...deps] = files(current);
+    if (!hit) {
+      if (name !== "summer" || !cdn.has(config) || !cdn.has(script)) {
+        return "入口失败";
+      }
+      loaded.set(name, current);
     }
-    bundles.set(current.name, current);
-  }
-  const missing = payload.find((path) => !cdn.has(path));
-  console.log(
-    `请求=${v.entry}`,
-    hit ? "命中" : "冷启",
-    `实际=${current.entry}`,
-    missing ?? "完整",
-  );
-  return { current, missing };
+    if (cancelled) return "页面已取消";
+    if (path !== "panel") return "内部路径失败";
+    const missed = deps.find((key) => !cdn.has(key));
+    if (missed) return `404 ${missed}`;
+    return `${hit ? "复用" : "取得"} ${current.entry}`;
+  };
 }
-
-publish(old);
-const first = open(old);
-publish(next, 3);
-const warm = open(next);
-bundles.clear();
-const broken = open(next);
-publish(next);
-bundles.clear();
-const fixed = open(next);
+publish(v1);
+const live = session();
+const initial = live(v1);
+publish(v2, 3);
+const stale = live(v2), broken = session()(v2);
+publish(v2);
+const refreshed = session()(v2);
+const rollback = session()(v1);
+const probe = session();
+const controls = [
+  probe(v2, "other"),
+  probe(v2, "summer", "missing"),
+  probe(v2, "summer", "panel", true),
+];
+console.log(`初始=${initial} 老会话=${stale}`);
+console.log("入口先切", broken);
+console.log(`完整发布=${refreshed} 回滚=${rollback}`);
+console.log("区分错误", ...controls);
+const edge = new Map<string, string>();
+function request(key: string, body: string) {
+  if (!edge.has(key)) edge.set(key, body);
+  return edge.get(key);
+}
+request("summer/latest", v1.entry);
+const fixed = request("summer/latest", v2.entry),
+  versioned = request(files(v2)[0], v2.entry);
+console.log(`CDN 固定键=${fixed} 版本键=${versioned}`);
 if (
-  first.missing || warm.current !== old || broken.missing !== files(next)[3] ||
-  fixed.current !== next || fixed.missing
-) {
-  throw new Error("对照同名命中与发布缺件");
-}
+  initial !== "取得 v1" || stale !== "复用 v1" ||
+  broken !== `404 ${files(v2)[3]}` || refreshed !== "取得 v2" ||
+  rollback !== "取得 v1" ||
+  controls.join() !== "入口失败,内部路径失败,页面已取消" || fixed !== "v1" ||
+  versioned !== "v2"
+) throw new Error("检查入口、版本、缓存键和依赖发布顺序");

@@ -1,46 +1,41 @@
 export {};
-
-const scene = 1 << 0;
-const board = 1 << 1;
-const popup = 1 << 2;
-const batches = [
-  { name: "world", layer: scene },
-  { name: "board", layer: board },
-  { name: "button", layer: popup },
-];
+const world = 1 << 1, skill = 1 << 2;
 type Camera = { priority: number; visibility: number; clear: boolean };
-const main: Camera = { priority: 0, visibility: scene, clear: true };
-const ui: Camera = { priority: 10, visibility: board, clear: false };
-
-function draw(
-  label: string,
+const worldCamera: Camera = { priority: 0, visibility: world, clear: true };
+const skillCamera: Camera = { priority: 1, visibility: skill, clear: false };
+function check(
+  name: string,
   cameras: Camera[],
-  hits: number,
-  finalNames: string,
+  expected: string,
+  active = true,
+  inView = true,
 ) {
-  const target: string[] = [];
-  let buttonHits = 0;
-  for (const camera of cameras.sort((a, b) => a.priority - b.priority)) {
-    if (camera.clear) target.length = 0;
-    for (const batch of batches) {
-      if ((camera.visibility & batch.layer) === 0) continue;
-      target.push(batch.name);
-      if (batch.name === "button") buttonHits++;
+  let hits = 0;
+  const output: string[] = [];
+  for (const cam of cameras.sort((a, b) => a.priority - b.priority)) {
+    if (cam.clear) output.length = 0;
+    if (cam.visibility & world) output.push("W");
+    if (active && (cam.visibility & skill)) {
+      hits++;
+      if (inView) output.push("S");
     }
   }
-  console.log(`${label}: buttonHits=${buttonHits} target=${target.join()}`);
-  if (buttonHits !== hits || target.join() !== finalNames) {
-    throw new Error(`${label} 筛选与清屏结果不符`);
+  const answer = [Number(active), hits, output.join("")].join("/");
+  console.log(`${name} 更新/命中/留色: ${answer}`);
+  if (answer !== expected) {
+    throw new Error(name + " 应分开检查调度、掩码与清除");
   }
 }
-
-const withPopup = { ...ui, visibility: board | popup };
-draw("missing", [ui, main], 0, "world,board");
-draw("fixed", [withPopup, main], 1, "world,board,button");
-draw(
-  "twice",
-  [withPopup, { ...main, visibility: scene | popup }],
-  2,
-  "world,button,board,button",
+check("各看一组", [skillCamera, worldCamera], "1/1/WS");
+check("漏选技能", [worldCamera, { ...skillCamera, visibility: 0 }], "1/0/W");
+check("移出视口", [worldCamera, skillCamera], "1/1/W", true, false);
+check("停用技能", [worldCamera, skillCamera], "0/0/W", false);
+check("两机都看技能", [
+  { ...worldCamera, visibility: world | skill },
+  skillCamera,
+], "1/2/WSS");
+check(
+  "世界后画并清屏",
+  [{ ...worldCamera, priority: 2 }, skillCamera],
+  "1/1/W",
 );
-draw("lateClear", [withPopup, { ...main, priority: 20 }], 1, "world");
