@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage02<br>
 
 **本课目标：** 分辨生命周期队列与通用时间任务，能解释为什么空 `update` 也有成本，为什么直接向 Scheduler 登记并不保证任务脱离组件寿命。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 一张列表有 100 个 Item，每个 Item 都在 `update` 里扣时间、格式化并设置 Label，但屏幕只显示整秒。引擎怎样找到每帧要调用的对象？
 
@@ -46,6 +46,86 @@ Creator 2.4.15 · Web · Stage02<br>
 因此直接取 Scheduler 却仍传 `this`，不能得到一只独立于页面的“全局时钟”。如果计时必须跨页面继续，用树外的独立组件作为目标，并让它负责清理。暂停不等于注销。
 
 ![心跳每秒一次，页面在三秒后关闭，登记给独立服务的心跳仍能到达第四秒。](../../docs/cocos-creator-levelup/15.svg)
+
+<a name="reading"></a>
+
+### 源码精读：0.5 秒任务和独立心跳，分别由谁计时？
+
+**1. 从 schedule 的第二个实参找主人**<br>
+[CCComponent.js:574–576](../../engine/2.4.15engine/cocos2d/core/components/CCComponent.js#L574-L576)
+
+```js
+var paused = scheduler.isTargetPaused(this);
+
+scheduler.schedule(callback, this, interval, repeat, delay, paused);
+```
+
+组件把 `this` 作为目标传给 Scheduler，还读取这个目标的暂停状态。即使回调的名字叫心跳，只要从页面组件这样登记，它仍受页面这份调度记录控制。
+
+**2. 把第一拍和第一次触发分开**<br>
+[CCScheduler.js:199–209](../../engine/2.4.15engine/cocos2d/core/CCScheduler.js#L199-L209)
+
+```js
+proto.update = function (dt) {
+    if (this._elapsed === -1) {
+        this._elapsed = 0;
+        this._timesExecuted = 0;
+    } else {
+        this._elapsed += dt;
+        if (this._runForever && !this._useDelay) {//standard timer usage
+            if (this._elapsed >= this._interval) {
+                this.trigger();
+                this._elapsed = 0;
+            }
+```
+
+`_elapsed` 为 −1 时只初始化，连 `+= dt` 都不会走。之后无限重复且无延迟的任务才检查 0.5 秒门槛。若一次累计到 0.6，只触发一次就清零，多出的 0.1 不会留给下一轮。
+
+**3. 对照首次延迟 1.2 秒的分支**<br>
+[CCScheduler.js:211–229](../../engine/2.4.15engine/cocos2d/core/CCScheduler.js#L211-L229)
+
+```js
+if (this._useDelay) {
+    if (this._elapsed >= this._delay) {
+        this.trigger();
+
+        this._elapsed -= this._delay;
+        this._timesExecuted += 1;
+        this._useDelay = false;
+    }
+} else {
+    if (this._elapsed >= this._interval) {
+        this.trigger();
+
+        this._elapsed = 0;
+        this._timesExecuted += 1;
+    }
+}
+
+if (this._callback && !this._runForever && this._timesExecuted > this._repeat)
+    this.cancel();
+```
+
+达到 `_delay` 才执行第一次回调。这里减去延迟而不是把累计时间清零，再计次、关掉延迟开关。`scheduleOnce` 的 `_repeat` 为 0。首次触发后计数到 1，满足大于 0 的取消条件，任务不再重复。
+
+**4. 停用页面时究竟暂停了哪一项**<br>
+[CCScheduler.js:1004–1014](../../engine/2.4.15engine/cocos2d/core/CCScheduler.js#L1004-L1014)
+
+```js
+var self = this,
+    element = self._hashForTimers[targetId];
+if (element) {
+    element.paused = true;
+}
+
+//update callback
+var elementUpdate = self._hashForUpdates[targetId];
+if (elementUpdate) {
+    elementUpdate.entry.paused = true;
+}
+```
+
+按目标查出的计时记录被标为暂停，并没有把所有目标一起暂停。实验第四秒只有独立服务收到心跳，关键是服务使用另一份目标记录，而不是它的间隔比较长。
 
 ## 3. 回到 100 个倒计时
 

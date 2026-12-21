@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage02<br>
 
 **本课目标：** 区分场景文件、场景资源、运行时场景树和当前树，能从切换时间线解释常驻对象、加载卡顿和内存峰值。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 从 Login 进入 Main，再点击进入 Battle。若文件名就代表当前场景，为什么下载结束了，Main 里的脚本还要退出、Battle 的组件还要激活？
 
@@ -46,6 +46,72 @@ Creator 2.4.15 · Web · Stage02<br>
 这里的释放检查不等于立即释放所有纹理。登录会话或跨场景音乐可以常驻，旧场景的一次性按钮没有这样的需要。全局事件、回调闭包、定时器、对象池都可能保留已退出的对象。
 
 旧树不再显示只是第一条证据。
+
+<a name="reading"></a>
+
+### 源码精读：SceneA 退出时，哪些对象不会跟它一起停用？
+
+**1. 把常驻根移到 SceneB**<br>
+[CCDirector.js:412–424](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L412-L424)
+
+```js
+for (let i = 0; i < persistNodeList.length; i++) {
+    let node = persistNodeList[i];
+    var existNode = scene.getChildByUuid(node.uuid);
+    if (existNode) {
+        // scene also contains the persist node, select the old one
+        var index = existNode.getSiblingIndex();
+        existNode._destroyImmediate();
+        scene.insertChild(node, index);
+    }
+    else {
+        node.parent = scene;
+    }
+}
+```
+
+查重用的是 `node.uuid`，不是名字。同 UUID 的占位节点会被立即销毁，原常驻对象插到那个位置；没找到则直接换父级。迁移的是对象本身，之前挂在它身上的订阅也可能留下。
+
+**2. 对照旧树销毁和资源检查的先后**<br>
+[CCDirector.js:427–441](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L427-L441)
+
+```js
+var oldScene = this._scene;
+if (!CC_EDITOR) {
+    // auto release assets
+    CC_BUILD && CC_DEBUG && console.time('AutoRelease');
+    cc.assetManager._releaseManager._autoRelease(oldScene, scene, game._persistRootNodes);
+    CC_BUILD && CC_DEBUG && console.timeEnd('AutoRelease');
+}
+
+// unload scene
+CC_BUILD && CC_DEBUG && console.time('Destroy');
+if (cc.isValid(oldScene)) {
+    oldScene.destroy();
+}
+
+this._scene = null;
+```
+
+普通 Web 路径先把旧树、新树和常驻根交给 `_autoRelease`，再对有效旧树调用 `destroy`、清空 `_scene`。资源检查依赖这些对象的关系，不能把旧树指针清空当成内存已回落。
+
+**3. 查看 Scene 专用的销毁入口**<br>
+[CCScene.js:48–57](../../engine/2.4.15engine/cocos2d/core/CCScene.js#L48-L57)
+
+```js
+destroy: function () {
+    if (cc.Object.prototype.destroy.call(this)) {
+        var children = this._children;
+        for (var i = 0; i < children.length; ++i) {
+            children[i].active = false;
+        }
+    }
+    this._active = false;
+    this._activeInHierarchy = false;
+},
+```
+
+底层受理后，循环停用的是仍在 `_children` 中的孩子。已经迁出的常驻根不在这里。SceneProbe 退出时若没从常驻服务解绑，服务仍可能持有旧页面的回调，这正是多轮切换要单独数订阅的原因。
 
 ## 3. 工程写法与 SceneProbe 实验
 

@@ -9,7 +9,7 @@ Creator 3.8.7 · Web · Stage01<br>
 
 用 `ShopItem` 拆出哪些能力值得复用，哪些依赖需要显式连接。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 如果所有能力都靠继承
 
@@ -58,6 +58,74 @@ refresh(item: { price: number; unread: boolean }) {
 Button 的触摸结束分支先交给配置事件，再在节点上发出点击。Button 不需要知道商品价格。
 
 若一次手势购买了两次，分别数进入脚本的两个入口，规定只有一处负责派发购买命令。
+
+<a name="reading"></a>
+
+### 源码精读：同一份 ShopItem 外观，购买命令从哪里来？
+
+**1. 先分清子节点和组件**<br>
+[node.ts:372–388](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L372-L388)
+
+```ts
+@serializable
+protected _parent: this | null = null;
+
+@serializable
+protected _children: this[] = [];
+
+@serializable
+protected _active = true;
+
+/**
+ * NOTE: components getter is typeof ReadonlyArray
+ * @engineInternal
+ * @mangle
+ */
+public getWritableComponents (): Component[] { return this._components; }
+@serializable
+protected _components: Component[] = [];
+```
+
+`_children` 装节点，`_components` 装能力。PriceLabel 在 ShopItem 的第一张表中，Label 却在 PriceLabel 自己的第二张表中。刷新价格要拿到后者，不应在商品根上按名字猜组件。
+
+**2. Button 如何接到节点的手势**<br>
+[button.ts:702–708](../../engine/3.8.7engine/cocos/ui/button.ts#L702-L708)
+
+```ts
+protected _registerNodeEvent (): void {
+    const self = this;
+    const node = self.node;
+    node.on(NodeEventType.TOUCH_START, self._onTouchBegan, self);
+    node.on(NodeEventType.TOUCH_MOVE, self._onTouchMove, self);
+    node.on(NodeEventType.TOUCH_END, self._onTouchEnded, self);
+    node.on(NodeEventType.TOUCH_CANCEL, self._onTouchCancel, self);
+```
+
+按下、移动、结束和取消都登记在 Button 所属的节点上。末尾的接收者是这个 Button 实例，不是商品数据。价格显示和红点逻辑可以不变，预览项则可以不接购买命令。
+
+**3. 一次触摸结束，可能有两条业务入口**<br>
+[button.ts:888–903](../../engine/3.8.7engine/cocos/ui/button.ts#L888-L903)
+
+```ts
+protected _onTouchEnded (event?: EventTouch): void {
+    if (!this._interactable || !this.enabledInHierarchy) {
+        return;
+    }
+
+    if (this._pressed) {
+        ComponentEventHandler.emitEvents(this.clickEvents, event);
+        this.node.emit(ButtonEventType.CLICK, this);
+    }
+    this._pressed = false;
+    this._updateState();
+
+    if (event) {
+        event.propagationStopped = true;
+    }
+}
+```
+
+先排除不可交互或未在层级中启用的按钮。`_pressed` 成立时，配置事件得到触摸事件，随后节点的点击监听得到 Button 实例。两条接线都调用购买方法就可能扣两次；末尾阻止触摸传播不能撤回已经发出的通知。
 
 ## 工程案例：ActivityPanel.ts 越写越大，按什么拆？
 

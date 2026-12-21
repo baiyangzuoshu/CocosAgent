@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage01<br>
 
 **本课目标：** 活动面板需要四种操作：暂时收起、只停倒计时、保留关闭按钮但禁止点击、永久移除。`active`、`enabled` 与 `destroy()` 各能解决哪一种？
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 先指定对象，再选 API
 
@@ -54,6 +54,96 @@ CloseButton 挂了 Sprite 与 Button。所有祖先开始时活动，普通更�
 4. 在正常 `Director.tick` 中，`AFTER_UPDATE` 之后有延迟清理，早于系统 `postUpdate` 与绘制。另有场景切换清理。
 
    节点预销毁还会立即清理孩子与组件。组件是否收到 `onDestroy` 取决于加载阶段是否完成。
+
+<a name="reading"></a>
+
+### 源码精读：把一次销毁拆成申请、停用、清理
+
+**1. 先记录 ActivityPanel 已经排队**<br>
+[object.ts:300–309](../../engine/3.8.7engine/cocos/core/data/object.ts#L300-L309)
+
+```ts
+public destroy (): boolean {
+    if (this._objFlags & CCObjectFlags.Destroyed) {
+        warnID(5000);
+        return false;
+    }
+    if (this._objFlags & CCObjectFlags.ToDestroy) {
+        return false;
+    }
+    this._objFlags |= CCObjectFlags.ToDestroy;
+    objectsToDestroy.push(this);
+```
+
+两个早退分别处理已销毁和已申请。第一次受理只给 `this` 加 `ToDestroy`，将这个对象放入 `objectsToDestroy`。这几行没有给 CloseButton 单独打上同一标志。
+
+**2. 回到外层，谁拿到了受理结果？**<br>
+[node.ts:1367–1374](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1367-L1374)
+
+```ts
+public destroy (): boolean {
+    if (super.destroy()) {
+        this.active = false;
+        return true;
+    }
+
+    return false;
+}
+```
+
+`super.destroy()` 首次成功才会执行 `this.active = false` 并返回 `true`；重复申请进入末尾的 `false` 分支。首次返回时，按钮可以已经停用，面板却还没有完成清理。
+
+**3. 把排队标志代入两种有效性检查**<br>
+[object.ts:651–657](../../engine/3.8.7engine/cocos/core/data/object.ts#L651-L657)
+
+```ts
+export function isValid<T> (value: T | null | undefined, strictMode?: boolean): value is T {
+    if (typeof value === 'object') {
+        return !!value && !((value as any)._objFlags & (strictMode ? (CCObjectFlags.Destroyed | CCObjectFlags.ToDestroy) : CCObjectFlags.Destroyed));
+    } else {
+        return typeof value !== 'undefined';
+    }
+}
+```
+
+只看这里的对象分支。面板有 `ToDestroy` 而暂时没有 `Destroyed`，普通检查通过，严格检查不通过。孩子虽然退出活动层级，却还没有这两个标志，所以两种检查都能通过。这就读出了日志的 `10 11`。
+
+**4. 什么时候真正调用清理？**<br>
+[object.ts:173–180](../../engine/3.8.7engine/cocos/core/data/object.ts#L173-L180)
+
+```ts
+public static _deferredDestroy (): void {
+    const deleteCount = objectsToDestroy.length;
+    for (let i = 0; i < deleteCount; ++i) {
+        const obj = objectsToDestroy[i];
+        if (!(obj._objFlags & CCObjectFlags.Destroyed)) {
+            obj._destroyImmediate();
+        }
+    }
+```
+
+`deleteCount` 取的是进入清理点时的队列长度。循环跳过已经销毁的对象，对剩余对象调用 `_destroyImmediate()`。清理回调中新追加的队尾项不属于这一轮的初始范围。
+
+**5. 孩子没有单独排队，为什么也会失效？**<br>
+[node.ts:1533–1545](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1533-L1545)
+
+```ts
+const children = this._children;
+for (let i = 0; i < children.length; ++i) {
+    // destroy immediate so its _onPreDestroy can be called
+    children[i]._destroyImmediate();
+}
+
+// destroy self components
+const comps = this._components;
+for (let i = 0; i < comps.length; ++i) {
+    // destroy immediate so its _onPreDestroy can be called
+    // TO DO
+    comps[i]._destroyImmediate();
+}
+```
+
+父节点预销毁时直接遍历孩子和组件，逐个调用立即清理入口。CloseButton 因此跟随面板一起失效。只改 `active` 不会走这两段循环，这也是暂时收起的面板还能重开的原因。
 
 ## 真实项目怎么选
 

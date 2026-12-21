@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage03<br>
 
 **本课目标：** 用 `coin.png` 的移动事故区分路径、UUID、`.meta` 和 AssetDB，验证 Inspector 中被保存的是哪一份资源，掌握合并后恢复绑定的检查顺序。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 1. 金币搬家没坏，同名图片放回来却丢了？
 
@@ -52,6 +52,79 @@ AssetDB 在编辑器里协调源文件变动、识别类型、更新元数据、
 这里跟到的是运行时还原路径，不能据此说 Web 包会打开工程的 `.meta` 或启动 AssetDB。
 
 `library/`、`temp/` 和 `build/` 里的产物可能被重新生成，在里面修一份本地副本不能修复上游绑定。
+
+<a name="reading"></a>
+
+### 源码精读：移动 coin.png 后，谁把精灵帧写回 coinFrame？
+
+**1. 记录资源身份，也记录写入位置**<br>
+[deserialize-dynamic.ts:703–706](../../engine/3.8.7engine/cocos/serialization/deserialize-dynamic.ts#L703-L706)
+
+```ts
+const uuid = (serializedField as Partial<SerializedUUIDReference>).__uuid__;
+if (uuid) {
+    const expectedType = (serializedField as SerializedUUIDReference).__expectedType__;
+    this.result.push(obj, propName, uuid, expectedType);
+```
+
+动态路径把拥有者、属性名、UUID 和预期类型一起登记。对照本题，`coinFrame` 需要的是帧子资源的完整键 `A@F`，不能只保留图片主键 A。
+
+**2. 用同一个下标拼回依赖记录**<br>
+[deserialize.ts:80–97](../../engine/3.8.7engine/cocos/asset/asset-manager/deserialize.ts#L80-L97)
+
+```ts
+const uuidList = tdInfo.uuidList! as string[];
+const objList = tdInfo.uuidObjList!;
+const propList = tdInfo.uuidPropList! as string[];
+const typeList = (tdInfo.uuidTypeList || []);
+const depends: IDependProp[] = [];
+
+for (let i = 0; i < uuidList.length; i++) {
+    const dependUuid = uuidList[i];
+    depends[i] = {
+        uuid: decodeUuid(dependUuid),
+        owner: objList[i],
+        prop: propList[i],
+        type: js.getClassById(typeList[i]) as Constructor<Asset>,
+    };
+}
+
+// non-native deps
+dependMap.set(asset, depends);
+```
+
+解码 UUID 的同时取出同下标的拥有者、属性和类型，最后按资源存入 `dependMap`。搬家影响路径；替换图像内容却保留身份时，旧绑定仍可指向新内容。
+
+**3. 区分找回原帧和只得到非空值**<br>
+[utilities.ts:134–156](../../engine/3.8.7engine/cocos/asset/asset-manager/utilities.ts#L134-L156)
+
+```ts
+for (let i = 0, l = depends.length; i < l; i++) {
+    const depend = depends[i];
+    const dependAsset = assetsMap[`${depend.uuid}@import`];
+    if (!dependAsset) {
+        if (EDITOR) {
+            if (!missingAssetReporter) {
+                // eslint-disable-next-line new-cap
+                missingAssetReporter = new EditorExtends.MissingReporter.object(asset);
+            }
+            missingAssetReporter.stashByOwner(depend.owner, depend.prop, EditorExtends.serialize.asAsset(depend.uuid));
+        } else {
+            errorID(16350, depend.uuid);
+        }
+        (cclegacy.assetManager as AssetManager).dispatchAssetMissing(asset, depend.owner, depend.prop, depend.uuid);
+        if (depend.type && depend.type !== Asset) {
+            // eslint-disable-next-line new-cap
+            const placeHolder = new depend.type();
+            placeHolder.initDefault(depend.uuid);
+            depend.owner[depend.prop] = placeHolder;
+        }
+        missingAsset = true;
+    } else {
+        depend.owner[depend.prop] = dependAsset.addRef();
+```
+
+查找键是在完整 UUID 后再接 `@import`。成功时写入 `addRef()` 的结果；缺失时，若已知具体类型且不是 Asset 基类，仍可能创建默认占位对象。字段非空不能证明找回了原帧。
 
 ## 4. AssetIdentityLab：四种资源操作
 

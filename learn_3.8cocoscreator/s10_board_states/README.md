@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage01<br>
 
 **本课目标：** 不先翻 API 文档，解释四个动作：把节点移到 x=100、停掉某个脚本、让按钮不可操作、永久移除它。每次说出状态存在哪里、谁会读取、能否恢复。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## Stage01 知识树：从一次写入开始
 
@@ -52,6 +52,67 @@ Creator 3.8.7 · Web · Stage01<br>
 **四、执行 `activityButton.destroy()`。** 节点方法首次受理返回 `true` 并让节点退出活动层级；正常帧的清理在 `AFTER_UPDATE` 之后而非 `END_FRAME`。
 
 受理不等于已清理，也不能让下一次打开复用该对象。
+
+<a name="reading"></a>
+
+### 源码精读：红点也消失了，还是只有按钮点不动？
+
+**1. 只关交互：看 Button 自己改了什么**<br>
+[button.ts:236–246](../../engine/3.8.7engine/cocos/ui/button.ts#L236-L246)
+
+```ts
+    if (this._interactable === value) {
+        return;
+    }
+
+    this._interactable = value;
+    this._updateState();
+
+    if (!this._interactable) {
+        this._resetState();
+    }
+}
+```
+
+相同值直接返回。真正从可交互变为不可交互时，按钮更新自己的状态并调用 `_resetState`，没有把持有它的节点移出活动树。红点仍能显示，倒计时仍能更新。
+
+**2. 关节点：先撤销本层调用资格**<br>
+[node-activator.ts:294–303](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L294-L303)
+
+```ts
+node._objFlags |= Deactivating;
+node._setActiveInHierarchy(false);
+
+// component maybe added during onEnable, and the onEnable of new component is already called
+// so we should record the origin length
+const originCount = node.components.length;
+for (let c = 0; c < originCount; ++c) {
+    const component = node.components[c];
+    if (component._enabled) {
+        legacyCC.director._compScheduler.disableComp(component);
+```
+
+`_setActiveInHierarchy(false)` 先切断当前节点的活动资格。随后按原始组件数量遍历，启用的组件才交给 `disableComp`。组件自己的启用选项仍能保留下来。
+
+**3. 再看孩子：RedPoint 为什么一起退出？**<br>
+[node-activator.ts:312–323](../../engine/3.8.7engine/cocos/scene-graph/node-activator.ts#L312-L323)
+
+```ts
+for (let i = 0, len = node.children.length; i < len; ++i) {
+    const child = node.children[i];
+    if (child.activeInHierarchy) {
+        this._deactivateNodeRecursively(child);
+
+        if (node.activeInHierarchy) {
+            // reactivated from root
+            node._objFlags &= ~Deactivating;
+            return;
+        }
+    }
+}
+```
+
+循环只向仍在活动层级中的孩子递归。初始打开的红点跟着退出，起初关闭的红点被跳过。每次返回还要防止回调中根节点已重新激活。用下面的 Panel 重做同一推演，别把子节点自身开关和层级结果写成同一列。
 
 **动手复验：** 初始让 RedPoint 自己开着。收起整颗按钮，再从外部恢复，观察脚本是否重新订阅。下一轮只锁交互，检查红点、脚本和配置的点击入口。
 

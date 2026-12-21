@@ -7,7 +7,7 @@ Creator 3.8.7 · Web / WebGL2 · Stage04<br>
 
 **本课目标：** 复盘第 37–53 课。先解释点击按钮后变红的完整数据流，再用 RendererLab 分离几何更新、提交与像素开销，交出能用反例检验的阶段报告。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 点击按钮后变红，从回调到屏幕之间究竟发生了什么？
 
@@ -56,6 +56,115 @@ Creator 3.8.7 · Web / WebGL2 · Stage04<br>
 标题属于另一个渲染组件。改它的 `Label.color` 时，`Label._updateColor` 调用基类后还请求渲染数据更新；换文字也可能影响测量、缓存和布局。
 
 不能给所有文字套用 Simple 的四顶点模型。
+
+<a name="reading"></a>
+
+### 源码精读：同帧红、绿、蓝三次写入，为什么只画一次却改了十二个顶点颜色？
+
+**1. 从背景组件的 setter 进入**<br>
+[ui-renderer.ts:194–204](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L194-L204)
+
+```ts
+set color (value) {
+    if (this._color.equals(value)) {
+        return;
+    }
+    this._color.set(value);
+    this._updateColor();
+    if (EDITOR) {
+        const clone = this._color.clone();
+        this.node.emit(NodeEventType.COLOR_CHANGED, clone);
+    }
+}
+```
+
+写的是背景 Sprite 的颜色。只有相等才早退，从白到红、到绿、到蓝，每次都先复制新颜色，再直接调用 `_updateColor`。
+
+**2. 标脏之外还有一次直接调用**<br>
+[ui-renderer.ts:546–559](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L546-L559)
+
+```ts
+protected _updateColor (): void {
+    this.node._uiProps.colorDirty = true;
+    this.setEntityColorDirty(true);
+    this.setEntityColor(this._color);
+
+    const assembler = this._assembler;
+    if (assembler) {
+        if (assembler.updateColor) {
+            assembler.updateColor(this);
+        }
+        // Need update rendFlag when opacity changes from 0 to !0 or 0 to !0
+        const renderFlag = this._renderFlag;
+        this._renderFlag = this._canRender();
+        this.setEntityEnabled(this._renderFlag);
+```
+
+这里既设置级联颜色标志，也会在已有组装器且支持更新时直接调用 `assembler.updateColor(this)`。若只看到第一行的脏标记，就会误判三次修改都推迟到绘制前才处理。
+
+**3. 按循环次数而不是分量数记账**<br>
+[simple.ts:206–222](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L206-L222)
+
+```ts
+updateColor (sprite: Sprite): void {
+    const renderData = sprite.renderData;
+    if (!renderData) return;
+    const vData = renderData.chunk.vb;
+    let colorOffset = 5;
+    const color = sprite.color;
+    const colorR = color.r / 255;
+    const colorG = color.g / 255;
+    const colorB = color.b / 255;
+    const colorA = color.a / 255;
+    for (let i = 0; i < 4; i++, colorOffset += renderData.floatStride) {
+        vData[colorOffset] = colorR;
+        vData[colorOffset + 1] = colorG;
+        vData[colorOffset + 2] = colorB;
+        vData[colorOffset + 3] = colorA;
+    }
+}
+```
+
+已有渲染数据时，从偏移 5 起写归一化 RGBA，每轮跨一个顶点步长。一次处理四个角，三次就是 12 次顶点颜色写入；四个分量不是四条绘制命令。
+
+**4. 为什么颜色有效，背景却没变？**<br>
+[executor.ts:1190–1197](../../engine/3.8.7engine/cocos/rendering/custom/executor.ts#L1190-L1197)
+
+```ts
+for (let i = 0; i < batches.length; i++) {
+    const batch = batches[i];
+    let visible = false;
+    if (this.camera!.visibility & batch.visFlags) {
+        visible = true;
+    }
+
+    if (!visible) continue;
+```
+
+提交的批次还要通过相机可见位检查。若两者没有交集，后续记录命令的部分就被跳过。已写顶点不能保证屏幕上一定出现按钮。
+
+**5. 最后的蓝色如何参与片元结果？**<br>
+[builtin-sprite.effect:76–90](../../engine/3.8.7engine/editor/assets/effects/for2d/builtin-sprite.effect#L76-L90)
+
+```glsl
+vec4 frag () {
+  vec4 o = vec4(1, 1, 1, 1);
+
+  #if USE_TEXTURE
+    o *= CCSampleWithAlphaSeparated(cc_spriteTexture, uv0);
+    #if IS_GRAY
+      float gray  = 0.2126 * o.r + 0.7152 * o.g + 0.0722 * o.b;
+      o.r = o.g = o.b = gray;
+    #endif
+  #endif
+
+  o *= color;
+  ALPHA_TEST(o);
+  return o;
+}
+```
+
+普通纹理路径先取样，再把输出乘插值颜色。最终只提交末态，就只看到蓝色参与这一轮调制；后面还要经过测试和混合。模型里的像素结果不等于把背景无条件改成纯蓝。
 
 ### 二、按钮向右移动 10，哪些数据跟着变？
 

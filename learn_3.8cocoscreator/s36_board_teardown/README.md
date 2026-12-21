@@ -9,7 +9,7 @@ Creator 3.8.7 · Web · Stage03<br>
 
 能从源图定位到运行时帧，从 Prefab 区分共享资源和实例状态，再用乱序回调、事件计数及引用余额证明退出正确。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 阶段挑战：一次活动页从哪里来，又怎样才算真正关闭？
 
@@ -88,6 +88,77 @@ Creator 3.8.7 · Web · Stage03<br>
 3. 用 Inspector 绑定业务字段，不在脚本里拼 UUID。
 
    本版组件使用 `cc` 模块的 `Component`、`_decorator`、`Label`、`Sprite`、`Node`，并按需导入 `resources`、`Prefab`、`SpriteFrame`、`instantiate`、`isValid`。
+
+<a name="reading"></a>
+
+### 源码精读：把 SeasonPanel 的关闭拆成四个可检查的动作
+
+**1. 拦住已退出的实例**<br>
+[object.ts:651–657](../../engine/3.8.7engine/cocos/core/data/object.ts#L651-L657)
+
+```ts
+export function isValid<T> (value: T | null | undefined, strictMode?: boolean): value is T {
+    if (typeof value === 'object') {
+        return !!value && !((value as any)._objFlags & (strictMode ? (CCObjectFlags.Destroyed | CCObjectFlags.ToDestroy) : CCObjectFlags.Destroyed));
+    } else {
+        return typeof value !== 'undefined';
+    }
+}
+```
+
+严格模式把 `ToDestroy` 和 `Destroyed` 都算作无效。但同一实例从赛季 2 切到 3 时，对象仍可有效。迟到的图标还要比较请求代次与当前面板，不能只查 `isValid`。
+
+**2. 让同一条刷新消息只被处理一次**<br>
+[node.ts:1270–1273](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1270-L1273)
+
+```ts
+public off (type: string, callback?: AnyFunction, target?: unknown, useCapture: boolean = false): void {
+    this._eventProcessor.off(type as NodeEventType, callback, target, useCapture);
+
+    const hasListeners = this._eventProcessor.hasEventListener(type);
+```
+
+移除 `season-refresh` 时要带回登记时的事件名、函数和目标。开关 5 次、每次只广播一次，得到 5 次刷新才符合预期。重新创建一个外形相同的闭包，不能代表旧的监听项。
+
+**3. 如果改成入池，检查还有谁握着节点**<br>
+[node-pool.ts:126–140](../../engine/3.8.7engine/extensions/ccpool/node-pool.ts#L126-L140)
+
+```ts
+public put (obj: Node): void {
+    if (obj && this._pool.indexOf(obj) === -1) {
+        // Remove from parent, but don't cleanup
+        obj.removeFromParent();
+
+        // Invoke pool handler
+        // @ts-ignore
+        const handler = this.poolHandlerComp ? obj.getComponent(this.poolHandlerComp) : null;
+        if (handler && handler.unuse) {
+            handler.unuse();
+        }
+
+        this._pool.push(obj);
+    }
+}
+```
+
+`put` 先把节点移出父级，按配置尝试调用 `unuse`，最后把它放进池数组。池还持有对象；若没有主动让旧请求失效，节点复用后仍可能接到旧赛季的结果。
+
+**4. 归还图标和归还模板分两次验收**<br>
+[asset.ts:331–339](../../engine/3.8.7engine/cocos/asset/assets/asset.ts#L331-L339)
+
+```ts
+public decRef (autoRelease = true): Asset {
+    if (this._ref > 0) {
+        this._ref--;
+    }
+    if (autoRelease) {
+        (cclegacy.assetManager as AssetManager).getReleaseManager().tryRelease(this);
+    }
+    return this;
+}
+```
+
+一次 `decRef` 只作用在接收调用的资源。关面板归还动态图标，模块仍可保留模板；模块退出再归还模板。日志里业务持有归零是所有权检查，不等于设备此时已回收全部存储。
 
 ### 面板：同一实例重新配置，也要使旧图标失效
 

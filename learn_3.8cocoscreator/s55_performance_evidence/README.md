@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage05<br>
 
 **本课目标：** 玩家说“商城很卡”，你会先改图片、删脚本，还是合批？把一次具体操作拆成 CPU、GPU、Memory 和 IO 四条线，给每种猜测安排一个能推翻它的实验。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 先问：卡在哪一刻？
 
@@ -115,6 +115,106 @@ Root 提交路径中，`pipeline.render` 返回后发出 `AFTER_RENDER`，再调
 还有个算术陷阱：`AFTER_UPDATE` 与 `BEFORE_DRAW` 之间有销毁和系统后处理，三个分段之和不必等于整段。
 
 统计也并非帧帧原样显示：窗口常量是 500 毫秒，FPS 以计数和实际经过时间估计，设备计数在间隔判断后读取。平均值、抽样值与某一帧的抓取结果不可互相替代。
+
+<a name="reading"></a>
+
+### 源码精读：商城页面的 Renderer 和 Present 在哪里分界？
+
+**1. 先从冷开与热开的差别中排掉一种误判**<br>
+[load.ts:104–118](../../engine/3.8.7engine/cocos/asset/asset-manager/load.ts#L104-L118)
+
+```ts
+function fetch (task, done): void {
+    const item = task.output = task.input as RequestItem;
+    const { options, isNative, uuid, file } = item;
+    const { reloadAsset } = options;
+
+    if (file || (!reloadAsset && !isNative && assets.has(uuid))) {
+        done();
+        return;
+    }
+
+    packManager.load(item, task.options, (err, data): void => {
+        item.file = data;
+        done(err);
+    });
+},
+```
+
+已持有 `file` 就结束取件；否则要同时满足未要求 `reloadAsset`、不是原生文件请求、UUID 已命中对象缓存。`done()` 交回管线，不负责实例化商城条目。即使跳过取件，仍要单独量首屏装配。
+
+**2. 先在帧里划出没有归入这两个计时器的区间**<br>
+[director.ts:788–801](../../engine/3.8.7engine/cocos/game/director.ts#L788-L801)
+
+```ts
+    this.emit(DirectorEvent.AFTER_UPDATE);
+    // Destroy entities that have been removed recently
+    CCObject._deferredDestroy();
+
+    // Post update systems
+    for (let i = 0; i < this._systems.length; ++i) {
+        this._systems[i].postUpdate(dt);
+    }
+}
+
+this.emit(DirectorEvent.BEFORE_DRAW);
+uiRendererManager.updateAllDirtyRenderers();
+this._root!.frameMove(dt);
+this.emit(DirectorEvent.AFTER_DRAW);
+```
+
+普通帧发出 `AFTER_UPDATE` 后，先清理销毁队列并执行系统 `postUpdate`，然后才发 `BEFORE_DRAW`。实验中 105 到 107 ms 的两毫秒仍在整帧里，但既没有算进逻辑，也还没开始计 Renderer。
+
+**3. 同一个时刻结束 render、启动 present**<br>
+[profiler.ts:555–568](../../engine/3.8.7engine/cocos/profiler/profiler.ts#L555-L568)
+
+```ts
+    const now = performance.now();
+    (this._profilerStats.render.counter as PerfCounter).start(now);
+}
+
+/** @mangle */
+public afterRender (): void {
+    const profilerStats = this._profilerStats;
+    if (!profilerStats || !this._inited) {
+        return;
+    }
+    const now = performance.now();
+    (profilerStats.render.counter as PerfCounter).end(now);
+    (profilerStats.present.counter as PerfCounter).start(now);
+}
+```
+
+前两行是 `beforeDraw` 尾部。后面的 `afterRender` 先确认统计已经初始化，再用同一个 `now` 交接两个计数器。以 107 ms 起表、113 ms 交接，Renderer 得到 6 ms。
+
+**4. 对照 Root 的真实提交顺序**<br>
+[root.ts:800–803](../../engine/3.8.7engine/cocos/root.ts#L800-L803)
+
+```ts
+director.emit(Director.EVENT_BEFORE_RENDER);
+this._pipeline.render(cameraList);
+director.emit(Director.EVENT_AFTER_RENDER);
+this._device.present();
+```
+
+`_pipeline.render` 返回后先通知 `AFTER_RENDER`，再执行 `present()`。因此前一段结束时，提交后的这一步还没开始，不能把两段当成同一项 GPU 测量。
+
+**5. 显示值与逐帧计时不必同步**<br>
+[profiler.ts:577–585](../../engine/3.8.7engine/cocos/profiler/profiler.ts#L577-L585)
+
+```ts
+const now = performance.now();
+(profilerStats.frame.counter as PerfCounter).end(now);
+(profilerStats.fps.counter as PerfCounter).frame(now);
+(profilerStats.present.counter as PerfCounter).end(now);
+
+if (now - this.lastTime < _average) {
+    return;
+}
+this.lastTime = now;
+```
+
+`afterPresent` 在 `AFTER_DRAW` 回调中结束 `present`，115 减 113 得 2 ms。注意窗口判断在收表之后，后续设备计数却在它之后才读取。不能把面板每一个数字都对齐到同一次瞬时卡顿。
 
 <a name="practice"></a>
 

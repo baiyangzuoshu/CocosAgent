@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage02<br>
 
 **本课目标：** 从游戏启动追到第一次组件更新，辨别游戏、场景、节点与组件的职责，判断是谁让某一条 `update` 日志消失的。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 给 Child 挂上 `MyScript`，方法里只有 `this.node.x += 10`。
 
@@ -34,6 +34,80 @@ Creator 2.4.15 · Web · Stage02<br>
    假定宿主在这里用 `cc.director.loadScene('Main')` 发出请求；`run` 本身并没有写死一个场景名。
 
    当前场景的编辑器预览还可能由预览宿主另行接管。
+
+<a name="reading"></a>
+
+### 源码精读：刚执行完 run，为什么 Child 的 x 不一定加了 10？
+
+**1. 从下往上读：run 把启动回调交给 prepare**<br>
+[CCGame.js:187–203](../../engine/2.4.15engine/cocos2d/core/CCGame.js#L187-L203)
+
+```js
+prepare (cb) {
+    // Already prepared
+    if (this._prepared) {
+        if (cb) cb();
+        return;
+    }
+
+    this._loadPreviewScript(() => {
+        this._prepareFinished(cb);
+    });
+},
+
+run: function (config, onStart) {
+    this._initConfig(config);
+    this.onStart = onStart;
+    this.prepare(game.onStart && game.onStart.bind(game));
+},
+```
+
+`run` 先应用配置，再把绑定到 Game 的 `onStart` 交给 `prepare`。首次准备要等脚本加载回调；已经准备过则直接回调。两条路径都没有在这里遍历 Parent 或 Child。
+
+**2. 先预约主循环，后通知启动方**<br>
+[CCGame.js:146–160](../../engine/2.4.15engine/cocos2d/core/CCGame.js#L146-L160)
+
+```js
+_prepareFinished (cb) {
+    // Init engine
+    this._initEngine();
+    this._setAnimFrame();
+    cc.assetManager.builtins.init(() => {
+        // Log engine version
+        console.log('Cocos Creator v' + cc.ENGINE_VERSION);
+        this._prepared = true;
+        this._runMainLoop();
+
+        this.emit(this.EVENT_GAME_INITED);
+
+        if (cb) cb();
+    });
+},
+```
+
+内建资源初始化回调里，`_prepared` 先变为真，紧接着调用 `_runMainLoop`，再发初始化事件、执行 `cb`。预约帧和回调中请求首场景是两件事，不能据此认定场景已经激活。
+
+**3. 数真正传到 Director 的时间戳**<br>
+[CCGame.js:318–331](../../engine/2.4.15engine/cocos2d/core/CCGame.js#L318-L331)
+
+```js
+callback = function (now) {
+    if (!self._paused) {
+        self._intervalId = window.requestAnimFrame(callback);
+        if (!CC_JSB && !CC_RUNTIME && frameRate === 30) {
+            if (skip = !skip) {
+                return;
+            }
+        }
+        director.mainLoop(now);
+    }
+};
+
+self._intervalId = window.requestAnimFrame(callback);
+self._paused = false;
+```
+
+先看末尾的首次预约，再看 `callback` 内的下一次预约。未暂停也可能提前返回：普通 Web 的 30 帧分支会交替跳过 `mainLoop`。只有走到逻辑更新且 MyScript 仍在队列中，才发生本题的加 10。
 
 ## 2. 从 Director 到第一次 update
 

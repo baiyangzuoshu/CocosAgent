@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage02<br>
 
 **本课目标：** 从一次定时提示、组合位移、透明度过渡和关键帧动画追到实际时间输入。能说明暂停、停止、页面失活和同属性争写为何不是一回事。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 从 x=0 出发，要求 1 秒后到 100。一秒后才把 x 写成 100，与在这 1 秒内连续移动，终点一样，过程一样吗？
 
@@ -44,6 +44,76 @@ Creator 2.4.15 · Web · Stage02<br>
 已在运行的节点动作随节点的层级启停暂停或恢复。`pauseAllActions` 影响同目标的全部动作，`Tween.stop` 则移除这一条。动画组件另有自己的暂停和恢复。
 
 普通对象补间不会仅因发起者停用而自动退出。
+
+<a name="reading"></a>
+
+### 源码精读：Scheduler 半速，为什么动作和剪辑也只走了一半？
+
+**1. 找到运动任务的上游**<br>
+[CCDirector.js:62–67](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L62-L67)
+
+```js
+if (cc.ActionManager) {
+    this._actionManager = new cc.ActionManager();
+    this._scheduler.scheduleUpdate(this._actionManager, Scheduler.PRIORITY_SYSTEM, false);
+} else {
+    this._actionManager = null;
+}
+```
+
+ActionManager 以系统优先级登记到 Director 的 `_scheduler`。本版 Tween 链交给动作管理器执行，所以查放大和还原的速度要追到这个登记点。
+
+**2. 找出剪辑共用的时间来源**<br>
+[CCDirector.js:159–165](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L159-L165)
+
+```js
+if (cc.AnimationManager) {
+    this._animationManager = new cc.AnimationManager();
+    this._scheduler.scheduleUpdate(this._animationManager, Scheduler.PRIORITY_SYSTEM, false);
+}
+else {
+    this._animationManager = null;
+}
+```
+
+AnimationManager 是另一个对象，却也登记在同一个 `_scheduler` 上，优先级相同。它不需要经过 ActionManager 才能得到时间。
+
+**3. 把 100 毫秒代入调度器**<br>
+[CCScheduler.js:403–414](../../engine/2.4.15engine/cocos2d/core/CCScheduler.js#L403-L414)
+
+```js
+update: function (dt) {
+    this._updateHashLocked = true;
+    if(this._timeScale !== 1)
+        dt *= this._timeScale;
+
+    var i, list, len, entry;
+
+    for(i=0,list=this._updatesNegList, len = list.length; i<len; i++){
+        entry = list[i];
+        if (!entry.paused && !entry.markedForDeletion)
+            entry.target.update(dt);
+    }
+```
+
+`dt` 先乘 `_timeScale`，未暂停且没标记移除的目标才收到它。比例 0.5 时，传入 0.1 秒，管理器收到 0.05 秒；已经执行的组件 `update` 不会被倒回去改成半速。
+
+**4. 看时间怎样交给动画状态**<br>
+[animation-manager.js:38–46](../../engine/2.4.15engine/cocos2d/animation/animation-manager.js#L38-L46)
+
+```js
+update: function (dt) {
+    var iterator = this._anims;
+    var array = iterator.array;
+    for (iterator.i = 0; iterator.i < array.length; ++iterator.i) {
+        var anim = array[iterator.i];
+        if (anim._isPlaying && !anim._isPaused) {
+            anim.update(dt);
+        }
+    }
+```
+
+只有播放中且未暂停的状态才吃到这份 `dt`。因此模型在一秒的半速对照中，剪辑只累计 500 毫秒；如果单独暂停剪辑，还要再排除那部分时间。
 
 ## 3. 倒计时结束后播放奖励动画
 

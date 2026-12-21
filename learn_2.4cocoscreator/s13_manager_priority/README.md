@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage02<br>
 
 **本课目标：** 能解释谁跨帧保存当前 Scene、切换状态和暂停状态，区分点击、受理、激活与首帧，并选择恰当的排查入口。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 点击 Start 按钮，`onClickStart` 只调用 `cc.director.loadScene('Battle')`。
 
@@ -42,6 +42,74 @@ Button 负责把输入转成点击，脚本决定目标是 Battle，接下来才
 这解释了两个不同故障。请求被拒绝时，不该一直等待回调；已经受理但随后报错时，不能按成功路径访问 Player。
 
 即使成功，`start` 与首个 `update` 还要等待组件阶段。业务状态放在明确的组件或服务里更容易按场景清理，不要借单例的寿命把每次切换都变成永久引用。
+
+<a name="reading"></a>
+
+### 源码精读：请求受理之后，哪一行才换掉当前场景？
+
+**1. 先检查在途请求，再查场景所属的包**<br>
+[CCDirector.js:502–512](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L502-L512)
+
+```js
+loadScene: function (sceneName, onLaunched, _onUnloaded) {
+    if (this._loadingScene) {
+        cc.warnID(1208, sceneName, this._loadingScene);
+        return false;
+    }
+    var bundle = cc.assetManager.bundles.find(function (bundle) {
+        return bundle.getSceneInfo(sceneName);
+    });
+    if (bundle) {
+        this.emit(cc.Director.EVENT_BEFORE_SCENE_LOADING, sceneName);
+        this._loadingScene = sceneName;
+```
+
+第一次找到目标场景时，记录的是 `_loadingScene`，不是 `_scene`。此时查询当前树仍能得到 DirectorLab。加载未完就再点一次，最前面的判断直接返回 `false`，不会再发一份请求。
+
+**2. 区分函数返回值与回调结果**<br>
+[CCDirector.js:513–527](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L513-L527)
+
+```js
+var self = this;
+console.time('LoadScene ' + sceneName);
+bundle.loadScene(sceneName, function (err, scene) {
+    console.timeEnd('LoadScene ' + sceneName);
+    self._loadingScene = '';
+    if (err) {
+        err = 'Failed to load scene: ' + err;
+        cc.error(err);
+        onLaunched && onLaunched(err);
+    }
+    else {
+        self.runSceneImmediate(scene, _onUnloaded, onLaunched);
+    }
+});
+return true;
+```
+
+末尾的 `true` 属于外层 `loadScene`。完成回调先清在途标记，失败时也能再试；错误同样会传给 `onLaunched`。只有无错误的分支调用 `runSceneImmediate`。
+
+**3. 在成功回调里给当前树拍照**<br>
+[CCDirector.js:453–466](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L453-L466)
+
+```js
+this._scene = scene;
+
+CC_BUILD && CC_DEBUG && console.time('Activate');
+//激活场景
+scene._activate();
+CC_BUILD && CC_DEBUG && console.timeEnd('Activate');
+
+//start scene
+cc.game.resume();
+
+if (onLaunched) {
+    onLaunched(null, scene);
+}
+this.emit(cc.Director.EVENT_AFTER_SCENE_LAUNCH, scene);
+```
+
+先把 `scene` 写入 `_scene`，再激活新树、恢复 Game，之后才通知成功并发送启动后事件。因此回调内能查到新树，但这段没有调用新组件的 `update`。
 
 ## 3. DirectorLab：给当前树拍三次快照
 

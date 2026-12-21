@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage04<br>
 
 **本课目标：** 解释普通状态中插入一个特殊状态会新增几段；从资源、Render State、几何和上下文四方面找到真正的打断点，并用移动与还原验证。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 列表第 20 个按钮加了发光材质，为什么前后都多出边界？
 
@@ -44,6 +44,105 @@ Creator 3.8.7 · Web · Stage04<br>
 `commitModel` 能让前面的普通范围提前结束。若启用了 2D 排序，还要看实际排序后的顺序。
 
 仅记录 Sprite，可能会漏掉真正夹在它们之间的 Graphics。
+
+<a name="reading"></a>
+
+### 源码精读：顺着第 20 个按钮的材质变化找到两道边界
+
+**1. 加法发光先改变了什么？**<br>
+[ui-renderer.ts:605–616](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L605-L616)
+
+```ts
+public _updateBlendFunc (): void {
+    // todo: Not only Pass[0].target[0]
+    let target = this.getRenderMaterial(0)!.passes[0].blendState.targets[0];
+    this._dstBlendFactorCache = target.blendDst;
+    this._srcBlendFactorCache = target.blendSrc;
+    if (this._dstBlendFactorCache !== this._dstBlendFactor || this._srcBlendFactorCache !== this._srcBlendFactor) {
+        target = this.getMaterialInstance(0)!.passes[0].blendState.targets[0];
+        target.blend = true;
+        target.blendDstAlpha = BlendFactor.ONE_MINUS_SRC_ALPHA;
+        target.blendDst = this._dstBlendFactor;
+        target.blendSrc = this._srcBlendFactor;
+        const targetPass = this.getMaterialInstance(0)!.passes[0];
+```
+
+先读当前渲染材质的混合因子。需要改变时才通过 `getMaterialInstance(0)` 取实例再改。即使图标纹理没变，当前材质对象也可能已经不同。
+
+**2. 组件如何通知已有渲染数据？**<br>
+[ui-renderer.ts:644–650](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L644-L650)
+
+```ts
+protected _onMaterialModified (idx: number, material: Material | null): void {
+    if (this._renderData) {
+        this._markForUpdateRenderData();
+        this._renderData.passDirty = true;
+    }
+    super._onMaterialModified(idx, material);
+}
+```
+
+有 RenderData 才会标记更新并置 `passDirty`。因此排查时除了比较编辑器里显示的共享资源，还要检查本次提交前渲染数据有没有重新取材质。
+
+**3. 确认真正进入比较的引用**<br>
+[render-data.ts:462–471](../../engine/3.8.7engine/cocos/2d/renderer/render-data.ts#L462-L471)
+
+```ts
+public updateRenderData (comp: UIRenderer, frame: SpriteFrame | TextureBase): void {
+    if (this.passDirty) {
+        this.material = comp.getRenderMaterial(0)!;
+        this.passDirty = false;
+        this.hashDirty = true;
+
+        if (JSB && this._renderDrawInfo) {
+            this._renderDrawInfo.setMaterial(this.material);
+        }
+    }
+```
+
+`passDirty` 为真时从第 0 槽取当前渲染材质，清除该标记并要求重算哈希。只恢复参数值，不一定让这里重新指回原来的共享材质。
+
+**4. 分别代入第 20 项和第 21 项**<br>
+[batcher-2d.ts:453–467](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L453-L467)
+
+```ts
+if (this._currHash !== dataHash || dataHash === 0 || this._currMaterial !== mat
+    || this._currDepthStencilStateStage !== depthStencilStateStage) {
+    // Merge all previous data to a render batch, and update buffer for next render data
+    this.autoMergeBatches(this._currComponent!);
+    if (renderData && !renderData._isMeshBuffer) {
+        this.updateBuffer(renderData.vertexFormat, bufferID);
+    }
+
+    this._currRenderData = renderData;
+    this._currHash = renderData ? renderData.dataHash : 0;
+    this._currComponent = comp;
+    this._currTransform = transform;
+    this._currMaterial = comp.getRenderMaterial(0)!;
+    this._currDepthStencilStateStage = depthStencilStateStage;
+    this._currLayer = comp.node.layer;
+```
+
+第 20 项从普通材质切到高亮，先结算 19 项，再把高亮记为当前材质。第 21 项换回普通材质又结算 1 项，最后剩 20 项。判断只对照当前段，不会回头搜索曾经出现过的相同材质。
+
+**5. 确认你移动的真是提交顺序**<br>
+[batcher-2d.ts:881–891](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L881-L891)
+
+```ts
+private _flushRecordedUIRenderers (): void {
+    if (!USE_SORTING_2D) return;
+    const queue = this.getRecordedRendererInfoQueue();
+    const length = queue.length;
+    if (length === 0) return;
+
+    queue.sort((a, b) => a.uiRenderer!.priority - b.uiRenderer!.priority);
+
+    for (let i = 0; i < length; i++) {
+        const info = queue[i];
+        const render = info.uiRenderer;
+```
+
+启用额外 2D 排序时，记录队列还会按渲染器优先级排序。只有高亮确实到了提交队首或队尾，模型才会由三段变两段；不能只凭层级面板的位置下结论。
 
 ## 高亮按钮和列表 Mask 应该怎样处理？
 

@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage03<br>
 
 **本课目标：** 分析 `CommonButton` 三份实例的差异，区分应用、还原、解除关联与运行时赋值；验证内部组件绑定在模板变化后是否还可靠。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 1. 买、卖、关闭三个按钮，为何没有一起变绿？
 
@@ -40,6 +40,114 @@ Override 描述的是实例有意偏离默认值的部分。
 **文案正确，为什么点击仍作用在另一份按钮上？** 数值覆盖不能替你修复组件绑定。场景展开后还要应用目标引用覆盖，它写入的是找到的对象本身，而不是某个属性值。
 
 排错时分别核对写入方、目标所在实例及其局部标识。
+
+<a name="reading"></a>
+
+### 源码精读：为什么只有 Sell 保留蓝色，点击引用却还可能接错？
+
+**1. 先定位这份实例中的对象**<br>
+[utils.ts:265–278](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L265-L278)
+
+```ts
+for (let i = 0; i < propertyOverrides.length; i++) {
+    const propOverride = propertyOverrides[i];
+    if (propOverride && propOverride.targetInfo) {
+        const targetInfo = propOverride.targetInfo;
+        target = getTarget(targetInfo.localID, targetMap);
+        if (!target) {
+            // Can't find target
+            continue;
+        }
+
+        let targetPropOwner: any = target;
+        const propertyPath = propOverride.propertyPath.slice();
+        if (propertyPath.length > 0) {
+            const targetPropName = propertyPath.pop();
+```
+
+把 `localID` 交给这次展开的 `targetMap`。找不到对象就跳过这条差异；找到后才复制 `propertyPath` 并取出最后的属性名。相同模板标识不能代替实例上下文。
+
+**2. 沿剩余路径找真正持有属性的对象**<br>
+[utils.ts:283–293](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L283-L293)
+
+```ts
+for (let i = 0; i < propertyPath.length; i++) {
+    const propName = propertyPath[i];
+    targetPropOwner = targetPropOwner[propName];
+    if (!targetPropOwner) {
+        break;
+    }
+}
+
+if (!targetPropOwner) {
+    continue;
+}
+```
+
+每一步都从上一步结果继续取字段。若模板改动后中间对象不再存在，这条覆盖就不能落到原位置。只检查末端名字是否还叫颜色，并不足以确认目标。
+
+**3. 看颜色与普通字段怎样落值**<br>
+[utils.ts:295–309](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L295-L309)
+
+```ts
+if (Array.isArray(targetPropOwner)) {
+    // if set element of a array, the length of a array must has been defined.
+    if (targetPropName === 'length') {
+        targetPropOwner[targetPropName] = propOverride.value;
+    } else {
+        const index = Number.parseInt(targetPropName);
+        if (Number.isInteger(index) && index < targetPropOwner.length) {
+            targetPropOwner[targetPropName] = propOverride.value;
+        }
+    }
+} else if (targetPropOwner[targetPropName] instanceof ValueType) {
+    targetPropOwner[targetPropName].set(propOverride.value);
+} else {
+    targetPropOwner[targetPropName] = propOverride.value;
+}
+```
+
+数组先检查长度或有效下标；值类型用原对象的 `set` 接收新值，其他普通字段直接赋值。Sell 有蓝色覆盖才会在模板绿的基础上改回蓝；Buy 没有这条覆盖，就沿用绿。
+
+**4. 组件引用要查目标所属实例的表**<br>
+[utils.ts:343–352](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L343-L352)
+
+```ts
+const targetAsNode = targetOverride.target as Node;
+const targetInstance = targetAsNode?.prefab?.instance;
+if (!targetInstance || !targetInstance.targetMap) {
+    continue;
+}
+target = getTarget(targetInfo.localID, targetInstance.targetMap);
+if (!target) {
+    // Can't find target
+    continue;
+}
+```
+
+目标节点的 `prefab.instance` 提供另一份查找上下文。若误指向 Buy 的表，即使 Title 的局部标识一样，也可能取到 Buy 的组件。
+
+**5. 最后写入的是对象本身**<br>
+[utils.ts:362–375](../../engine/3.8.7engine/cocos/scene-graph/prefab/utils.ts#L362-L375)
+
+```ts
+    for (let i = 0; i < propertyPath.length; i++) {
+        const propName = propertyPath[i];
+        targetPropOwner = targetPropOwner[propName];
+        if (!targetPropOwner) {
+            break;
+        }
+    }
+
+    if (!targetPropOwner) {
+        continue;
+    }
+
+    targetPropOwner[targetPropName] = target;
+}
+```
+
+沿来源一侧的字段路径找到持有者后，右侧用的是刚查出的 `target`，不是上一段属性差异里的 `value`。所以测试时要对比引用身份，不能只读按钮文案。
 
 ## 3. 保存到哪一端，是三个不同的选择
 

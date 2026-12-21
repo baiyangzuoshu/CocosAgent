@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage04<br>
 
 **本课目标：** 将四类组件分别放在 CPU 更新、几何生成、提交状态、片元覆盖四列中分析，做独立开关对照，不用节点数替代性能证据。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 活动页只有 30 个节点，为什么比 300 个普通 Sprite 更慢？
 
@@ -60,6 +60,82 @@ Mask 选择承载组件，图片模板用 Sprite，其余形状可用 Graphics �
 若几何完整落在目标内，面积之比却是 `(512/16)² = 1024`。逐粒面积求和已经包含重复覆盖，不要再乘一次平均层数。
 
 实际片元开销还要结合位置、裁剪、透明留白和程序。
+
+<a name="reading"></a>
+
+### 源码精读：同样一个节点，四种组件各自多做了什么？
+
+**1. Mask：每次进入要做哪些准备？**<br>
+[batcher-2d.ts:1034–1041](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L1034-L1041)
+
+```ts
+private _insertMaskBatch (comp: UIRenderer | UIMeshRenderer): void {
+    this.autoMergeBatches(this._currComponent!);
+    this.resetRenderStates();
+    this._createClearModel();
+    this._maskClearModel!.node = this._maskClearModel!.transform = comp.node;
+    const stencilManager = StencilManager.sharedManager!;
+    stencilManager.pushMask(1);//not need object，only use length
+    const stage =  stencilManager.clear(comp); //invert
+```
+
+进入遮罩先结算已有批次、重置状态、准备清理模型，再压栈并选择清理阶段。101 次进入改成 13 次，哪怕最大深度都为 2，重复准备的次数也不同。
+
+**2. Graphics：为什么不能只数 lineTo？**<br>
+[graphics-assembler.ts:161–177](../../engine/3.8.7engine/cocos/2d/assembler/graphics/webgl/graphics-assembler.ts#L161-L177)
+
+```ts
+const nCap = curveDivs(w, PI, _impl.tessTol);
+
+this._calculateJoins(_impl, w, lineJoin, miterLimit);
+
+const paths = _impl.paths;
+
+// Calculate max vertex usage.
+let vertexCount = 0;
+for (let i = _impl.pathOffset, l = _impl.pathLength; i < l; i++) {
+    const path = paths[i];
+    const pointsLength = path.points.length;
+
+    if (lineJoin === LineJoin.ROUND) {
+        vertexCount += (pointsLength + path.bevel * (nCap + 2) + 1) * 2;
+    } else {
+        vertexCount += (pointsLength + path.bevel * 5 + 1) * 2;
+    } // plus one for loop
+```
+
+连接计算后才遍历路径估算顶点。圆角分支还依赖细分数与转角数量。实验的 100 和 6000 是路径命令数，不是 GPU 最后收到的顶点数。
+
+**3. Spine：换装怎么改变提交段数？**<br>
+[batcher-2d.ts:556–565](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L556-L565)
+
+```ts
+const texture = tex.getGFXTexture();
+if (enableBatch && this._middlewareEnableBatch && this._middlewareBuffer === meshBuffer
+    && this._currTexture === texture
+    && this._currMaterial.hash === mat.hash
+    && this._middlewareIndexStart + this._middlewareIndexCount === indexOffset
+    && this._currLayer === comp.node.layer) {
+    this._middlewareIndexCount += indexCount;
+} else {
+    this.autoMergeBatches(this._currComponent!);
+    this.resetRenderStates();
+```
+
+中间件要两边允许合批，缓冲、纹理、材质哈希、层一致，索引范围还必须连续。换装后逐个对照绘制列表的相邻条目，不能照搬普通 Sprite 的材质引用比较。
+
+**4. Particle：放大粒子会改变哪个计数？**<br>
+[particle-simulator-2d.ts:371–375](../../engine/3.8.7engine/cocos/particle-2d/particle-simulator-2d.ts#L371-L375)
+
+```ts
+const renderData = this.renderData;
+if (!renderData) return;
+const particleCount = particles.length;
+renderData.reset();
+this.requestData(particleCount * 4, particleCount * 6);
+```
+
+这里按粒子数乘 4 和乘 6 申请几何。100 个粒子对应 400 顶点、600 索引。边长放大 32 倍不必增加这两项，却能把未裁剪的候选覆盖放大 1024 倍。
 
 ## 工程实验：SpecialRenderProbe 与 GraphicsProbe
 

@@ -10,7 +10,7 @@ Creator 2.4.15 · WebGL · 本地补充课 · [独立实验](src/main.ts)
 
 [遍历顺序](#order)　·　[拆批过程](#batch)　·　[绘制参数](#draw)
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 先看已经排好序的树。`H1`、`H2` 表示两种不同的材质哈希，区别来自最终绑定的两张纹理。
 
@@ -320,6 +320,100 @@ for (let i = 0; i < 6; i++) {
 随后取出 `Model`，设置节点、掩码、Effect 和 IA，调用 `this._renderScene.addModel(model)`。
 
 最后把下一批起点移到当前索引末尾。
+
+<a name="reading"></a>
+
+### 源码精读：B1 到来时，被提交的为什么是 A2 和 B？
+
+**1. 用旧状态结算，再换成新状态**<br>
+[CCRenderComponent.js:245–255](../../engine/2.4.15engine/cocos2d/core/components/CCRenderComponent.js#L245-L255)
+
+```js
+_checkBacth (renderer, cullingMask) {
+    let material = this._materials[0];
+    if ((material && material.getHash() !== renderer.material.getHash()) ||
+        renderer.cullingMask !== cullingMask) {
+        renderer._flush();
+
+        renderer.node = material.getDefine('CC_USE_MODEL') ? this.node : renderer._dummyNode;
+        renderer.material = material;
+        renderer.cullingMask = cullingMask;
+    }
+}
+```
+
+注意函数名在快照里确实拼作 `_checkBacth`。A2 和 B 连续使用 H2，且掩码相同，换父节点不触发这里的条件。轮到 B1 时材质哈希变回 H1。先调用 `_flush()`，返回后才改 `renderer.material`，所以收下的仍是 H2。
+
+**2. 用两个游标判断有没有工作**<br>
+[model-batcher.js:135–144](../../engine/2.4.15engine/cocos2d/core/renderer/webgl/model-batcher.js#L135-L144)
+
+```js
+_flush () {
+    let material = this.material,
+        buffer = this._buffer,
+        indiceCount = buffer.indiceOffset - buffer.indiceStart;
+    if (!this.walking || !material || indiceCount <= 0) {
+        return;
+    }
+
+    let effect = material.effect;
+    if (!effect) return;
+```
+
+B1 还未写入，`indiceOffset` 为 24，`indiceStart` 为 12，差值是 12。反过来看第一张 A：即使初始化状态时调用了 `_flush`，空范围也会直接返回，不能把函数调用次数当成绘制次数。
+
+**3. 保存旧范围，然后推进起点**<br>
+[model-batcher.js:147–163](../../engine/2.4.15engine/cocos2d/core/renderer/webgl/model-batcher.js#L147-L163)
+
+```js
+let ia = this._iaPool.add();
+ia._vertexBuffer = buffer._vb;
+ia._indexBuffer = buffer._ib;
+ia._start = buffer.indiceStart;
+ia._count = indiceCount;
+
+// Generate model
+let model = this._modelPool.add();
+this._batchedModels.push(model);
+model.sortKey = this._sortKey++;
+model._cullingMask = this.cullingMask;
+model.setNode(this.node);
+model.setEffect(effect);
+model.setInputAssembler(ia);
+
+this._renderScene.addModel(model);
+buffer.forwardIndiceStartToOffset();
+```
+
+`ia._start` 保存 12，`ia._count` 保存 12。IA 引用现有的顶点和索引缓冲，Model 另存排序键、掩码与 Effect。加入渲染场景之后才推进游标；B1 从第 24 个索引位置开始写，不能再延长已登记的第一批。
+
+**4. 推进起点不等于清空缓冲**<br>
+[mesh-buffer.js:262–264](../../engine/2.4.15engine/cocos2d/core/renderer/webgl/mesh-buffer.js#L262-L264)
+
+```js
+forwardIndiceStartToOffset () {
+    this.indiceStart = this.indiceOffset;
+}
+```
+
+这里只有一次赋值，没有把 `indiceOffset` 清零，也没有复制前面的数据。写完 B1 后两个游标分别为 24、30，遍历结尾再收下最后 6 个索引。
+
+**5. 到 WebGL 边界才把起点换成字节**<br>
+[device.js:1365–1373](../../engine/2.4.15engine/cocos2d/renderer/gfx/device.js#L1365-L1373)
+
+```js
+if (count) {
+  // drawPrimitives
+  if (next.indexBuffer) {
+    gl.drawElements(
+      this._next.primitiveType,
+      count,
+      next.indexBuffer._format,
+      base * next.indexBuffer._bytesPerIndex
+    );
+```
+
+在有索引缓冲的分支中，乘 `_bytesPerIndex` 的是 `base`，不是 `count`。H2 这一批的 `base = 12`，用 Uint16 就从第 24 字节读 12 个索引；最后一批则从第 48 字节读 6 个。
 
 | Model | Sprite | 起点 | 索引数 |
 | --- | --- | ---: | ---: |

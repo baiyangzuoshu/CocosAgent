@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage04<br>
 
 **本课目标：** 把一次 Label 更新拆成文本输入、排版、字形、几何、布局与批次，比较静态、逐帧和按秒显示的成本来源。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 活动页只有一个倒计时，为什么整个页面都跟着忙？
 
@@ -36,6 +36,95 @@ Simple Sprite 已有帧和纹理区域。Label 还要读取文本、字体、字
 WebGL 组装器选择中，BitmapFont 对应位图字体；普通字体的 `CHAR` 走逐字路径，其他情况可走整段 TTF。
 
 整段路径需要时会绘字与更新纹理，BITMAP 模式还可能尝试合图。逐字路径查字形定义与样式键。命中后仍要排版和更新几何，共享图集也不是无限容量。
+
+<a name="reading"></a>
+
+### 源码精读：整数只变了 200 次，为什么模型仍记了 12000 次申请？
+
+**1. 看同值判断包住了哪一行**<br>
+[CCLabel.js:212–221](../../engine/2.4.15engine/cocos2d/core/components/CCLabel.js#L212-L221)
+
+```js
+set (value) {
+    let oldValue = this._string;
+    this._string = '' + value;
+
+    if (this.string !== oldValue) {
+        this.setVertsDirty();
+    }
+
+    this._checkStringEmpty();
+},
+```
+
+`setVertsDirty` 只在字符串变化时执行，但 `_checkStringEmpty` 在条件外。把相同的整数连续写两次，第二次也会走到末尾。
+
+**2. 数字 0 算不算空？**<br>
+[CCLabel.js:723–725](../../engine/2.4.15engine/cocos2d/core/components/CCLabel.js#L723-L725)
+
+```js
+_checkStringEmpty () {
+    this.markForRender(!!this.string);
+},
+```
+
+setter 已把数字变成字符串。字符串 `"0"` 仍为真，传给 `markForRender` 的是启用；只有真正的空字符串才走关闭方向。
+
+**3. 申请数为什么不是绘字次数**<br>
+[CCRenderComponent.js:138–147](../../engine/2.4.15engine/cocos2d/core/components/CCRenderComponent.js#L138-L147)
+
+```js
+markForRender (enable) {
+    let flag = RenderFlow.FLAG_RENDER | RenderFlow.FLAG_UPDATE_RENDER_DATA;
+    if (enable) {
+        this.node._renderFlag |= flag;
+        this.markForValidate();
+    }
+    else {
+        this.node._renderFlag &= ~flag;
+    }
+},
+```
+
+非空时用按位或设置渲染和更新标志。对同一个位重复置位，不会自动排出同样多条绘制命令。模型的 12000 统计的是申请入口。
+
+**4. 到 TTF 组装器还有一道判断**<br>
+[ttf.js:100–109](../../engine/2.4.15engine/cocos2d/core/renderer/utils/label/ttf.js#L100-L109)
+
+```js
+updateRenderData (comp) {
+    super.updateRenderData(comp);
+
+    if (!comp._vertsDirty) return;
+
+    this._updateProperties(comp);
+    this._calculateLabelFont();
+    this._updateLabelDimensions();
+    this._updateTexture(comp);
+    this._calDynamicAtlas(comp);
+```
+
+`_vertsDirty` 不成立就不会进入这里的字体计算、尺寸更新与纹理更新。按秒写值能省掉前面的重复入口，不能把节省的写入次数直接说成减少的纹理上传次数。
+
+**5. 另看字符缓存未命中时多做了什么**<br>
+[letter-font.js:236–247](../../engine/2.4.15engine/cocos2d/core/renderer/utils/label/letter-font.js#L236-L247)
+
+```js
+getLetterDefinitionForChar: function(char, labelInfo) {
+    let hash = char.charCodeAt(0) + labelInfo.hash;
+    let letter = this._fontDefDictionary._letterDefinitions[hash];
+    if (!letter) {
+        let temp = new LetterTexture(char, labelInfo);
+        temp.updateRenderData();
+        letter = this.insertLetterTexture(temp);
+        temp.destroy();
+    }
+
+    return letter;
+}
+```
+
+字符编码与样式哈希共同查表。未命中才生成并插入字形纹理。不断变化的小数可能反复用同一组数字；新字形少不代表字符串排版也只发生几次。
 
 ## 每帧算时间，不等于每帧都要写文本
 

@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage04<br>
 
 **本课目标：** 沿顶点输入、裁剪、光栅化、插值和片元输出解释 GPU 工作量，用全屏模糊和大小 Sprite 对照分辨瓶颈。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 全屏模糊只增加一个 DrawCall，低端设备为什么明显变慢？
 
@@ -54,6 +54,86 @@ Creator 3.8.7 · Web · Stage04<br>
 顶点侧优先查网格量与变形；片元侧先看覆盖、采样、混合与中间目标带宽。保持几何只改覆盖，再保持覆盖只改几何，才有证据区分两者。
 
 Shader 源码行数和绘制次数都不能替代计时。
+
+<a name="reading"></a>
+
+### 源码精读：沿一对 UV 读完内置 Sprite 的两个着色阶段
+
+**1. 先核对顶点位置在哪个空间**<br>
+[builtin-sprite.effect:38–51](../../engine/3.8.7engine/editor/assets/effects/for2d/builtin-sprite.effect#L38-L51)
+
+```glsl
+vec4 vert () {
+  vec4 pos = vec4(a_position, 1);
+
+  #if USE_LOCAL
+    pos = cc_matWorld * pos;
+  #endif
+
+  #if USE_PIXEL_ALIGNMENT
+    pos = cc_matView * pos;
+    pos.xyz = floor(pos.xyz);
+    pos = cc_matProj * pos;
+  #else
+    pos = cc_matViewProj * pos;
+  #endif
+```
+
+只有 `USE_LOCAL` 才把局部位置变到世界。若组装器已经给出世界位置，就不应再重复乘世界矩阵。像素对齐分支还会在 View 空间取整。
+
+**2. 把 UV 和颜色交给光栅化阶段**<br>
+[builtin-sprite.effect:53–60](../../engine/3.8.7engine/editor/assets/effects/for2d/builtin-sprite.effect#L53-L60)
+
+```glsl
+  uv0 = a_texCoord;
+  #if SAMPLE_FROM_RT
+    CC_HANDLE_RT_SAMPLE_FLIP(uv0);
+  #endif
+  color = a_color;
+
+  return pos;
+}
+```
+
+`uv0` 接收顶点纹理坐标，采样渲染目标时还可能翻转；颜色来自顶点色。三角形内部的片元得到插值后的输入，不是只能从四个角中挑一个。
+
+**3. 查清一次片元处理做了什么**<br>
+[builtin-sprite.effect:76–90](../../engine/3.8.7engine/editor/assets/effects/for2d/builtin-sprite.effect#L76-L90)
+
+```glsl
+vec4 frag () {
+  vec4 o = vec4(1, 1, 1, 1);
+
+  #if USE_TEXTURE
+    o *= CCSampleWithAlphaSeparated(cc_spriteTexture, uv0);
+    #if IS_GRAY
+      float gray  = 0.2126 * o.r + 0.7152 * o.g + 0.0722 * o.b;
+      o.r = o.g = o.b = gray;
+    #endif
+  #endif
+
+  o *= color;
+  ALPHA_TEST(o);
+  return o;
+}
+```
+
+启用纹理时调用采样函数，可选灰度转换之后再乘插值颜色并执行透明度测试。四个顶点没有限制片元数量，放大矩形会增加潜在覆盖。
+
+**4. 一次函数调用一定只采样一次吗？**<br>
+[embedded-alpha.chunk:3–9](../../engine/3.8.7engine/editor/assets/chunks/builtin/internal/embedded-alpha.chunk#L3-L9)
+
+```glsl
+vec4 CCSampleWithAlphaSeparated(sampler2D tex, vec2 uv) {
+#if CC_USE_EMBEDDED_ALPHA
+  return vec4(texture(tex, uv).rgb, texture(tex, uv + vec2(0.0, 0.5)).r);
+#else
+  return texture(tex, uv);
+#endif
+}
+```
+
+嵌入透明通道的分支分别读取 RGB 与另一处的红色通道，普通分支只有一次 `texture`。要数逻辑采样就要展开宏。这里是内置 Sprite，后面的双 Pass 九采样是另外设定的模糊负载。
 
 ## 把模糊的工作量算出来
 

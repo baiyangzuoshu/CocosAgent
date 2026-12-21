@@ -9,7 +9,7 @@ Creator 2.4.15 · Web · Stage01<br>
 
 从一个组件实例的时间线判断哪段代码应写在 `onLoad`、`start`、`update` 或成对的启停回调里。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 先看一生，再看一帧
 
@@ -65,6 +65,99 @@ onClick () { cc.log('click'); }
 </details>
 
 `click` 在节点监听入口交给事件表，登记前会检查同一类型、函数和目标。不要把“忘记 off”直接等同于“同一个方法一定被加了三次”。
+
+<a name="reading"></a>
+
+### 源码精读：第一次打开就关闭，为什么第二次才有 start？
+
+**1. 首次加载的判断排在启用之前**<br>
+[node-activator.js:305–326](../../engine/2.4.15engine/cocos2d/core/node-activator.js#L305-L326)
+
+```js
+if (!(comp._objFlags & IsOnLoadStarted)) {
+    comp._objFlags |= IsOnLoadStarted;
+    if (comp.onLoad) {
+        if (onLoadInvoker) {
+            onLoadInvoker.add(comp);
+        }
+        else {
+            comp.onLoad();
+            comp._objFlags |= IsOnLoadCalled;
+        }
+    }
+    else {
+        comp._objFlags |= IsOnLoadCalled;
+    }
+}
+if (comp._enabled) {
+    var deactivatedOnLoading = !comp.node._activeInHierarchy;
+    if (deactivatedOnLoading) {
+        return;
+    }
+    cc.director._compScheduler.enableComp(comp, onEnableInvoker);
+}
+```
+
+先看 `IsOnLoadStarted`，再看有没有待统一调用的队列。即时分支才在这里直接调用加载方法；即使没有定义加载方法，也有设置完成位的路径。下面的 `_enabled` 控制启用，不是上面安排加载的前提。
+
+**2. 登记一次，不代表执行过一次**<br>
+[component-scheduler.js:422–425](../../engine/2.4.15engine/cocos2d/core/component-scheduler.js#L422-L425)
+
+```js
+_scheduleImmediate (comp) {
+    if (typeof comp.start === 'function' && !(comp._objFlags & IsStartCalled)) {
+        this.startInvoker.add(comp);
+    }
+```
+
+进入 `startInvoker` 要同时满足存在对应方法和 `IsStartCalled` 尚未置位。这里只是 `add`，尚未运行脚本。第一次打开后马上停用，待执行的登记就有机会被撤销。
+
+**3. 对已经登记的组件撤销未来调用**<br>
+[component-scheduler.js:347–355](../../engine/2.4.15engine/cocos2d/core/component-scheduler.js#L347-L355)
+
+```js
+if (comp.start && !(comp._objFlags & IsStartCalled)) {
+    this.startInvoker.remove(comp);
+}
+if (comp.update) {
+    this.updateInvoker.remove(comp);
+}
+if (comp.lateUpdate) {
+    this.lateUpdateInvoker.remove(comp);
+}
+```
+
+这是不在延迟名单中的移除路径。首次启动前停用，`startInvoker.remove` 会撤掉那次机会；已经启动过的实例则保留完成位。更新和晚更新分别按方法存在性移除。
+
+**4. 完成位在哪里写入？**<br>
+[component-scheduler.js:248–253](../../engine/2.4.15engine/cocos2d/core/component-scheduler.js#L248-L253)
+
+```js
+var array = iterator.array;
+for (iterator.i = 0; iterator.i < array.length; ++iterator.i) {
+    let comp = array[iterator.i];
+    comp.start();
+    comp._objFlags |= IsStartCalled;
+}
+```
+
+看调用器的遍历分支：正常执行 `comp.start()` 返回后，下一行才置位。实验第二次开启走到这里，第三次再进入登记函数时就被完成位挡住；它仍可重新登记 `update`。
+
+**5. 重开后的点击次数另查监听表**<br>
+[event-target.js:106–113](../../engine/2.4.15engine/cocos2d/core/event/event-target.js#L106-L113)
+
+```js
+if ( !this.hasEventListener(type, callback, target) ) {
+    this.__on(type, callback, target, once);
+
+    if (target && target.__eventTargets) {
+        target.__eventTargets.push(this);
+    }
+}
+return callback;
+```
+
+同一个事件、回调和目标已经登记时，`hasEventListener` 会挡住重复添加。每次新建的箭头函数却是不同对象，关窗时再造一个也找不到旧监听。这才是三次开窗后点一次却执行三次的原因。
 
 ## 工程案例：按钮重开后回调越来越多
 

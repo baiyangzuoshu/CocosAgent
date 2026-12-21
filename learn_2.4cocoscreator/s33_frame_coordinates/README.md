@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage03<br>
 
 **本课目标：** 能按身份区分 Texture、SpriteFrame、Atlas 与 Sprite 组件，解释切换图标时改变了哪层引用，估算图集实际占用的基础像素量。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 背包只显示 10 个图标，为什么 `items.plist` 的整页纹理还在？
 
@@ -82,6 +82,87 @@ cc.resources.load('texture-lab/icon-a', cc.SpriteFrame, (err, frame) => {
 - **C，Auto Atlas。** 另用编辑器建立符合自动合图条件的测试目录，在目标 Web 构建中比较合图前后的真实页、矩形、DrawCall 与仅显示一帧时的页预算。
 
   不要把编辑器预览、构建最终合图和运行时动态合图混为一次操作；不手改 `.plist`、`.meta` 或构建产物。
+
+<a name="reading"></a>
+
+### 源码精读：同页换图标时，什么变了，什么没变？
+
+**1. 按名字取得帧对象**<br>
+[CCSpriteAtlas.js:64–73](../../engine/2.4.15engine/cocos2d/core/assets/CCSpriteAtlas.js#L64-L73)
+
+```js
+getSpriteFrame: function (key) {
+    let sf = this._spriteFrames[key];
+    if (!sf) {
+        return null;
+    }
+    if (!sf.name) {
+        sf.name = key;
+    }
+    return sf;
+},
+```
+
+查的是图集已有的帧表。没找到就返回 `null`，找到则直接返回表里的对象。重复取同一枚图标不会在这里裁出一份新的像素存储。
+
+**2. 从图集反向找到纹理**<br>
+[CCSpriteAtlas.js:47–56](../../engine/2.4.15engine/cocos2d/core/assets/CCSpriteAtlas.js#L47-L56)
+
+```js
+getTexture: function () {
+    var keys = Object.keys(this._spriteFrames);
+    if (keys.length > 0) {
+        var spriteFrame = this._spriteFrames[keys[0]];
+        return spriteFrame ? spriteFrame.getTexture() : null;
+    }
+    else {
+        return null;
+    }
+},
+```
+
+这里实际取第一项的帧，再向它要纹理。对本题的单页图集，只剩一枚图标在显示，也可能仍引用整张 2048×2048 的页。多页或动态换页时要直接比较两枚帧各自的纹理。
+
+**3. 区分整页尺寸和帧矩形**<br>
+[CCSpriteFrame.js:662–673](../../engine/2.4.15engine/cocos2d/core/assets/CCSpriteFrame.js#L662-L673)
+
+```js
+_calculateUV: function () {
+    let rect = this._rect,
+        texture = this._texture,
+        uv = this.uv,
+        texw = texture.width,
+        texh = texture.height;
+
+    if (this._rotated) {
+        let l = texw === 0 ? 0 : rect.x / texw;
+        let r = texw === 0 ? 0 : (rect.x + rect.height) / texw;
+        let b = texh === 0 ? 0 : (rect.y + rect.width) / texh;
+        let t = texh === 0 ? 0 : rect.y / texh;
+```
+
+`texw`、`texh` 来自纹理，`rect` 来自帧。若打包时发生旋转，横向边界就用 `rect.height`，纵向用 `rect.width`。两枚图标共享分母，不代表分子也相同。
+
+**4. 用未旋转的两个矩形计算横向范围**<br>
+[CCSpriteFrame.js:684–696](../../engine/2.4.15engine/cocos2d/core/assets/CCSpriteFrame.js#L684-L696)
+
+```js
+    let l = texw === 0 ? 0 : rect.x / texw;
+    let r = texw === 0 ? 0 : (rect.x + rect.width) / texw;
+    let b = texh === 0 ? 0 : (rect.y + rect.height) / texh;
+    let t = texh === 0 ? 0 : rect.y / texh;
+    uv[0] = l;
+    uv[1] = b;
+    uv[2] = r;
+    uv[3] = b;
+    uv[4] = l;
+    uv[5] = t;
+    uv[6] = r;
+    uv[7] = t;
+}
+```
+
+页宽 2048，帧宽 128。第一枚从 x = 0 开始，横向范围是 0 到 0.0625；第二枚从 128 开始，范围是 0.0625 到 0.125。换的是采样区域，不是把 16 MiB 的基础级存储切成 100 份按需分配。
 
 ## 四、矩形怎样变成 UV？
 

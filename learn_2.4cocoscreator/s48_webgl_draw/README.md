@@ -7,7 +7,7 @@ Creator 2.4.15 · WebGL · Stage04<br>
 
 **本课目标：** 从一次 DrawCall 还原 CPU 准备的状态、资源与范围，把绘制命令、几何数量、像素工作和帧时间分别取证。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 合并图集把 DrawCall 从 80 降到 20，低端机为什么仍是 30 FPS？
 
@@ -58,6 +58,79 @@ CPU 准备下一帧时 GPU 可能还在处理上一帧；若队列持续积压�
 提交、三角形和片元是三列。1000 个小批次若每次只有两个三角形，几何合计 2000 个；一份巨大网格可以一次提交几十万个三角形。
 
 另一极端是只有两个三角形的全屏特效，每点却可能反复采样。
+
+<a name="reading"></a>
+
+### 源码精读：600 个索引到了设备端，DrawCall 在哪里加一？
+
+**1. 循环单位是 Pass，不是 Sprite**<br>
+[base-renderer.js:316–336](../../engine/2.4.15engine/cocos2d/renderer/core/base-renderer.js#L316-L336)
+
+```js
+for (let i = 0; i < passes.length; ++i) {
+  let pass = passes[i];
+
+  if (this._definesChanged) {
+    pass._programKey = null;
+  }
+
+  let count = ia.count;
+
+  // set vertex buffer
+  if (ia._vertexBuffer) {
+    device.setVertexBuffer(0, ia._vertexBuffer);
+  }
+
+  // set index buffer
+  if (ia._indexBuffer) {
+    device.setIndexBuffer(ia._indexBuffer);
+  }
+
+  // set primitive type
+  device.setPrimitiveType(ia._primitiveType);
+```
+
+同一个 IA 的数量、顶点缓冲、索引缓冲和图元类型在 Pass 循环里使用。100 张四边形图合出 600 个索引，若两个有效 Pass 都用这段范围，就会用两次。
+
+**2. 保留索引单位传给设备**<br>
+[base-renderer.js:418–421](../../engine/2.4.15engine/cocos2d/renderer/core/base-renderer.js#L418-L421)
+
+```js
+  device.draw(ia._start, count);
+
+  this._resetTextuerUnit();
+}
+```
+
+调用传递的是 IA 的起点和数量。第二个 Pass 再画同一范围时，不会把第一遍用过的起点再往后推一次。
+
+**3. 对照非零判断和统计位置**<br>
+[device.js:1365–1384](../../engine/2.4.15engine/cocos2d/renderer/gfx/device.js#L1365-L1384)
+
+```js
+if (count) {
+  // drawPrimitives
+  if (next.indexBuffer) {
+    gl.drawElements(
+      this._next.primitiveType,
+      count,
+      next.indexBuffer._format,
+      base * next.indexBuffer._bytesPerIndex
+    );
+  } else {
+    gl.drawArrays(
+      this._next.primitiveType,
+      base,
+      count
+    );
+  }
+
+  // update stats
+  this._stats.drawcalls++;
+}
+```
+
+索引路径在这里才把起点乘每项字节数。起点为 6、每项 2 字节，两次都从 12 字节处读取。`count` 为 0 时，既不发出这两种绘制，也不增加这里的计数。计数没有记录每次覆盖多大面积。
 
 ## 从 100 个 Sprite 推到 200 个的工程对照
 

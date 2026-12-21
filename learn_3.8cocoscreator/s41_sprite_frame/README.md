@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage04<br>
 
 **本课目标：** 解释 SpriteFrame 怎样决定 Sprite 的采样区域和几何，区分尺寸策略、裁边、类型、渲染数据与批次的变化。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 异步图标刚到，列表 Item 的按钮为什么跳了一下？
 
@@ -50,6 +50,74 @@ ScrollView 移动内容父级会影响子项的世界变换；若同时重新绑
 采样区与显示尺寸是不同的量。先比较四次单独操作：平移只动世界位置，调色主要改颜色，换同页帧会改 UV 且可能改尺寸，换异页帧还可能改变纹理绑定与合批。
 
 保持材质、相机、遮罩与顺序不变再看结果。
+
+<a name="reading"></a>
+
+### 源码精读：同一纹理页内换帧，为什么按钮左缘会从 108 跳到 68？
+
+**1. 找出不受换纹理条件控制的调用**<br>
+[sprite.ts:699–718](../../engine/3.8.7engine/cocos/2d/components/sprite.ts#L699-L718)
+
+```ts
+let textureChanged = false;
+if (spriteFrame) {
+    if (!oldFrame || oldFrame.texture !== spriteFrame.texture) {
+        textureChanged = true;
+    }
+    if (textureChanged) {
+        if (self.renderData) self.renderData.textureDirty = true;
+        // texture type changed, set this._instanceMaterialType to default value
+        const oldIsRT = oldFrame ? oldFrame.texture instanceof RenderTexture : false;
+        const newIsRT = spriteFrame.texture instanceof RenderTexture;
+        if (oldIsRT !== newIsRT) {
+            self._instanceMaterialType = -1;
+        }
+        self.changeMaterialForDefine();
+    }
+    self._applySpriteSize();
+    if (self._type === SpriteType.SLICED) {
+        spriteFrame.on(SpriteFrameEvent.UV_UPDATED, self._updateUVs, self);
+    }
+}
+```
+
+`textureChanged` 控制纹理脏位和材质处理，`_applySpriteSize()` 在这个判断之外。只要这里有新帧，同一页内换图也会进入尺寸处理。
+
+**2. 用 100×100 和 60×80 分别走两个分支**<br>
+[sprite.ts:629–644](../../engine/3.8.7engine/cocos/2d/components/sprite.ts#L629-L644)
+
+```ts
+private _applySpriteSize (): void {
+    const self = this;
+    const spriteFrame = self._spriteFrame;
+    if (spriteFrame) {
+        if (BUILD || !spriteFrame.isDefault) {
+            const uiProps = self.node._uiProps;
+            if (SizeMode.RAW === self._sizeMode) {
+                const size = spriteFrame.originalSize;
+                uiProps.uiTransformComp!.setContentSize(size);
+            } else if (SizeMode.TRIMMED === self._sizeMode) {
+                const rect = spriteFrame.rect;
+                uiProps.uiTransformComp!.setContentSize(rect.width, rect.height);
+            }
+        }
+    }
+}
+```
+
+对题中正常导入的帧，RAW 把原尺寸写给 UITransform，TRIMMED 写裁剪矩形的宽高。CUSTOM 不进入这两条写尺寸路径，不代表图像本身不能更新。
+
+**3. 把孩子的尺寸变化接到父布局**<br>
+[layout.ts:763–766](../../engine/3.8.7engine/cocos/ui/layout.ts#L763-L766)
+
+```ts
+child.on(NodeEventType.SIZE_CHANGED, this._doLayoutDirty, this);
+child.on(NodeEventType.TRANSFORM_CHANGED, this._transformDirty, this);
+child.on(NodeEventType.ANCHOR_CHANGED, this._doLayoutDirty, this);
+child.on(NodeEventType.ACTIVE_IN_HIERARCHY_CHANGED, this._childrenChanged, this);
+```
+
+Layout 监听孩子的 `SIZE_CHANGED`。若横向布局按图标宽度再留 8 像素，宽度由 100 变 60，下一项起点就是 108 变 68。按钮没换图也能移动，原因是前一个占位变窄了。
 
 ## SpriteDataProbe：先固定帧，再单独改几何
 

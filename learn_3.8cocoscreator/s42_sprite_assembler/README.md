@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage04<br>
 
 **本课目标：** 手算矩形的位置、UV、颜色和索引，按当前版本核对它们的组织方式，并比较父节点移动与逐个更新径向 Filled 的工作量。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 同样数量的技能图标，为什么转动冷却扇区比平移可能更贵？
 
@@ -62,6 +62,106 @@ Filled 又分两类：水平条显示前一半时，右边界从 50 退到 0，U
 fillRange setter 在 FILLED 且已有渲染数据时请求更新和刷新 UV。
 
 比较水平条与径向组装器：后者把起止范围换成角度，计算边界交点，再依据按角度生成的顶点数调整缓冲范围。
+
+<a name="reading"></a>
+
+### 源码精读：第二个图标的第一个索引，为什么是 4 而不是字节数？
+
+**1. 先从格式算出四个顶点的字节数**<br>
+[vertex-format.ts:64–68](../../engine/3.8.7engine/cocos/2d/renderer/vertex-format.ts#L64-L68)
+
+```ts
+export const vfmtPosUvColor = [
+    new Attribute(ATTR_POSITION, Format.RGB32F),
+    new Attribute(ATTR_TEX_COORD, Format.RG32F),
+    new Attribute(ATTR_COLOR, Format.RGBA32F),
+];
+```
+
+位置、纹理坐标和颜色分别是 3、2、4 个 32 位浮点分量。一条记录 36 字节，四条共 144 字节，不包括索引。
+
+**2. 把矩形拆成两个三角形**<br>
+[simple.ts:37–50](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L37-L50)
+
+```ts
+const QUAD_INDICES = Uint16Array.from([0, 1, 2, 1, 3, 2]);
+
+/**
+ * simple 组装器
+ * 可通过 `UI.simple` 获取该组装器。
+ */
+class Simple implements IAssembler {
+    createData (sprite: Sprite): RenderData {
+        const renderData = sprite.requestRenderData();
+        renderData.dataLength = 4;
+        renderData.resize(4, 6);
+        renderData.chunk.setIndexBuffer(QUAD_INDICES);
+        return renderData;
+    }
+```
+
+常量表明确写着 `0,1,2,1,3,2`。`resize(4, 6)` 申请的是四个顶点和六个索引，不是六份完整的位置、UV 和颜色。
+
+**3. 区分索引写在哪和里面写什么**<br>
+[simple.ts:114–136](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L114-L136)
+
+```ts
+const vidOrigin = chunk.vertexOffset;
+const meshBuffer = chunk.meshBuffer;
+const ib = chunk.meshBuffer.iData;
+let indexOffset = meshBuffer.indexOffset;
+
+const vid = vidOrigin;
+
+// left bottom
+ib[indexOffset++] = vid;
+// right bottom
+ib[indexOffset++] = vid + 1;
+// left top
+ib[indexOffset++] = vid + 2;
+
+// right bottom
+ib[indexOffset++] = vid + 1;
+// right top
+ib[indexOffset++] = vid + 3;
+// left top
+ib[indexOffset++] = vid + 2;
+
+// IndexOffset should add 6 when vertices of a rect are visited.
+meshBuffer.indexOffset += 6;
+```
+
+索引游标决定写到索引数组的哪一格，顶点基址决定那一格引用哪个顶点。前面恰有一个矩形时，游标从 6 开始，基址却是 4，所以追加 `4,5,6,5,7,6`。
+
+**4. 对照径向冷却为什么不能只搬四个角**<br>
+[radial-filled.ts:355–376](../../engine/3.8.7engine/cocos/2d/assembler/sprite/radial-filled.ts#L355-L376)
+
+```ts
+                renderData.dataLength = offset + 3;
+                // fillStart to fillEnd
+                _generateTriangle(
+                    dataList,
+                    offset,
+                    _center,
+                    _intersectPoint_1[triangleIndex],
+                    _intersectPoint_2[triangleIndex],
+                );
+                offset += 3;
+            }
+        }
+        // add 2 * PI
+        startAngle += PI_2;
+        endAngle += PI_2;
+    }
+}
+// hack for native when offset is 0
+if (offset === 0) {
+    renderData.dataLength = 0;
+}
+renderData.resize(offset, offset);
+```
+
+在这个裁切分支里，中心点和两个交点生成三角形，`offset` 增加 3。末尾按实际数量调整数据范围，零几何还要清长度。频繁变化的 `fillRange` 因而不能都按固定四点六索引估算。
 
 ## AssemblerCostProbe：节点数不变，改变工作类型
 

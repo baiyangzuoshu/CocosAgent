@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage02<br>
 
 **本课目标：** 按本版 Web 调用顺序还原一帧，解释角色移动、相机跟随、延迟销毁与渲染的关系，区分哪些条件只挡住逻辑，哪些会挡住整帧。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 在 `Canvas / GameRoot` 下放两个同父节点 Player 与 FollowCamera，给 Player 挂 `PlayerMove`。
 
@@ -34,6 +34,52 @@ cc.game 的 Web 回调先预约下一次，符合条件才调 `cc.director.mainL
 3. 绘制段在暂停判断外：先 `BEFORE_DRAW`，再把当前树和步长交给 `renderer`，返回后 `AFTER_DRAW`，整理事件监听并累加帧数。
 
    监听整理不是说触摸一定在帧尾发出。
+
+<a name="reading"></a>
+
+### 源码精读：PlayerMove 写完后，FollowCamera 一定读到原值吗？
+
+**1. 找出两次组件调用中间的写入机会**<br>
+[CCDirector.js:115–128](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L115-L128)
+
+```js
+if (!this._paused) {
+    // before update
+    this.emit(cc.Director.EVENT_BEFORE_UPDATE, deltaTime);
+
+    // Call start for new added components
+    this._compScheduler.startPhase();
+
+    // Update for components
+    this._compScheduler.updatePhase(deltaTime);
+    // Engine update with scheduler
+    this._scheduler.update(deltaTime);
+
+    // Late update for components
+    this._compScheduler.lateUpdatePhase(deltaTime);
+```
+
+`updatePhase` 把位置写到 2 之后，还有一次普通 Scheduler 更新。若动作在此改了位置，`lateUpdatePhase` 中的相机就会读到动作的结果。实验第一帧读到 2，前提是中间没人改它。
+
+**2. 沿着暂停分支的右花括号往下看**<br>
+[CCDirector.js:131–142](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L131-L142)
+
+```js
+    this.emit(cc.Director.EVENT_AFTER_UPDATE, deltaTime);
+
+    // Destroy entities that have been removed recently
+    Obj._deferredDestroy();
+}
+
+// Render
+this.emit(cc.Director.EVENT_BEFORE_DRAW, deltaTime);
+renderer.render(this._scene, deltaTime);
+
+// After draw
+this.emit(cc.Director.EVENT_AFTER_DRAW, deltaTime);
+```
+
+`AFTER_UPDATE` 后还有延迟销毁。暂停判断到第 135 行结束，`renderer.render` 在外面。所以第三帧没有逻辑更新仍能画 4；第四帧相机能运行却读到 4，原因是移动脚本没写新值。
 
 ## 2. 从这一帧到下一帧
 

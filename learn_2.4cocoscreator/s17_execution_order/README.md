@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage02<br>
 
 **本课目标：** 用状态生产者和读取者的关系选择 `update`、`lateUpdate` 与 `executionOrder`，能重现相机落后一帧并排除多个写入者造成的抖动。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 Player 在 `update` 中移动，Camera 需要跟随，HUD 又要显示角色位置。
 
@@ -44,6 +44,84 @@ Director 的调用位置还表明，组件更新和组件晚更新之间有普�
 即便排序正确，若角色脚本、动画和相机都写 Player 的同一属性，最后读到谁的结果仍取决于最后一次写入。
 
 推荐先选一个位置生产者，必要时把动画的局部偏移放到独立子节点。
+
+<a name="reading"></a>
+
+### 源码精读：把 Player、Camera 和 HUD 放进实际的更新队列
+
+**1. 先按组件类的次序分组**<br>
+[component-scheduler.js:145–160](../../engine/2.4.15engine/cocos2d/core/component-scheduler.js#L145-L160)
+
+```js
+add (comp) {
+    var order = comp.constructor._executionOrder;
+    if (order === 0) {
+        this._zero.array.push(comp);
+    }
+    else {
+        var array = order < 0 ? this._neg.array : this._pos.array;
+        var i = sortedIndex(array, comp);
+        if (i < 0) {
+            array.splice(~i, 0, comp);
+        }
+        else if (CC_DEV) {
+            cc.error('component already added');
+        }
+    }
+},
+```
+
+把 Player 设为 −10，它进入负组；零序组件直接追加；正值进入正组。非零组用 `sortedIndex` 定位，负返回值取反就是插入位置。这里没有读取节点的兄弟顺序。
+
+**2. 同一个非零次序如何消除歧义**<br>
+[component-scheduler.js:36–58](../../engine/2.4.15engine/cocos2d/core/component-scheduler.js#L36-L58)
+
+```js
+        var test = array[m];
+        var testOrder = test.constructor._executionOrder;
+        if (testOrder > order) {
+            h = m - 1;
+        }
+        else if (testOrder < order) {
+            l = m + 1;
+        }
+        else {
+            var testId = test._id;
+            if (testId > id) {
+                h = m - 1;
+            }
+            else if (testId < id) {
+                l = m + 1;
+            }
+            else {
+                return m;
+            }
+        }
+    }
+    return ~l;
+}
+```
+
+二分查找先比较类上的 `order`，相等才比较实例 `_id`。找到原项返回下标，未找到返回 `~l`，与上一段的 `~i` 正好配对。这个内部标识没有“先移动、后读取”的业务含义；两个脚本用相同数字，并没有表达谁依赖谁。
+
+**3. 用一次移动 10 检查读取时刻**<br>
+[component-scheduler.js:174–184](../../engine/2.4.15engine/cocos2d/core/component-scheduler.js#L174-L184)
+
+```js
+invoke (dt) {
+    if (this._neg.array.length > 0) {
+        this._invoke(this._neg, dt);
+    }
+
+    this._invoke(this._zero, dt);
+
+    if (this._pos.array.length > 0) {
+        this._invoke(this._pos, dt);
+    }
+},
+```
+
+同一轮先调用负组，再零组，最后正组。若起点是 0，Player 在负组加 10，随后同阶段的 Camera 与 HUD 就能读到 10。把 Camera 设为 +1000 也只会推迟本组调用，不会把它变成 `lateUpdate`。
 
 ## 3. Player、Camera、HUD 对照实验
 

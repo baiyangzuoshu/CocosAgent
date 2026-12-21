@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage02<br>
 
 **本课目标：** 能从 FPS 计算帧预算，说明步长 `dt` 的来源，并为不同帧率、暂停恢复、慢动作和后台长间隔选择独立的时间策略。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 目标 60 FPS 的游戏中突然出现一个 40 ms 的间隔，平均 FPS 仍很高，玩家会不会察觉？
 
@@ -36,6 +36,60 @@ Game 帧回调交给 Director 的是时间戳。
 `calculateDeltaTime` 在时间戳为假值时取 `performance.now()`，用正差除以 1000，非正差归零。
 
 `CC_DEBUG` 为真且结果严格大于 1 秒时，改用固定的 `1/60` 秒。恰好 1 秒不替换。非调试分支没有这一修正。
+
+<a name="reading"></a>
+
+### 源码精读：后台五秒，一帧一定会收到五秒吗？
+
+**1. 先假设两次时间戳确实相差 5000 毫秒**<br>
+[CCDirector.js:202–212](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L202-L212)
+
+```js
+calculateDeltaTime: function (now) {
+    if (!now) now = performance.now();
+
+    // avoid delta time from being negative
+    // negative deltaTime would be caused by the precision of now's value, for details please see: https://developer.mozilla.org/zh-CN/docs/Web/API/window/requestAnimationFrame
+    this._deltaTime = now > this._lastUpdate ? (now - this._lastUpdate) / 1000 : 0;
+    if (CC_DEBUG && (this._deltaTime > 1))
+        this._deltaTime = 1 / 60.0;
+
+    this._lastUpdate = now;
+},
+```
+
+正差除以 1000 得到 5。只有 `CC_DEBUG` 为真并且严格大于 1 才替换为 `1/60`，所以实验得到 16.67 与 5000 毫秒两种结果。这还没考虑恢复时重置起点。
+
+**2. 看 Game 恢复怎样重启循环**<br>
+[CCGame.js:78–88](../../engine/2.4.15engine/cocos2d/core/CCGame.js#L78-L88)
+
+```js
+resume: function () {
+    if (!this._paused) return;
+    this._paused = false;
+    // Resume audio engine
+    if (cc.audioEngine) {
+        cc.audioEngine._restore();
+    }
+    cc.director._resetDeltaTime();
+    // Resume main loop
+    this._runMainLoop();
+},
+```
+
+先确认原先确实暂停，再看 `_resetDeltaTime` 和 `_runMainLoop` 的顺序。恢复路径不是直接拿旧时间戳与新一帧相减。
+
+**3. 检查被重写的两个量**<br>
+[CCDirector.js:812–815](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L812-L815)
+
+```js
+_resetDeltaTime () {
+    this._lastUpdate = performance.now();
+    this._deltaTime = 0;
+},
+```
+
+这里既写入当前时刻，又将上一次步长归零。下一帧从新起点作差，无法仅靠累加这些 `dt` 补回后台五秒。限时活动应另查截止时间。
 
 ## 3. 暂停、恢复、时间比例如何分层？
 

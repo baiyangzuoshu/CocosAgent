@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage03<br>
 
 **本课目标：** 从购买弹窗的三个故障出发，验证屏幕、世界与父子局部坐标的换算，追踪矩形命中和上层遮挡，给地图建立独立的业务输入边界。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 1. ConfirmButton 看得见却点不到，地图为什么反而动了？
 
@@ -70,6 +70,90 @@ PNG 的星形透明角落仍可能在这个矩形里；图片裁剪区域、内�
 在同一相机和普通 UI 层级下，先排地图，再排 ModalLayer；其中遮板在对话框下方，按钮先有机会响应，余下的空白由遮板接管。
 
 交换遮板与对话框的顺序，检查遮板是否连按钮也拦住。弹窗开启时，地图命令还要检查独立的输入模式；关闭时避免让同一手势又触发地图，不能只依靠透明度或停止冒泡。
+
+<a name="reading"></a>
+
+### 源码精读：透明遮板怎样通过命中检查并截住触点？
+
+**1. 从当前相机得到世界点**<br>
+[CCNode.js:2299–2305](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L2299-L2305)
+
+```js
+let camera = cc.Camera.findCamera(this);
+if (camera) {
+    camera.getScreenToWorldPoint(point, cameraPt);
+}
+else {
+    cameraPt.set(point);
+}
+```
+
+找到相机才调用 `getScreenToWorldPoint`，否则直接采用传入点。必须先确认输入已经过哪一层换算，不能把浏览器原始坐标直接减去按钮的局部位置。
+
+**2. 把锚点坐标换成从左下角量起的坐标**<br>
+[CCNode.js:2309–2332](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L2309-L2332)
+
+```js
+if (!Mat4.invert(_mat4_temp, this._worldMatrix)) {
+    return false;
+}
+Vec2.transformMat4(testPt, cameraPt, _mat4_temp);
+testPt.x += this._anchorPoint.x * w;
+testPt.y += this._anchorPoint.y * h;
+
+let hit = false;
+if (testPt.x >= 0 && testPt.y >= 0 && testPt.x <= w && testPt.y <= h) {
+    hit = true;
+    if (listener && listener.mask) {
+        let mask = listener.mask;
+        let parent = this;
+        let length = mask ? mask.length : 0;
+        // find mask parent, should hit test it
+        for (let i = 0, j = 0; parent && j < length; ++i, parent = parent.parent) {
+            let temp = mask[j];
+            if (i === temp.index) {
+                if (parent === temp.node) {
+                    let comp = parent.getComponent(cc.Mask);
+                    if (comp && comp._enabled && !comp._hitTest(cameraPt)) {
+                        hit = false;
+                        break
+                    }
+```
+
+先求逆变换得到局部点，再加上锚点乘尺寸。以 200×100、中心锚点为例，局部 (−75, 0) 变成 (25, 50)，通过矩形检查。还要考虑祖先遮罩；这里没有逐像素读取 PNG 的透明度。
+
+**3. 命中后同时发生两件事**<br>
+[CCNode.js:447–457](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L447-L457)
+
+```js
+var _touchStartHandler = function (touch, event) {
+    var pos = touch.getLocation();
+    var node = this.owner;
+
+    if (node._hitTest(pos, this)) {
+        event.type = EventType.TOUCH_START;
+        event.touch = touch;
+        event.bubbles = true;
+        node.dispatchEvent(event);
+        return true;
+    }
+```
+
+节点派发允许冒泡的按下事件，处理函数还返回 `true`。前者决定沿这条父链通知谁，后者让上层输入分发器知道这个候选已处理。改遮板透明度并没有撤下这份监听。
+
+**4. 再看后方按钮还有没有机会**<br>
+[CCEventManager.js:513–518](../../engine/2.4.15engine/cocos2d/core/event-manager/CCEventManager.js#L513-L518)
+
+```js
+if (isClaimed && listener.swallowTouches) {
+    if (argsObj.needsMutableSet)
+        argsObj.touches.splice(selTouch, 1);
+    return true;
+}
+return false;
+```
+
+已经认领且设置吞噬，分发器就返回拦截结果。它与沿父链的 `stopPropagation` 不是同一处判断。透明遮板若排在按钮前仍可拦住它；地图的其他输入还要检查弹窗状态。
 
 ## 5. CoordinateProbe：三种几何条件和一次遮挡对照
 

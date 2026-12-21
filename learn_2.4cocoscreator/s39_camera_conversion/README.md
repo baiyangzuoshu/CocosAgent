@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage04<br>
 
 **本课目标：** 把怪物头顶的局部点依次表达在世界、观察、屏幕和血条父级空间，找出随镜头漂移、固定偏差及分辨率偏差的来源。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## MainCamera 一移动，怪物头上的血条为什么漂走？
 
@@ -43,6 +43,87 @@ Creator 2.4.15 · Web · Stage04<br>
 HpLayer 的世界原点 `(480,320)`，横向放大 2 倍，因此血条局部点为 `((560-480)/2,620-320) = (40,300)`。
 
 直接把屏幕点当 UI 世界点，纵坐标会算成 160。错误并不在怪物的世界矩阵。
+
+<a name="reading"></a>
+
+### 源码精读：把头顶的世界点送到血条父节点，哪一步不能跳？
+
+**1. 先把局部头顶变成世界点**<br>
+[CCNode.js:3224–3234](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L3224-L3234)
+
+```js
+convertToWorldSpaceAR (nodePoint, out) {
+    this._updateWorldMatrix();
+    if (nodePoint instanceof cc.Vec2) {
+        out = out || new cc.Vec2();
+        return Vec2.transformMat4(out, nodePoint, this._worldMatrix);
+    }
+    else {
+        out = out || new cc.Vec3();
+        return Vec3.transformMat4(out, nodePoint, this._worldMatrix);
+    }
+},
+```
+
+给 Monster 的转换函数传锚点上方的局部偏移，而不是再传一次节点位置。题中高 80 且锚点居中，局部 (0, 40) 经世界矩阵变成 (100, 240)。
+
+**2. 用 MainCamera 投到屏幕**<br>
+[CCCamera.js:654–669](../../engine/2.4.15engine/cocos2d/core/camera/CCCamera.js#L654-L669)
+
+```js
+getWorldToScreenMatrix2D (out) {
+    this.node.getWorldRT(_mat4_temp_1);
+
+    let zoomRatio = this.zoomRatio;
+    let _mat4_temp_1m = _mat4_temp_1.m;
+    _mat4_temp_1m[0] *= zoomRatio;
+    _mat4_temp_1m[1] *= zoomRatio;
+    _mat4_temp_1m[4] *= zoomRatio;
+    _mat4_temp_1m[5] *= zoomRatio;
+
+    let m12 = _mat4_temp_1m[12];
+    let m13 = _mat4_temp_1m[13];
+
+    let center = cc.visibleRect.center;
+    _mat4_temp_1m[12] = center.x - (_mat4_temp_1m[0] * m12 + _mat4_temp_1m[4] * m13);
+    _mat4_temp_1m[13] = center.y - (_mat4_temp_1m[1] * m12 + _mat4_temp_1m[5] * m13);
+```
+
+不旋转时看缩放后的基向量和末尾两项平移。可见中心减去放大后的相机位置，再加放大后的头顶，横坐标就是 `480 - 2×60 + 2×100 = 560`。镜头右移 20，屏幕 x 反而减 40。
+
+**3. 换到 UI 相机再反算**<br>
+[CCCamera.js:639–643](../../engine/2.4.15engine/cocos2d/core/camera/CCCamera.js#L639-L643)
+
+```js
+getScreenToWorldMatrix2D (out) {
+    this.getWorldToScreenMatrix2D(out);
+    Mat4.invert(out, out);
+    return out;
+},
+```
+
+这次的 `this` 必须是 UI 相机。它把自己的世界到屏幕矩阵求逆。用主相机求逆只会回到怪物所在世界；用 UI 相机的中心和 0.5 倍比例，才能得到 (560, 620)。
+
+**4. 最后才对 HpLayer 求逆**<br>
+[CCNode.js:3195–3207](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L3195-L3207)
+
+```js
+convertToNodeSpaceAR (worldPoint, out) {
+    this._updateWorldMatrix();
+    Mat4.invert(_mat4_temp, this._worldMatrix);
+
+    if (worldPoint instanceof cc.Vec2) {
+        out = out || new cc.Vec2();
+        return Vec2.transformMat4(out, worldPoint, _mat4_temp);
+    }
+    else {
+        out = out || new cc.Vec3();
+        return Vec3.transformMat4(out, worldPoint, _mat4_temp);
+    }
+},
+```
+
+这里的逆矩阵来自血条的父节点，不是血条自身。代入 UI 世界点，横向减 480 再除 2，纵向减 320，得到 (40, 300)。若直接传屏幕点，纵向就只剩 160。
 
 ## CoordinateChainProbe：先投影，再换血条的父空间
 

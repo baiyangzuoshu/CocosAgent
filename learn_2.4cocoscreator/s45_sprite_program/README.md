@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage04<br>
 
 **本课目标：** 沿顶点输入、裁剪、光栅化、插值和片元输出解释 GPU 工作量，用全屏模糊和大小 Sprite 对照分辨瓶颈。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 全屏模糊只增加一个 DrawCall，低端设备为什么明显变慢？
 
@@ -52,6 +52,78 @@ Creator 2.4.15 · Web · Stage04<br>
 顶点侧优先查网格量与变形；片元侧先看覆盖、采样、混合与中间目标带宽。保持几何只改覆盖，再保持覆盖只改几何，才有证据区分两者。
 
 Shader 源码行数和绘制次数都不能替代计时。
+
+<a name="reading"></a>
+
+### 源码精读：怎样从 WebGL 提交处区分顶点输入和片元程序？
+
+**1. 先确定顶点数据怎样被读取**<br>
+[device.js:500–507](../../engine/2.4.15engine/cocos2d/renderer/gfx/device.js#L500-L507)
+
+```js
+gl.vertexAttribPointer(
+  attr.location,
+  el.num,
+  el.type,
+  el.normalize,
+  el.stride,
+  el.offset + vbOffset * el.stride
+);
+```
+
+`num`、`type`、`normalize` 定义分量解释方式，`stride` 和偏移决定去哪里取。它们解释四个角的位置、UV 和颜色怎样进入程序，不规定矩形覆盖多少像素。
+
+**2. 先确认是不是复用了已有程序**<br>
+[program-lib.js:200–205](../../engine/2.4.15engine/cocos2d/renderer/core/program-lib.js#L200-L205)
+
+```js
+getProgram(pass, defines, errPrefix) {
+  let key = pass._programKey = pass._programKey || this.getKey(pass._programName, defines);
+  let program = this._cache[key];
+  if (program) {
+    return program;
+  }
+```
+
+缓存命中会直接返回。要观察实际编译的着色器，需在首次创建对应宏组合时检查；抓到大量绘制却没见到再次编译并不矛盾。
+
+**3. 从模板分出 vert 与 frag**<br>
+[program-lib.js:208–220](../../engine/2.4.15engine/cocos2d/renderer/core/program-lib.js#L208-L220)
+
+```js
+let tmpl = this._templates[pass._programName];
+let customDef = _generateDefines(tmpl.defines, defines);
+let vert = _replaceMacroNums(tmpl.vert, tmpl.defines, defines);
+vert = customDef + _unrollLoops(vert);
+if (!this._highpSupported) {
+  vert = _replaceHighp(vert);
+}
+
+let frag = _replaceMacroNums(tmpl.frag, tmpl.defines, defines);
+frag = customDef + _unrollLoops(frag);
+if (!this._highpSupported) {
+  frag = _replaceHighp(frag);
+}
+```
+
+两份源码分别替换宏、展开循环，并按精度能力处理。判断某个模糊效果实际采样多少次，要核对处理后的片元源码，不能只数顶点或凭模板名猜测。
+
+**4. 两个着色阶段怎样成为一次可用的程序**<br>
+[program.js:77–85](../../engine/2.4.15engine/cocos2d/renderer/gfx/program.js#L77-L85)
+
+```js
+let gl = this._device._gl;
+
+let vertShader = _createShader(gl, gl.VERTEX_SHADER, this._vertSource);
+let fragShader = _createShader(gl, gl.FRAGMENT_SHADER, this._fragSource);
+
+let program = gl.createProgram();
+gl.attachShader(program, vertShader);
+gl.attachShader(program, fragShader);
+gl.linkProgram(program);
+```
+
+顶点和片元分别以不同着色器类型创建，再挂到同一个 Program 上链接。一次绘制可以在大量覆盖位置执行片元工作。这里证明的是装配方式，不是引擎自带九采样模糊；下文的九次是实验输入。
 
 ## 把模糊的工作量算出来
 

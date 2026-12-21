@@ -7,7 +7,7 @@ Creator 3.8.7 · Web / WebGL2 · Stage04<br>
 
 **本课目标：** 用同一个像素解释 Blend、Depth Test、Depth Write 与 Stencil；从三个可重复的界面问题找出渲染状态与分批的关系。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 弹窗的兄弟顺序没错，三层半透明黑幕为什么越叠越暗？
 
@@ -64,6 +64,121 @@ Creator 3.8.7 · Web / WebGL2 · Stage04<br>
 在 `commitComp` 观察材质引用、哈希和模板阶段，再核对 `DrawBatch2D.fillPasses` 及实际绑定的管线状态。
 
 普通 UI 不在这行直接比较每个 Blend 字段，不能拿文件名或旧版材质哈希替代这里的判断。
+
+<a name="reading"></a>
+
+### 源码精读：透明混合与嵌套 Mask 在哪里分道？
+
+**1. 先查内置 Sprite 的 Pass 默认值**<br>
+[builtin-sprite.effect:7–15](../../engine/3.8.7engine/editor/assets/effects/for2d/builtin-sprite.effect#L7-L15)
+
+```glsl
+depthStencilState:
+  depthTest: false
+  depthWrite: false
+blendState:
+  targets:
+  - blend: true
+    blendSrc: src_alpha
+    blendDst: one_minus_src_alpha
+    blendDstAlpha: one_minus_src_alpha
+```
+
+这里关闭深度测试和深度写入，开启混合，颜色因子是源 Alpha 与一减源 Alpha。半透明黑色每画一次就留下原亮度的一半，白底连续三次剩 0.125。
+
+**2. 确认设备端收到的是四个因子**<br>
+[webgl2-commands.ts:2228–2239](../../engine/3.8.7engine/cocos/gfx/webgl2/webgl2-commands.ts#L2228-L2239)
+
+```ts
+    gl.blendFuncSeparate(
+        WebGLBlendFactors[target0.blendSrc],
+        WebGLBlendFactors[target0.blendDst],
+        WebGLBlendFactors[target0.blendSrcAlpha],
+        WebGLBlendFactors[target0.blendDstAlpha],
+    );
+
+    target0Cache.blendSrc = target0.blendSrc;
+    target0Cache.blendDst = target0.blendDst;
+    target0Cache.blendSrcAlpha = target0.blendSrcAlpha;
+    target0Cache.blendDstAlpha = target0.blendDstAlpha;
+}
+```
+
+`blendFuncSeparate` 分别接收颜色和 Alpha 的源、目标因子。第二张图读到第一张留下的目标色，所以红绿互换顺序会改变结果。后四行缓存的是状态，不是混合后的像素。
+
+**3. 从栈深度算出写位和参考值**<br>
+[stencil-manager.ts:182–201](../../engine/3.8.7engine/cocos/2d/renderer/stencil-manager.ts#L182-L201)
+
+```ts
+public getWriteMask (): number {
+    return 1 << (this._maskStack.length - 1);
+}
+
+/**
+ * @en Get write mask count when exit.
+ * @zh 获取退出时模板缓冲的位数。
+ * @deprecated since v3.7.0, this is an engine private interface that will be removed in the future.
+ */
+public getExitWriteMask (): number {
+    return 1 << this._maskStack.length;
+}
+
+private getStencilRef (): number {
+    let result = 0;
+    for (let i = 0; i < this._maskStack.length; ++i) {
+        result += (0x00000001 << i);
+    }
+    return result;
+}
+```
+
+两级遮罩时，当前层写位是 2，累计参考值为 3。不要拿用于把轮廓写进模板的单独一位，代替内容阶段所需的全部位。
+
+**4. 区分清位、写轮廓和画内容**<br>
+[stencil-manager.ts:308–325](../../engine/3.8.7engine/cocos/2d/renderer/stencil-manager.ts#L308-L325)
+
+```ts
+pattern.stencilTest = true;
+if (stage === Stage.ENABLED) {
+    pattern.func = ComparisonFunc.EQUAL;
+    pattern.failOp = StencilOp.KEEP;
+    pattern.stencilMask = pattern.ref = this.getStencilRef();
+    pattern.writeMask = this.getWriteMask();
+} else if (stage === Stage.CLEAR) {
+    pattern.func = ComparisonFunc.NEVER;
+    pattern.failOp = StencilOp.ZERO;
+    pattern.writeMask = pattern.stencilMask = pattern.ref = this.getWriteMask();
+} else if (stage === Stage.CLEAR_INVERTED) {
+    pattern.func = ComparisonFunc.NEVER;
+    pattern.failOp = StencilOp.REPLACE;
+    pattern.writeMask = pattern.stencilMask = pattern.ref = this.getWriteMask();
+} else if (stage === Stage.ENTER_LEVEL) {
+    pattern.func = ComparisonFunc.NEVER;
+    pattern.failOp = StencilOp.REPLACE;
+    pattern.writeMask = pattern.stencilMask = pattern.ref = this.getWriteMask();
+```
+
+普通 CLEAR 用失败操作清当前位，ENTER_LEVEL 用失败操作替换当前位，ENABLED 才按累计参考值做相等比较。模板值依次为 1、3、2、0 时，内层内容只通过第二个位置。
+
+**5. 离开内层不一定关闭模板测试**<br>
+[stencil-manager.ts:164–175](../../engine/3.8.7engine/cocos/2d/renderer/stencil-manager.ts#L164-L175)
+
+```ts
+public exitMask (): void {
+    if (this._maskStack.length === 0) {
+        // cc.errorID(9001);
+        return;
+    }
+    this._maskStack.pop();
+    if (this._maskStack.length === 0) {
+        this.stage = Stage.DISABLED;
+    } else {
+        this.stage = Stage.ENABLED;
+    }
+}
+```
+
+弹出一层后若栈仍非空，阶段回到 ENABLED。只剩外层时比较最低位，1 与 3 都满足，模型结果由 `0100` 变为 `1100`。
 
 ## 工程实验：RenderStateProbe 的三组开关
 

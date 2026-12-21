@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage03<br>
 
 **本课目标：** 验证 Bullet 内部引用重映射、外部资源共享和入场时机，设计一组能把 300 颗子弹的开销分开的实验，判断何时需要分帧或对象池。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 1. 一次生成 300 颗子弹，慢的到底是哪一步？
 
@@ -38,6 +38,130 @@ Creator 2.4.15 · Web · Stage03<br>
 把结果分三栏检查：每颗子弹有自己的节点、脚本和目标点；多颗可以共享同一 SpriteFrame、纹理或音频资源；未完成的监听、定时器、碰撞状态与补间属于运行过程，不能指望重新读取模板或从池里取出对象时自动恢复。
 
 给一个 Sprite 换帧和修改共享帧对象本身也有不同的影响范围。
+
+<a name="reading"></a>
+
+### 源码精读：为什么两颗 Bullet 各有目标点，却能用同一张图？
+
+**1. 先在模板入口分清两种创建路径**<br>
+[CCPrefab.js:169–191](../../engine/2.4.15engine/cocos2d/core/assets/CCPrefab.js#L169-L191)
+
+```js
+if (CC_SUPPORT_JIT) {
+    if (this.optimizationPolicy === OptimizationPolicy.SINGLE_INSTANCE) {
+        useJit = false;
+    }
+    else if (this.optimizationPolicy === OptimizationPolicy.MULTI_INSTANCE) {
+        useJit = true;
+    }
+    else {
+        // auto
+        useJit = (this._instantiatedTimes + 1) >= Prefab.OptimizationPolicyThreshold;
+    }
+}
+if (useJit) {
+    // instantiate node
+    node = this._doInstantiate();
+    // initialize node
+    this.data._instantiate(node);
+}
+else {
+    // instantiate node
+    node = this.data._instantiate();
+}
+++this._instantiatedTimes;
+```
+
+在允许 JIT 且使用 AUTO 策略的前提下，按已经创建的次数加一与阈值比较。默认阈值是 3，第三颗就可能改走 `_doInstantiate`。下面几段跟的是普通克隆分支；只在这里面打断点，未必能数满 300 次。
+
+**2. 通用克隆先建立本轮映射**<br>
+[instantiate.js:184–191](../../engine/2.4.15engine/cocos2d/core/platform/instantiate.js#L184-L191)
+
+```js
+function enumerateObject (obj, clone, parent) {
+    // 目前使用“_iN$t”这个特殊字段来存实例化后的对象，这样做主要是为了防止循环引用
+    // 注意，为了避免循环引用，所有新创建的实例，必须在赋值前被设为源对象的_iN$t
+    js.value(obj, '_iN$t', clone, true);
+    objsToClearTmpVar.push(obj);
+    var klass = obj.constructor;
+    if (cc.Class._isCCClass(klass)) {
+        enumerateCCClass(klass, obj, clone, parent);
+```
+
+枚举一个对象时，先把新对象暂存在原对象的 `_iN$t`，并登记到待清理列表，随后才递归读字段。这样控制器即使回指已访问的节点，也能找到本轮对应物。
+
+**3. 沿控制器字段追到目标点**<br>
+[instantiate.js:163–181](../../engine/2.4.15engine/cocos2d/core/platform/instantiate.js#L163-L181)
+
+```js
+function enumerateCCClass (klass, obj, clone, parent) {
+    var props = klass.__values__;
+    for (var p = 0; p < props.length; p++) {
+        var key = props[p];
+        var value = obj[key];
+        if (typeof value === 'object' && value) {
+            var initValue = clone[key];
+            if (initValue instanceof CCValueType &&
+                initValue.constructor === value.constructor) {
+                initValue.set(value);
+            }
+            else {
+                clone[key] = value._iN$t || instantiateObj(value, parent);
+            }
+        }
+        else {
+            clone[key] = value;
+        }
+    }
+```
+
+`__values__` 决定要处理哪些字段。对普通对象引用，先尝试复用 `value._iN$t`，未命中才继续复制。子树和脚本两处都指向同一个目标点，结果也应汇到本颗子弹的同一份对象。
+
+**4. 遇到资源就停止深入复制**<br>
+[instantiate.js:224–230](../../engine/2.4.15engine/cocos2d/core/platform/instantiate.js#L224-L230)
+
+```js
+if (obj instanceof CCValueType) {
+    return obj.clone();
+}
+if (obj instanceof cc.Asset) {
+    // 所有资源直接引用，不需要拷贝
+    return obj;
+}
+```
+
+值类型可以克隆，Asset 则直接返回原对象。SpriteFrame 属于后一类。300 个控制器不要求 300 份帧资源，但每个节点的创建和激活成本仍在。
+
+**5. 下一次实例化为什么不会串到上一颗**<br>
+[instantiate.js:153–158](../../engine/2.4.15engine/cocos2d/core/platform/instantiate.js#L153-L158)
+
+```js
+for (var i = 0, len = objsToClearTmpVar.length; i < len; ++i) {
+    objsToClearTmpVar[i]._iN$t = null;
+}
+objsToClearTmpVar.length = 0;
+
+return clone;
+```
+
+这一轮结束会逐个清除临时映射，再清空登记表。下一颗 Bullet 不能沿用前一颗的目标点。分到 15 帧每帧 20 颗改变的是峰值，不是总实例数。
+
+**6. 改成从池中取出时，看清 reuse 的入参**<br>
+[CCNodePool.js:154–162](../../engine/2.4.15engine/extensions/ccpool/CCNodePool.js#L154-L162)
+
+```js
+var obj = this._pool[last];
+this._pool.length = last;
+
+// Invoke pool handler
+var handler = this.poolHandlerComp ? obj.getComponent(this.poolHandlerComp) : null;
+if (handler && handler.reuse) {
+    handler.reuse.apply(handler, arguments);
+}
+return obj;
+```
+
+命中时取出池尾旧节点。`apply` 会把 `get` 的参数逐项传给 `reuse`，所以第一个参数可以直接是 EnemyB。是否已引爆等上轮状态仍须由复用逻辑重置。
 
 ## 3. 拿到实例后，何时才运行？
 

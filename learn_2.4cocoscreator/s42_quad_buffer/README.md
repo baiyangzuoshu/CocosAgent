@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage04<br>
 
 **本课目标：** 手算矩形的位置、UV、颜色和索引，按当前版本核对它们的组织方式，并比较父节点移动与逐个更新径向 Filled 的工作量。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 同样数量的技能图标，为什么转动冷却扇区比平移可能更贵？
 
@@ -60,6 +60,88 @@ Filled 又分两类：水平条显示前一半时，右边界从 50 退到 0，U
 fillRange setter 在 FILLED 时标脏顶点。
 
 对照水平条与径向组装器：后者归一化范围、换算弧度、更新边界与 UV，求起止射线交点，然后逐块生成三角形。
+
+<a name="reading"></a>
+
+### 源码精读：第二个图标的第一个索引，为什么是 4 而不是字节数？
+
+**1. 先从格式算出四个顶点的字节数**<br>
+[vertex-format.js:36–40](../../engine/2.4.15engine/cocos2d/core/renderer/webgl/vertex-format.js#L36-L40)
+
+```js
+var vfmtPosUvColor = new gfx.VertexFormat([
+    { name: gfx.ATTR_POSITION, type: gfx.ATTR_TYPE_FLOAT32, num: 2 },
+    { name: gfx.ATTR_UV0, type: gfx.ATTR_TYPE_FLOAT32, num: 2 },
+    { name: gfx.ATTR_COLOR, type: gfx.ATTR_TYPE_UINT8, num: 4, normalize: true },
+]);
+```
+
+位置和 UV 各有两个 Float32，颜色是四个归一化字节。一个顶点 `8 + 8 + 4 = 20` 字节，四个就是 80 字节。这个数只表示顶点数据的长度。
+
+**2. 把矩形拆成两个三角形**<br>
+[render-data.js:57–68](../../engine/2.4.15engine/cocos2d/core/renderer/webgl/render-data.js#L57-L68)
+
+```js
+initQuadIndices(indices) {
+    let count = indices.length / 6;
+    for (let i = 0, idx = 0; i < count; i++) {
+        let vertextID = i * 4;
+        indices[idx++] = vertextID;
+        indices[idx++] = vertextID+1;
+        indices[idx++] = vertextID+2;
+        indices[idx++] = vertextID+1;
+        indices[idx++] = vertextID+3;
+        indices[idx++] = vertextID+2;
+    }
+}
+```
+
+代入 `i = 0`，得到 `0,1,2` 和 `1,3,2`。第二个三角形复用了 1 与 2。若同一份索引数据里还有下一个四边形，它的相对编号从 `i × 4` 开始。
+
+**3. 区分索引写在哪和里面写什么**<br>
+[assembler-2d.js:125–133](../../engine/2.4.15engine/cocos2d/core/renderer/assembler-2d.js#L125-L133)
+
+```js
+let ibuf = buffer._iData,
+    indiceOffset = offsetInfo.indiceOffset,
+    vertexId = offsetInfo.vertexOffset;
+/** Since the update of indicesCout may occur before the update of iData.length, indicesCout does not always equal iData.length.
+  * It may be greater than or less than iData.length.
+  */
+for (let i = 0, l = Math.min(this.indicesCount, iData.length); i < l; i++) {
+    ibuf[indiceOffset++] = vertexId + iData[i];
+}
+```
+
+索引游标决定写到索引数组的哪一格，顶点基址决定那一格引用哪个顶点。前面恰有一个矩形时，游标从 6 开始，基址却是 4，所以追加 `4,5,6,5,7,6`。
+
+**4. 对照径向冷却为什么不能只搬四个角**<br>
+[radial-filled.js:213–232](../../engine/2.4.15engine/cocos2d/core/renderer/webgl/assemblers/sprite/2d/radial-filled.js#L213-L232)
+
+```js
+updateVerts (sprite, fillStart, fillRange) {
+    let fillEnd = fillStart + fillRange;
+
+    let local = this._local;
+    local.length = 0;
+
+    let offset = 0;
+    let floatsPerTriangle = 3 * this.floatsPerVert;
+    for (let triangleIndex = 0; triangleIndex < 4; ++triangleIndex) {
+        let triangle = _triangles[triangleIndex];
+        if (!triangle) {
+            continue;
+        }
+        //all in
+        if (fillRange >= PI_2) {
+            local.length = offset + floatsPerTriangle;
+            this._generateTriangle(local, offset, _center, _vertPos[triangle[0]], _vertPos[triangle[1]]);
+            offset += floatsPerTriangle;
+            continue;
+        }
+```
+
+径向路径重置临时几何，遍历四个候选三角区。即使填满整圈，也要对有效区生成三角形，未填满时还要比较起止角。改变 `fillRange` 与只改父平移不是同一种工作。
 
 ## AssemblerCostProbe：节点数不变，改变工作类型
 

@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage03<br>
 
 **本课目标：** 用两次相互独立的操作，验证销毁 Node 和归还动态 Asset 的区别。能排查对象池、共享纹理和业务缓存造成的持续占用。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 关闭有 300 个节点、6 张大图的活动页，为什么内存没降？
 
@@ -60,6 +60,89 @@ if (old !== next) {
 `Texture2D.destroy` 清空图像层，`SimpleTexture.destroy` 尝试销毁纹理视图和纹理，再向父类委托。
 
 并非要等 JS 垃圾回收才会请求底层清理。
+
+<a name="reading"></a>
+
+### 源码精读：300 个节点没了，6 张大图在哪一步才可能减少？
+
+**1. 把申请释放和实际检查分开**<br>
+[release-manager.ts:208–221](../../engine/3.8.7engine/cocos/asset/asset-manager/release-manager.ts#L208-L221)
+
+```ts
+public tryRelease (asset: Asset, force = false): void {
+    if (!(asset instanceof Asset)) { return; }
+    if (force) {
+        this._free(asset, force);
+        return;
+    }
+
+    this._toDelete.add(asset._uuid, asset);
+    if (TEST) return;
+    if (!this._eventListener) {
+        this._eventListener = true;
+        misc.callInNextTick(this._freeAssets.bind(this));
+    }
+}
+```
+
+普通路径将资源按 UUID 加入待检查表，用标志避免反复预约处理。强制路径才直接调用 `_free`。所以清理节点、归还模板和处理资源队列是不同观察点，不能只在关页语句后读一次内存。
+
+**2. 检查哪一张图会被留下**<br>
+[release-manager.ts:231–241](../../engine/3.8.7engine/cocos/asset/asset-manager/release-manager.ts#L231-L241)
+
+```ts
+private _free (asset: Asset, force = false): void {
+    const uuid = asset._uuid;
+    this._toDelete.remove(uuid);
+
+    if (!isValid(asset, true) || this._dontDestroyAssets.indexOf(uuid) !== -1) { return; }
+
+    if (!force) {
+        if (asset.refCount > 0) {
+            if (checkCircularReference(asset) > 0) { return; }
+        }
+    }
+```
+
+先从候选表移除，再检查严格有效性。非强制路径遇到正引用还会检查循环引用；排除循环后仍有持有者就返回。被取出候选表不等于被移出资源缓存。
+
+**3. 沿模板的依赖继续追**<br>
+[release-manager.ts:244–260](../../engine/3.8.7engine/cocos/asset/asset-manager/release-manager.ts#L244-L260)
+
+```ts
+assets.remove(uuid);
+const depends = dependUtil.getDeps(uuid);
+for (let i = 0, l = depends.length; i < l; i++) {
+    const dependAsset = assets.get(depends[i]);
+    if (dependAsset) {
+        dependAsset.decRef(false);
+        // no need to release dependencies recursively in editor
+        if (!EDITOR) {
+            this._free(dependAsset, false);
+        }
+    }
+}
+// only release non-gc asset in editor
+if (!EDITOR) {
+    asset.destroy();
+}
+dependUtil.remove(uuid);
+```
+
+资源通过检查才从对象表移除。依赖逐项 `decRef(false)`，普通运行路径又用非强制方式检查每一项。模型中 5 张没有其他持有者，剩下 1 张被别处共享，因此模板退出不等于 6 张同时消失。
+
+**4. 最后区分引擎对象和设备存储**<br>
+[simple-texture.ts:109–113](../../engine/3.8.7engine/cocos/asset/assets/simple-texture.ts#L109-L113)
+
+```ts
+public destroy (): boolean {
+    this._tryDestroyTextureView();
+    this._tryDestroyTexture();
+    return super.destroy();
+}
+```
+
+SimpleTexture 分别尝试销毁视图和纹理，再进入父类销毁。这里能定位设备资源清理的入口，不能据此给出驱动归还内存的具体时刻。
 
 ## 三、池中节点算退出了吗？
 

@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage04<br>
 
 **本课目标：** 从一次受击闪白追到参数所有者与实际 Pass，判断哪些变化适合顶点颜色、材质参数或不同的绘制方案，并预测合批边界。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 明明只打中一个敌人，为什么 20 个敌人一起闪白？
 
@@ -69,6 +69,72 @@ this.scheduleOnce(() => local.setProperty('flashStrength', 0), 0.1);
 需要混白时用独立强度，或按普通、受击两个同步状态复用有限的配置。
 
 额外轮廓、溶解等则可能需要修改 Effect 或新增 Pass，必须重新估算绘制和覆盖，不能破坏透明顺序换取少一次提交。
+
+<a name="reading"></a>
+
+### 源码精读：恢复相同的闪白值，为什么模型仍有三批？
+
+**1. 先做一次不创建实例的观察**<br>
+[renderer.ts:249–251](../../engine/3.8.7engine/cocos/misc/renderer.ts#L249-L251)
+
+```ts
+public getRenderMaterial (index: number): Material | null {
+    return this._materialInstances[index] || this._materials[index];
+}
+```
+
+这里优先取已有实例，否则回退到共享槽。对照前后对象身份时，先用这条读取路径，避免观察本身改变实验。
+
+**2. 再看 material 属性实际调用谁**<br>
+[renderer.ts:100–102](../../engine/3.8.7engine/cocos/misc/renderer.ts#L100-L102)
+
+```ts
+get material (): Material | MaterialInstance | null {
+    return this.getMaterialInstance(0);
+}
+```
+
+这个 getter 转去请求第 0 槽的实例。只为打印名字而读取它，与上一段只查看当前渲染材料并不是同一个操作。
+
+**3. 实例的 parent 和 owner 分别是谁**<br>
+[renderer.ts:196–212](../../engine/3.8.7engine/cocos/misc/renderer.ts#L196-L212)
+
+```ts
+public getMaterialInstance (idx: number): MaterialInstance | null {
+    const mat = this._materials[idx];
+    if (!mat) {
+        return null;
+    }
+    if (!this._materialInstances[idx]) {
+        _matInsInfo.parent = this._materials[idx]!;
+        _matInsInfo.owner = this;
+        _matInsInfo.subModelIdx = idx;
+        const instantiated = new MaterialInstance(_matInsInfo);
+        _matInsInfo.parent = null!;
+        _matInsInfo.owner = null!;
+        _matInsInfo.subModelIdx = 0!;
+        this.setMaterialInstance(instantiated, idx);
+    }
+    return this._materialInstances[idx];
+}
+```
+
+有共享材质且实例槽为空时，以原材质为父、当前渲染器为拥有者创建实例并写回。对被击中敌人的实例改值，其他敌人仍可以用共享槽。
+
+**4. 相同数值不能让两个引用相等**<br>
+[batcher-2d.ts:453–459](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L453-L459)
+
+```ts
+if (this._currHash !== dataHash || dataHash === 0 || this._currMaterial !== mat
+    || this._currDepthStencilStateStage !== depthStencilStateStage) {
+    // Merge all previous data to a render batch, and update buffer for next render data
+    this.autoMergeBatches(this._currComponent!);
+    if (renderData && !renderData._isMeshBuffer) {
+        this.updateBuffer(renderData.vertexFormat, bufferID);
+    }
+```
+
+`_currMaterial !== mat` 是独立的切分条件。中间那一只保留独立实例，即使参数已恢复，前后仍各有一道边界。要验证能否合回一批，应同时检查材质身份、数据哈希和模板阶段。
 
 ## Web 最小对照：30 个连续 Sprite
 

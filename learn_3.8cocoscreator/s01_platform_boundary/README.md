@@ -9,7 +9,7 @@ Creator 3.8.7 · Web 主线，Native 静态对照 · Stage01<br>
 
 沿着这一次调用找出开发者需要读懂哪一层 C++、应该在哪里停下，以及还缺哪份运行证据。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 为什么写脚本还要学 C++
 
@@ -89,6 +89,58 @@ Web 若用 `sys.localStorage`，在初始化里能看到探测和失败后的警
 3. 不要只看函数旁的缓存目录注释。跟 `JCLS_HELPER` 到 `CocosHelper.getWritablePath`，本快照该分支调用 `getFilesDir()`。
 
    这是所选平台的静态证据，不代表所有设备，也不等于已完成文件写入。
+
+<a name="reading"></a>
+
+### 源码精读：为什么两次没有调用 Java，结果却不同？
+
+**1. 先看 `fileUtils` 实例从哪里来**<br>
+[index.js:146–149](../../engine/3.8.7engine/platforms/native/builtin/index.js#L146-L149)
+
+```js
+if (typeof jsb.FileUtils !== 'undefined') {
+    jsb.fileUtils = jsb.FileUtils.getInstance();
+    delete jsb.FileUtils;
+}
+```
+
+原生内置脚本先检查 `jsb.FileUtils`，再取单例保存在小写的 `jsb.fileUtils` 上。最后删去的是大写的类入口。检查实例时不要只找这个已经被删掉的名字；导出层把保存下来的实例交给 `native.fileUtils`。
+
+**2. Android 先看已有路径，再决定是否调用 JNI**<br>
+[FileUtils-android.cpp:220–234](../../engine/3.8.7engine/native/cocos/platform/android/FileUtils-android.cpp#L220-L234)
+
+```cpp
+ccstd::string FileUtilsAndroid::getWritablePath() const {
+    if (!_writablePath.empty()) {
+        return _writablePath;
+    }
+    // Fix for Nexus 10 (Android 4.2 multi-user environment)
+    // the path is retrieved through Java Context.getCacheDir() method
+    ccstd::string dir;
+    ccstd::string tmp = JniHelper::callStaticStringMethod(JCLS_HELPER, "getWritablePath");
+
+    if (tmp.length() > 0) {
+        dir.append(tmp).append("/");
+        return dir;
+    }
+    return "";
+}
+```
+
+如果实例不存在，根本到不了这段 C++。有实例且 `_writablePath` 非空时，第一条 `return` 也会让 Java 调用次数保持为零。这就是实验中“无实例”和“已指定目录”的区别。
+
+只有没指定路径才调用 Java。非空返回值会补上 `/`，空值仍返回空串。两条成功路径都还没有写文件。
+
+**3. 跟到 Java，核对真正调用的目录接口**<br>
+[CocosHelper.java:228–230](../../engine/3.8.7engine/native/cocos/platform/android/java/src/com/cocos/lib/CocosHelper.java#L228-L230)
+
+```java
+public static String getWritablePath() {
+    return GlobalObject.getContext().getFilesDir().getAbsolutePath();
+}
+```
+
+按 `JCLS_HELPER` 找到 `CocosHelper`，实际执行的是 `getFilesDir()`，不是上面注释中的 `getCacheDir()`。拿到绝对路径后仍应分别核对写入结果和读回值。
 
 ## 实验：有文件接口，就一定会走到 Java 吗？
 

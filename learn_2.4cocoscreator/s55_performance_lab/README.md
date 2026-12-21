@@ -7,7 +7,7 @@ Creator 2.4.15 · WebGL · Stage05<br>
 
 **本课目标：** 玩家说“商城很卡”，你会先改图片、删脚本，还是合批？把一次具体操作拆成 CPU、GPU、Memory 和 IO 四条线，给每种猜测安排一个能推翻它的实验。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 先问：卡在哪一刻？
 
@@ -129,6 +129,82 @@ Draw Call 项没有相同的 average 配置。别把面板中同一行时刻看�
 WebGL `Device.draw` 在绘制数量非零的分支调用 `drawElements` 或 `drawArrays`，再加计数。
 
 这个值既不是 Sprite 数，也不是耗时。甚至面板自己也会创建常驻节点、调试相机和 Label。做 A/B 实验要保持统计开关一致，再单独复测关掉面板的情形。
+
+<a name="reading"></a>
+
+### 源码精读：商城退出时的工作，为什么可能计入 Renderer？
+
+**1. 先从冷开与热开的差别中排掉一种误判**<br>
+[load.js:91–102](../../engine/2.4.15engine/cocos2d/core/asset-manager/load.js#L91-L102)
+
+```js
+function fetch (task, done) {
+    var item = task.output = task.input;
+    var { options, isNative, uuid, file } = item;
+    var { reload } = options;
+
+    if (file || (!reload && !isNative && assets.has(uuid))) return done();
+
+    packManager.load(item, task.options, function (err, data) {
+        item.file = data;
+        done(err);
+    });
+},
+```
+
+已有 `file`，或未指定 `reload`、不是原生文件请求且 `assets` 命中 UUID，都能跳过下面的 `packManager.load`。这里的 `done()` 只结束取件步骤，不能据此判断页面已经可点。实验的 600 ms 和 20 ms 是两种等待输入，不是这个分支的保证值。
+
+**2. 逻辑结束时立刻开始计渲染**<br>
+[CCProfiler.js:105–114](../../engine/2.4.15engine/cocos2d/core/utils/profiler/CCProfiler.js#L105-L114)
+
+```js
+function afterUpdate () {
+    let now = performance.now();
+    if (cc.director.isPaused()) {
+        _stats['frame']._counter.start(now);
+    }
+    else {
+        _stats['logic']._counter.end(now);
+    }
+    _stats['render']._counter.start(now);
+}
+```
+
+未暂停的普通帧里，同一个 `now` 既结束 `logic` 又启动 `render`。代入实验时间戳，105 ms 就已经开始计时，尽管绘制要到 107 ms 才开始。
+
+**3. 把清理点放回事件之间**<br>
+[CCDirector.js:131–142](../../engine/2.4.15engine/cocos2d/core/CCDirector.js#L131-L142)
+
+```js
+    this.emit(cc.Director.EVENT_AFTER_UPDATE, deltaTime);
+
+    // Destroy entities that have been removed recently
+    Obj._deferredDestroy();
+}
+
+// Render
+this.emit(cc.Director.EVENT_BEFORE_DRAW, deltaTime);
+renderer.render(this._scene, deltaTime);
+
+// After draw
+this.emit(cc.Director.EVENT_AFTER_DRAW, deltaTime);
+```
+
+调用 `Obj._deferredDestroy()` 时，统计监听器已经收到更新结束事件。若退出商城时同步清理许多孩子，这段 CPU 时间也能推高 Renderer。只盯住 `renderer.render` 会漏算它。
+
+**4. 在绘制后核对终点**<br>
+[CCProfiler.js:123–128](../../engine/2.4.15engine/cocos2d/core/utils/profiler/CCProfiler.js#L123-L128)
+
+```js
+function afterDraw () {
+    let now = performance.now();
+    _stats['render']._counter.end(now);
+    _stats['draws']._counter.value = cc.renderer.drawCalls;
+    _stats['frame']._counter.end(now);
+    _stats['fps']._counter.frame(now);
+```
+
+`afterDraw` 用一次采样结束 `render` 和 `frame`，绘制次数另从 `cc.renderer.drawCalls` 取。115 减 105 得 10 ms，其中含绘制前的 2 ms。这个差值既不是 DrawCall 的个数，也不是 GPU 独占用时。
 
 <a name="practice"></a>
 

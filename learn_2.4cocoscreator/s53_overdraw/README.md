@@ -7,7 +7,7 @@ Creator 2.4.15 · WebGL · Stage04<br>
 
 **本课目标：** 从实际分辨率和重复覆盖估算填充需求，用层数、几何面积和片元程序的独立对照判断低 DrawCall 下的 GPU 压力。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 全屏弹窗只有 6 个 DrawCall，为什么低端机掉到 20 FPS？
 
@@ -50,6 +50,87 @@ Fill Rate 是单位时间能处理或写入的像素量。能达到的速率还�
 节点透明度入口会标脏；但从非零改为 **0** 有个关键边界：RenderFlow 子树遍历对普通孩子会跳过 `_opacity === 0` 或不在活动层级的节点。
 
 不能把这条 CPU 跳过规则套到纹理内部的透明像素。
+
+<a name="reading"></a>
+
+### 源码精读：为什么半透明从 150 调到 50，覆盖估算还没变？
+
+**1. 先拿到真实绘制尺寸**<br>
+[CCView.js:1059–1073](../../engine/2.4.15engine/cocos2d/core/platform/CCView.js#L1059-L1073)
+
+```js
+    var devicePixelRatio = view._devicePixelRatio = 1;
+    if(CC_JSB){
+        // view.isRetinaEnabled only work on web.
+        if(globalThis.oh) {
+            devicePixelRatio = view._devicePixelRatio = globalThis.oh.devicePixelRatio;
+        } else {
+            devicePixelRatio = view._devicePixelRatio = window.devicePixelRatio;
+        }
+    }else if (view.isRetinaEnabled()) {
+        devicePixelRatio = view._devicePixelRatio = Math.min(view._maxPixelRatio, window.devicePixelRatio || 1);
+    }
+    // Setup canvas
+    locCanvas.width = w * devicePixelRatio;
+    locCanvas.height = h * devicePixelRatio;
+},
+```
+
+Web 开启 Retina 时，实际倍率还受上限约束。画布宽高都乘有效倍率，同一 CSS 尺寸下若倍率从 1 到 2，基础绘制面积变成四倍。估算时还要核对视口是否铺满。
+
+**2. 找遍历直接跳过子节点的条件**<br>
+[render-flow.js:96–104](../../engine/2.4.15engine/cocos2d/core/renderer/render-flow.js#L96-L104)
+
+```js
+let children = node._children;
+for (let i = 0, l = children.length; i < l; i++) {
+    let c = children[i];
+
+    // Advance the modification of the flag to avoid node attribute modification is invalid when opacity === 0.
+    c._renderFlag |= worldDirtyFlag;
+    if (!c._activeInHierarchy || c._opacity === 0) continue;
+
+    _cullingMask = c._cullingMask = c.groupIndex === 0 ? cullingMask : 1 << c.groupIndex;
+```
+
+这条路径跳过未在活动层级中的节点和 `_opacity === 0` 的孩子。150 与 50 都不等于零。把黑幕调淡不等于撤掉一张全屏矩形，逐像素透明也不等于整个节点透明度为零。
+
+**3. 把裁剪模式下的四边形宽度算出来**<br>
+[simple.js:52–62](../../engine/2.4.15engine/cocos2d/core/renderer/webgl/assemblers/sprite/2d/simple.js#L52-L62)
+
+```js
+updateVerts (sprite) {
+    let node = sprite.node,
+        cw = node.width, ch = node.height,
+        appx = node.anchorX * cw, appy = node.anchorY * ch,
+        l, b, r, t;
+    if (sprite.trim) {
+        l = -appx;
+        b = -appy;
+        r = cw - appx;
+        t = ch - appy;
+    }
+```
+
+看 `trim` 为真的分支，右边减左边仍是 `cw`，上下差仍为 `ch`。改变锚点可以平移四边形，不能自动缩小面积。若 8 张图都完整覆盖 1080p，候选点次仍是 16588800。
+
+**4. 给覆盖估算标出适用范围**<br>
+[base-renderer.js:377–386](../../engine/2.4.15engine/cocos2d/renderer/core/base-renderer.js#L377-L386)
+
+```js
+if (pass._depthTest) {
+  device.enableDepthTest();
+  device.setDepthFunc(pass._depthFunc);
+}
+if (pass._depthWrite) {
+  device.enableDepthWrite();
+}
+
+// stencil
+device.setStencilTest(pass._stencilTest);
+```
+
+深度测试、写入和模板状态还会改变通过条件。上面的数是按几何面积累加，不是设备端实际着色次数，也不能用它直接断言 20 FPS 的唯一原因。
 
 ## 工程实验：OverdrawProbe 逐层开关
 

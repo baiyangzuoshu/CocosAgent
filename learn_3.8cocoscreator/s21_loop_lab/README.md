@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage02<br>
 
 **本课目标：** 从 `director.loadScene('Main')` 和 `this.node.x += 200 * dt` 出发，还原组件为何能运行、这次写入何时被读取、下一帧从哪里来，并能用一份带帧号的记录排除错误解释。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 已经请求 Main，为什么不能在下一行抓取 Player？Player 的位置在 `update` 中变了，画面却慢了一步，应该先查帧率、调度次序，还是另一个位置写入者？
 
@@ -74,6 +74,61 @@ tick() {
 `Label.string` 可能进一步标记渲染数据需要更新。停用只是暂停目标，用原函数 `unschedule` 才是撤销。
 
 如果实际要求关掉页面也继续计时，应把刷新时机和剩余量来源分开，按校准后的截止时刻重算。上面按回调次数扣减的版本不能保证跨后台仍和现实时间一致。
+
+<a name="reading"></a>
+
+### 源码精读：从十秒倒计时追到文字刷新和任务退出
+
+**1. 一次回调不一定代表正好过去一秒**<br>
+[scheduler.ts:287–292](../../engine/3.8.7engine/cocos/core/scheduler.ts#L287-L292)
+
+```ts
+this._elapsed += dt;
+if (this._runForever && !this._useDelay) { // standard timer usage
+    if (this._elapsed >= this._interval) {
+        this.trigger();
+        this._elapsed = 0;
+    }
+```
+
+初始化后的普通无限任务把 `dt` 累加到门槛，触发一次后清零。若累计值从 0.9 跳到 1.2，业务 `tick` 只扣 1，超出的 0.2 不会结转。按回调计数不能代替真实截止时间。
+
+**2. 比较再次写入同一个 10 的路径**<br>
+[label.ts:222–235](../../engine/3.8.7engine/cocos/2d/components/label.ts#L222-L235)
+
+```ts
+set string (value) {
+    if (value === null || value === undefined) {
+        value = '';
+    } else {
+        value = value.toString();
+    }
+
+    if (this._string === value) {
+        return;
+    }
+
+    this._string = value;
+    this._markForUpdateRenderData();
+}
+```
+
+先把空值归为空串，其他输入转成字符串。10 变 9 会标记渲染数据；若重开时仍显示 10，同值判断直接返回。标记发生在写入时，实际绘制还要等帧后段。
+
+**3. 关闭与归零为什么都传原来的 tick**<br>
+[component.ts:496–502](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L496-L502)
+
+```ts
+public unschedule (callback_fn): void {
+    if (!callback_fn) {
+        return;
+    }
+
+    legacyCC.director.getScheduler().unschedule(callback_fn, this);
+}
+```
+
+调度器同时收到函数和组件目标。`this.unschedule(this.tick)` 撤的是这个 PanelController 的这份任务；换成刚创建的箭头函数就换了查找对象。仅暂停而不撤销，不等于丢弃本轮进度。
 
 <a name="practice"></a>
 

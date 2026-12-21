@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage02<br>
 
 **本课目标：** 区分场景文件、场景资源、运行时场景树和当前树，能从切换时间线解释常驻对象、加载卡顿和内存峰值。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 从 Login 进入 Main，再点击进入 Battle。若文件名就代表当前场景，为什么下载结束了，Main 里的脚本还要退出、Battle 的组件还要激活？
 
@@ -46,6 +46,88 @@ Creator 3.8.7 · Web · Stage02<br>
 这里的释放检查不等于立即释放所有纹理。登录会话或跨场景音乐可以常驻，旧场景的一次性按钮没有这样的需要。全局事件、回调闭包、定时器、对象池都可能保留已退出的对象。
 
 旧树不再显示只是第一条证据。
+
+<a name="reading"></a>
+
+### 源码精读：SceneA 退出时，哪些对象不会跟它一起停用？
+
+**1. 把常驻根移到 SceneB**<br>
+[director.ts:417–433](../../engine/3.8.7engine/cocos/game/director.ts#L417-L433)
+
+```ts
+for (let i = 0; i < persistNodeList.length; i++) {
+    const node = persistNodeList[i];
+    node.emit(NodeEventType.SCENE_CHANGED_FOR_PERSISTS, scene.renderScene);
+    const existNode = scene.uuid === node._originalSceneId && scene.getChildByUuid(node.uuid);
+    if (existNode) {
+        // scene also contains the persist node, select the old one
+        const index = existNode.siblingIndex;
+        // restore to the old saving flag
+        node.hideFlags &= ~CCObjectFlags.DontSave;
+        node.hideFlags |= CCObjectFlags.DontSave & existNode.hideFlags;
+        existNode._destroyImmediate();
+        scene.insertChild(node, index);
+    } else {
+        node.hideFlags |= CCObjectFlags.DontSave;
+        node.parent = scene;
+    }
+}
+```
+
+先通知常驻根渲染场景已变。只有回到 `_originalSceneId` 对应的场景，才按节点 UUID 查重并替换占位对象。去其他场景则设置 `DontSave` 并换父级，不能只凭同名推断会替换。
+
+**2. 对照旧树销毁和资源检查的先后**<br>
+[director.ts:438–461](../../engine/3.8.7engine/cocos/game/director.ts#L438-L461)
+
+```ts
+const oldScene = this._scene;
+
+// unload scene
+if (BUILD && DEBUG) {
+    // eslint-disable-next-line no-console
+    console.time('Destroy');
+}
+if (isValid(oldScene)) {
+    oldScene!.destroy();
+}
+if (!EDITOR) {
+    // auto release assets
+    if (BUILD && DEBUG) {
+        // eslint-disable-next-line no-console
+        console.time('AutoRelease');
+    }
+    releaseManager._autoRelease(oldScene!, scene, this._persistRootNodes);
+    if (BUILD && DEBUG) {
+        // eslint-disable-next-line no-console
+        console.timeEnd('AutoRelease');
+    }
+}
+
+this._scene = null;
+```
+
+有效旧树先收到 `destroy` 请求，非编辑器路径随后把两棵树和常驻表交给 `_autoRelease`，再清空 `_scene`。调用销毁不等于整棵树已经清理完毕，更不能据此断言显存已经归还。
+
+**3. 查看 Scene 专用的销毁入口**<br>
+[scene.ts:101–113](../../engine/3.8.7engine/cocos/scene-graph/scene.ts#L101-L113)
+
+```ts
+public destroy (): boolean {
+    const success = CCObject.prototype.destroy.call(this);
+    if (success) {
+        const children = this._children;
+        for (let i = 0; i < children.length; ++i) {
+            children[i].active = false;
+        }
+    }
+    if (this._renderScene) legacyCC.director.root.destroyScene(this._renderScene);
+    this._active = false;
+    this._activeInHierarchy = false;
+    return success;
+}
+```
+
+底层受理后，循环停用的是仍在 `_children` 中的孩子。已经迁出的常驻根不在这里。SceneProbe 退出时若没从常驻服务解绑，服务仍可能持有旧页面的回调，这正是多轮切换要单独数订阅的原因。
 
 ## 3. 工程写法与 SceneProbe 实验
 

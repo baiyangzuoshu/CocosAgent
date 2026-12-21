@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage04<br>
 
 **本课目标：** 在双相机场景中分开检查激活、可见范围、分组筛选、绘制顺序和最终写入，用对照判断屏外对象还有哪些成本。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## SkillCamera 已经启用，为什么预览特效只在编辑器里看得见？
 
@@ -52,6 +52,90 @@ Creator 3.8.7 · Web · Stage04<br>
 两个半透明图元也不能为合批任意交换先后：在黑背景上按常见直通 alpha 混合，半透明红后叠半透明蓝得到 `(0.25,0,0.5)`，反过来红、蓝权重互换。
 
 先说清要改的是相机顺序、同一相机内的对象顺序，还是对象自身的多个 Pass。
+
+<a name="reading"></a>
+
+### 源码精读：SkillCamera 的 visibility 在哪里真正筛掉一个 UI 批次？
+
+**1. 看批处理器从哪个节点取层**<br>
+[batcher-2d.ts:467–475](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L467-L475)
+
+```ts
+this._currLayer = comp.node.layer;
+if (frame) {
+    if (DEBUG) {
+        assert(frame.isValid, 'frame should not be invalid, it may have been released');
+    }
+    this._currTexture = frame.getGFXTexture();
+    this._currSampler = frame.getGFXSampler();
+    this._currTextureHash = frame.getHash();
+    this._currSamplerHash = this._currSampler.hash;
+```
+
+提交这份数据时，`_currLayer` 取自渲染组件自己的节点。核对技能时应检查真正承载 Sprite 的节点，不能只看父节点名字或 Canvas 是否已经启用。
+
+**2. 从节点的 layer 追到批次的 visFlags**<br>
+[batcher-2d.ts:733–742](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L733-L742)
+
+```ts
+curDrawBatch.visFlags = this._currLayer;
+curDrawBatch.texture = this._currTexture;
+curDrawBatch.sampler = this._currSampler;
+curDrawBatch.inputAssembler = ia;
+curDrawBatch.useLocalData = this._currTransform;
+curDrawBatch.textureHash = this._currTextureHash;
+curDrawBatch.samplerHash = this._currSamplerHash;
+curDrawBatch.fillPasses(mat, depthStencil, dssHash, null);
+
+this._batches.push(curDrawBatch);
+```
+
+这一批使用的可见位、纹理、采样器和输入装配器都被记到 DrawBatch。相机随后筛选的是这份批次记录，而不是逐个询问脚本有没有运行。
+
+**3. 在执行器找到两个跳过条件**<br>
+[executor.ts:1188–1207](../../engine/3.8.7engine/cocos/rendering/custom/executor.ts#L1188-L1207)
+
+```ts
+protected _recordUI (): void {
+    const batches = this.camera!.scene!.batches;
+    for (let i = 0; i < batches.length; i++) {
+        const batch = batches[i];
+        let visible = false;
+        if (this.camera!.visibility & batch.visFlags) {
+            visible = true;
+        }
+
+        if (!visible) continue;
+        // shaders.length always equals actual used passes.length
+        const count = batch.shaders.length;
+        for (let j = 0; j < count; j++) {
+            const pass = batch.passes[j];
+            if (pass.phaseID !== this._currentQueue.phaseID) continue;
+            const shader = batch.shaders[j];
+            const ia: InputAssembler = batch.inputAssembler!;
+            const ds = batch.descriptorSet!;
+            recordCommand(context.commandBuffer, this._renderPass, pass, ds, shader, ia);
+        }
+```
+
+相机可见位与批次没有交集，就连 Pass 循环也不进入。命中还需 Pass 的阶段匹配当前队列才会记录命令。脚本更新、层命中、命令记录是三件不同的事。
+
+**4. 层命中后，再查多相机顺序**<br>
+[root.ts:793–801](../../engine/3.8.7engine/cocos/root.ts#L793-L801)
+
+```ts
+if (this._pipeline && cameraList.length > 0) {
+    director.emit(Director.EVENT_BEFORE_COMMIT);
+    cameraList.sort((a: Camera, b: Camera): number => a.priority - b.priority);
+
+    for (let i = 0; i < cameraList.length; ++i) {
+        cameraList[i].geometryRenderer?.update();
+    }
+    director.emit(Director.EVENT_BEFORE_RENDER);
+    this._pipeline.render(cameraList);
+```
+
+相机按 `priority` 升序交给渲染管线。若两台都选中技能，可能重复绘制；若世界相机后画，仍要查输出目标、视口和实际清屏设置，不能把最后没留色都归为层错误。
 
 ## CameraProbe：两台相机各负责一个 Layer
 

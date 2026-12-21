@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage04<br>
 
 **本课目标：** 把怪物头顶的局部点依次表达在世界、观察、屏幕和血条父级空间，找出随镜头漂移、固定偏差及分辨率偏差的来源。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## MainCamera 一移动，怪物头上的血条为什么漂走？
 
@@ -43,6 +43,94 @@ Creator 3.8.7 · Web · Stage04<br>
 HpLayer 的世界原点 `(480,320)`，横向放大 2 倍，因此血条局部点为 `((560-480)/2,620-320) = (40,300)`。
 
 直接把屏幕点当 UI 世界点，纵坐标会算成 160。错误并不在怪物的世界矩阵。
+
+<a name="reading"></a>
+
+### 源码精读：把头顶的世界点送到血条父节点，哪一步不能跳？
+
+**1. 先把局部头顶变成世界点**<br>
+[ui-transform.ts:578–585](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L578-L585)
+
+```ts
+public convertToWorldSpaceAR (nodePoint: Vec3, out?: Vec3): Vec3 {
+    this.node.getWorldMatrix(_worldMatrix);
+    if (!out) {
+        out = new Vec3();
+    }
+
+    return Vec3.transformMat4(out, nodePoint, _worldMatrix);
+}
+```
+
+给 Monster 的转换函数传锚点上方的局部偏移，而不是再传一次节点位置。题中高 80 且锚点居中，局部 (0, 40) 经世界矩阵变成 (100, 240)。
+
+**2. 用 MainCamera 投到屏幕**<br>
+[camera.ts:1324–1346](../../engine/3.8.7engine/cocos/render-scene/scene/camera.ts#L1324-L1346)
+
+```ts
+public worldToScreen (out: Vec3, worldPos: Vec3 | Readonly<Vec3>): Vec3 {
+    const ySign = this._device.capabilities.clipSpaceSignY;
+    const preTransform = preTransforms[this._curTransform];
+
+    Vec3.transformMat4(out, worldPos, this._matViewProj);
+
+    const { x, y } = out;
+    out.x = x * preTransform[0] + y * preTransform[2] * ySign;
+    out.y = x * preTransform[1] + y * preTransform[3] * ySign;
+
+    const width = this.width;
+    const height = this.height;
+    const cx = this._orientedViewport.x * width;
+    const cy = this._orientedViewport.y * height;
+    const cw = this._orientedViewport.width * width;
+    const ch = this._orientedViewport.height * height;
+
+    out.x = cx + (out.x + 1) * 0.5 * cw;
+    out.y = cy + (out.y + 1) * 0.5 * ch;
+    out.z = out.z * 0.5 + 0.5;
+
+    return out;
+}
+```
+
+先用视图投影矩阵变换，再处理目标朝向和 Y 轴符号，最后按视口起点、宽高映射。题目的全屏正交条件给出 (560, 480)。视口改变时，不能继续把原窗口中心写死。
+
+**3. 换到 UI 相机再反算**<br>
+[camera.ts:1300–1311](../../engine/3.8.7engine/cocos/render-scene/scene/camera.ts#L1300-L1311)
+
+```ts
+Vec3.set(
+    out,
+    (screenPos.x - cx) / cw * 2 - 1,
+    (screenPos.y - cy) / ch * 2 - 1,
+    screenPos.z * 2 - 1,
+);
+
+// transform to world
+const { x, y } = out;
+out.x = x * preTransform[0] + y * preTransform[2] * ySign;
+out.y = x * preTransform[1] + y * preTransform[3] * ySign;
+Vec3.transformMat4(out, out, this._matViewProjInv);
+```
+
+这里截取的是正交分支。先从屏幕点扣掉视口起点，归一化并处理朝向，再乘这台相机的逆视图投影矩阵。使用 UI 相机和合适的 UI 深度，题中平面上的 xy 是 (560, 620)，不能把主相机的深度当作通用距离。
+
+**4. 最后才对 HpLayer 求逆**<br>
+[ui-transform.ts:550–558](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L550-L558)
+
+```ts
+public convertToNodeSpaceAR (worldPoint: Vec3, out?: Vec3): Vec3 {
+    this.node.getWorldMatrix(_worldMatrix);
+    Mat4.invert(_mat4_temp, _worldMatrix);
+    if (!out) {
+        out = new Vec3();
+    }
+
+    return Vec3.transformMat4(out, worldPoint, _mat4_temp);
+}
+```
+
+这里的逆矩阵来自血条的父节点，不是血条自身。代入 UI 世界点，横向减 480 再除 2，纵向减 320，得到 (40, 300)。若直接传屏幕点，纵向就只剩 160。
 
 ## CoordinateChainProbe：先投影，再换血条的父空间
 

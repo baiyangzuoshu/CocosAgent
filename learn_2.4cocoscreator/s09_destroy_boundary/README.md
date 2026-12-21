@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage01<br>
 
 **本课目标：** 活动面板需要四种操作：暂时收起、只停倒计时、保留关闭按钮但禁止点击、永久移除。`active`、`enabled` 与 `destroy()` 各能解决哪一种？
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 先指定对象，再选 API
 
@@ -52,6 +52,93 @@ CloseButton 挂了 Sprite 与 Button。所有祖先开始时活动，普通更�
    对象排队后，`cc.isValid(panel)` 仍可能为真，`cc.isValid(panel, true)` 已经为假。此时应停止交付新任务。
 
 4. 正常 `mainLoop` 在 `AFTER_UPDATE` 之后、绘制之前处理延迟队列。切换场景另有处理点。清理父节点会直接级联到子节点和组件。销毁回调还要看加载完成标志。更多步骤见[配套精读](../../learn_cocoscreator/s02_node_destruction/README.md)。
+
+<a name="reading"></a>
+
+### 源码精读：把一次销毁拆成申请、停用、清理
+
+**1. 先记录 ActivityPanel 已经排队**<br>
+[CCObject.js:305–314](../../engine/2.4.15engine/cocos2d/core/platform/CCObject.js#L305-L314)
+
+```js
+prototype.destroy = function () {
+    if (this._objFlags & Destroyed) {
+        cc.warnID(5000);
+        return false;
+    }
+    if (this._objFlags & ToDestroy) {
+        return false;
+    }
+    this._objFlags |= ToDestroy;
+    objectsToDestroy.push(this);
+```
+
+两个早退分别处理已销毁和已申请。第一次受理只给 `this` 加 `ToDestroy`，将这个对象放入 `objectsToDestroy`。这几行没有给 CloseButton 单独打上同一标志。
+
+**2. 回到外层，谁拿到了受理结果？**<br>
+[base-node.js:1060–1064](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L1060-L1064)
+
+```js
+destroy () {
+    if (cc.Object.prototype.destroy.call(this)) {
+        this.active = false;
+    }
+},
+```
+
+`cc.Object` 给出的布尔值用作 `if` 条件。分支里关掉了节点，但整个方法没有 `return`，所以实验打印的是 `undefined`。用它判断是否该取消倒计时，会漏掉已经受理的申请。
+
+**3. 把排队标志代入两种有效性检查**<br>
+[CCObject.js:561–568](../../engine/2.4.15engine/cocos2d/core/platform/CCObject.js#L561-L568)
+
+```js
+cc.isValid = function (value, strictMode) {
+    if (typeof value === 'object') {
+        return !!value && !(value._objFlags & (strictMode ? (Destroyed | ToDestroy) : Destroyed));
+    }
+    else {
+        return typeof value !== 'undefined';
+    }
+};
+```
+
+只看这里的对象分支。面板有 `ToDestroy` 而暂时没有 `Destroyed`，普通检查通过，严格检查不通过。孩子虽然退出活动层级，却还没有这两个标志，所以两种检查都能通过。这就读出了日志的 `10 11`。
+
+**4. 什么时候真正调用清理？**<br>
+[CCObject.js:196–203](../../engine/2.4.15engine/cocos2d/core/platform/CCObject.js#L196-L203)
+
+```js
+function deferredDestroy () {
+    var deleteCount = objectsToDestroy.length;
+    for (var i = 0; i < deleteCount; ++i) {
+        var obj = objectsToDestroy[i];
+        if (!(obj._objFlags & Destroyed)) {
+            obj._destroyImmediate();
+        }
+    }
+```
+
+`deleteCount` 取的是进入清理点时的队列长度。循环跳过已经销毁的对象，对剩余对象调用 `_destroyImmediate()`。清理回调中新追加的队尾项不属于这一轮的初始范围。
+
+**5. 孩子没有单独排队，为什么也会失效？**<br>
+[base-node.js:1223–1234](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L1223-L1234)
+
+```js
+var children = this._children;
+for (i = 0, len = children.length; i < len; ++i) {
+    // destroy immediate so its _onPreDestroy can be called
+    children[i]._destroyImmediate();
+}
+
+// 销毁自己的组件组
+for (i = 0, len = this._components.length; i < len; ++i) {
+    var component = this._components[i];
+    // destroy immediate so its _onPreDestroy can be called
+    component._destroyImmediate();
+}
+```
+
+父节点预销毁时直接遍历孩子和组件，逐个调用立即清理入口。CloseButton 因此跟随面板一起失效。只改 `active` 不会走这两段循环，这也是暂时收起的面板还能重开的原因。
 
 ## 真实项目怎么选
 

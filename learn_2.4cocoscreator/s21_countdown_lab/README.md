@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage02<br>
 
 **本课目标：** 从 `cc.director.loadScene('Main')` 和 `this.node.x += 200 * dt` 出发，还原组件为何能运行、这次写入何时被读取、下一帧从哪里来，并能用一份带帧号的记录排除错误解释。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 已经请求 Main，为什么不能在下一行抓取 Player？Player 的位置在 `update` 中变了，画面却慢了一步，应该先查帧率、调度次序，还是另一个位置写入者？
 
@@ -72,6 +72,56 @@ tick() {
 `Label.string` 可能进一步请求渲染数据更新。停用只暂停已有目标，使用原函数 `unschedule` 才是撤销。
 
 如果实际要求关掉页面也继续计时，应把刷新时机和剩余量来源分开，按校准后的截止时刻重算。上面按回调次数扣减的版本不能保证跨后台仍和现实时间一致。
+
+<a name="reading"></a>
+
+### 源码精读：从十秒倒计时追到文字刷新和任务退出
+
+**1. 一次回调不一定代表正好过去一秒**<br>
+[CCScheduler.js:204–209](../../engine/2.4.15engine/cocos2d/core/CCScheduler.js#L204-L209)
+
+```js
+this._elapsed += dt;
+if (this._runForever && !this._useDelay) {//standard timer usage
+    if (this._elapsed >= this._interval) {
+        this.trigger();
+        this._elapsed = 0;
+    }
+```
+
+初始化后的普通无限任务把 `dt` 累加到门槛，触发一次后清零。若累计值从 0.9 跳到 1.2，业务 `tick` 只扣 1，超出的 0.2 不会结转。按回调计数不能代替真实截止时间。
+
+**2. 比较再次写入同一个 10 的路径**<br>
+[CCLabel.js:212–221](../../engine/2.4.15engine/cocos2d/core/components/CCLabel.js#L212-L221)
+
+```js
+set (value) {
+    let oldValue = this._string;
+    this._string = '' + value;
+
+    if (this.string !== oldValue) {
+        this.setVertsDirty();
+    }
+
+    this._checkStringEmpty();
+},
+```
+
+先转成字符串，再用旧值判断是否 `setVertsDirty`。10 变 9 会请求更新；关闭后很快重开，若仍是 10，虽然不再标脏，末尾的空串检查仍会运行。
+
+**3. 关闭与归零为什么都传原来的 tick**<br>
+[CCComponent.js:605–610](../../engine/2.4.15engine/cocos2d/core/components/CCComponent.js#L605-L610)
+
+```js
+unschedule (callback_fn) {
+    if (!callback_fn)
+        return;
+
+    cc.director.getScheduler().unschedule(callback_fn, this);
+},
+```
+
+调度器同时收到函数和组件目标。`this.unschedule(this.tick)` 撤的是这个 PanelController 的这份任务；换成刚创建的箭头函数就换了查找对象。仅暂停而不撤销，不等于丢弃本轮进度。
 
 <a name="practice"></a>
 

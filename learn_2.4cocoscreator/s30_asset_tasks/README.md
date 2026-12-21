@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage03<br>
 
 **本课目标：** 从 `cc.resources.load` 和兼容 `loadRes` 追到路径、依赖、缓存和回调。能判断一次加载何时可以使用、失败怎样退出、过期结果应该交给谁。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 换装面板第一次打开，为何先出现 30 个空格？
 
@@ -59,6 +59,75 @@ Creator 2.4.15 新代码从 `cc.resources.load` 进入。
 因此一次求帧可能需要多份文件；反过来，相同文件可以有多位等待者。冷开时分别记录下载、解析和依赖完成；热开时再看对象是否严格相同。
 
 既不能保证每次都新建 Asset，也不能保证重复调用一定只请求一次。合包、缓存配置、释放时机和实际请求键都会改变结果。
+
+<a name="reading"></a>
+
+### 源码精读：为什么只取了一份文件，第 7 个 Item 仍要防旧回调？
+
+**1. 完成函数先被包装，再交给管线**<br>
+[CCAssetManager.js:486–493](../../engine/2.4.15engine/cocos2d/core/asset-manager/CCAssetManager.js#L486-L493)
+
+```js
+loadAny (requests, options, onProgress, onComplete) {
+    var { options, onProgress, onComplete } = parseParameters(options, onProgress, onComplete);
+
+    options.preset = options.preset || 'default';
+    requests = Array.isArray(requests) ? requests.concat() : requests;
+    let task = new Task({input: requests, onProgress, onComplete: asyncify(onComplete), options});
+    pipeline.async(task);
+},
+```
+
+`onComplete` 经过 `asyncify` 才装入任务。调用端拿到控制权只说明任务已经提交，不等于这 30 个格子都已经收到了可显示的帧。
+
+**2. 相同下载 ID 会合并哪一部分**<br>
+[downloader.js:432–449](../../engine/2.4.15engine/cocos2d/core/asset-manager/downloader.js#L432-L449)
+
+```js
+let file, downloadCallbacks;
+if (file = files.get(id)) {
+    onComplete(null, file);
+}
+else if (downloadCallbacks = _downloading.get(id)) {
+    downloadCallbacks.push(onComplete);
+    for (let i = 0, l = _queue.length; i < l; i++) {
+        var item = _queue[i];
+        if (item.id === id) {
+            var priority = options.priority || 0;
+            if (item.priority < priority) {
+                item.priority = priority;
+                _queueDirty = true;
+            }
+            return;
+        }
+    }
+}
+```
+
+有文件就直接交给这一层的完成函数；还在下载就把新的完成函数追加到等待列表。合并的是相同 ID 的取件工作，不是删掉其他格子的回调。这解释了实验的取件 1、交付 30。
+
+**3. 缓存命中后仍有一次延后交付**<br>
+[utilities.js:336–350](../../engine/2.4.15engine/cocos2d/core/asset-manager/utilities.js#L336-L350)
+
+```js
+asyncify (cb) {
+    return function (p1, p2) {
+        if (!cb) return;
+        let refs = [];
+        if (Array.isArray(p2)) {
+            p2.forEach(x => x instanceof cc.Asset && refs.push(x.addRef()));
+        } else {
+            p2 instanceof cc.Asset && refs.push(p2.addRef());
+        }
+        callInNextTick(() => {
+            refs.forEach(x => x.decRef(false));
+            cb(p1, p2);
+        });
+    }
+}
+```
+
+交付前先临时保护 Asset，延后执行时先 `decRef(false)`，再调原回调。这里没有 Item 编号或换装代次。第 7 项已从 A 换成 B 时，迟到的 A 即使加载成功，也必须在写 Sprite 前被业务代码拦下。
 
 ## 四、失败必须有出口，过期不能影响新页面
 

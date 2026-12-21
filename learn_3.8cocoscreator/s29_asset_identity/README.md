@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage03<br>
 
 **本课目标：** 能为同一张图片找出导入身份、构建入口和运行时查询键。对静态绑定成功、动态加载失败的现象，先指出缺哪份证据，再选择修复位置。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 资源管理器里能看到头像，为什么加载失败？
 
@@ -91,6 +91,80 @@ resources.load('avatars/player-01/spriteFrame', SpriteFrame, (err, frame) => {
 回到开头的请求：文件不在这个包的动态根目录下，使用的又是源文件名。先换入口，再对齐类型和逻辑键。
 
 一次预览成功不能替代目标构建验证，预览资源服务、缓存、大小写与分发配置都可能不同。
+
+<a name="reading"></a>
+
+### 源码精读：头像路径是怎样变成帧的 UUID 的？
+
+**1. 先试着把错误的键交给规范化函数**<br>
+[helper.ts:116–127](../../engine/3.8.7engine/cocos/asset/asset-manager/helper.ts#L116-L127)
+
+```ts
+export function normalize (url: string): string {
+    if (url) {
+        if (url.charCodeAt(0) === 46 && url.charCodeAt(1) === 47) {
+            // strip './'
+            url = url.slice(2);
+        } else if (url.charCodeAt(0) === 47) {
+            // strip '/'
+            url = url.slice(1);
+        }
+    }
+    return url;
+}
+```
+
+这段只去掉开头的 `./` 或 `/`。不会把 `player-01.png` 自动改写成精灵帧的子路径，也不会替调用者补上 `/spriteFrame`。
+
+**2. 路径先选候选列表，类型再选一项**<br>
+[config.ts:276–290](../../engine/3.8.7engine/cocos/asset/asset-manager/config.ts#L276-L290)
+
+```ts
+path = normalize(path);
+const items = this.paths.get(path);
+if (items) {
+    if (type) {
+        for (let i = 0, l = items.length; i < l; i++) {
+            const assetInfo = items[i];
+            if (js.isChildClassOf(assetInfo.ctor, type)) {
+                return assetInfo;
+            }
+        }
+    } else {
+        return items[0];
+    }
+}
+return null;
+```
+
+先用 `avatars/player-01/spriteFrame` 查表，成功后才按 `SpriteFrame` 筛类型。类型参数不会把查表的键换成另一个键；路径没命中，连类型比较都不会发生。
+
+**3. 检查当前 Bundle 到底提供了哪条记录**<br>
+[url-transformer.ts:93–111](../../engine/3.8.7engine/cocos/asset/asset-manager/url-transformer.ts#L93-L111)
+
+```ts
+case RequestType.PATH:
+    if (bundles.has(item.bundle)) {
+        config = bundles.get(item.bundle)!.config;
+        info = config.getInfoWithPath(item.path, item.type);
+
+        if (info && info.redirect) {
+            if (!bundles.has(info.redirect)) { throw new Error(`you need to load bundle ${info.redirect} first`); }
+            config = bundles.get(info.redirect)!.config;
+            info = config.getAssetInfo(info.uuid);
+        }
+
+        if (!info) {
+            out.recycle();
+            throw new Error(`Bundle ${item.bundle} doesn't contain ${item.path}`);
+        }
+        out.config = config;
+        out.uuid = info.uuid;
+        out.info = info;
+    }
+```
+
+在已加载的包中，PATH 分支先查配置，有重定向还要找到目标包，再把最终的 `info.uuid` 写进请求。查不到会走报错路径。Inspector 的静态绑定可用，不等于 resources 包里也有这条路径。
 
 ## 四、ImportRuntimeLab：五次只改变一项
 

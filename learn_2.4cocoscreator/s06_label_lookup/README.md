@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage01<br>
 
 **本课目标：** `AvatarNode` 上的头像要继续显示，玩家也能点开详情，但现在不应旋转。该停整个节点，还是只停一个组件？为什么一个空 `update` 也值得检查？
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 为什么把逻辑挂在组件上
 
@@ -47,6 +47,76 @@ cc.Class({
 3. `enabled` 可单独改变开关。节点也活动时，才会触发相应启停处理。`enabledInHierarchy` 综合判断两者。
 
 4. `cc.Component` 的 update 默认是 null。在调度器登记时，函数存在就有资格入队。空函数和完全不写不是同一个输入；登记后还会参与逐帧调用。
+
+<a name="reading"></a>
+
+### 源码精读：只让 RotateScript 停下来
+
+**1. 先找到调度的对象**<br>
+[base-node.js:931–941](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L931-L941)
+
+```js
+var component = new constructor(); // 创建组件实例；随后绑定节点、加入组件列表，并在层级激活时激活组件。
+component.node = this;
+this._components.push(component);
+if ((CC_EDITOR || CC_TEST) && cc.engine && (this._id in cc.engine.attachedObjsForEditor)) {
+    cc.engine.attachedObjsForEditor[component._id] = component;
+}
+if (this._activeInHierarchy) {
+    cc.director._nodeActivator.activateComp(component);
+}
+
+return component;
+```
+
+`new constructor()` 创建的是组件；`component.node` 指回 AvatarNode，组件自己被放进 `_components`。只有节点已经在活动层级，才在 `addComponent` 返回前调用 `activateComp`。
+
+**2. 谁被传给 `disableComp`？**<br>
+[CCComponent.js:170–183](../../engine/2.4.15engine/cocos2d/core/components/CCComponent.js#L170-L183)
+
+```js
+set (value) {
+    if (this._enabled !== value) {
+        this._enabled = value;
+        if (this.node._activeInHierarchy) {
+            var compScheduler = cc.director._compScheduler;
+            if (value) {
+                compScheduler.enableComp(this);
+            }
+            else {
+                compScheduler.disableComp(this);
+            }
+        }
+    }
+},
+```
+
+在活动头像上把旋转脚本的 `enabled` 从真改成假，传给调度器的 `this` 就是这一个脚本。它没有改 AvatarNode 的活动开关，也没有遍历同节点的 Button 与 Sprite。若父级已关闭，这次只会记住脚本自己的选择。
+
+**3. 空函数为什么仍要登记？**<br>
+[component-scheduler.js:426–431](../../engine/2.4.15engine/cocos2d/core/component-scheduler.js#L426-L431)
+
+```js
+if (typeof comp.update === 'function') {
+    this.updateInvoker.add(comp);
+}
+if (typeof comp.lateUpdate === 'function') {
+    this.lateUpdateInvoker.add(comp);
+}
+```
+
+两条 `typeof` 判断分别决定是否加入更新和晚更新队列。空的 `update` 仍是函数，未实现时默认值不是函数。两者最终角度都为零，但前者每帧还会收到调用。
+
+**4. 从登记回到实验的三帧**<br>
+[component-scheduler.js:462–464](../../engine/2.4.15engine/cocos2d/core/component-scheduler.js#L462-L464)
+
+```js
+updatePhase (dt) {
+    this.updateInvoker.invoke(dt);
+},
+```
+
+`updatePhase` 把 `dt` 交给先前登记的调用器。三次各 0.1 秒，正常脚本累计转过 30°；空方法也占三个调用机会，但不写角度。这个次数对照不等于测出了三次调用的耗时。
 
 ## 工程案例：让 AvatarNode 可点但不再转动
 

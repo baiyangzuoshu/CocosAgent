@@ -9,7 +9,7 @@ Creator 2.4.15 · Web · Stage03<br>
 
 能从源图定位到运行时帧，从 Prefab 区分共享资源和实例状态，再用乱序回调、事件计数及引用余额证明退出正确。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 阶段挑战：一次活动页从哪里来，又怎样才算真正关闭？
 
@@ -88,6 +88,73 @@ Creator 2.4.15 · Web · Stage03<br>
 3. 用 Inspector 绑定业务字段，不在脚本里拼 UUID。
 
    本版按 2.4 组件脚本方式声明 `cc.Component`、`cc.Label`、`cc.Sprite` 与 `cc.Node` 等类型，使用项目的类注册与属性装饰器。
+
+<a name="reading"></a>
+
+### 源码精读：把 SeasonPanel 的关闭拆成四个可检查的动作
+
+**1. 拦住已退出的实例**<br>
+[CCObject.js:561–568](../../engine/2.4.15engine/cocos2d/core/platform/CCObject.js#L561-L568)
+
+```js
+cc.isValid = function (value, strictMode) {
+    if (typeof value === 'object') {
+        return !!value && !(value._objFlags & (strictMode ? (Destroyed | ToDestroy) : Destroyed));
+    }
+    else {
+        return typeof value !== 'undefined';
+    }
+};
+```
+
+严格模式把 `ToDestroy` 和 `Destroyed` 都算作无效。但同一实例从赛季 2 切到 3 时，对象仍可有效。迟到的图标还要比较请求代次与当前面板，不能只查 `isValid`。
+
+**2. 让同一条刷新消息只被处理一次**<br>
+[CCNode.js:2099–2102](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L2099-L2102)
+
+```js
+else if (this._bubblingListeners) {
+    this._bubblingListeners.off(type, callback, target);
+
+    var hasListeners = this._bubblingListeners.hasEventListener(type);
+```
+
+移除 `season-refresh` 时要带回登记时的事件名、函数和目标。开关 5 次、每次只广播一次，得到 5 次刷新才符合预期。重新创建一个外形相同的闭包，不能代表旧的监听项。
+
+**3. 如果改成入池，检查还有谁握着节点**<br>
+[CCNodePool.js:121–134](../../engine/2.4.15engine/extensions/ccpool/CCNodePool.js#L121-L134)
+
+```js
+put: function (obj) {
+    if (obj && this._pool.indexOf(obj) === -1) {
+        // Remove from parent, but don't cleanup
+        obj.removeFromParent(false);
+
+        // Invoke pool handler
+        var handler = this.poolHandlerComp ? obj.getComponent(this.poolHandlerComp) : null;
+        if (handler && handler.unuse) {
+            handler.unuse();
+        }
+
+        this._pool.push(obj);
+    }
+},
+```
+
+`put` 先把节点移出父级，按配置尝试调用 `unuse`，最后把它放进池数组。池还持有对象；若没有主动让旧请求失效，节点复用后仍可能接到旧赛季的结果。
+
+**4. 归还图标和归还模板分两次验收**<br>
+[CCAsset.js:311–315](../../engine/2.4.15engine/cocos2d/core/assets/CCAsset.js#L311-L315)
+
+```js
+decRef (autoRelease) {
+    this._ref > 0 && this._ref--;
+    autoRelease !== false && cc.assetManager._releaseManager.tryRelease(this);
+    return this;
+},
+```
+
+一次 `decRef` 只作用在接收调用的资源。关面板归还动态图标，模块仍可保留模板；模块退出再归还模板。日志里业务持有归零是所有权检查，不等于设备此时已回收全部存储。
 
 ### 面板：同一实例重新配置，也要使旧图标失效
 

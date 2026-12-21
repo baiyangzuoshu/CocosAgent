@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage02<br>
 
 **本课目标：** 能解释谁跨帧保存当前 Scene、切换状态和暂停状态，区分点击、受理、激活与首帧，并选择恰当的排查入口。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 点击 Start 按钮，`onClickStart` 只调用 `director.loadScene('Battle')`。
 
@@ -44,6 +44,77 @@ Button 负责把输入转成点击，脚本决定目标是 Battle，接下来才
 这解释了两个不同故障。请求被拒绝时，不该一直等待回调；已经受理但随后报错时，不能按成功路径访问 Player。
 
 即使成功，`start` 与首个 `update` 还要等待组件阶段。业务状态放在明确的组件或服务里更容易按场景清理，不要借单例的寿命把每次切换都变成永久引用。
+
+<a name="reading"></a>
+
+### 源码精读：请求受理之后，哪一行才换掉当前场景？
+
+**1. 先检查在途请求，再查场景所属的包**<br>
+[director.ts:525–533](../../engine/3.8.7engine/cocos/game/director.ts#L525-L533)
+
+```ts
+public loadScene (sceneName: string, onLaunched?: Director.OnSceneLaunched, onUnloaded?: Director.OnUnload): boolean {
+    if (this._loadingScene) {
+        warnID(1208, sceneName, this._loadingScene);
+        return false;
+    }
+    const bundle = assetManager.bundles.find((bundle): boolean => !!bundle.getSceneInfo(sceneName));
+    if (bundle) {
+        this.emit(DirectorEvent.BEFORE_SCENE_LOADING, sceneName);
+        this._loadingScene = sceneName;
+```
+
+第一次找到目标场景时，记录的是 `_loadingScene`，不是 `_scene`。此时查询当前树仍能得到 DirectorLab。加载未完就再点一次，最前面的判断直接返回 `false`，不会再发一份请求。
+
+**2. 区分函数返回值与回调结果**<br>
+[director.ts:536–549](../../engine/3.8.7engine/cocos/game/director.ts#L536-L549)
+
+```ts
+bundle.loadScene(sceneName, (err, scene): void => {
+    // eslint-disable-next-line no-console
+    console.timeEnd(`LoadScene ${sceneName}`);
+    this._loadingScene = '';
+    if (err) {
+        error(err);
+        if (onLaunched) {
+            onLaunched(err);
+        }
+    } else {
+        this.runSceneImmediate(scene, onUnloaded, onLaunched);
+    }
+});
+return true;
+```
+
+末尾的 `true` 属于外层 `loadScene`。完成回调先清在途标记，失败时也能再试；错误同样会传给 `onLaunched`。只有无错误的分支调用 `runSceneImmediate`。
+
+**3. 在成功回调里给当前树拍照**<br>
+[director.ts:474–493](../../engine/3.8.7engine/cocos/game/director.ts#L474-L493)
+
+```ts
+this._scene = scene;
+
+if (BUILD && DEBUG) {
+    // eslint-disable-next-line no-console
+    console.time('Activate');
+}
+scene._activate();
+if (BUILD && DEBUG) {
+    // eslint-disable-next-line no-console
+    console.timeEnd('Activate');
+}
+// start scene
+if (this._root) {
+    this._root.resetCumulativeTime();
+}
+this.startAnimation();
+if (onLaunched) {
+    onLaunched(null, scene);
+}
+this.emit(DirectorEvent.AFTER_SCENE_LAUNCH, scene);
+```
+
+先写 `_scene` 再激活，随后重置 Root 的累计时间并启动动画循环。成功回调在启动后事件之前，能看见新树；它不代表新树上的组件已经完成第一轮 `start` 和 `update`。
 
 ## 3. DirectorLab：给当前树拍三次快照
 
