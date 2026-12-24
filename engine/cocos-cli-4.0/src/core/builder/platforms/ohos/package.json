@@ -1,0 +1,31 @@
+{
+    "name": "ohos",
+    "version": "1.0.0",
+    "author": "Cocos",
+    "description": "OHOS platform plugin",
+    "license": "ISC",
+    "type": "commonjs",
+    "contributes": {
+        "builder": {
+            "register": true,
+            "platform": "ohos",
+            "config": "./src/config",
+            "hooks": "./src/hooks"
+        },
+        "pinkBuildPlatforms": [
+            {
+                "platform": "ohos",
+                "config": "./src/pink-config.js",
+                "hooks": "./src/hooks.js"
+            }
+        ]
+    },
+    "scripts": {
+        "build-view": "node scripts/build-view.js",
+        "watch-view": "node scripts/build-view.js --watch"
+    },
+    "publisher": "pink-cli",
+    "engines": {
+        "vscode": "*"
+    }
+}

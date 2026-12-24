@@ -1,0 +1,64 @@
+# 发布工作流
+#
+# 触发方式：
+# 1. 手动触发：在 GitHub Actions 页面点击 "Run workflow"
+#
+# 功能：
+# - 构建 Node.js 或 Electron 版本的发布包
+# - 创建 ZIP 压缩包
+# - 上传发布包到 FTP 服务器（可选）
+
+name: Publish
+
+on:
+  # 手动触发
+  workflow_dispatch:
+    inputs:
+      nodejs:
+        description: '发布 Node.js 版本'
+        required: false
+        default: true
+        type: boolean
+      electron:
+        description: '发布 Electron 版本'
+        required: false
+        default: false
+        type: boolean
+      create-zip:
+        description: '创建 ZIP 压缩包'
+        required: true
+        default: true
+        type: boolean
+      npm-platforms:
+        description: 'Publish platform packages even when ZIP uploads are disabled'
+        default: false
+        type: boolean
+      upload-ftp:
+        description: '上传 CLI 和独立 Engine SDK ZIP 到 FTP 服务器'
+        required: true
+        default: false
+        type: boolean
+      send-feishu:
+        description: '发送发布结果到飞书'
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read          # 读取代码
+
+jobs:
+  publish:
+    uses: ./.github/workflows/publish-cli.yml
+    secrets:
+      FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+      DOWNLOAD_BASE_URL: ${{ secrets.DOWNLOAD_BASE_URL }}
+      COCOS_NPM_URL: ${{ secrets.COCOS_NPM_URL }}
+      COCOS_PLATFORM_PROTECTION_REPO: ${{ secrets.COCOS_PLATFORM_PROTECTION_REPO }}
+      COCOS_SOURCE_READ_TOKEN: ${{ secrets.COCOS_SOURCE_READ_TOKEN }}
+    with:
+      nodejs: ${{ inputs.nodejs }}
+      electron: ${{ inputs.electron }}
+      create-zip: ${{ inputs.create-zip }}
+      npm-platforms: ${{ inputs.npm-platforms }}
+      upload-ftp: ${{ inputs.upload-ftp }}
+      send-feishu: ${{ inputs.send-feishu }}

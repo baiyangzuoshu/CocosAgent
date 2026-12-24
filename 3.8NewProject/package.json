@@ -1,9 +1,14 @@
 {
-  "name": "3.8NewProject",
-  "uuid": "ac16bc57-d07f-49c7-94ef-a81389e5ed85",
-  "version": "3.0.0",
-  "_sourceId": "c30b28da-749e-479b-bcb6-cecd8d7be9e3",
-  "creator": {
-    "version": "3.8.8"
-  }
+    "name": "3.8NewProject",
+    "type": "3d",
+    "version": "3.0.0",
+    "uuid": "ac16bc57-d07f-49c7-94ef-a81389e5ed85",
+    "creator": {
+        "version": "3.8.8"
+    },
+    "_sourceId": "c30b28da-749e-479b-bcb6-cecd8d7be9e3",
+    "pink": {
+        "uuid": "01862ddf-a9d7-4901-a4ae-55c6f9509df6",
+        "version": "1.127.0"
+    }
 }

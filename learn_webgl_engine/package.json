@@ -1,0 +1,12 @@
+{
+  "name": "learn-webgl-engine",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "serve": "node serve.mjs"
+  },
+  "devDependencies": {
+    "typescript": "4.9.5"
+  }
+}

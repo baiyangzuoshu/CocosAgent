@@ -1,0 +1,207 @@
+import { getServiceAll, IServiceEvents, ServiceEvents } from './core';
+import { InternalServiceEvents } from './core/internal-events';
+import { IEditorEvents, INodeEvents, IComponentEvents, IScriptEvents, IAssetEvents, ISelectionEvents, NodeEventType } from '../../common';
+import { messageManager } from './message';
+
+type AllEvents = IEditorEvents & INodeEvents & IComponentEvents & IScriptEvents & IAssetEvents & ISelectionEvents;
+
+// 排除事件
+type FilteredEvents = Exclude<keyof AllEvents, 'asset-refresh'>;
+
+type EventMap = {
+    [K in FilteredEvents]: keyof IServiceEvents;
+};
+
+// 仅需 messageManager 转发、无服务方法扇出的事件
+const MESSAGE_ONLY_EVENTS = [
+    'scene:light-probe-edit-mode-changed',
+    'scene:light-probe-bounding-box-edit-mode-changed',
+    'dirty:changed',
+    'animation:state-changed',
+    'animation:time-changed',
+    'animation:clip-changed',
+    'animation:property-committed',
+    'gizmo:coordinate-changed',
+    'gizmo:pivot-changed',
+    'gizmo:view-mode-changed',
+    'gizmo:tool-changed',
+    'gizmo:particle-bounds-visibility-changed',
+    'scene:dimension-changed',
+    'camera:mode-change',
+    'camera:projection-changed',
+    'camera:fov-changed',
+    'scene-view:visibility-changed',
+    'scene-view:light-changed',
+    'terrain:changed',
+    'terrain:sculpt',
+    'terrain:block-update',
+    'terrain:session-changed',
+    'scene:light-probe-edit-mode-changed',
+    'scene:light-probe-bounding-box-edit-mode-changed',
+] as const;
+
+// 定义事件分组映射
+const SERVICE_EVENTS_MAP: EventMap = {
+    // Editor 事件
+    'editor:open': 'onEditorOpened',
+    'editor:close': 'onEditorClosed',
+    'editor:reload': 'onEditorReload',
+    'editor:save': 'onEditorSaved',
+
+    // Node 事件
+    'node:add': 'onAddNode',
+    'node:remove': 'onRemoveNode',
+    'node:before-remove': 'onBeforeRemoveNode',
+    'node:before-add': 'onBeforeAddNode',
+    'node:before-change': 'onNodeBeforeChanged',
+    'node:change': 'onNodeChanged',
+    'node:added': 'onNodeAdded',
+    'node:removed': 'onNodeRemoved',
+
+    // Asset 事件
+    'asset:change': 'onAssetChanged',
+    'asset:deleted': 'onAssetDeleted',
+
+    // Component 事件
+    'component:add': 'onAddComponent',
+    'component:remove': 'onRemoveComponent',
+    'component:added': 'onComponentAdded',
+    'component:removed': 'onComponentRemoved',
+    'component:set-property': 'onSetPropertyComponent',
+    'component:before-add-component': 'onBeforeAddComponent',
+    'component:before-remove-component': 'onBeforeRemoveComponent',
+    // Script 事件
+    'script:execution-finished': 'onScriptExecutionFinished',
+
+    // Selection 事件
+    'selection:select': 'onSelectionSelect',
+    'selection:unselect': 'onSelectionUnselect',
+    'selection:clear': 'onSelectionClear',
+} as const;
+
+const INTERNAL_SERVICE_EVENTS_MAP = {
+    [InternalServiceEvents.EditorReloadClose]: 'onEditorClosed',
+    [InternalServiceEvents.EditorReloadOpen]: 'onEditorOpened',
+    [InternalServiceEvents.EditorDisposed]: 'onEditorDisposed',
+} as const;
+
+// 内部生命周期包含 onEditorDisposed，但它只在场景进程内使用，
+// 不放进 IServiceEvents，避免变成对外服务类型的一部分。
+type ServiceMethodName = keyof IServiceEvents | 'onEditorDisposed';
+
+// 服务是动态注册的，这里只给自动转发逻辑一个本地宽类型，
+// 不强迫所有内部生命周期钩子进入公共服务类型。
+type AutoForwardService = {
+    constructor: { name: string };
+} & Partial<Record<ServiceMethodName, (...args: any[]) => void>>;
+
+export class ServiceManager {
+    private initialized = false;
+    private eventHandlers = new Map<string, (...args: any[]) => void>();
+    private serverUrl: string = '';
+
+    initialize(serverUrl: string) {
+        if (this.initialized) return;
+        this.initialized = true;
+        this.serverUrl = serverUrl;
+        this.unregisterAutoForwardEvents();
+        this.registerAutoForwardEvents();
+    }
+
+    getServerUrl() {
+        return this.serverUrl;
+    }
+
+    /**
+     * 遍历所有已注册的 Service，依次调用 init()（跳过 Engine，它需要单独初始化）
+     */
+    async initAllServices(options: { strict?: boolean } = {}) {
+        for (const service of getServiceAll()) {
+            const name = service.constructor.name;
+            if (name === 'EngineService') continue;
+            if (typeof service.init === 'function') {
+                try {
+                    await service.init();
+                } catch (e) {
+                    if (options.strict) throw new Error(`Scene service initialization failed: ${name}`, { cause: e });
+                    console.warn(`[ServiceManager] init failed on ${name}:`, e);
+                }
+            }
+        }
+    }
+
+    /** Detach this runtime's event forwarding before its Webview is destroyed. */
+    dispose() {
+        this.unregisterAutoForwardEvents();
+        this.initialized = false;
+        this.serverUrl = '';
+    }
+
+    private registerAutoForwardEvents() {
+        // 公开编辑器生命周期保持原有行为，会继续发给外部监听方。
+        Object.entries(SERVICE_EVENTS_MAP).forEach(([eventType, methodName]) => {
+            this.registerAutoForwardEvent(eventType, methodName);
+        });
+        // 重载不是公开的关闭/打开；这里只用内部事件复用服务内容卸载/挂载钩子，
+        // 让服务暂停监听并重新绑定引擎重建后的对象，同时不广播 editor:close/open。
+        Object.entries(INTERNAL_SERVICE_EVENTS_MAP).forEach(([eventType, methodName]) => {
+            this.registerAutoForwardEvent(eventType, methodName, false);
+        });
+        // 仅需 messageManager 转发的事件（无服务方法扇出）
+        this.registerMessageOnlyForwardEvents();
+    }
+
+    private registerAutoForwardEvent(eventType: string, methodName: ServiceMethodName, broadcastToMessage = true) {
+        const isNodeChange = eventType === 'node:change';
+        const handler = (...args: any[]) => {
+            // Preview (game view) parity with Creator's PreviewSceneFacade.onNodeChanged: changes that
+            // are NOT SET_PROPERTY (per-frame transform / size / anchor / child / parent …) are
+            // dispatched **only to the gizmo**. Fanning them out to asset / engine / prefab /
+            // mini-preview every frame serializes editor work onto the game thread and drops FPS.
+            const gameView = (globalThis as unknown as { cc?: { GAME_VIEW?: boolean } }).cc?.GAME_VIEW === true;
+            const opts = args[1] as { type?: string } | undefined;
+            const gizmoOnly = isNodeChange && gameView && opts?.type !== NodeEventType.SET_PROPERTY;
+            for (const service of getServiceAll() as AutoForwardService[]) {
+                if (gizmoOnly && service.constructor.name !== 'GizmoService') {
+                    continue;
+                }
+                const serviceHandler = service[methodName];
+                if (typeof serviceHandler === 'function') {
+                    try {
+                        serviceHandler.apply(service, args);
+                    } catch (e) {
+                        console.warn(`[ServiceManager] ${methodName} failed on ${service.constructor.name}:`, e);
+                    }
+                }
+            }
+            if (!broadcastToMessage) return;
+            if (isNodeChange) {
+                messageManager.broadcastNodeChangeMsg(...args);
+            } else {
+                messageManager.broadcast(eventType, ...args);
+            }
+        };
+
+        ServiceEvents.on(eventType, handler);
+        this.eventHandlers.set(eventType, handler);
+    }
+
+    private registerMessageOnlyForwardEvents() {
+        for (const eventType of MESSAGE_ONLY_EVENTS) {
+            const handler = (...args: any[]) => {
+                messageManager.broadcast(eventType, ...args);
+            };
+            ServiceEvents.on(eventType, handler);
+            this.eventHandlers.set(eventType, handler);
+        }
+    }
+
+    private unregisterAutoForwardEvents() {
+        this.eventHandlers.forEach((handler, eventType) => {
+            ServiceEvents.off(eventType, handler);
+        });
+        this.eventHandlers.clear();
+    }
+}
+
+export const serviceManager = new ServiceManager();

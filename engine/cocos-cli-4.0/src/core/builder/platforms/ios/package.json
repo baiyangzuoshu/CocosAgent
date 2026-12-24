@@ -1,0 +1,27 @@
+{
+    "name": "ios",
+    "version": "1.0.0",
+    "author": "Cocos",
+    "description": "iOS platform plugin",
+    "license": "ISC",
+    "type": "commonjs",
+    "contributes": {
+        "builder": {
+            "register": true,
+            "platform": "ios",
+            "config": "./src/config",
+            "hooks": "./src/hooks"
+        },
+        "pinkBuildPlatforms": [
+            {
+                "platform": "ios",
+                "config": "./src/pink-config.js",
+                "hooks": "./src/hooks.js"
+            }
+        ]
+    },
+    "publisher": "pink-cli",
+    "engines": {
+        "vscode": "*"
+    }
+}

@@ -1,0 +1,158 @@
+name: Check DTS
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+# Only supersede automatic checks for this PR. Comments and manual reruns stay independent.
+concurrency:
+  group: >-
+    check-dts-${{ github.event_name == 'pull_request' && github.run_attempt == 1 &&
+    (github.event.action != 'edited' || github.event.changes.title || github.event.changes.base) &&
+    format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: true
+
+jobs:
+  check-dts:
+    # A description edit must not replace a previous check-dts result with a skipped check.
+    name: ${{ (github.event.action != 'edited' || github.event.changes.title || github.event.changes.base) && 'check-dts' || 'Ignore PR description edit' }}
+    if: github.event.action != 'edited' || github.event.changes.title || github.event.changes.base
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          clean: false
+          persist-credentials: true
+          fetch-depth: 0
+
+      - name: Setup node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22.17.0'
+
+      - name: Setup environment
+        uses: ./.github/actions/setup-env
+        with:
+          cache-engine-compile: 'true'
+        env:
+          MINIMAL_DOWNLOAD_TOOLS: 'true'
+
+      - name: Generate DTS
+        shell: pwsh
+        run: npm run generate:dts:ci
+
+      - name: Verify generated DTS snapshot matches HEAD
+        shell: bash
+        run: |
+          SNAP_FILE="packages/cocos-cli-types/__tests__/__snapshots__/dts-snapshot.test.ts.snap"
+
+          # Regenerate the snapshot from the DTS files produced for this PR.
+          # A clean checkout alone is not sufficient: it may contain a snapshot
+          # committed before the latest API change.
+          npx jest --roots packages/cocos-cli-types --testPathPattern dts-snapshot --no-cache -u
+
+          if git diff --quiet HEAD -- "$SNAP_FILE"; then
+            echo "Generated DTS snapshot matches HEAD."
+            exit 0
+          fi
+
+          echo "::error file=$SNAP_FILE::Generated DTS snapshot differs from the latest committed snapshot. Run npm run generate:dts and commit the snapshot update."
+          git diff -- "$SNAP_FILE"
+          exit 1
+
+      - name: Run DTS tests
+        shell: bash
+        run: |
+          cp packages/engine/bin/.declarations/cc.d.ts packages/cocos-cli-types/cc.d.ts
+          npx eslint --fix "./packages/cocos-cli-types/*.d.ts"
+          npx jest packages/cocos-cli-types --roots="<rootDir>/packages/cocos-cli-types" --testPathIgnorePatterns dts-snapshot
+
+      - name: Typecheck DTS declarations
+        shell: bash
+        run: |
+          errors=$(npx tsc -p packages/cocos-cli-types/tsconfig.typecheck.json --noEmit 2>&1 | grep "^packages/cocos-cli-types/" || true)
+          if [ -n "$errors" ]; then
+            echo "::error::DTS typecheck failed — type errors found in cocos-cli-types declarations:"
+            echo "$errors"
+            exit 1
+          fi
+          echo "DTS typecheck passed."
+
+      - name: Test DTS compatibility normalization
+        run: node --test workflow/test/normalize-dts-api-lines.test.cjs
+
+      - name: Check DTS API compatibility
+        shell: bash
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          BASE_REF="origin/${{ github.base_ref }}"
+          SNAP_FILE="packages/cocos-cli-types/__tests__/__snapshots__/dts-snapshot.test.ts.snap"
+
+          # Skip if snapshot file is new (not in base branch yet)
+          if ! git show "$BASE_REF:$SNAP_FILE" > /dev/null 2>&1; then
+            echo "Snapshot file is new, skipping API compatibility check."
+            exit 0
+          fi
+
+          # Detect truly removed API lines by comparing deleted vs added lines.
+          # Lines that appear in both deleted and added sets are modifications or
+          # snapshot reorganizations (due to index.d.ts duplication), not removals.
+          # Private implementation members are not callable API and may move between helpers.
+          # Only public/protected lines present in deleted but NOT in added are API changes.
+          extract_truly_deleted() {
+            local diff_output="$1"
+            local noise_filter='grep -v "^exports\[" | grep -v "^$" | grep -v "^[[:space:]]*$" | grep -v "^\`;" | grep -v "^[[:space:]]*}[;,]\?$" | grep -v "^export { }$" | grep -v "^[[:space:]]*private " | grep -v "^[[:space:]]*static readonly version" | grep -v "^export { .*_[0-9]\+ as "'
+
+            # Extract both sides before normalizing, so a failed normalizer fails the check.
+            local deleted
+            deleted=$(printf '%s\n' "$diff_output" | grep '^-' | grep -v '^---' | sed 's/^-//' \
+              | eval "$noise_filter" || true)
+            deleted=$(printf '%s\n' "$deleted" | node workflow/normalize-dts-api-lines.cjs | sort -u) || return 1
+
+            local added
+            added=$(printf '%s\n' "$diff_output" | grep '^+' | grep -v '^+++' | sed 's/^+//' \
+              | eval "$noise_filter" || true)
+            added=$(printf '%s\n' "$added" | node workflow/normalize-dts-api-lines.cjs | sort -u) || return 1
+
+            # Lines in deleted but NOT in added = truly removed
+            if [ -n "$deleted" ]; then
+              comm -23 <(echo "$deleted") <(echo "$added") || true
+            fi
+          }
+
+          # 1) Committed snapshot changes (BASE...HEAD)
+          COMMITTED_REMOVED=""
+          if git diff --name-only "$BASE_REF"...HEAD | grep -q "$SNAP_FILE"; then
+            DIFF_OUTPUT=$(git diff "$BASE_REF"...HEAD -- "$SNAP_FILE")
+            COMMITTED_REMOVED=$(extract_truly_deleted "$DIFF_OUTPUT")
+          fi
+
+          # 2) Uncommitted snapshot changes: the -u step regenerated the snapshot
+          #    from current code; diff HEAD vs working tree catches type changes
+          #    that were not committed as snapshot updates.
+          UNCOMMITTED_REMOVED=""
+          if ! git diff --quiet HEAD -- "$SNAP_FILE" 2>/dev/null; then
+            DIFF_OUTPUT=$(git diff HEAD -- "$SNAP_FILE")
+            UNCOMMITTED_REMOVED=$(extract_truly_deleted "$DIFF_OUTPUT")
+          fi
+
+          # Merge and deduplicate across both sources
+          DELETED_LINES=$(printf '%s\n%s' "$COMMITTED_REMOVED" "$UNCOMMITTED_REMOVED" | grep -v '^$' | sort -u || true)
+
+          if [ -z "$DELETED_LINES" ]; then
+            echo "No DTS API breaking changes detected."
+            exit 0
+          fi
+
+          # There are deleted/modified lines — this is a breaking change
+          if [[ "$PR_TITLE" != *"[break]"* ]]; then
+            echo "::error::DTS API breaking change detected! Existing API signatures were modified or removed."
+            echo "::error::If this change is intentional, add [break] to your PR title."
+            echo "Changed lines:"
+            echo "$DELETED_LINES"
+            exit 1
+          fi
+          echo "API breaking change detected and [break] tag found in PR title."

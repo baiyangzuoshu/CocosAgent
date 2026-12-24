@@ -1,0 +1,32 @@
+{
+    "name": "harmonyos-next",
+    "version": "1.0.0",
+    "author": "Cocos",
+    "description": "HarmonyOS Next platform plugin",
+    "license": "ISC",
+    "type": "commonjs",
+    "contributes": {
+        "builder": {
+            "register": true,
+            "platform": "harmonyos-next",
+            "config": "./src/config",
+            "hooks": "./src/hooks"
+        },
+        "pinkBuildPlatforms": [
+            {
+                "platform": "harmonyos-next",
+                "config": "./src/pink-config.js",
+                "hooks": "./src/hooks.js",
+                "editorHooks": "./dist/view/build-config-host.js"
+            }
+        ]
+    },
+    "scripts": {
+        "build-view": "node scripts/build-view.js",
+        "watch-view": "node scripts/build-view.js --watch"
+    },
+    "publisher": "pink-cli",
+    "engines": {
+        "vscode": "*"
+    }
+}

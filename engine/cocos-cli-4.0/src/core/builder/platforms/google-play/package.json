@@ -1,0 +1,32 @@
+{
+    "name": "google-play",
+    "version": "1.0.0",
+    "author": "Cocos",
+    "description": "Google Play platform plugin",
+    "license": "ISC",
+    "type": "commonjs",
+    "contributes": {
+        "builder": {
+            "register": true,
+            "platform": "google-play",
+            "config": "./src/config",
+            "hooks": "./src/hooks"
+        },
+        "pinkBuildPlatforms": [
+            {
+                "platform": "google-play",
+                "config": "./src/pink-config.js",
+                "hooks": "./src/hooks.js",
+                "editorHooks": "./dist/view/build-config-host.js"
+            }
+        ]
+    },
+    "scripts": {
+        "build-view": "node scripts/build-view.js",
+        "watch-view": "node scripts/build-view.js --watch"
+    },
+    "publisher": "pink-cli",
+    "engines": {
+        "vscode": "*"
+    }
+}

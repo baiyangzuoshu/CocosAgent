@@ -1,0 +1,21 @@
+{
+    "builder": {
+        "textureCompressConfig": {
+            "genMipmaps": false
+        }
+    },
+    "engine": {
+        "designResolution": {
+            "width": 960,
+            "height": 640
+        }
+    },
+    "script": {
+        "preserveSymlinks": true
+    },
+    "scene": {
+        "tick": false
+    },
+    "version": "1.0.0",
+    "$schema": "../temp/cocos.config.schema.json"
+}

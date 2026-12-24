@@ -1,0 +1,107 @@
+# ===========================================
+# VS Code 扩展发布忽略文件配置
+# ===========================================
+
+# ===========================================
+# 开发环境目录
+# ===========================================
+.vscode/**
+.vscode-test/**
+.idea/**
+.trae/**
+
+# ===========================================
+# 源代码和构建文件
+# ===========================================
+src/**
+e2e/**
+*.map
+packages/engine-compiler/src/**
+packages/engine-compiler/dist/**/*.map
+
+# ===========================================
+# 配置文件
+# ===========================================
+.vscodeignore
+tsconfig.json
+packages/engine-compiler/tsconfig.json
+**/eslint.config.*
+.gitignore
+**/.gitignore
+.gitattributes
+**/.gitattributes
+.gitmodules
+**/.gitmodules
+.user.json
+**/.npmrc
+**/.env
+**/.env.*
+repo.json
+config.local.json
+
+# ===========================================
+# 依赖和包管理
+# ===========================================
+node_modules/**
+@types/**
+packages/engine/node_modules/**
+packages/platforms/*/src/**
+packages/asset-db/source/**
+packages/asset-db/test/**
+packages/asset-db/scripts/**
+packages/asset-db/node_modules/**
+packages/asset-db/db/**
+packages/asset-db/docs/**
+packages/asset-db/tsconfig*.json
+packages/asset-db/README*
+packages/asset-db/.npm*
+packages/asset-db/.gitignore
+# ===========================================
+# 测试和覆盖率
+# ===========================================
+tests/**
+workflow/test/**
+workflow/*.test.cjs
+jest/**
+coverage/**
+
+# ===========================================
+# 内部文档和说明
+# ===========================================
+docs/dev/**
+
+# ===========================================
+# 版本控制和协作
+# ===========================================
+.git/**
+**/.git/**
+**/.github/**
+**/.idea/**
+
+# ===========================================
+# 工作流和脚本
+# ===========================================
+workflow/!(postinstall|utils|compiler-engine|install-engine|node-gyp-rebuild|build-simulator|build-simulator-runtime|simulator-artifact|engine-path|engine-parts|engine-compatibility|engine-diagnostics).js
+workflow/release-extension.cjs
+workflow/release-macos-sign.cjs
+workflow/release-platform-npm.cjs
+workflow/republish-platform-npm.cjs
+workflow/platform-npm-record.cjs
+workflow/pink-build-entries.cjs
+workflow/test/release-extension.test.cjs
+workflow/test/release-macos-sign.test.cjs
+workflow/test/republish-platform-npm.test.cjs
+
+# ===========================================
+# 发布和构建产物
+# ===========================================
+.publish/**
+.cocos/**
+.build/**
+.sdk-dependency-backup/**
+
+# Extracted editor sources and development artifacts are not CLI release content.
+packages/scene-editor/**
+.cache/**
+.test-analysis/**
+plan.md
