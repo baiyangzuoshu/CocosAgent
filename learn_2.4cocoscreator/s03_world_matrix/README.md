@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage01<br>
 
 **本课目标：** 只移动父节点，子节点的 `x` 没改，为什么画面上的位置却变了？先算一个点，再把同一条规律用于整个面板，最后检查矩阵究竟在什么时候更新。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 为什么还需要一个世界坐标？
 
@@ -53,6 +53,92 @@ y' = b × x + d × y + ty
 它**先问父节点，再判断自己**。Panel 补算后才标记直接孩子，调用返回到 Button 时就能看见这个新标记。再次读取仍会询问父链，不一定重算。
 
 绘制时另有 RenderFlow 的变换处理与向可见子树传递的标志，不能拿一个缓存位代表每条路径。
+
+<a name="reading"></a>
+
+### 源码精读：Button 还没标脏，第一次读取怎么得到 230？
+
+**1. 用局部零点进入坐标转换**<br>
+[CCNode.js:3224–3229](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L3224-L3229)
+
+```js
+convertToWorldSpaceAR (nodePoint, out) {
+    this._updateWorldMatrix();
+    if (nodePoint instanceof cc.Vec2) {
+        out = out || new cc.Vec2();
+        return Vec2.transformMat4(out, nodePoint, this._worldMatrix);
+    }
+```
+
+传入 `cc.v2(0, 0)` 时，变换的是按钮锚点。先调用 `_updateWorldMatrix()`，然后才把点交给 `Vec2.transformMat4`。因此读取本身就可能改变你想观察的缓存状态。
+
+**2. 先追到父级，返回时才检查自己**<br>
+[CCNode.js:3118–3130](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L3118-L3130)
+
+```js
+_updateWorldMatrix () {
+    if (this._parent) {
+        this._parent._updateWorldMatrix();
+    }
+    if (this._worldMatDirty) {
+        this._calculWorldMatrix();
+        // Sync dirty to children
+        let children = this._children;
+        for (let i = 0, l = children.length; i < l; i++) {
+            children[i]._worldMatDirty = true;
+        }
+    }
+},
+```
+
+先停在 Button 的第一行：此时只有 Panel 的世界缓存过期。Panel 重算后循环标记直接孩子，Button 和 Title 都在其中。返回 Button 时才检查 `_worldMatDirty`，所以不会漏算；Title 只被标记，并没有在这个循环里求值。
+
+**3. 组合时只信任已同步的父矩阵**<br>
+[CCNode.js:793–802](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L793-L802)
+
+```js
+    // Assume parent world matrix is correct
+    let parent = this._parent;
+    if (parent) {
+        this._mulMat(this._worldMatrix, parent._worldMatrix, this._matrix);
+    }
+    else {
+        Mat4.copy(this._worldMatrix, this._matrix);
+    }
+    this._worldMatDirty = false;
+}
+```
+
+本地矩阵准备好后，有父级就组合 `parent._worldMatrix` 与 `this._matrix`，根节点才直接复制。最后清掉自身世界脏位。这解释了第二次读 Button 时即使还要走父链，也没有新的重算。
+
+**4. 把实验的三个数代入二维乘法**<br>
+[CCNode.js:804–824](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L804-L824)
+
+```js
+function mulMat2D (out, a, b) {
+    let am = a.m, bm = b.m, outm = out.m;
+    let aa=am[0], ab=am[1], ac=am[4], ad=am[5], atx=am[12], aty=am[13];
+    let ba=bm[0], bb=bm[1], bc=bm[4], bd=bm[5], btx=bm[12], bty=bm[13];
+    if (ab !== 0 || ac !== 0) {
+        outm[0] = ba * aa + bb * ac;
+        outm[1] = ba * ab + bb * ad;
+        outm[4] = bc * aa + bd * ac;
+        outm[5] = bc * ab + bd * ad;
+        outm[12] = aa * btx + ac * bty + atx;
+        outm[13] = ab * btx + ad * bty + aty;
+    }
+    else {
+        outm[0] = ba * aa;
+        outm[1] = bb * ad;
+        outm[4] = bc * aa;
+        outm[5] = bd * ad;
+        outm[12] = aa * btx + atx;
+        outm[13] = ad * bty + aty;
+    }
+}
+```
+
+纯平移时 `ab` 和 `ac` 都是零，走下面没有交叉项的 `else` 分支。父级水平方向系数 `aa = 1`，子级平移 `btx = 30`，父级平移 `atx` 从 100 变为 200，所以输出的第 12 项从 130 变成 230。整个过程不需要修改 `Button.x`。
 
 ## 工程案例：移动 ActivityPanel 时，为什么只写一行也可能卡？
 

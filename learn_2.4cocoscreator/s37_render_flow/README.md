@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage04<br>
 
 **本课目标：** 从排行榜的 100 次文字赋值追到像素，分别找出 CPU 更新、绘制提交和 GPU 执行的证据。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 只更新战力数字，为什么排行榜卡了一帧？
 
@@ -55,6 +55,82 @@ Sprite 消费帧、尺寸、颜色等信息。Label 还要解释文字、样式�
 - **`node.color`**　检查节点调色标记与颜色槽。不一定复制材质。
 - **`sprite.spriteFrame`**　检查帧、UV、尺寸及底层纹理。同页切图未必拆批。
 - **`label.string`**　检查内容、字体缓存、排版、布局与几何。同值也不等于 setter 免费。
+
+<a name="reading"></a>
+
+### 源码精读：改了 100 行战力，哪些工作不会出现在 DrawCall 计数里？
+
+**1. 先找到收集与绘制的分界**<br>
+[render-flow.js:241–251](../../engine/2.4.15engine/cocos2d/core/renderer/render-flow.js#L241-L251)
+
+```js
+RenderFlow.render = function (rootNode, dt) {
+    _batcher.reset();
+    _batcher.walking = true;
+
+    RenderFlow.visitRootNode(rootNode);
+
+    _batcher.terminate();
+    _batcher.walking = false;
+
+    _forward.render(_batcher._renderScene, dt);
+};
+```
+
+`visitRootNode` 在批处理器工作期间访问树，`terminate` 收尾之后才把渲染场景交给 `_forward`。所以同样一次提交，前面可能遍历了完全不同数量的脏组件。
+
+**2. 进入一个需要更新数据的节点**<br>
+[render-flow.js:52–57](../../engine/2.4.15engine/cocos2d/core/renderer/render-flow.js#L52-L57)
+
+```js
+_proto._updateRenderData = function (node) {
+    let comp = node._renderComponent;
+    comp._assembler.updateRenderData(comp);
+    node._renderFlag &= ~UPDATE_RENDER_DATA;
+    this._next._func(node);
+};
+```
+
+RenderFlow 把组件交给它选中的组装器，返回后才清除本次更新位并继续下一步。这里调用的是 `updateRenderData`，不是 WebGL 的绘制命令。
+
+**3. 把一个真正变字的 TTF Label 代进去**<br>
+[ttf.js:100–116](../../engine/2.4.15engine/cocos2d/core/renderer/utils/label/ttf.js#L100-L116)
+
+```js
+updateRenderData (comp) {
+    super.updateRenderData(comp);
+
+    if (!comp._vertsDirty) return;
+
+    this._updateProperties(comp);
+    this._calculateLabelFont();
+    this._updateLabelDimensions();
+    this._updateTexture(comp);
+    this._calDynamicAtlas(comp);
+
+    comp._actualFontSize = _fontSize;
+    comp.node.setContentSize(_nodeContentSize);
+
+    this.updateVerts(comp);
+
+    comp._vertsDirty = false;
+```
+
+如果 `_vertsDirty` 未置位会提前返回；置位时才计算字体、尺寸、纹理和顶点，最后清掉标志。100 行战力一起变化时，这些工作可以逐行发生，却不要求提交次数也增加 100。
+
+**4. 看另一道工序：把数据放进批次**<br>
+[render-flow.js:78–83](../../engine/2.4.15engine/cocos2d/core/renderer/render-flow.js#L78-L83)
+
+```js
+_proto._render = function (node) { // 渲染阶段由节点的渲染组件及其 assembler 填充批次缓冲区。
+    let comp = node._renderComponent;
+    comp._checkBacth(_batcher, node._cullingMask);
+    comp._assembler.fillBuffers(comp, _batcher);
+    this._next._func(node);
+};
+```
+
+先比较本组件与当前批次的状态，再让组装器填缓冲。连续且状态相容的内容可能共用一次提交。诊断排行榜时，应分别统计文字变化、组装器更新与最终绘制。
 
 ## 提交了，还缺哪一步？
 

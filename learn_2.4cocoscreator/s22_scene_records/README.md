@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage03<br>
 
 **本课目标：** 用商城商品 `ShopItem` 区分文件、资源和实例，追踪 Inspector 中三条组件引用的恢复过程，并检验“对象已创建”和“脚本已运行”是否同时成立。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 1. 只拖过一次属性，为什么两份商品都有图标和价格？
 
@@ -42,6 +42,65 @@ Creator 2.4.15 · Web · Stage03<br>
 遇到内部引用，14 指向 11 时可以直接写；10 指向 11 时目标还没建立，于是先登记拥有者、字段和目标下标，遍历后再回填。
 
 构建分支采用编译格式，实例和引用表由另一实现解析，不能用编辑器文本猜测线上字节布局。
+
+<a name="reading"></a>
+
+### 源码精读：节点 10 和脚本 14 怎么拿到同一个 Label 11？
+
+**1. 先给最外层的每条记录留位置**<br>
+[deserialize-editor.js:155–171](../../engine/2.4.15engine/cocos2d/core/platform/deserialize-editor.js#L155-L171)
+
+```js
+prototype.deserialize = function (jsonObj) {
+    if (Array.isArray(jsonObj)) {
+        var jsonArray = jsonObj;
+        var refCount = jsonArray.length;
+        this.deserializedList.length = refCount;
+        // deserialize
+        for (var i = 0; i < refCount; i++) {
+            if (jsonArray[i]) {
+                if (CC_EDITOR || CC_TEST) {
+                    this.deserializedList[i] = this._deserializeObject(jsonArray[i], this.deserializedList, '' + i);
+                }
+                else {
+                    this.deserializedList[i] = this._deserializeObject(jsonArray[i]);
+                }
+            }
+        }
+        this.deserializedData = refCount > 0 ? this.deserializedList[0] : [];
+```
+
+这是未编译数据的读取路径。数组长度先决定 `deserializedList` 的长度，循环才逐个写入构造结果。处理 10 时虽然有下标 11，却不代表那里已经有对象。
+
+**2. 遇到内部索引，能写就写，否则记下三件事**<br>
+[deserialize-editor.js:296–304](../../engine/2.4.15engine/cocos2d/core/platform/deserialize-editor.js#L296-L304)
+
+```js
+var dObj = this.deserializedList[id];
+if (dObj) {
+    obj[propName] = dObj;
+}
+else {
+    this._idList.push(id);
+    this._idObjList.push(obj);
+    this._idPropList.push(propName);
+}
+```
+
+处理脚本 14 时，表中已经有 11，可以直接赋值。节点 10 较早遇到同一目标，就把 11、持有引用的对象和待写属性分别压入三个列表，三者用同一个位置配对。
+
+**3. 沿登记记录回填，不再构造一份**<br>
+[deserialize-editor.js:145–149](../../engine/2.4.15engine/cocos2d/core/platform/deserialize-editor.js#L145-L149)
+
+```js
+for (i = 0; i < idList.length; i++) {
+    propName = idPropList[i];
+    id = idList[i];
+    idObjList[i][propName] = deserializedList[id];
+}
+```
+
+左边是原来等着填值的对象和属性，右边是表中已经构造好的 11。因此两条引用相等。换到另一份 Prefab 数据，索引表换了；ShopItem 两次实例化还要分别重建各自的内部连线。
 
 ## 3. 从资源进入运行时的两条路径
 

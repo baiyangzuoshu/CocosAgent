@@ -7,7 +7,7 @@ Creator 2.4.15 · WebGL · Stage04<br>
 
 **本课目标：** 从两个 Sprite 的实际提交顺序、状态和索引范围判断是否能合批，解释同图集为何不构成保证，并用单变量实验找到边界。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 成就墙上 200 个图标都在同一图集，为什么仍画了几十次？
 
@@ -50,6 +50,106 @@ Creator 2.4.15 · WebGL · Stage04<br>
 这是按允许顺序不断追加与收尾的过程，不是把全场相同图片重新排序。
 
 100 个静止对象与 100 个逐帧移动或修改 Filled 范围的对象，批次可能一样，CPU 生成数据和上传的代价却不同。
+
+<a name="reading"></a>
+
+### 源码精读：两张图能连着写，怎样知道这一批在哪里结束？
+
+**1. 顺序是先检查、再写入**<br>
+[render-flow.js:78–83](../../engine/2.4.15engine/cocos2d/core/renderer/render-flow.js#L78-L83)
+
+```js
+_proto._render = function (node) { // 渲染阶段由节点的渲染组件及其 assembler 填充批次缓冲区。
+    let comp = node._renderComponent;
+    comp._checkBacth(_batcher, node._cullingMask);
+    comp._assembler.fillBuffers(comp, _batcher);
+    this._next._func(node);
+};
+```
+
+第二张图到达时先调用 `_checkBacth`，再执行自己的 `fillBuffers`。若检查触发结算，结束的是前一段，第二张图尚未写入。
+
+**2. 同图集之外还要比较什么？**<br>
+[CCRenderComponent.js:245–255](../../engine/2.4.15engine/cocos2d/core/components/CCRenderComponent.js#L245-L255)
+
+```js
+_checkBacth (renderer, cullingMask) {
+    let material = this._materials[0];
+    if ((material && material.getHash() !== renderer.material.getHash()) ||
+        renderer.cullingMask !== cullingMask) {
+        renderer._flush();
+
+        renderer.node = material.getDefine('CC_USE_MODEL') ? this.node : renderer._dummyNode;
+        renderer.material = material;
+        renderer.cullingMask = cullingMask;
+    }
+}
+```
+
+这里直接比较材质哈希与裁剪掩码。相邻图标可以共享状态；若中间插入不相容的 Label，先从图标切到文字，再从文字切回图标，形成三段。
+
+**3. 即使状态不变也可能用满缓冲**<br>
+[mesh-buffer.js:140–150](../../engine/2.4.15engine/cocos2d/core/renderer/webgl/mesh-buffer.js#L140-L150)
+
+```js
+checkAndSwitchBuffer (vertexCount) {
+    if (this.vertexOffset + vertexCount > 65535) {
+        this.uploadData();
+        this._batcher._flush();
+        this.switchBuffer();
+    }
+},
+
+requestStatic (vertexCount, indiceCount) {
+
+    this.checkAndSwitchBuffer(vertexCount);
+```
+
+普通路径在追加顶点后会超过 65535 时上传、结算并切换。从空缓冲开始，16383 个四边形是 65532 点，再加 4 就超限。不能把这个阈值说成所有平台的固定批大小。
+
+**4. 用游标差算本批范围**<br>
+[model-batcher.js:135–151](../../engine/2.4.15engine/cocos2d/core/renderer/webgl/model-batcher.js#L135-L151)
+
+```js
+_flush () {
+    let material = this.material,
+        buffer = this._buffer,
+        indiceCount = buffer.indiceOffset - buffer.indiceStart;
+    if (!this.walking || !material || indiceCount <= 0) {
+        return;
+    }
+
+    let effect = material.effect;
+    if (!effect) return;
+
+    // Generate ia
+    let ia = this._iaPool.add();
+    ia._vertexBuffer = buffer._vb;
+    ia._indexBuffer = buffer._ib;
+    ia._start = buffer.indiceStart;
+    ia._count = indiceCount;
+```
+
+起点 0、两张图共写 12 个索引时，IA 的起点为 0、数量为 12。若没有新增索引，会提前返回。状态检查次数不等于实际生成的 Model 数。
+
+**5. 没有下一张图时，谁负责最后一批？**<br>
+[model-batcher.js:187–197](../../engine/2.4.15engine/cocos2d/core/renderer/webgl/model-batcher.js#L187-L197)
+
+```js
+terminate () {
+    if (cc.dynamicAtlasManager && cc.dynamicAtlasManager.enabled) {
+        cc.dynamicAtlasManager.update();
+    }
+
+    // flush current rest Model
+    this._flush();
+
+    for (let key in _buffers) {
+        _buffers[key].uploadData();
+    }
+```
+
+遍历结束后 `terminate` 仍会执行一次 `_flush`，再上传缓冲。因此 100 张完全相容的图即使中途一次都没断开，最后也不会漏掉那段 600 个索引。
 
 ## 工程实验：BatchingProbe 逐项破坏兼容条件
 

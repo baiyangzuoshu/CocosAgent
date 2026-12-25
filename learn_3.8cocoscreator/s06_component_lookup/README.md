@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage01<br>
 
 **本课目标：** `AvatarNode` 上的头像要继续显示，玩家也能点开详情，但现在不应旋转。该停整个节点，还是只停一个组件？为什么一个空 `update` 也值得检查？
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 为什么把逻辑挂在组件上
 
@@ -49,6 +49,77 @@ export class StartGameScript extends Component {
 3. `enabled` 控制单个组件，`enabledInHierarchy` 还要看节点当前是否在活动层级里。
 
 4. update 是可选方法。`internalUpdate` 把方法交给组件调度器，它检查是否为函数，不检查里面有没有业务。空函数仍会进入逐帧调用。
+
+<a name="reading"></a>
+
+### 源码精读：只让 RotateScript 停下来
+
+**1. 先找到调度的对象**<br>
+[node.ts:1126–1138](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1126-L1138)
+
+```ts
+const component = new constructor();
+component.node = (this as unknown as Node); // TODO: HACK here
+this._components.push(component);
+if (EDITOR && EditorExtends.Node && EditorExtends.Component) {
+    const node = EditorExtends.Node.getNode(this._id);
+    if (node) {
+        EditorExtends.Component.add(component._id, component);
+    }
+}
+this.emit(NodeEventType.COMPONENT_ADDED, component);
+if (this._activeInHierarchy) {
+    (cclegacy.director as Director)._nodeActivator.activateComp(component);
+}
+```
+
+新实例先绑定 AvatarNode 并加入 `_components`，随后才发出 `COMPONENT_ADDED`。注意这个事件在层级判断之前：能查到组件和它已经参加调度是两个不同的时点。
+
+**2. 谁被传给 `disableComp`？**<br>
+[component.ts:132–144](../../engine/3.8.7engine/cocos/scene-graph/component.ts#L132-L144)
+
+```ts
+set enabled (value) {
+    if (this._enabled !== value) {
+        this._enabled = value;
+        if (this.node.activeInHierarchy) {
+            const compScheduler = legacyCC.director._compScheduler;
+            if (value) {
+                compScheduler.enableComp(this);
+            } else {
+                compScheduler.disableComp(this);
+            }
+        }
+    }
+}
+```
+
+在活动头像上把旋转脚本的 `enabled` 从真改成假，传给调度器的 `this` 就是这一个脚本。它没有改 AvatarNode 的活动开关，也没有遍历同节点的 Button 与 Sprite。若父级已关闭，这次只会记住脚本自己的选择。
+
+**3. 空函数为什么仍要登记？**<br>
+[component-scheduler.ts:536–541](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L536-L541)
+
+```ts
+if (typeof comp.internalUpdate === 'function') {
+    this.updateInvoker.add(comp);
+}
+if (typeof comp.internalLateUpdate === 'function') {
+    this.lateUpdateInvoker.add(comp);
+}
+```
+
+`internalUpdate` 暴露组件的更新方法给调度器。判断只问它是不是函数，不看函数体；`internalLateUpdate` 还有自己的队列。只写空的 `update` 仍会登记，完全不写则跳过。
+
+**4. 从登记回到实验的三帧**<br>
+[component-scheduler.ts:503–505](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L503-L505)
+
+```ts
+public updatePhase (dt: number): void {
+    this.updateInvoker.invoke(dt);
+}
+```
+
+`updatePhase` 把 `dt` 交给先前登记的调用器。三次各 0.1 秒，正常脚本累计转过 30°；空方法也占三个调用机会，但不写角度。这个次数对照不等于测出了三次调用的耗时。
 
 ## 工程案例：让 AvatarNode 可点但不再转动
 

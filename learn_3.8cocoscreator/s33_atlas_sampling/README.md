@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage03<br>
 
 **本课目标：** 能按身份区分 Texture、SpriteFrame、Atlas 与 Sprite 组件，解释切换图标时改变了哪层引用，估算图集实际占用的基础像素量。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 背包只显示 10 个图标，为什么 `items.plist` 的整页纹理还在？
 
@@ -82,6 +82,77 @@ resources.load('texture-lab/icon-a/spriteFrame', SpriteFrame, (err, frame) => {
 - **C，Auto Atlas。** 另用编辑器建立符合自动合图条件的测试目录，在目标 Web 构建中比较合图前后的真实页、矩形、DrawCall 与仅显示一帧时的页预算。
 
   不要把编辑器预览、构建最终合图和运行时动态合图混为一次操作；不手改 `.plist`、`.meta` 或构建产物。
+
+<a name="reading"></a>
+
+### 源码精读：同页换图标时，什么变了，什么没变？
+
+**1. 按名字取得帧对象**<br>
+[sprite-atlas.ts:84–93](../../engine/3.8.7engine/cocos/2d/assets/sprite-atlas.ts#L84-L93)
+
+```ts
+public getSpriteFrame (key: string): SpriteFrame | null {
+    const sf = this.spriteFrames[key];
+    if (!sf) {
+        return null;
+    }
+    if (!sf.name) {
+        sf.name = key;
+    }
+    return sf;
+}
+```
+
+查的是图集已有的帧表。没找到就返回 `null`，找到则直接返回表里的对象。重复取同一枚图标不会在这里裁出一份新的像素存储。
+
+**2. 从图集反向找到纹理**<br>
+[sprite-atlas.ts:67–75](../../engine/3.8.7engine/cocos/2d/assets/sprite-atlas.ts#L67-L75)
+
+```ts
+public getTexture (): TextureBase | null {
+    const keys = Object.keys(this.spriteFrames);
+    if (keys.length > 0) {
+        const spriteFrame = this.spriteFrames[keys[0]];
+        return spriteFrame && spriteFrame.texture;
+    } else {
+        return null;
+    }
+}
+```
+
+这里实际取第一项的帧，再向它要纹理。对本题的单页图集，只剩一枚图标在显示，也可能仍引用整张 2048×2048 的页。多页或动态换页时要直接比较两枚帧各自的纹理。
+
+**3. 区分整页尺寸和帧矩形**<br>
+[sprite-frame.ts:1028–1039](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L1028-L1039)
+
+```ts
+const rect = self._rect;
+const uv = self.uv;
+const unbiasUV = self.unbiasUV;
+const tex = self.texture;
+const texw = tex.width;
+const texh = tex.height;
+
+if (self._rotated) {
+    const l = texw === 0 ? 0 : rect.x / texw;
+    const r = texw === 0 ? 1 : (rect.x + rect.height) / texw;
+    const t = texh === 0 ? 0 : rect.y / texh;
+    const b = texh === 0 ? 1 : (rect.y + rect.width) / texh;
+```
+
+`texw`、`texh` 来自纹理，`rect` 来自帧。若打包时发生旋转，横向边界就用 `rect.height`，纵向用 `rect.width`。两枚图标共享分母，不代表分子也相同。
+
+**4. 用未旋转的两个矩形计算横向范围**<br>
+[sprite-frame.ts:1085–1088](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L1085-L1088)
+
+```ts
+const l = texw === 0 ? 0 : rect.x / texw;
+const r = texw === 0 ? 1 : (rect.x + rect.width) / texw;
+const b = texh === 0 ? 1 : (rect.y + rect.height) / texh;
+const t = texh === 0 ? 0 : rect.y / texh;
+```
+
+页宽 2048，帧宽 128。第一枚从 x = 0 开始，横向范围是 0 到 0.0625；第二枚从 128 开始，范围是 0.0625 到 0.125。换的是采样区域，不是把 16 MiB 的基础级存储切成 100 份按需分配。
 
 ## 四、矩形怎样变成 UV？
 

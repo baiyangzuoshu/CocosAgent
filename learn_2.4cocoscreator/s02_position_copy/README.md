@@ -9,7 +9,7 @@ Creator 2.4.15 · Web · Stage01<br>
 
 从 `this.node.x = 100` 这一行开始，把本地数据、脏标记、世界结果、渲染数据与绘制分开计数。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 一行代码返回了，谁还没工作？
 
@@ -50,6 +50,80 @@ icon.scale = 2;
 设 Panel 仅平移 40，Icon 原点的世界 x 为 140。把 Panel 单独移到 80，Icon 本地 x 还是 100，世界 x 却应变为 180。
 
 此时不能只在 Icon 的 setter 上打断点。沿显式求世界矩阵看，先向上同步父级，返回后才检查当前节点。绘制阶段还可沿 RenderFlow 的变换位更新。
+
+<a name="reading"></a>
+
+### 源码精读：把 `icon.x = 100` 跟到绘制时的矩阵写入
+
+**1. 赋值时，哪一行真的改变了 x？**<br>
+[CCNode.js:928–938](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L928-L938)
+
+```js
+set (value) {
+    let trs = this._trs;
+    if (value !== trs[0]) {
+        if (!CC_EDITOR || isFinite(value)) {
+            let oldValue;
+            if (CC_EDITOR) {
+                oldValue = trs[0];
+            }
+
+            trs[0] = value;
+            this.setLocalDirty(LocalDirtyFlag.ALL_POSITION);
+```
+
+这里截到第一次标脏。`trs` 指向节点的 `_trs`，不是副本。第一次把 0 改成 100 会写进第 0 项；已有 100 时再赋 100，外层比较就挡住了后面的写入和标脏。非编辑器分支的 `!CC_EDITOR` 为真，不能把这里读成每次都检查数值。
+
+**2. 一个位置写入留下三种记录**<br>
+[CCNode.js:3132–3142](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L3132-L3142)
+
+```js
+setLocalDirty (flag) {
+    this._localMatDirty |= flag;
+    this._worldMatDirty = true;
+
+    if (flag === LocalDirtyFlag.ALL_POSITION || flag === LocalDirtyFlag.POSITION) {
+        this._renderFlag |= RenderFlow.FLAG_WORLD_TRANSFORM;
+    }
+    else {
+        this._renderFlag |= RenderFlow.FLAG_TRANSFORM;
+    }
+},
+```
+
+`|=` 保留尚未处理的其他变化。`_localMatDirty` 指明本地哪部分过期，`_worldMatDirty` 让世界坐标读取者知道要补算，`_renderFlag` 则给绘制遍历用。这里只收到 `ALL_POSITION`，因此加的是 `FLAG_WORLD_TRANSFORM`。
+
+**3. 如果脚本先读世界坐标**<br>
+[CCNode.js:3118–3123](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L3118-L3123)
+
+```js
+_updateWorldMatrix () {
+    if (this._parent) {
+        this._parent._updateWorldMatrix();
+    }
+    if (this._worldMatDirty) {
+        this._calculWorldMatrix();
+```
+
+`_updateWorldMatrix` 先让父节点同步，再检查自己的世界脏位。改完 x 就读，会在这里提前消费第一次变化。之后再改 y、旋转和缩放，末态又需要一次计算；只读末态则可以一起处理。
+
+**4. 如果由 RenderFlow 处理世界变换**<br>
+[render-flow.js:38–47](../../engine/2.4.15engine/cocos2d/core/renderer/render-flow.js#L38-L47)
+
+```js
+let t = node._matrix;
+let trs = node._trs;
+let tm = t.m;
+tm[12] = trs[0];
+tm[13] = trs[1];
+tm[14] = trs[2];
+
+node._mulMat(node._worldMatrix, node._parent._worldMatrix, t);
+node._renderFlag &= ~WORLD_TRANSFORM;
+this._next._func(node);
+```
+
+`tm[12..14]` 接收本地平移。`_mulMat` 用父级世界矩阵和本地矩阵生成结果，随后清除本次绘制用的世界变换位，继续下一个处理函数。这里既没有为每个 setter 单独画图，也没有用这个渲染位代替前面的世界缓存检查。
 
 ## 第三步：加入显示条件
 

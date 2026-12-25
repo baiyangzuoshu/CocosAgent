@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage04<br>
 
 **本课目标：** 从一次受击闪白追到参数所有者与实际 Pass，判断哪些变化适合顶点颜色、材质参数或不同的绘制方案，并预测合批边界。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 明明只打中一个敌人，为什么 20 个敌人一起闪白？
 
@@ -72,6 +72,88 @@ this.scheduleOnce(() => local.setProperty('flashStrength', 0), 0.1);
 需要混白时用独立强度，或按普通、受击两个同步状态复用有限的配置。
 
 额外轮廓、溶解等则可能需要修改 Effect 或新增 Pass，必须重新估算绘制和覆盖，不能破坏透明顺序换取少一次提交。
+
+<a name="reading"></a>
+
+### 源码精读：闪白只改一只敌人，恢复后还能合回一批吗？
+
+**1. 获取材质时也可能改变组件的槽**<br>
+[CCRenderComponent.js:160–174](../../engine/2.4.15engine/cocos2d/core/components/CCRenderComponent.js#L160-L174)
+
+```js
+getMaterial (index) {
+    if (index < 0 || index >= this._materials.length) {
+        return null;
+    }
+
+    let material = this._materials[index];
+    if (!material) return null;
+
+    let instantiated = MaterialVariant.create(material, this);
+    if (instantiated !== material) {
+        this.setMaterial(index, instantiated);
+    }
+
+    return instantiated;
+},
+```
+
+取得原材质后会请求当前组件的 MaterialVariant，若对象发生变化还会写回槽。直接修改大家共用的资源，与从被击中组件取出变体再改，是两条不同的路径。
+
+**2. 未覆盖时为什么还能读到共享参数**<br>
+[effect-variant.ts:47–55](../../engine/2.4.15engine/cocos2d/core/assets/material/effect-variant.ts#L47-L55)
+
+```ts
+if (effect) {
+    let passes = effect.passes;
+    let variantPasses = this._passes;
+    variantPasses.length = 0;
+    let stagePasses = this._stagePasses = {};
+    for (let i = 0; i < passes.length; i++) {
+        let variant = variantPasses[i] = Object.setPrototypeOf({}, passes[i]);
+        variant._properties = Object.setPrototypeOf({}, passes[i]._properties);
+        variant._defines = Object.setPrototypeOf({}, passes[i]._defines);
+```
+
+每个变体 Pass 的属性表和宏表都以原 Pass 的对应表为原型。没有自己的同名字段时仍能读到继承值；在共享源头改闪白，影响可能扩散到所有仍取该值的使用者。
+
+**3. 第一次覆盖时检查的是自有属性**<br>
+[effect-base.ts:46–56](../../engine/2.4.15engine/cocos2d/core/assets/material/effect-base.ts#L46-L56)
+
+```ts
+_setPassProperty (name, value, pass, directly) {
+    let properties = pass._properties;
+
+    if (!properties.hasOwnProperty(name)) {
+        this._createPassProp(name, pass);
+    }
+
+    let prop = properties[name];
+    if (!prop) {
+        return false;
+    }
+```
+
+`hasOwnProperty` 区分自己持有与从原型继承。没有自有项就先创建，再查实际属性。这是单独保存受击值与直接改共享值的区别。
+
+**4. 恢复成相同颜色后再比较批次**<br>
+[CCRenderComponent.js:245–255](../../engine/2.4.15engine/cocos2d/core/components/CCRenderComponent.js#L245-L255)
+
+```js
+_checkBacth (renderer, cullingMask) {
+    let material = this._materials[0];
+    if ((material && material.getHash() !== renderer.material.getHash()) ||
+        renderer.cullingMask !== cullingMask) {
+        renderer._flush();
+
+        renderer.node = material.getDefine('CC_USE_MODEL') ? this.node : renderer._dummyNode;
+        renderer.material = material;
+        renderer.cullingMask = cullingMask;
+    }
+}
+```
+
+本路径比较材质哈希和掩码，不是单看变体对象是否不同。若恢复后实际哈希也恢复、掩码和其他条件相同，中间的特殊项就不再触发这次切分。模型的 1、3、2、1 以这些前提为准。
 
 ## Web 最小对照：30 个连续 Sprite
 

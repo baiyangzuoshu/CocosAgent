@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage03<br>
 
 **本课目标：** 在 Boot、Lobby、Battle 之间跟踪普通节点与常驻根，拦住重复初始化，给消息、计时器和异步回调明确的退出条件。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 1. 第二次回到 Lobby，为什么同时响起两段音乐？
 
@@ -60,6 +60,88 @@ onDestroy() {
 ```
 
 `beginServices` 由项目实现，重复候选不能提前在其他组件里启动同一服务。候选被销毁后，也不能把真正根的静态引用清空。
+
+<a name="reading"></a>
+
+### 源码精读：一个常驻 GameRoot，为什么能收到三次通知？
+
+**1. 先问常驻表按什么去重**<br>
+[director.ts:883–902](../../engine/3.8.7engine/cocos/game/director.ts#L883-L902)
+
+```ts
+const id = node.uuid;
+if (!this._persistRootNodes[id]) {
+    const scene = this._scene as any;
+    if (isValid(scene)) {
+        if (!node.parent) {
+            node.parent = scene;
+            node._originalSceneId = scene.uuid;
+        } else if (!(node.parent instanceof Scene)) {
+            warnID(3801);
+            return;
+        } else if (node.parent !== scene) {
+            warnID(3802);
+            return;
+        } else {
+            node._originalSceneId = scene.uuid;
+        }
+    }
+    this._persistRootNodes[id] = node;
+    node._persistNode = true;
+    releaseManager._addPersistNodeRef(node);
+```
+
+常驻表的键是 `node.uuid`。已有父节点时还要检查它是不是当前场景。两个都叫 GameRoot 的新对象可以有不同 UUID；保留一个业务服务，需要在初始化时另外拒绝重复候选。
+
+**2. 再问消息表按什么去重**<br>
+[callbacks-invoker.ts:204–214](../../engine/3.8.7engine/cocos/core/event/callbacks-invoker.ts#L204-L214)
+
+```ts
+public on (key: EventTypeClass, callback: AnyFunction, target?: unknown, once?: boolean): AnyFunction {
+    if (!this.hasEventListener(key, callback, target)) {
+        let list = this._callbackTable[key];
+        if (!list) {
+            list = this._callbackTable[key] = callbackListPool.alloc();
+        }
+        const info = callbackInfoPool.alloc();
+        info.set(callback, target, once);
+        list.callbackInfos.push(info);
+    }
+    return callback;
+```
+
+同一事件下要匹配函数对象和目标。每次进入 Lobby 都新建一个捕获页面的闭包，函数身份就变了。即使全程只有一个服务、每轮只广播一次，累计的回调也可从 1 份变成 3 份。
+
+**3. 区分闭包里的页面和监听目标**<br>
+[callbacks-invoker.ts:55–62](../../engine/3.8.7engine/cocos/core/event/callbacks-invoker.ts#L55-L62)
+
+```ts
+public check (): boolean {
+    // Validation
+    if (isCCObject(this.target) && !isValid(this.target, true)) {
+        return false;
+    } else {
+        return true;
+    }
+}
+```
+
+严格有效性检查针对显式传入的 `this.target`。闭包里引用了旧页面不等于把页面作为目标传入；页面只是停用时也未必已失效。
+
+**4. 失效目标在哪一刻被剔除**<br>
+[callbacks-invoker.ts:347–353](../../engine/3.8.7engine/cocos/core/event/callbacks-invoker.ts#L347-L353)
+
+```ts
+if (!info.check()) {
+    this.off(key, callback, target);
+} else if (target) {
+    callback.call(target, arg0, arg1, arg2, arg3, arg4);
+} else {
+    callback(arg0, arg1, arg2, arg3, arg4);
+}
+```
+
+派发时 `check` 失败才会 `off`；没有目标的普通回调仍能进入最后一个分支。页面启用时保存函数、停用时成对移除，实验才会从 1/2/3 变成 1/1/1。
 
 ## 4. 关闭、销毁和切换完成不是同一个时刻
 

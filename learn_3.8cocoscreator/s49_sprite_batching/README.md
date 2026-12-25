@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage04<br>
 
 **本课目标：** 从两个 Sprite 的实际提交顺序、状态和索引范围判断是否能合批，解释同图集为何不构成保证，并用单变量实验找到边界。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 成就墙上 200 个图标都在同一图集，为什么仍画了几十次？
 
@@ -50,6 +50,95 @@ Creator 3.8.7 · Web · Stage04<br>
 这是按允许顺序不断追加与收尾的过程，不是把全场相同图片重新排序。
 
 100 个静止对象与 100 个逐帧移动或修改 Filled 范围的对象，批次可能一样，CPU 生成数据和上传的代价却不同。
+
+<a name="reading"></a>
+
+### 源码精读：同页图标怎样从一条条提交变成一段索引？
+
+**1. 先确认帧哈希来自谁**<br>
+[sprite-frame.ts:796–798](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L796-L798)
+
+```ts
+public getHash (): number {
+    return this._texture.getHash();
+}
+```
+
+SpriteFrame 返回底层纹理的哈希。两个不同矩形即便 UV 不同，仍可来自同一页；单凭帧对象不相等不能判定一定拆批。
+
+**2. 同页仍可能算出不同的数据哈希**<br>
+[render-data.ts:455–460](../../engine/3.8.7engine/cocos/2d/renderer/render-data.ts#L455-L460)
+
+```ts
+public updateHash (): void {
+    const bid = this.chunk ? this.chunk.bufferId : -1;
+    const hashString = `${bid}${this.layer} ${this.textureHash}`;
+    this.dataHash = murmurhash2_32_gc(hashString, 666);
+    this.hashDirty = false;
+}
+```
+
+哈希输入还有 `bufferId` 和层。即便素材在同一图集，分配到不同缓冲或属于不同层，提交时看到的 `dataHash` 也可能不同。
+
+**3. 读完全部切分条件**<br>
+[batcher-2d.ts:439–456](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L439-L456)
+
+```ts
+if (renderData && renderData.chunk) {
+    if (!renderData.isValid()) return;
+    dataHash = renderData.dataHash;
+    mat = renderData.material;
+    bufferID = renderData.chunk.bufferId;
+}
+// Notice: A little hack, if it is for mask, not need update here, while control by stencilManger
+if (comp.stencilStage === Stage.ENTER_LEVEL || comp.stencilStage === Stage.ENTER_LEVEL_INVERTED) {
+    this._insertMaskBatch(comp);
+} else {
+    comp.stencilStage = StencilManager.sharedManager!.stage;
+}
+const depthStencilStateStage = comp.stencilStage;
+
+if (this._currHash !== dataHash || dataHash === 0 || this._currMaterial !== mat
+    || this._currDepthStencilStateStage !== depthStencilStateStage) {
+    // Merge all previous data to a render batch, and update buffer for next render data
+    this.autoMergeBatches(this._currComponent!);
+```
+
+先取数据哈希、材质和缓冲编号，遇到遮罩入口还要插入模板批次。哈希不同、哈希为零、材质引用不同、模板阶段不同，任一成立都会要求处理前一段。
+
+**4. 换缓冲就从该缓冲的当前游标起算**<br>
+[batcher-2d.ts:404–411](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L404-L411)
+
+```ts
+public updateBuffer (attributes: Attribute[], bid: number): void {
+    const accessor = this.switchBufferAccessor(attributes);
+    // If accessor changed, then current bid will be reset to -1, this check will pass too
+    if (this._currBID !== bid) {
+        this._currBID = bid;
+        this._indexStart = accessor.getMeshBuffer(bid).indexOffset;
+    }
+}
+```
+
+`_indexStart` 取的是目标缓冲当前的索引游标。它不是第一张图的顶点编号。即便复用的顶点块先从 8 开始、后从 0 开始，索引仍可按显示顺序连续写入。
+
+**5. 算出两个矩形的有效范围**<br>
+[batcher-2d.ts:703–712](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L703-L712)
+
+```ts
+const indexCount = buf.indexOffset - this._indexStart;
+if (indexCount <= 0) return;
+assertIsTrue(this._indexStart < buf.indexOffset);
+buf.setDirty();
+// Request ia
+ia = buf.requireFreeIA(this.device);
+ia.firstIndex = this._indexStart;
+ia.indexCount = indexCount;
+// Update index tracker and bid
+this._indexStart = buf.indexOffset;
+```
+
+末尾索引游标减起点才是数量。两张图各追加 6 项，得到 12；没有新增就返回。写入 IA 后推进 `_indexStart`，下一段不会重复画前一段。
 
 ## 工程实验：BatchingProbe 逐项破坏兼容条件
 

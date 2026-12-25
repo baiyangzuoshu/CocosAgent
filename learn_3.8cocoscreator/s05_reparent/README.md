@@ -9,7 +9,7 @@ Creator 3.8.7 · Web · Stage01<br>
 
 把图片组件移掉以后，什么还在？
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 先拆一个开始按钮
 
@@ -63,6 +63,71 @@ if (start) console.log(start.active, start.activeInHierarchy, start.getComponent
 恢复 MainPanel，StartButton 可以回来，原先关闭的 RedPoint 仍然关闭。若只是移除 Sprite，节点和其他组件不会因此自动销毁。
 
 按钮是否还能点，另查尺寸、命中、可交互性和实际绑定。
+
+<a name="reading"></a>
+
+### 源码精读：在 MainPanel 上查按钮，究竟查哪张表？
+
+**1. 换父时先改变谁**<br>
+[node.ts:506–514](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L506-L514)
+
+```ts
+this._parent = newParent;
+// Reset sibling index
+this._siblingIndex = 0;
+
+this._onSetParent(oldParent, keepWorldTransform);
+
+if (this.emit) {
+    this.emit(NodeEventType.PARENT_CHANGED, oldParent);
+}
+```
+
+`this._parent` 已指向 MainPanel，`PARENT_CHANGED` 传出的却是 `oldParent`，方便监听者识别旧关系。发出事件时还没从旧父数组删除，也没追加到新父数组。
+
+**2. 把父指针和子数组重新对齐**<br>
+[node.ts:535–542](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L535-L542)
+
+```ts
+    newParent._children.push(this);
+    this._siblingIndex = newParent._children.length - 1;
+    if (newParent.emit) {
+        newParent.emit(NodeEventType.CHILD_ADDED, this);
+    }
+}
+
+this._onHierarchyChanged(oldParent);
+```
+
+旧父的移除分支处理完毕后，非空的新父把按钮加到末尾。`_siblingIndex` 同步为新数组的最后一个下标，然后才发出 `CHILD_ADDED` 并更新层级状态。
+
+**3. 同一个节点，换个父级就可能停用**<br>
+[node.ts:1487–1490](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1487-L1490)
+
+```ts
+const shouldActiveNow = this._active && !!(newParent && newParent._activeInHierarchy);
+if (this._activeInHierarchy !== shouldActiveNow) {
+    (cclegacy.director as Director)._nodeActivator.activateNode(this, shouldActiveNow);
+}
+```
+
+`shouldActiveNow` 同时读取自己的 `_active` 和新父的层级状态，只有结果改变才交给激活器。StartButton 自己开着，移到关闭的 MainPanel 下仍会停用。反过来，原来就关闭的 RedPoint 不会因换到活动父级而自动开启。
+
+**4. 为什么实验会得到 6 次和 3 次比较？**<br>
+[node.ts:582–589](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L582-L589)
+
+```ts
+    const locChildren = this._children;
+    for (let i = 0, len = locChildren.length; i < len; i++) {
+        if (locChildren[i]._name === name) {
+            return locChildren[i] as Node;
+        }
+    }
+    return null;
+}
+```
+
+循环只看 `this._children`，遇到第一个同名项就返回。MainPanel 能直接找到 StartButton，找 Icon 得从 StartButton 再查一层。实验把 Icon 放在三个孩子的末尾，每次都要比三次；缓存一次引用才省掉第二轮。
 
 ## 项目排错：空节点是不是免费的？
 

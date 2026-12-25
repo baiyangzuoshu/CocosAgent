@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage03<br>
 
 **本课目标：** 解释商城条目里一次抬手为何可能同时购买和打开详情，用三层监听重放捕获、目标和冒泡，区分传播、重复注册及另一条业务入口。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 1. 点 BuyButton，为什么 Item 也打开详情？
 
@@ -40,6 +40,75 @@ Item 的普通 `TOUCH_END` 负责详情，BuyButton 的普通 `TOUCH_END` 负责
 先前捕获监听已经记录的日志或提交的命令不会回滚。父层若仍需统计，可以在 Item 的详情逻辑中过滤交互子树，而不截断所有后续监听。
 
 捕获适合统一观察，不适合每个父层都抢着处理同一笔购买。
+
+<a name="reading"></a>
+
+### 源码精读：把 BuyButton 的一次派发还原成六条日志
+
+**1. 捕获：为什么 ShopList 最先听到**<br>
+[CCNode.js:610–626](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L610-L626)
+
+```js
+cachedArray.length = 0;
+owner._getCapturingTargets(event.type, cachedArray);
+// capturing
+event.eventPhase = 1;
+for (i = cachedArray.length - 1; i >= 0; --i) {
+    target = cachedArray[i];
+    if (target._capturingListeners) {
+        event.currentTarget = target;
+        // fire event
+        target._capturingListeners.emit(event.type, event, cachedArray);
+        // check if propagation stopped
+        if (event._propagationStopped) {
+            cachedArray.length = 0;
+            return;
+        }
+    }
+}
+```
+
+祖先表从近到远收集，却从末尾向前遍历。于是先 ShopList，再 Item，阶段号都是 1。若最外层在这里截停，循环后的目标阶段根本不会到达。
+
+**2. 目标：为什么连续出现两个 2**<br>
+[CCNode.js:631–638](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L631-L638)
+
+```js
+event.eventPhase = 2;
+event.currentTarget = owner;
+if (owner._capturingListeners) {
+    owner._capturingListeners.emit(event.type, event);
+}
+if (!event._propagationImmediateStopped && owner._bubblingListeners) {
+    owner._bubblingListeners.emit(event.type, event);
+}
+```
+
+`currentTarget` 换成 BuyButton 后，先发捕获监听，再判断是否立即停止，随后才发普通监听。中间没改阶段号。因此普通停止传播与立即停止当前目标的后续监听不能混用。
+
+**3. 冒泡：为什么有时少两条日志**<br>
+[CCNode.js:640–655](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L640-L655)
+
+```js
+if (!event._propagationStopped && event.bubbles) {
+    // Event.BUBBLING_PHASE
+    owner._getBubblingTargets(event.type, cachedArray);
+    // propagate
+    event.eventPhase = 3;
+    for (i = 0; i < cachedArray.length; ++i) {
+        target = cachedArray[i];
+        if (target._bubblingListeners) {
+            event.currentTarget = target;
+            // fire event
+            target._bubblingListeners.emit(event.type, event);
+            // check if propagation stopped
+            if (event._propagationStopped) {
+                cachedArray.length = 0;
+                return;
+            }
+```
+
+只有尚未停止且 `bubbles` 为真才进入阶段 3。这次从下标 0 向上走，先 Item 后 ShopList。目标处截停会去掉这两条，但不会撤回已经运行的捕获监听，也不会自动合并另一条购买入口。
 
 ## 3. 为什么停止冒泡还会重复购买？
 

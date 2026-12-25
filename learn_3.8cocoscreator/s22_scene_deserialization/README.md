@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage03<br>
 
 **本课目标：** 用商城商品 `ShopItem` 区分文件、资源和实例，追踪 Inspector 中三条组件引用的恢复过程，并检验“对象已创建”和“脚本已运行”是否同时成立。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 1. 只拖过一次属性，为什么两份商品都有图标和价格？
 
@@ -40,6 +40,69 @@ Creator 3.8.7 · Web · Stage03<br>
 因此走到 `2 → 5 → 2` 的最后一步时，即使 2 还没填完，也能认回它。若登记放在递归之后，回指就会重复构造。
 
 编译格式采用单独的实例与引用解析流程，不能假设所有 Web 包都会命中动态分支。
+
+<a name="reading"></a>
+
+### 源码精读：从节点 2 走到组件 5，再回到 2，为什么不会无限递归？
+
+**1. 动态分支先选根**<br>
+[deserialize-dynamic.ts:451–457](../../engine/3.8.7engine/cocos/serialization/deserialize-dynamic.ts#L451-L457)
+
+```ts
+const serializedRootObject = Array.isArray(jsonObj) ? jsonObj[0] : jsonObj;
+
+if (EDITOR || TEST) {
+    this.deserializedData = this._deserializeObject(serializedRootObject, 0, this.deserializedList, `${0}`);
+} else {
+    this.deserializedData = this._deserializeObject(serializedRootObject, 0);
+}
+```
+
+数组输入从第 0 项进入，而不是先把每一项依次构造完。`scene-2d.scene` 的根是 SceneAsset；换成 Button 模板，同一个 0 指的却是 Prefab。
+
+**2. 在填充属性之前登记对象**<br>
+[deserialize-dynamic.ts:551–563](../../engine/3.8.7engine/cocos/serialization/deserialize-dynamic.ts#L551-L563)
+
+```ts
+const createObject = (constructor: deserialize.SerializableClassConstructor): Record<string, unknown> => {
+    // eslint-disable-next-line new-cap
+    const obj = new constructor() as Record<string, unknown>;
+    if (globalIndex >= 0) {
+        this.deserializedList[globalIndex] = obj;
+    }
+    return obj;
+};
+
+if (!(EDITOR && js.isChildClassOf(klass, cclegacy.Component))) {
+    const obj = createObject(klass);
+    this._deserializeInto(value, obj, klass);
+    return obj;
+```
+
+`createObject` 构造对象后立即按非负 `globalIndex` 登记。接着才由 `_deserializeInto` 填字段。节点 2 还没完成，表里就已经有可以被其他对象引用的 2。
+
+**3. 把 2、5、2 依次代入查表**<br>
+[deserialize-dynamic.ts:687–701](../../engine/3.8.7engine/cocos/serialization/deserialize-dynamic.ts#L687-L701)
+
+```ts
+const id = (serializedField as Partial<SerializedObjectReference>).__id__;
+if (typeof id === 'number') {
+    const field = this.deserializedList[id];
+    if (field) {
+        obj[propName] = field;
+    } else {
+        // TODO: assertion
+        const source = (this._serializedData as SerializedObject[])[id];
+        if (EDITOR || TEST) {
+            obj[propName] = this._deserializeObject(source, id, obj, propName);
+        } else {
+            obj[propName] = this._deserializeObject(source, id, undefined, propName);
+        }
+        this._onDereferenced?.(this.deserializedList, id, obj, propName);
+    }
+```
+
+从 2 找到尚未构造的 5，进入下半段递归；5 的 `node` 指回 2 时，命中已有对象，直接赋值。这个复用发生在本次还原的对象表里，不表示 Potion 与 Sword 共用一份脚本。
 
 ## 3. 从资源进入运行时的两条路径
 

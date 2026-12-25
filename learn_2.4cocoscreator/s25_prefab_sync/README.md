@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage03<br>
 
 **本课目标：** 分析 `CommonButton` 三份实例的差异，区分应用、还原、解除关联与运行时赋值；验证内部组件绑定在模板变化后是否还可靠。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 1. 买、卖、关闭三个按钮，为何没有一起变绿？
 
@@ -42,6 +42,90 @@ Override 描述的是实例有意偏离默认值的部分。
 所以三份实例不能直接套用“没覆盖就跟随”的公式。本课把 Buy 设成自动同步，Sell 和 Close 设成手动，Close 另有 64 的本地高度。
 
 若 Buy 的标题只在场景子节点上改过，重建后它可能随模板恢复为 `Button`；若要保证标题长期反映业务，使用绑定接口再填入。
+
+<a name="reading"></a>
+
+### 源码精读：CommonButton 同步时，为什么能保住位置却丢掉购买文字？
+
+**1. 先判断这个孩子到底同步不同步**<br>
+[CCNode.js:1903–1911](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L1903-L1911)
+
+```js
+if (!dontSyncChildPrefab) {
+    // sync child prefab
+    let prefabInfo = child._prefab;
+    if (prefabInfo && prefabInfo.sync && prefabInfo.root === child) {
+        PrefabHelper.syncWithPrefab(child);
+    }
+    child._updateOrderOfArrival();
+}
+child._onBatchCreated(dontSyncChildPrefab);
+```
+
+外层允许同步、存在 Prefab 信息、`sync` 为真且当前孩子就是实例根，才进入同步。本题 Buy 满足条件，手动模式的 Sell 与 Close 不会仅因模板改绿就走这条路径。
+
+**2. 区分根节点名称与子 Label 文案**<br>
+[prefab-helper.js:69–81](../../engine/2.4.15engine/cocos2d/core/utils/prefab-helper.js#L69-L81)
+
+```js
+var _objFlags = node._objFlags;
+var _parent = node._parent;
+var _id = node._id;
+var _name = node._name;
+var _active = node._active;
+var eulerAnglesX = node._eulerAngles.x;
+var eulerAnglesY = node._eulerAngles.y;
+var eulerAnglesZ = node._eulerAngles.z;
+var _localZOrder = node._localZOrder;
+var trs = node._trs;
+var x = trs[0];
+var y = trs[1];
+var z = trs[2];
+```
+
+保存的是当前根的身份、父级、名称、活动状态、变换等。`_name` 是节点名，不是 Title 上的 `Label.string`。这份清单里也没有逐个记录孩子的颜色。
+
+**3. 看重建的目标是谁**<br>
+[prefab-helper.js:84–98](../../engine/2.4.15engine/cocos2d/core/utils/prefab-helper.js#L84-L98)
+
+```js
+cc.game._isCloning = true;
+if (CC_SUPPORT_JIT) {
+    _prefab.asset._doInstantiate(node);
+}
+else {
+    // root in prefab asset is always synced
+    var prefabRoot = _prefab.asset.data;
+
+    // use node as the instantiated prefabRoot to make references to prefabRoot in prefab redirect to node
+    prefabRoot._iN$t = node;
+
+    // instantiate prefab and apply to node
+    cc.instantiate._clone(prefabRoot, prefabRoot);
+}
+cc.game._isCloning = false;
+```
+
+支持 JIT 时直接把 `node` 交给创建函数；另一条路径通过 `_iN$t` 将模板根指向现有实例根。根仍是原来的对象，不代表孩子上的每个字段都保持旧值。
+
+**4. 逐项对照恢复清单**<br>
+[prefab-helper.js:101–111](../../engine/2.4.15engine/cocos2d/core/utils/prefab-helper.js#L101-L111)
+
+```js
+node._objFlags = _objFlags;
+node._parent = _parent;
+node._id = _id;
+node._prefab = _prefab;
+node._name = _name;
+node._active = _active;
+node._localZOrder = _localZOrder;
+trs = node._trs;
+trs[0] = x;
+trs[1] = y;
+trs[2] = z;
+```
+
+根的父级、ID、名称和位置被写回。于是 Buy 可以留在原位置，Title 却恢复为模板的 Button，背景也跟着变绿。不能从根字段的恢复推导出任意子组件都支持单独覆盖。
 
 ## 3. 保存到哪一端，是三个不同的选择
 

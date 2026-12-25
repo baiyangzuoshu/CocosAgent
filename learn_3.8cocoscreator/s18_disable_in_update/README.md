@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage02<br>
 
 **本课目标：** 在一帧里分别判断节点自己的开关、父链的活动结果和脚本的更新资格；区分本次函数结束、队列移除、重新启用与销毁。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 假设 `Root.active = true`，其下 `Panel.active = false`，再下一级 `Button.active = true`，而 `ButtonScript.enabled = true`。
 
@@ -48,6 +48,83 @@ update() {
 移出更新队列不会抹去正在运行的 JavaScript 调用栈。因此示例仍会写 100，但原来尚未执行的 `lateUpdate` 可以被取消。若此处不该再写值，明确返回。
 
 业务要立即刷新一次，应调用明确的业务函数，不要用反复启停来尝试递归执行 `update`。
+
+<a name="reading"></a>
+
+### 源码精读：为什么能写下 100，却可能收不到这帧的晚更新？
+
+**1. 先分清本地开关和层级传播**<br>
+[node.ts:195–208](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L195-L208)
+
+```ts
+set active (isActive: boolean) {
+    isActive = !!isActive;
+
+    if (this._active !== isActive) {
+        this._active = isActive;
+        const parent = this._parent;
+        if (parent) {
+            const couldActiveInScene = parent._activeInHierarchy;
+            if (couldActiveInScene) {
+                (cclegacy.director as Director)._nodeActivator.activateNode(this, isActive);
+            }
+        }
+    }
+}
+```
+
+`_active` 先保存自己的选择，随后才检查父级是否在活动树中。Panel 已关闭时把 Button 的本地值改为真，父级条件仍不成立；此处不会直接激活 ButtonScript。
+
+**2. 再看脚本自停时撤掉了什么**<br>
+[component-scheduler.ts:422–427](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L422-L427)
+
+```ts
+if (comp.internalUpdate) {
+    this.updateInvoker.remove(comp);
+}
+if (comp.internalLateUpdate) {
+    this.lateUpdateInvoker.remove(comp);
+}
+```
+
+对已登记的脚本，更新与晚更新分开移除。第一项撤销后续调用，第二项能阻止尚未发生的晚更新。两项都没有让调用者执行 `return`，所以当前方法仍写入 x = 100。
+
+**3. 只有零序组走快速移除**<br>
+[component-scheduler.ts:195–206](../../engine/3.8.7engine/cocos/scene-graph/component-scheduler.ts#L195-L206)
+
+```ts
+public remove (comp: Component): void {
+    const order = (comp.constructor as typeof Component)._executionOrder;
+    if (order === 0) {
+        this._zero.fastRemove(comp);
+    } else {
+        const iterator = order < 0 ? this._neg : this._pos;
+        const i = sortedIndex(iterator.array, comp);
+        if (i >= 0) {
+            iterator.removeAt(i);
+        }
+    }
+}
+```
+
+零序组走 `fastRemove`，非零组先在有序数组里查找，再按位置删除。分析下一位轮到谁时，必须先确定 ButtonScript 属于哪一组。
+
+**4. 手推游标为什么要减一**<br>
+[array.ts:78–86](../../engine/3.8.7engine/cocos/core/utils/array.ts#L78-L86)
+
+```ts
+public fastRemoveAt (i: number): void {
+    const array = this.array;
+    array[i] = array[array.length - 1];
+    --array.length;
+
+    if (i <= this.i) {
+        --this.i;
+    }
+}
+```
+
+假设零序数组是 `[A, ButtonScript, C, D]`，游标在 1。自停后 D 补到 1，游标退到 0；循环再加一正好访问 D。若不退，D 就被跳过了。代价是 D 现在排在 C 前面。
 
 ## 3. 弹窗到底应当怎样关闭？
 

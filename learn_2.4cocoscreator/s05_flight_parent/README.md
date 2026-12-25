@@ -9,7 +9,7 @@ Creator 2.4.15 · Web · Stage01<br>
 
 把图片组件移掉以后，什么还在？
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 先拆一个开始按钮
 
@@ -61,6 +61,76 @@ if (start) cc.log(start.active, start.activeInHierarchy, start.getComponent(cc.B
 恢复 MainPanel，StartButton 可以回来，原先关闭的 RedPoint 仍然关闭。若只是移除 Sprite，节点和其他组件不会因此自动销毁。
 
 按钮是否还能点，另查尺寸、命中、可交互性和实际绑定。
+
+<a name="reading"></a>
+
+### 源码精读：在 MainPanel 上查按钮，究竟查哪张表？
+
+**1. 换父时先改变谁**<br>
+[base-node.js:348–360](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L348-L360)
+
+```js
+this._parent = value || null; // 更新父引用；下方同步新旧父节点的子列表和层级状态。
+
+this._onSetParent(value);
+
+if (value) {
+    if (CC_DEBUG && (value._objFlags & Deactivating)) {
+        cc.errorID(3821);
+    }
+    eventManager._setDirtyForNode(this);
+    value._children.push(this);
+    value.emit && value.emit(CHILD_ADDED, this);
+    value._renderFlag |= RenderFlow.FLAG_CHILDREN;
+}
+```
+
+`this` 是被移动的 StartButton，`value` 是新父 MainPanel。先改 `_parent`，再把同一个节点放进新父的 `_children`。新父收到 `CHILD_ADDED` 时，下面的旧父移除逻辑还没运行。
+
+**2. 把父指针和子数组重新对齐**<br>
+[base-node.js:362–370](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L362-L370)
+
+```js
+if (oldParent) {
+    if (!(oldParent._objFlags & Destroying)) {
+        var removeAt = oldParent._children.indexOf(this);
+        if (CC_DEV && removeAt < 0) {
+            return cc.errorID(1633);
+        }
+        oldParent._children.splice(removeAt, 1);
+        oldParent.emit && oldParent.emit(CHILD_REMOVED, this);
+        this._onHierarchyChanged(oldParent);
+```
+
+沿普通换父分支，用 `indexOf(this)` 查的是实例而非名字。旧数组删掉它并发出移除通知，才调用 `_onHierarchyChanged`。同名的另一个按钮不会被一起移走。
+
+**3. 同一个节点，换个父级就可能停用**<br>
+[base-node.js:1148–1152](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L1148-L1152)
+
+```js
+var shouldActiveNow = this._active && !!(newParent && newParent._activeInHierarchy);
+if (this._activeInHierarchy !== shouldActiveNow) {
+    //激活节点
+    cc.director._nodeActivator.activateNode(this, shouldActiveNow);
+}
+```
+
+`shouldActiveNow` 同时读取自己的 `_active` 和新父的层级状态，只有结果改变才交给激活器。StartButton 自己开着，移到关闭的 MainPanel 下仍会停用。反过来，原来就关闭的 RedPoint 不会因换到活动父级而自动开启。
+
+**4. 为什么实验会得到 6 次和 3 次比较？**<br>
+[base-node.js:441–447](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L441-L447)
+
+```js
+    var locChildren = this._children;
+    for (var i = 0, len = locChildren.length; i < len; i++) {
+        if (locChildren[i]._name === name)
+            return locChildren[i];
+    }
+    return null;
+},
+```
+
+循环只看 `this._children`，遇到第一个同名项就返回。MainPanel 能直接找到 StartButton，找 Icon 得从 StartButton 再查一层。实验把 Icon 放在三个孩子的末尾，每次都要比三次；缓存一次引用才省掉第二轮。
 
 ## 项目排错：空节点是不是免费的？
 

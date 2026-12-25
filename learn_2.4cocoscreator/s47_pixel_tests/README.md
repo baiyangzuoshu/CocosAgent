@@ -7,7 +7,7 @@ Creator 2.4.15 · WebGL · Stage04<br>
 
 **本课目标：** 用同一个像素解释 Blend、Depth Test、Depth Write 与 Stencil；从三个可重复的界面问题找出渲染状态与分批的关系。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 弹窗的兄弟顺序没错，三层半透明黑幕为什么越叠越暗？
 
@@ -60,6 +60,89 @@ Creator 2.4.15 · WebGL · Stage04<br>
 在普通 Sprite 的 `_checkBacth` 核对材质哈希、剔除掩码；在 Pass 序列化检查启用的状态。
 
 模板还可能经额外的状态 Model 提交，不能把所有状态变动都当作一次非空绘制。
+
+<a name="reading"></a>
+
+### 源码精读：三层黑幕和两层 Mask，分别在比较什么？
+
+**1. 把默认因子代回第一层黑幕**<br>
+[blend-func.js:15–16](../../engine/2.4.15engine/cocos2d/core/utils/blend-func.js#L15-L16)
+
+```js
+_srcBlendFactor: BlendFactor.SRC_ALPHA,
+_dstBlendFactor: BlendFactor.ONE_MINUS_SRC_ALPHA,
+```
+
+按本题普通透明混合，源黑色乘 0.5，原白色乘 0.5，结果是 0.5。第二层看到的目标已经是 0.5，所以依次变为 0.25 和 0.125。实际材质仍需核对 Pass。
+
+**2. 分开看颜色、透明度和深度**<br>
+[base-renderer.js:361–383](../../engine/2.4.15engine/cocos2d/renderer/core/base-renderer.js#L361-L383)
+
+```js
+if (pass._blend) {
+  device.enableBlend();
+  device.setBlendFuncSep(
+    pass._blendSrc,
+    pass._blendDst,
+    pass._blendSrcAlpha,
+    pass._blendDstAlpha
+  );
+  device.setBlendEqSep(
+    pass._blendEq,
+    pass._blendAlphaEq
+  );
+  device.setBlendColor32(pass._blendColor);
+}
+
+// depth test & write
+if (pass._depthTest) {
+  device.enableDepthTest();
+  device.setDepthFunc(pass._depthFunc);
+}
+if (pass._depthWrite) {
+  device.enableDepthWrite();
+}
+```
+
+颜色与 Alpha 各有源、目标因子和方程。深度测试与写深度又是两处独立条件。红色先写深度而绿色未通过测试时，不能再用两次成功混合的公式预测结果。
+
+**3. 为什么内层写 2，内容却比较 3？**<br>
+[mask-assembler.js:40–50](../../engine/2.4.15engine/cocos2d/core/renderer/webgl/assemblers/mask-assembler.js#L40-L50)
+
+```js
+function getWriteMask () {
+    return 0x01 << (_maskStack.length - 1);
+}
+
+function getStencilRef () {
+    let result = 0;
+    for (let i = 0; i < _maskStack.length; ++i) {
+        result += (0x01 << i);
+    }
+    return result;
+}
+```
+
+嵌套两层时，当前写位是 `1 << 1`，即 2；累计参考值却是 `1 + 2`，即 3。只在内层中的位置有数值为 2 的那一位还不够，还要满足外层条件。
+
+**4. 把四个位置的值逐个比较**<br>
+[mask-assembler.js:141–151](../../engine/2.4.15engine/cocos2d/core/renderer/webgl/assemblers/mask-assembler.js#L141-L151)
+
+```js
+function enableMask (renderer) {
+    let func = gfx.DS_FUNC_EQUAL;
+    let failOp = gfx.STENCIL_OP_KEEP;
+    let ref = getStencilRef();
+    let stencilMask = ref;
+    let writeMask = getWriteMask();
+
+    let mask = _maskStack[_maskStack.length - 1];
+    applyStencil(mask._enableMaterial, func, failOp, ref, stencilMask, writeMask);
+    renderer._flushMaterial(mask._enableMaterial);
+}
+```
+
+普通内容阶段用相等测试，参考值也作为读取掩码。对本题的 1、3、2、0，嵌套时只有 3 满足两位；退出内层恢复外层位后，1 与 3 都能通过。
 
 ## 工程实验：RenderStateProbe 的三组开关
 

@@ -9,7 +9,7 @@ Creator 3.8.7 · Web · Stage01<br>
 
 Panel 放大两倍以后，Button 的世界 x 是 130、160 还是 260？为什么只记一对世界坐标解决不了这道题？
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## Transform 描述了哪三件事
 
@@ -58,6 +58,95 @@ console.log(button.getWorldPosition());
 沿 Node 的组合路径跟到 `Mat4.fromSRT`，看旋转所得的各基向量乘的是哪个分量，再看平移写到哪一列。不要把 setRTS 的传参顺序当成对点的运算顺序。
 
 UI 的锚点决定矩形相对节点原点怎样摆放，题目求原点而非图像左下角。
+
+<a name="reading"></a>
+
+### 源码精读：从 `angle` 到矩阵的第一列和平移列
+
+**1. 先把角度送进本地旋转**<br>
+[node.ts:1839–1848](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1839-L1848)
+
+```ts
+set angle (val: number) {
+    Vec3.set(this._euler, 0, 0, val);
+    Quat.fromAngleZ(this._lrot, val);
+    this._eulerDirty = false;
+
+    this.invalidateChildren(TransformBit.ROTATION);
+    if (this._eventMask & TRANSFORM_ON) {
+        this.emit(TRANSFORM_CHANGED, TransformBit.ROTATION);
+    }
+}
+```
+
+设置 `panel.angle = 90` 时，`_euler` 记下绕 Z 轴的度数，`_lrot` 存四元数。`invalidateChildren` 登记旋转变化；这几行没有把子节点的本地 x 改成别的值。
+
+**2. 为什么传 90° 却要算半角？**<br>
+[quat.ts:584–590](../../engine/3.8.7engine/cocos/core/math/quat.ts#L584-L590)
+
+```ts
+public static fromAngleZ<Out extends IQuatLike> (out: Out, z: number): Out {
+    z *= halfToRad;
+    out.x = out.y = 0;
+    out.z = sin(z);
+    out.w = cos(z);
+    return out;
+}
+```
+
+`halfToRad` 把度数换成一半角度的弧度。绕 Z 轴时 x、y 都是 0，z 和 w 分别是半角的正弦与余弦。90° 时二者约为 0.7071；它们还不是矩阵里的方向向量。
+
+**3. `fromSRT` 将水平轴乘以 `sx`**<br>
+[mat4.ts:975–987](../../engine/3.8.7engine/cocos/core/math/mat4.ts#L975-L987)
+
+```ts
+const zz = z * z2;
+const wx = w * x2;
+const wy = w * y2;
+const wz = w * z2;
+const sx = s.x;
+const sy = s.y;
+const sz = s.z;
+
+out.m00 = (1 - (yy + zz)) * sx;
+out.m01 = (xy + wz) * sx;
+out.m02 = (xz - wy) * sx;
+out.m03 = 0;
+out.m04 = (xy - wz) * sy;
+```
+
+这里 `zz` 是两倍的 z 平方，`wz` 是两倍的 w 与 z 的乘积，`xy`、`yy` 都为零。代入上面的四元数和 `sx = 2`，得到 `(m00, m01) ≈ (0, 2)`。不旋转时则是 `(2, 0)`。
+
+**4. 看平移是否也跟着放大**<br>
+[mat4.ts:995–1000](../../engine/3.8.7engine/cocos/core/math/mat4.ts#L995-L1000)
+
+```ts
+out.m12 = v.x;
+out.m13 = v.y;
+out.m14 = v.z;
+out.m15 = 1;
+
+return out;
+```
+
+`v` 是位置，`m12` 直接接收 `v.x = 100`。在本题的单位祖先下，不旋转时世界 x 为 `2 × 30 + 100`，不是 `2 × (30 + 100)`。
+
+**5. 读出局部点在父变换下的结果**<br>
+[vec3.ts:474–482](../../engine/3.8.7engine/cocos/core/math/vec3.ts#L474-L482)
+
+```ts
+const x = a.x;
+const y = a.y;
+const z = a.z;
+let rhw = m.m03 * x + m.m07 * y + m.m11 * z + m.m15;
+rhw = rhw ? 1 / rhw : 1;
+out.x = (m.m00 * x + m.m04 * y + m.m08 * z + m.m12) * rhw;
+out.y = (m.m01 * x + m.m05 * y + m.m09 * z + m.m13) * rhw;
+out.z = (m.m02 * x + m.m06 * y + m.m10 * z + m.m14) * rhw;
+return out;
+```
+
+把 `(30, 0, 0)` 作为 Panel 内的点，普通仿射变换的 `rhw = 1`。逆时针 90° 后，x 只剩平移的 100，y 是 `2 × 30 = 60`。锚点决定矩形顶点相对原点的位置，不会再给这两个数加一个补偿量。
 
 ## 工程案例与三个误区
 

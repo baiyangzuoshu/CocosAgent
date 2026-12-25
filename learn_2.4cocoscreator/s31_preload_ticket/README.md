@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage03<br>
 
 **本课目标：** 清楚说明预加载提前的是哪段工作；能从进度回调读出计数而非剩余时间，在切换赛季、取消页面和部分请求失败时保护当前界面。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 进度已经到 100%，为什么活动页还空了两秒？
 
@@ -42,6 +42,59 @@ Creator 2.4.15 · Web · Stage03<br>
 界面可以按“准备文件、构造、进入”分阶段，按测量结果加权，显示时限制倒退。诊断日志必须保留原始计数。
 
 不能用定时器把卡住的任务推到 100%，更不能绕过完成回调的错误判断。
+
+<a name="reading"></a>
+
+### 源码精读：进度能到 4/4，为什么还没有可以挂载的模板？
+
+**1. 先找任务被送到哪条管线**<br>
+[CCAssetManager.js:527–534](../../engine/2.4.15engine/cocos2d/core/asset-manager/CCAssetManager.js#L527-L534)
+
+```js
+preloadAny (requests, options, onProgress, onComplete) {
+    var { options, onProgress, onComplete } = parseParameters(options, onProgress, onComplete);
+
+    options.preset = options.preset || 'preload';
+    requests = Array.isArray(requests) ? requests.concat() : requests;
+    var task = new Task({input: requests, onProgress, onComplete: asyncify(onComplete), options});
+    fetchPipeline.async(task);
+},
+```
+
+预取预设配合的是 `fetchPipeline`。这一步负责准备请求项，不会替 SeasonPanel 执行实例化和挂接。预取完成后仍要确认没有错误，再通过正式加载取得 Prefab。
+
+**2. 单独跟一次缓存命中**<br>
+[fetch.js:22–27](../../engine/2.4.15engine/cocos2d/core/asset-manager/fetch.js#L22-L27)
+
+```js
+if (!item.isNative && assets.has(item.uuid)) {
+    var asset = assets.get(item.uuid);
+    asset.addRef();
+    handle(item, task, asset, null, asset.__asyncLoadAssets__, depends, total, done);
+    return cb();
+}
+```
+
+从对象表取出资源并临时加引用后，仍调用 `handle`。`asset.__asyncLoadAssets__` 被作为是否继续处理依赖的参数，实验设置它并提供三条未排除的依赖，所以仍能发现 3 项。
+
+**3. 看清分母何时变大，分子何时加一**<br>
+[fetch.js:93–103](../../engine/2.4.15engine/cocos2d/core/asset-manager/fetch.js#L93-L103)
+
+```js
+item.content = content;
+item.file = file;
+task.output.push(item);
+
+if (loadDepends) {
+    exclude[item.uuid] = true;
+    getDepends(item.uuid, file || content, exclude, depends, true, false, item.config);
+    progress.total = last + depends.length;
+}
+
+progress.canInvoke && task.dispatch('progress', ++progress.finish, progress.total, item);
+```
+
+收集依赖后才调整 `progress.total`，报告时增加的是已完成项数，不是字节数。8、16、64 KiB 三项完成就是 3/4，剩下那一项却有 2048 KiB。即便到 4/4，这个计数也没包含后续页面装配和首帧。
 
 ## 三、结果属于哪次请求？
 

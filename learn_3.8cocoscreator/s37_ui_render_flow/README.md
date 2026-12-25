@@ -8,7 +8,7 @@ Creator 3.8.7 · Web · Stage04<br>
 
 **本课目标：** 从排行榜的 100 次文字赋值追到像素，分别找出 CPU 更新、绘制提交和 GPU 执行的证据。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 只更新战力数字，为什么排行榜卡了一帧？
 
@@ -50,6 +50,110 @@ Sprite 消费帧、尺寸、颜色等信息。Label 还要解释文字、样式�
 - **`sprite.color`**　检查组件调色与颜色槽。本版不靠旧的 `node.color`。
 - **`sprite.spriteFrame`**　检查帧、UV、UI 尺寸及底层纹理。同页切图未必拆批。
 - **`label.string`**　检查内容、字体缓存、排版、布局与几何。相同文本可早退，但业务拼接已完成。
+
+<a name="reading"></a>
+
+### 源码精读：改了 100 行战力，为什么不等于提交 100 次绘制？
+
+**1. 先确定观察窗口**<br>
+[director.ts:798–801](../../engine/3.8.7engine/cocos/game/director.ts#L798-L801)
+
+```ts
+this.emit(DirectorEvent.BEFORE_DRAW);
+uiRendererManager.updateAllDirtyRenderers();
+this._root!.frameMove(dt);
+this.emit(DirectorEvent.AFTER_DRAW);
+```
+
+在绘制前事件之后，Director 先清理本轮脏渲染器，再进入 Root 的 `frameMove`。测量从改字到提交的时间时，不能漏掉两者之间的 UI 数据准备。
+
+**2. 同一个 Label 写十次与十个 Label 各写一次**<br>
+[ui-renderer-manager.ts:58–75](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer-manager.ts#L58-L75)
+
+```ts
+public markDirtyRenderer (uiRenderer: UIRenderer | UIMeshRenderer): void {
+    if (uiRenderer._dirtyVersion !== this._dirtyVersion && uiRenderer._internalId !== -1) {
+        this._dirtyRenderers.push(uiRenderer);
+        uiRenderer._dirtyVersion = this._dirtyVersion;
+    }
+}
+
+public updateAllDirtyRenderers (): void {
+    const dirtyRenderers = this._dirtyRenderers;
+    for (let i = 0; i < this._dirtyRenderers.length; i++) {
+        if (DEBUG) {
+            assert(dirtyRenderers[i]._internalId !== -1);
+        }
+        dirtyRenderers[i].updateRenderer();
+    }
+    this._dirtyRenderers.length = 0;
+    this._dirtyVersion++;
+}
+```
+
+已登记的组件只有在版本不同时才入表，加入后立刻记住当前版本。处理完清表并推进版本。于是同一轮同一个组件只需排一次，100 个不同组件仍可能排 100 次。
+
+**3. 一次出队实际调用了什么**<br>
+[ui-renderer.ts:471–478](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L471-L478)
+
+```ts
+public updateRenderer (): void {
+    const assembler = this._assembler;
+    if (assembler && assembler.updateRenderData) {
+        assembler.updateRenderData(this);
+    }
+    this._renderFlag = this._canRender();
+    this._renderEntity.enabled = this._renderFlag;
+}
+```
+
+有组装器且支持更新才调用 `updateRenderData`，之后还要根据 `_canRender()` 设置渲染资格。出过一次队既不保证一定可画，也不代表已经执行一条绘制命令。
+
+**4. 追进 TTF 的脏数据分支**<br>
+[ttfUtils.ts:133–148](../../engine/3.8.7engine/cocos/2d/assembler/label/ttfUtils.ts#L133-L148)
+
+```ts
+processing.processingString(false, style, layout, outputLayoutData, comp.string);
+processing.generateRenderInfo(
+    false,
+    style,
+    layout,
+    outputLayoutData,
+    outputRenderData,
+    comp.string,
+    this.generateVertexData,
+);
+
+renderData.textureDirty = true;
+this._calDynamicAtlas(comp, outputLayoutData);
+
+comp.actualFontSize = style.actualFontSize;
+trans.setContentSize(outputLayoutData.nodeContentSize);
+```
+
+战力字符串参与排版和渲染信息生成，随后标记纹理、处理动态图集并写回尺寸。即使最终矩形数量没变，重新排版的成本也可能增加。
+
+**5. 把组件更新和整批上传分开**<br>
+[root.ts:769–782](../../engine/3.8.7engine/cocos/root.ts#L769-L782)
+
+```ts
+for (let i = 0; i < windows.length; i++) {
+    const window = windows[i];
+    window.extractRenderCameras(cameraList);
+}
+
+if (this._pipeline && cameraList.length > 0) {
+    this._device.acquire([deviceManager.swapchain]);
+    const scenes = this._scenes;
+    const stamp = director.getTotalFrames() as number;
+
+    if (this._batcher) {
+        this._batcher.update();
+        this._batcher.uploadBuffers();
+    }
+```
+
+Root 先从窗口提取相机。有管线和相机时，再由存在的批处理器执行 `update` 与 `uploadBuffers`。这两次调用不是每改一次 Label 就各执行一次。
 
 ## 提交了，还缺哪一步？
 

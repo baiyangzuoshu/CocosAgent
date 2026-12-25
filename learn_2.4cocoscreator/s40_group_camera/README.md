@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage04<br>
 
 **本课目标：** 在双相机场景中分开检查激活、可见范围、分组筛选、绘制顺序和最终写入，用对照判断屏外对象还有哪些成本。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## SkillCamera 已经启用，为什么预览特效只在编辑器里看得见？
 
@@ -48,6 +48,86 @@ RenderFlow 遍历也对 0 选择继承。假设 World 组号 1、Skill 组号 2�
 两个半透明图元也不能为合批任意交换先后：在黑背景上按常见直通 alpha 混合，半透明红后叠半透明蓝得到 `(0.25,0,0.5)`，反过来红、蓝权重互换。
 
 先说清要改的是相机顺序、同一相机内的对象顺序，还是对象自身的多个 Pass。
+
+<a name="reading"></a>
+
+### 源码精读：SkillCamera 漏画时，如何区分没选中和画完又被清掉？
+
+**1. 确定特效最终得到的位**<br>
+[render-flow.js:101–104](../../engine/2.4.15engine/cocos2d/core/renderer/render-flow.js#L101-L104)
+
+```js
+c._renderFlag |= worldDirtyFlag;
+if (!c._activeInHierarchy || c._opacity === 0) continue;
+
+_cullingMask = c._cullingMask = c.groupIndex === 0 ? cullingMask : 1 << c.groupIndex;
+```
+
+未激活或完全透明会提前跳过。可参与遍历时，组号 0 沿用传入的掩码，非零则移位。例如组号 3 对应的是二进制 1000，不是数值 3 本身。
+
+**2. 跟着掩码进入待画模型**<br>
+[model-batcher.js:157–163](../../engine/2.4.15engine/cocos2d/core/renderer/webgl/model-batcher.js#L157-L163)
+
+```js
+model._cullingMask = this.cullingMask;
+model.setNode(this.node);
+model.setEffect(effect);
+model.setInputAssembler(ia);
+
+this._renderScene.addModel(model);
+buffer.forwardIndiceStartToOffset();
+```
+
+批次收尾把当前掩码写到 Model，再把它加入渲染场景。节点脚本更新正常只证明逻辑在跑，不能证明这个模型一定会被 SkillCamera 的 View 选中。
+
+**3. 按位与为零就跳过**<br>
+[base-renderer.js:187–197](../../engine/2.4.15engine/cocos2d/renderer/core/base-renderer.js#L187-L197)
+
+```js
+for (let i = 0; i < scene._models.length; ++i) {
+  let model = scene._models.data[i];
+
+  // filter model by view
+  if ((model._cullingMask & view._cullingMask) === 0) {
+    continue;
+  }
+
+  let drawItem = this._drawItemsPools.add();
+  model.extractDrawItem(drawItem);
+}
+```
+
+相机只选二进制 0100 时，与技能的 1000 没有交集，连 `extractDrawItem` 都不会走。若两台相机都包含技能位，就可能各提取一次。
+
+**4. 命中过还要检查后画的 View**<br>
+[base-renderer.js:161–182](../../engine/2.4.15engine/cocos2d/renderer/core/base-renderer.js#L161-L182)
+
+```js
+device.setFrameBuffer(view._framebuffer);
+
+// setup viewport
+device.setViewport(
+  view._rect.x,
+  view._rect.y,
+  view._rect.w,
+  view._rect.h
+);
+
+// setup clear
+let clearOpts = {};
+if (view._clearFlags & enums.CLEAR_COLOR) {
+  clearOpts.color = Vec4.toArray([], view._color);
+}
+if (view._clearFlags & enums.CLEAR_DEPTH) {
+  clearOpts.depth = view._depth;
+}
+if (view._clearFlags & enums.CLEAR_STENCIL) {
+  clearOpts.stencil = view._stencil;
+}
+device.clear(clearOpts);
+```
+
+每个 View 会设置目标和视口，并按标志分别准备颜色、深度和模板清除。后画的世界相机若在同一目标清掉颜色，先前的技能即使命中过也可能不在最终画面中。
 
 ## CameraProbe：两台相机各负责一个 Group
 

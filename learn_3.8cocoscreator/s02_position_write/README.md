@@ -9,7 +9,7 @@ Creator 3.8.7 · Web · Stage01<br>
 
 从 `this.node.x = 100` 这一行开始，把本地数据、脏标记、世界结果、渲染数据与绘制分开计数。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 一行代码返回了，谁还没工作？
 
@@ -52,6 +52,96 @@ Panel 只向右平移 40，Icon 的本地 x 是 100。
 把 Panel 移到 80，Icon 没有执行自己的 setter，世界 x 却从 140 变为 180。失效传播和按需更新是两件事。
 
 若在改 x 后立刻读取 `worldPosition`，再改 y、旋转与缩放，就给了引擎两次处理机会。
+
+<a name="reading"></a>
+
+### 源码精读：从 x 的 setter 到 Sprite 的顶点更新
+
+**1. 只写 x，为什么会传三个数？**<br>
+[node.ts:1699–1701](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L1699-L1701)
+
+```ts
+set x (val: number) {
+    this.setPosition(val, this._lpos.y, this._lpos.z);
+}
+```
+
+`val` 是新的 100，另外两个数取自当前本地位置 `_lpos`。因此这次调用进入 `setPosition` 的数值分支，既不会清空 y、z，也不会把 100 当作世界坐标。
+
+**2. 写入、标记和通知是三个动作**<br>
+[node.ts:2422–2439](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2422-L2439)
+
+```ts
+public setPosition (val: Readonly<Vec3> | number, y?: number, z?: number): void {
+    const localPosition = this._lpos;
+
+    if (y === undefined) {
+        Vec3.copy(localPosition, val as Vec3);
+    } else {
+        if (z === undefined) {
+            z = localPosition.z;
+        }
+
+        Vec3.set(localPosition, val as number, y, z);
+    }
+
+    this.invalidateChildren(TransformBit.POSITION);
+    if (this._eventMask & TRANSFORM_ON) {
+        this.emit(TRANSFORM_CHANGED, TransformBit.POSITION);
+    }
+}
+```
+
+`localPosition` 和 `_lpos` 指向同一向量。这里已经传入 y、z，执行的是 `Vec3.set`。再写一次相同的 100 也会走到 `invalidateChildren`，没有按旧 x 值提前返回。只有事件通知受 `TRANSFORM_ON` 掩码约束。
+
+**3. 调用失效函数，不等于每次重算**<br>
+[node.ts:2288–2295](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2288-L2295)
+
+```ts
+dirtyNodes[0] = this;
+
+while (i >= 0) {
+    cur = dirtyNodes[i--];
+    hasChangedFlags = cur.hasChangedFlags;
+    if (cur.isValid && !cur.isSkipTransformUpdate && (cur._transformFlags & hasChangedFlags & dirtyBit) !== dirtyBit) {
+        cur._transformFlags |= dirtyBit;
+        cur.hasChangedFlags = hasChangedFlags | dirtyBit;
+```
+
+待处理数组的第一项就是 Icon 自己。对有效、允许更新的节点，只有两组标志尚未共同覆盖所需位，才进入这里登记变化。实验最后一列统计的是请求次数，不是矩阵乘法次数。
+
+**4. 绘制端另有一道判断**<br>
+[simple.ts:103–111](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L103-L111)
+
+```ts
+const renderData = sprite.renderData;
+if (!renderData) return;
+const chunk = renderData.chunk;
+if (sprite._flagChangedVersion !== sprite.node.flagChangedVersion || renderData.vertDirty) {
+    // const vb = chunk.vertexAccessor.getVertexBuffer(chunk.bufferId);
+    this.updateWorldVerts(sprite, chunk);
+    renderData.vertDirty = false;
+    sprite._flagChangedVersion = sprite.node.flagChangedVersion;
+}
+```
+
+普通 Simple Sprite 已有渲染数据时，节点变化版本不同或顶点自身变脏，才会调用 `updateWorldVerts`。写完会记下版本并清除 `vertDirty`，不是把此前的四次属性赋值逐条回放。
+
+**5. 顶点更新在哪里取世界矩阵？**<br>
+[simple.ts:68–75](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L68-L75)
+
+```ts
+private updateWorldVerts (sprite: Sprite, chunk: StaticVBChunk): void {
+    const renderData = sprite.renderData;
+    if (!renderData) return;
+    const vData = chunk.vb;
+
+    const dataList: IRenderData[] = renderData.data;
+    const node = sprite.node;
+    const m = node.worldMatrix;
+```
+
+`chunk.vb` 是待填的顶点缓冲，`dataList` 保存几何数据。读取 `node.worldMatrix` 会进入 `updateWorldTransform`；若此前已经同步且没有新变化，就能复用结果。下一课沿这次读取继续追父链。
 
 ## 第三步：加入显示条件
 

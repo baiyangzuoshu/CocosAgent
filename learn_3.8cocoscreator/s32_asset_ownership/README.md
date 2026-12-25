@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage03<br>
 
 **本课目标：** 看懂资源依赖图，区分缓存、字段引用和业务所有权。面对共享图集，能解释关闭一个页面时哪些关系可以撤销，哪些必须保留。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 背包关掉了，为什么商城按钮变黑？
 
@@ -50,6 +50,80 @@ Creator 3.8.7 · Web · Stage03<br>
 因此“某个 JS 变量设成 `null`”“某个 Sprite 清除了帧”“已经归还一份业务引用”“缓存移除”“底层释放”不能互相代替。
 
 释放前先停止使用，清掉相关显示与借用关系，再由真正的持有者归还。不要让页面强制释放共享帧或纹理。
+
+<a name="reading"></a>
+
+### 源码精读：商城和背包都在用图集，究竟是谁多持有了一份？
+
+**1. 先认出换图的入口**<br>
+[sprite.ts:207–219](../../engine/3.8.7engine/cocos/2d/components/sprite.ts#L207-L219)
+
+```ts
+set spriteFrame (value) {
+    if (this._spriteFrame === value) {
+        return;
+    }
+
+    const lastSprite = this._spriteFrame;
+    this._spriteFrame = value;
+    this._markForUpdateRenderData();
+    this._applySpriteFrame(lastSprite);
+    if (EDITOR) {
+        this.node.emit(SpriteEventType.SPRITE_FRAME_CHANGED, this);
+    }
+}
+```
+
+同一帧对象重复赋值在普通运行路径会早退。换帧时保存新引用并应用显示变化。这段不能当成“每个 Sprite 都替业务缓存持有一次图集”的证据，尤其不能据此在关闭一个页面时强制释放共享帧。
+
+**2. 把 addRef 的返回值和计数分开看**<br>
+[asset.ts:316–319](../../engine/3.8.7engine/cocos/asset/assets/asset.ts#L316-L319)
+
+```ts
+public addRef (): Asset {
+    this._ref++;
+    return this;
+}
+```
+
+增加的是当前资源对象的 `_ref`，返回的还是它自己。两个页面分别持有就各加一；若通过 UICommonCache 统一持有，第二个使用者可以只改变业务人数，不必再加一份资源引用。
+
+**3. 剔除加载任务自己的临时引用**<br>
+[utilities.ts:47–58](../../engine/3.8.7engine/cocos/asset/asset-manager/utilities.ts#L47-L58)
+
+```ts
+export function clear (task: Task, clearRef: boolean): void {
+    for (let i = 0, l = task.input.length; i < l; i++) {
+        const item = task.input[i] as RequestItem;
+        if (clearRef) {
+            if (!item.isNative && item.content instanceof Asset) {
+                item.content.decRef(false);
+            }
+        }
+        item.recycle();
+    }
+    task.input = null;
+}
+```
+
+清理任务时，满足 `clearRef` 和非原生资源等条件才减去临时引用。这里显式传 `false`，随后回收请求项。不要把请求过程中的暂时高值当成两个页面都完成了长期持有。
+
+**4. 关背包应当减谁的一份**<br>
+[asset.ts:331–339](../../engine/3.8.7engine/cocos/asset/assets/asset.ts#L331-L339)
+
+```ts
+public decRef (autoRelease = true): Asset {
+    if (this._ref > 0) {
+        this._ref--;
+    }
+    if (autoRelease) {
+        (cclegacy.assetManager as AssetManager).getReleaseManager().tryRelease(this);
+    }
+    return this;
+}
+```
+
+正数才递减，默认还会申请释放检查；传 `false` 仍会减数，只是不在这里发起检查。独立持有时图集从 2 到 1，商城那份仍在。集中持有则等使用者从 1 到 0，缓存才归还它的一份。
 
 ## 三、两种合法的共享方式
 

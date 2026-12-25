@@ -7,7 +7,7 @@ Creator 2.4.15 · WebGL · Stage04<br>
 
 **本课目标：** 复盘第 37–53 课。先解释点击按钮后变红的完整数据流，再用 RendererLab 分离几何更新、提交与像素开销，交出能用反例检验的阶段报告。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 点击按钮后变红，从回调到屏幕之间究竟发生了什么？
 
@@ -52,6 +52,108 @@ Creator 2.4.15 · WebGL · Stage04<br>
 如果要改标题，写标题节点而非只改按钮父节点。子树继承透明度不等于继承 RGB。
 
 `Label._updateColor` 对非位图字体还会按混合与透明度标记判断是否要 `setVertsDirty`；改变 string 又有不同的失效条件。
+
+<a name="reading"></a>
+
+### 源码精读：同一帧先红再绿最后蓝，为什么模型只写了四个顶点？
+
+**1. 把点击通知和业务赋值分开**<br>
+[CCButton.js:712–722](../../engine/2.4.15engine/cocos2d/core/components/CCButton.js#L712-L722)
+
+```js
+_onTouchEnded (event) {
+    if (!this.interactable || !this.enabledInHierarchy) return;
+
+    if (this._pressed) {
+        cc.Component.EventHandler.emitEvents(this.clickEvents, event);
+        this.node.emit('click', this);
+    }
+    this._pressed = false;
+    this._updateState();
+    event.stopPropagation();
+},
+```
+
+通过交互与层级检查，且确实按下，才发出配置回调与节点通知。把变色业务只接到其中一路，才能排除重复触发。按钮自身后面还有状态更新，复验时要排除过渡再次改色。
+
+**2. 连写三次时看最后一个颜色和同一个位**<br>
+[CCNode.js:1385–1403](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L1385-L1403)
+
+```js
+color: {
+    get () {
+        return this._color.clone()
+    },
+    set (value) {
+        if (!this._color.equals(value)) {
+            this._color.set(value);
+            if (CC_DEV && value.a !== 255) {
+                cc.warnID(1626);
+            }
+
+            this._renderFlag |= RenderFlow.FLAG_COLOR;
+
+            if (this._eventMask & COLOR_ON) {
+                this.emit(EventType.COLOR_CHANGED, value);
+            }
+        }
+    },
+},
+```
+
+getter 给出克隆。经 setter 连续写入三个不同颜色，每次都更新 `_color`，却都对同一 `FLAG_COLOR` 做按位或。若中途没有消费，最后保存蓝色和一个待处理位。
+
+**3. 找消费标志的地方**<br>
+[render-flow.js:68–76](../../engine/2.4.15engine/cocos2d/core/renderer/render-flow.js#L68-L76)
+
+```js
+_proto._color = function (node) {
+    let comp = node._renderComponent;
+    if (comp) {
+        comp._updateColor();
+    }
+
+    node._renderFlag &= ~COLOR;
+    this._next._func(node);
+};
+```
+
+RenderFlow 到访时才调用渲染组件的 `_updateColor`，随后清位并推进流程。这里没有一张记录红、绿、蓝历史值的队列。
+
+**4. 一轮写多少条颜色记录？**<br>
+[assembler-2d.js:29–38](../../engine/2.4.15engine/cocos2d/core/renderer/assembler-2d.js#L29-L38)
+
+```js
+updateColor (comp, color) {
+    let uintVerts = this._renderData.uintVDatas[0];
+    if (!uintVerts) return;
+    color = color != null ? color : comp.node.color._val;
+    let floatsPerVert = this.floatsPerVert;
+    let colorOffset = this.colorOffset;
+    for (let i = colorOffset, l = uintVerts.length; i < l; i += floatsPerVert) {
+        uintVerts[i] = color;
+    }
+}
+```
+
+按 `colorOffset` 找到第一个颜色槽，再按顶点步长前进。对已初始化的普通 Simple，四个角各写一个打包值。模型因此记 4，不是 3×4。
+
+**5. 写完顶点为什么还可能一次都没画？**<br>
+[device.js:1365–1373](../../engine/2.4.15engine/cocos2d/renderer/gfx/device.js#L1365-L1373)
+
+```js
+if (count) {
+  // drawPrimitives
+  if (next.indexBuffer) {
+    gl.drawElements(
+      this._next.primitiveType,
+      count,
+      next.indexBuffer._format,
+      base * next.indexBuffer._bytesPerIndex
+    );
+```
+
+颜色写入只准备了数据。批次还要被相机选中并交给设备，普通索引绘制还需非空范围。复习题的 4 次写入和 0 次绘制可以同时成立，背景像素也就保持原值。
 
 ### 二、按钮向右移动 10，哪些数据跟着变？
 

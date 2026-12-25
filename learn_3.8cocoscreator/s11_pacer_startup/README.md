@@ -8,7 +8,7 @@ Creator 3.8.7 · Web · Stage02<br>
 
 **本课目标：** 从游戏启动追到第一次组件更新，辨别游戏、场景、节点与组件的职责，判断是谁让某一条 `update` 日志消失的。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 给 Child 挂上 `MyScript`，方法里只有 `this.node.x += 10`。
 
@@ -31,6 +31,100 @@ Creator 3.8.7 · Web · Stage02<br>
 3. `run` 在未初始化时直接返回，正常路径调用 `resume`。Pacer 回调可能先更新启动画面，之后才进入一次性的首场景分支。
 
    存在启动场景名时向 Director 发出请求。这个分支的标志在请求前就清掉了，后续的 `tick` 不能作为加载已完成的凭据。
+
+<a name="reading"></a>
+
+### 源码精读：第一次收到节拍，为什么 Child 的 x 还没加 10？
+
+**1. 区分保存回调和允许运行**<br>
+[game.ts:1031–1039](../../engine/3.8.7engine/cocos/game/game.ts#L1031-L1039)
+
+```ts
+public run (onStart?: Game.OnStart): void {
+    if (onStart) {
+        this.onStart = onStart;
+    }
+    if (!this._inited || EDITOR_NOT_IN_PREVIEW) {
+        return;
+    }
+    this.resume();
+}
+```
+
+就算传入的 `onStart` 已被保存，初始化未完或处在非预览的编辑器环境仍会返回。Web 构建模板先等 `init` 完成再调 `run`，正是为了满足入口条件。
+
+**2. 找到节拍的接收者**<br>
+[game.ts:1090–1096](../../engine/3.8.7engine/cocos/game/game.ts#L1090-L1096)
+
+```ts
+private initPacer (): void {
+    const frameRate = querySettings(SettingsCategory.SCREEN, 'frameRate') ?? 60;
+    assert(typeof frameRate === 'number');
+    this._pacer = new Pacer();
+    this._pacer.onTick = this._updateCallback.bind(this);
+    this.frameRate = frameRate;
+}
+```
+
+初始化阶段就把 `onTick` 绑定到 Game 的 `_updateCallback`。这里只配置目标帧率和回调地址，并没有直接登记 Child 的 MyScript。
+
+**3. 实际启动节拍器**<br>
+[game.ts:603–609](../../engine/3.8.7engine/cocos/game/game.ts#L603-L609)
+
+```ts
+public resume (): void {
+    if (!this._paused) { return; }
+    input._clearEvents();
+    this._paused = false;
+    this._pacer?.start();
+    this.emit(Game.EVENT_RESUME);
+}
+```
+
+已经运行时 `resume` 会早退。恢复路径先清输入、撤销暂停，再启动 Pacer；`EVENT_RESUME` 并不表示组件已走过一次 `update`。
+
+**4. 观察启动画面与首场景请求**<br>
+[game.ts:1062–1071](../../engine/3.8.7engine/cocos/game/game.ts#L1062-L1071)
+
+```ts
+private _updateCallback (): void {
+    if (!this._inited) return;
+    if (!WECHAT && SplashScreen.instance && !SplashScreen.instance.isFinished) {
+        SplashScreen.instance.update(this._calculateDT(false));
+    } else if (this._shouldLoadLaunchScene) {
+        if (!WECHAT) {
+            SplashScreen.releaseInstance();
+        }
+        this._shouldLoadLaunchScene = false;
+        const launchScene = querySettings(SettingsCategory.LAUNCH, 'launchScene') as string;
+```
+
+在本题普通 Web 路径中，启动画面还没结束时只推进画面。首场景分支先清 `_shouldLoadLaunchScene`，再读取配置。标志变成假只说明不再从这里重复发请求，不表示场景已经加载成功。
+
+**5. 找到普通帧入口**<br>
+[game.ts:1072–1088](../../engine/3.8.7engine/cocos/game/game.ts#L1072-L1088)
+
+```ts
+        if (launchScene) {
+            // load scene
+            director.loadScene(launchScene, (): void => {
+                logID(1103, launchScene);
+                this._initTime = performance.now();
+                director.startAnimation();
+                this.onStart?.();
+            });
+        } else {
+            this._initTime = performance.now();
+            director.startAnimation();
+            this.onStart?.();
+        }
+    } else {
+        director.tick(this._calculateDT(false));
+    }
+}
+```
+
+配置了首场景时，`startAnimation` 与 `onStart` 在加载回调中；内层 `else` 处理未配置首场景。外层 `else` 才调用 `director.tick`，不会在同一次启动分支结束时顺便执行。要看到 x 加 10，还要等 MyScript 所在树激活并获得更新资格。
 
 ## 2. 从 Director 到第一次 update
 

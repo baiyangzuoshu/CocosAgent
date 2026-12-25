@@ -7,7 +7,7 @@ Creator 3.8.7 · Web / WebGL2 · Stage04<br>
 
 **本课目标：** 分开记录文件、CPU 图像、运行时 Texture 与设备内存；从纹理格式、mipmap 和 Sampler 推导存储与读法，再定位切页峰值。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 安装包只增加 8 MB，为什么运行内存会增加 60 MB？
 
@@ -67,6 +67,86 @@ SpriteFrame 描述纹理上的区域，运行时对象和实际像素也分属�
 **3.8.7 读法。** 读 `TextureBase.setFilters`、`setWrapMode`，它们改采样描述，有设备时再取 Sampler，不要把修改过滤等同于重新编码图像。
 
 底层纹理创建还会结合 mip 过滤、格式与设备配置决定级数。创建前的设置和存量纹理上的一次 setter 不是同一件事。
+
+<a name="reading"></a>
+
+### 源码精读：从 GFX 的尺寸函数算到 WebGL2 的纹理统计
+
+**1. 先判定按像素还是按块计算**<br>
+[define.ts:2278–2287](../../engine/3.8.7engine/cocos/gfx/base/define.ts#L2278-L2287)
+
+```ts
+export function FormatSize (format: Format, width: number, height: number, depth: number): number {
+    if (!FormatInfos[format].isCompressed) {
+        return (width * height * depth * FormatInfos[format].size);
+    } else {
+        switch (format) {
+        case Format.BC1:
+        case Format.BC1_ALPHA:
+        case Format.BC1_SRGB:
+        case Format.BC1_SRGB_ALPHA:
+            return ceil(width / 4) * ceil(height / 4) * 8 * depth;
+```
+
+未压缩时尺寸乘每像素字节数。普通二维 RGBA8 的深度为 1，1024² 乘 4 得 4 MiB。下面的 BC1 分支改数 4×4 块，说明不能把同一条像素公式套给全部格式。
+
+**2. 把 2048² 代入 ASTC 4×4**<br>
+[define.ts:2326–2328](../../engine/3.8.7engine/cocos/gfx/base/define.ts#L2326-L2328)
+
+```ts
+case Format.ASTC_RGBA_4X4:
+case Format.ASTC_SRGBA_4X4:
+    return ceil(width / 4) * ceil(height / 4) * 16 * depth;
+```
+
+横纵各 512 块，每块 16 字节，基础级共 4 MiB。边缘不够一块时仍向上取整。这个估算以设备实际选择了该压缩格式为前提，不是因为 PNG 很小。
+
+**3. 算清完整 mip 链**<br>
+[define.ts:2392–2401](../../engine/3.8.7engine/cocos/gfx/base/define.ts#L2392-L2401)
+
+```ts
+    let size = 0;
+
+    for (let i = 0; i < mips; ++i) {
+        size += FormatSize(format, width, height, depth);
+        width = Math.max(width >> 1, 1);
+        height = Math.max(height >> 1, 1);
+    }
+
+    return size;
+}
+```
+
+每一层都重新调用 `FormatSize`，宽高分别减半并至少保留 1。2048² 的 RGBA8 若有 12 级，总数为 22369620 字节。块格式应逐级取整，不能简单乘固定比例。
+
+**4. 查到创建时的加法**<br>
+[webgl2-texture.ts:106–109](../../engine/3.8.7engine/cocos/gfx/webgl2/webgl2-texture.ts#L106-L109)
+
+```ts
+if (!self._gpuTexture.isSwapchainTexture) {
+    WebGL2CmdFuncCreateTexture(instance, self._gpuTexture);
+    instance.memoryStatus.textureSize += self._size;
+}
+```
+
+这里排除了交换链纹理。创建后按 `_size` 累加到设备纹理统计，不是按 APK 增量记账，也不包含页面上所有解码和脚本对象。
+
+**5. 再找销毁时的减法**<br>
+[webgl2-texture.ts:145–153](../../engine/3.8.7engine/cocos/gfx/webgl2/webgl2-texture.ts#L145-L153)
+
+```ts
+public destroy (): void {
+    const self = this;
+    const { instance } = WebGL2DeviceManager;
+    if (!self._isTextureView && self._gpuTexture) {
+        WebGL2CmdFuncDestroyTexture(instance, self._gpuTexture);
+        instance.memoryStatus.textureSize -= self._size;
+        self._gpuTexture = null;
+    }
+}
+```
+
+不是纹理视图且仍有底层纹理时，才在这段销毁并扣减。多个视图不能当成多份同等像素存储；设备统计回落也不等于进程总内存立刻回落。
 
 ## 工程实验：TextureProbe 比较三张图
 

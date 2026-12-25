@@ -7,7 +7,7 @@ Creator 2.4.15 · WebGL · Stage04<br>
 
 **本课目标：** 将四类组件分别放在 CPU 更新、几何生成、提交状态、片元覆盖四列中分析，做独立开关对照，不用节点数替代性能证据。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 活动页只有 30 个节点，为什么比 300 个普通 Sprite 更慢？
 
@@ -58,6 +58,81 @@ Mask 轮廓有矩形和椭圆等分支，椭圆分段会改变几何量。`MaskA
 若几何完整落在目标内，面积之比却是 `(512/16)² = 1024`。逐粒面积求和已经包含重复覆盖，不要再乘一次平均层数。
 
 实际片元开销还要结合位置、裁剪、透明留白和程序。
+
+<a name="reading"></a>
+
+### 源码精读：同样一个节点，四种组件各自多做了什么？
+
+**1. Mask：每次进入要做哪些准备？**<br>
+[mask-assembler.js:169–179](../../engine/2.4.15engine/cocos2d/core/renderer/webgl/assemblers/mask-assembler.js#L169-L179)
+
+```js
+fillBuffers (mask, renderer) {
+    // Invalid state
+    if (mask._type !== Mask.Type.IMAGE_STENCIL || mask.spriteFrame) {
+        // HACK: Must push mask after batch, so we can only put this logic in fillVertexBuffer or fillIndexBuffer
+        pushMask(mask);
+
+        applyClearMask(mask, renderer);
+        applyAreaMask(mask, renderer);
+
+        enableMask(renderer);
+    }
+```
+
+满足轮廓条件才压栈，随后清当前位、写区域、启用内容测试。把每行一个遮罩改成成组遮罩，减少的是这些重复进入操作，最大嵌套深度仍可能是 2。
+
+**2. Graphics：为什么不能只数 lineTo？**<br>
+[index.js:205–215](../../engine/2.4.15engine/cocos2d/core/renderer/webgl/assemblers/graphics/index.js#L205-L215)
+
+```js
+_expandStroke (graphics) {
+    let w = graphics.lineWidth * 0.5,
+        lineCap = graphics.lineCap,
+        lineJoin = graphics.lineJoin,
+        miterLimit = graphics.miterLimit;
+
+    let impl = graphics._impl;
+
+    let ncap = curveDivs(w, PI, impl._tessTol);
+
+    this._calculateJoins(impl, w, lineJoin, miterLimit);
+```
+
+描边展开还要读取线宽、端点、连接与斜接限制，按曲线容差求细分，再处理连接。把静态路径每帧重画，重复的不仅是脚本里那 100 次命令。
+
+**3. Spine：换装怎么改变提交段数？**<br>
+[spine-assembler.js:82–92](../../engine/2.4.15engine/extensions/spine/spine-assembler.js#L82-L92)
+
+```js
+function _getSlotMaterial (tex, blendMode) {
+    let src, dst;
+    switch (blendMode) {
+        case spine.BlendMode.Additive:
+            src = _premultipliedAlpha ? cc.macro.ONE : cc.macro.SRC_ALPHA;
+            dst = cc.macro.ONE;
+            break;
+        case spine.BlendMode.Multiply:
+            src = cc.macro.DST_COLOR;
+            dst = cc.macro.ONE_MINUS_SRC_ALPHA;
+            break;
+```
+
+槽位的混合模式会改变源、目标因子，加法还要看预乘设置。即使骨骼数相同，换装后若纹理或混合模式交错，连续状态段就可能由 2 变 6。
+
+**4. Particle：放大粒子会改变哪个计数？**<br>
+[particle-simulator.js:347–352](../../engine/2.4.15engine/cocos2d/particle/particle-simulator.js#L347-L352)
+
+```js
+buffer.request(particleCount * 4, particleCount * 6);
+
+// Fill up uvs
+if (particleCount > this._uvFilled) {
+    this.updateUVs();
+}
+```
+
+这里按粒子数乘 4 和乘 6 申请几何。100 个粒子对应 400 顶点、600 索引。边长放大 32 倍不必增加这两项，却能把未裁剪的候选覆盖放大 1024 倍。
 
 ## 工程实验：SpecialRenderProbe 与 GraphicsProbe
 

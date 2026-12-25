@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage02<br>
 
 **本课目标：** 从创建实例追到第一次更新，再观察退出、重启和销毁。能通过回调和队列证据判断一份工作究竟属于实例还是一次打开过程。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 同一个弹窗反复打开。第一次能正常显示，第二次收不到 `reward-change`；把注册位置换了一下，第三次反而收到三遍。
 
@@ -38,6 +38,77 @@ Creator 2.4.15 · Web · Stage02<br>
 ![在 update 内自停，onDisable 同步执行，返回后还会运行当前函数剩余语句。](../../docs/cocos-creator-levelup/16.svg)
 
 真正销毁时，组件预清理还会取消自己的计时回调。
+
+<a name="reading"></a>
+
+### 源码精读：在 update 里关掉再打开，会立即再跑一遍吗？
+
+**1. 先看停用如何嵌进当前调用**<br>
+[component-scheduler.js:414–419](../../engine/2.4.15engine/cocos2d/core/component-scheduler.js#L414-L419)
+
+```js
+if (comp._objFlags & IsOnEnableCalled) {
+    if (comp.onDisable) {
+        comp.onDisable();
+    }
+    this._onDisabled(comp);
+}
+```
+
+已执行过启用流程的组件先同步收到停用回调，然后才进入 `_onDisabled`。因此可以在回调里撤下 `reward-change` 订阅；返回后，正在执行的业务方法仍从赋值语句之后继续。
+
+**2. 恢复目标不等于插回正在遍历的队列**<br>
+[component-scheduler.js:322–333](../../engine/2.4.15engine/cocos2d/core/component-scheduler.js#L322-L333)
+
+```js
+_onEnabled (comp) {
+    cc.director.getScheduler().resumeTarget(comp);
+    comp._objFlags |= IsOnEnableCalled;
+
+    // schedule
+    if (this._updating) {
+        this._deferredComps.push(comp);
+    }
+    else {
+        this._scheduleImmediate(comp);
+    }
+},
+```
+
+启用时先恢复目标、设置启用标志。若 `_updating` 为真，组件进入 `_deferredComps`；否则才立即登记。只重开节点不能替已自行禁用的脚本把 `enabled` 改回真。
+
+**3. 定位本帧补登记的时机**<br>
+[component-scheduler.js:466–476](../../engine/2.4.15engine/cocos2d/core/component-scheduler.js#L466-L476)
+
+```js
+lateUpdatePhase (dt) {
+    this.lateUpdateInvoker.invoke(dt);
+
+    // End of this frame
+    this._updating = false;
+
+    // Start components of new activated nodes during update and lateUpdate
+    // The start callback will be invoked immediately,
+    // update and lateUpdate callback will be running in the next frame
+    this._startForNewComps();
+},
+```
+
+先执行原有的晚更新，再把 `_updating` 复位，最后处理新增组件。此时本轮更新和晚更新都已过去，不能靠重新启用让它们再执行一次。
+
+**4. 最后补的是 start，不是 update**<br>
+[component-scheduler.js:444–449](../../engine/2.4.15engine/cocos2d/core/component-scheduler.js#L444-L449)
+
+```js
+_startForNewComps () {
+    if (this._deferredComps.length > 0) {
+        this._deferredSchedule();
+        this.startInvoker.invoke();
+    }
+},
+```
+
+延迟列表非空才补登记，随后调用的是 `startInvoker`。从未启动过的组件可能在这里首次启动；已启动的探针重开不会重跑 `start`。弹窗要立刻显示最新奖励，应在启用时主动刷新。
 
 ## 3. 把订阅寿命和弹窗对齐
 

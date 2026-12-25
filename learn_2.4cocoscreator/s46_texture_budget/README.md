@@ -7,7 +7,7 @@ Creator 2.4.15 · WebGL · Stage04<br>
 
 **本课目标：** 分开记录文件、CPU 图像、运行时 Texture 与设备内存；从纹理格式、mipmap 和 Sampler 推导存储与读法，再定位切页峰值。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 安装包只增加 8 MB，为什么运行内存会增加 60 MB？
 
@@ -65,6 +65,97 @@ SpriteFrame 描述纹理上的区域，运行时对象和实际像素也分属�
 跟 `setFilters`、`setWrapMode` 到 WebGL 纹理参数。规则落在绑定的纹理上，另一帧共享它时也可能受影响。
 
 自动生成分支对已给多级数据和非二次幂尺寸另有限制。
+
+<a name="reading"></a>
+
+### 源码精读：两张 PNG 差十倍，为什么上传后的基础级一样大？
+
+**1. 先找纹理尺寸和格式的来源**<br>
+[CCTexture2D.js:805–818](../../engine/2.4.15engine/cocos2d/core/assets/CCTexture2D.js#L805-L818)
+
+```js
+handleLoadedTexture () {
+    if (!this._image || !this._image.width || !this._image.height)
+        return;
+
+    this.width = this._image.width;
+    this.height = this._image.height;
+    let opts = _getSharedOptions();
+    opts.image = this._image;
+    // webgl texture 2d uses images
+    opts.images = [opts.image];
+    opts.width = this.width;
+    opts.height = this.height;
+    opts.genMipmaps = this._genMipmaps;
+    opts.format = this._getGFXPixelFormat(this._format);
+```
+
+先检查图像存在且宽高非零，再把图像的宽高、是否生成 mip 和转换后的设备格式放入选项。没有用 PNG 的文件长度推导尺寸。两张 1024² 的 RGBA8888 图，基础级净载荷都按 4 MiB 算。
+
+**2. 沿普通图像分支找到上传参数**<br>
+[texture-2d.js:236–243](../../engine/2.4.15engine/cocos2d/renderer/gfx/texture-2d.js#L236-L243)
+
+```js
+gl.texImage2D(
+  gl.TEXTURE_2D,
+  options.level,
+  glFmt.internalFormat,
+  glFmt.format,
+  glFmt.pixelType,
+  img
+);
+```
+
+`texImage2D` 收到层号、内部格式、输入格式、像素类型和图像。12 KiB 与 120 KiB 描述的是磁盘编码，不是这里要求的纹理存储量。压缩纹理还有另一条上传路径。
+
+**3. 什么时候要把更小的层也算进去？**<br>
+[texture-2d.js:95–110](../../engine/2.4.15engine/cocos2d/renderer/gfx/texture-2d.js#L95-L110)
+
+```js
+let pot = isPow2(this._width) && isPow2(this._height);
+if (!pot) {
+  genMipmaps = false;
+}
+
+gl.activeTexture(gl.TEXTURE0);
+gl.bindTexture(gl.TEXTURE_2D, this._glID);
+if (options.images !== undefined && options.images.length > 0) {
+  this._setMipmap(options.images, options.flipY, options.premultiplyAlpha);
+  if (options.images.length > 1) this._genMipmap = true;
+}
+if (genMipmaps) {
+  gl.hint(gl.GENERATE_MIPMAP_HINT, gl.NICEST);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  this._genMipmap = true;
+}
+```
+
+这条 WebGL 路径对非二次幂尺寸关闭自动生成；已有多层输入和自动生成也要分开核对。2048² 从基础级一路减半到 1² 共 12 级，不能只按 16 MiB 预算完整链。
+
+**4. 区分新建、更新与清理图像缓存**<br>
+[CCTexture2D.js:826–842](../../engine/2.4.15engine/cocos2d/core/assets/CCTexture2D.js#L826-L842)
+
+```js
+if (!this._texture) {
+    this._texture = new renderer.Texture2D(renderer.device, opts);
+}
+else {
+    this._texture.update(opts);
+}
+
+this._updateFormat();
+this._checkPackable();
+
+//dispatch load event to listener.
+this.loaded = true;
+this.emit("load");
+
+if (cc.macro.CLEANUP_IMAGE_CACHE) {
+    this._cleanupImageCache();
+}
+```
+
+有底层纹理就更新，否则创建。之后发出 `load`，图像缓存是否清理还要看宏。切页时旧纹理、新纹理和解码图像是否共存，要分别查，不能把成功回调当成旧存储已经退出。
 
 ## 工程实验：TextureProbe 比较三张图
 

@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage04<br>
 
 **本课目标：** 追踪零散图从第一次参与渲染、入页、重算 UV 到共享纹理的过程，验证减少 DrawCall 的条件，并比较首帧开销、稳定收益和退出成本。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 商城有 50 张零散小图，打开 Dynamic Atlas 后 DrawCall 为什么几乎没降？
 
@@ -50,6 +50,109 @@ A、B 独立时都可以用整页 `[0,1]`。
 入页前各画一次，入同页后，RenderData 刷新纹理和数据哈希，还要在 `commitComp` 看缓冲、层、材质引用和模板阶段。
 
 若共用所有其他条件，原来的两处切换才可能消失。穿插文字、改混合、加模板或改变渲染目标都可能让命令数不降。合图没有减少图标本身的顶点或覆盖面积。
+
+<a name="reading"></a>
+
+### 源码精读：两张 64×64 小图从独立纹理变成同页，哪些值变了？
+
+**1. 先排除根本不具备资格的输入**<br>
+[sprite-frame.ts:1175–1191](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L1175-L1191)
+
+```ts
+public _checkPackable (): void {
+    const dynamicAtlas = dynamicAtlasManager;
+    if (!dynamicAtlas) return;
+    const texture = this._texture;
+
+    if (!(texture instanceof Texture2D) || texture.isCompressed) {
+        this._packable = false;
+        return;
+    }
+
+    const w = this.width;
+    const h = this.height;
+    if (!texture.image
+        || w > dynamicAtlas.maxFrameSize || h > dynamicAtlas.maxFrameSize) {
+        this._packable = false;
+        return;
+    }
+```
+
+这里从 SpriteFrame 检查实际纹理类型、压缩、源图与宽高。不要把屏幕上的 64×64 当成源图宽高。通过这轮排除也不保证最终插入成功。
+
+**2. 检查管理器到底有没有接收这张图**<br>
+[atlas-manager.ts:188–210](../../engine/3.8.7engine/cocos/2d/utils/dynamic-atlas/atlas-manager.ts#L188-L210)
+
+```ts
+if (EDITOR_NOT_IN_PREVIEW) return null;
+if (!this._enabled || this._atlasIndex >= this._maxAtlasCount
+    || !spriteFrame || spriteFrame.original) return null;
+
+if (!spriteFrame.packable) return null;
+
+// hack for pixel game,should pack to different sampler atlas
+const sampler = spriteFrame.texture.getSamplerInfo();
+if (sampler.minFilter !== Filter.LINEAR || sampler.magFilter !== Filter.LINEAR || sampler.mipFilter !== Filter.NONE) {
+    return null;
+}
+
+let atlas: Atlas | null = this._atlases[this._atlasIndex];
+if (!atlas) {
+    atlas = this.newAtlas();
+}
+
+const frame = atlas ? atlas.insertSpriteFrame(spriteFrame) : null;
+if (!frame && this._atlasIndex < this._maxAtlasCount) {
+    atlas = this.newAtlas();
+    return atlas ? atlas.insertSpriteFrame(spriteFrame) : null;
+}
+return frame;
+```
+
+还要单独核对放大、缩小和 mip 过滤。把中间一枚改成点采样会在这里被拒绝。即使其他图都在同一页，这枚独立纹理仍可能把序列切成三段。
+
+**3. 手算第二张图的横向起点**<br>
+[atlas.ts:137–149](../../engine/3.8.7engine/cocos/2d/utils/dynamic-atlas/atlas.ts#L137-L149)
+
+```ts
+    sx += this._x;
+    sy += this._y;
+
+    this._x += width + space;
+}
+
+const frame = {
+    x: sx,
+    y: sy,
+    texture: this._texture,
+};
+
+this._innerSpriteFrames.push(spriteFrame);
+```
+
+帧原坐标上加的是当前页内偏移，写完后游标再前进源纹理宽度加间距。初值 2、宽 64、间隔 2，下一张起点就是 68。子帧若自带横向偏移 4，还要再加 4。
+
+**4. 看精灵帧怎样切页而不改节点位置**<br>
+[sprite-frame.ts:1141–1154](../../engine/3.8.7engine/cocos/2d/assets/sprite-frame.ts#L1141-L1154)
+
+```ts
+public _setDynamicAtlasFrame (frame): void {
+    if (!frame) return;
+
+    this._original = {
+        _texture: this._texture,
+        _x: this._rect.x,
+        _y: this._rect.y,
+    };
+
+    this._texture = frame.texture;
+    this._rect.x = frame.x;
+    this._rect.y = frame.y;
+    this._calculateUV();
+}
+```
+
+先留下旧纹理和矩形起点，再换成图集纹理、写入新坐标并重算 UV。新页宽 2048 时两张完整帧的起始 u 分别是 `2/2048` 与 `68/2048`。这里没有重排节点，交错的其他状态仍会打断批次。
 
 ## 工程实验：DynamicAtlasProbe 切换两组 30 张 PNG
 

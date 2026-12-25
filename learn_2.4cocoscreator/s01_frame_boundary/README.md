@@ -9,7 +9,7 @@ Creator 2.4.15 · Web 非编辑器运行时，JSB 静态对照 · Stage01<br>
 
 沿着这一次调用找出开发者需要读懂哪一层 C++、应该在哪里停下，以及还缺哪份运行证据。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 为什么写脚本还要学 C++
 
@@ -82,6 +82,62 @@ if (cc.sys.isBrowser) {
 当前快照没有给出完整的原生文件绑定与设备实现，不能拿另一个引擎版本的 C++ 函数当成本版调用栈。
 
 真要定位保存失败，应在实际原生包确认 `jsb.fileUtils` 是否暴露、路径是否为空、目录是否可用，再核对写入结果、读回和平台日志。
+
+<a name="reading"></a>
+
+### 源码精读：存储接口存在，为什么仍可能什么都没存？
+
+**1. 先判定宿主，再决定断点放在哪里**<br>
+[CCSys.js:654–660](../../engine/2.4.15engine/cocos2d/core/platform/CCSys.js#L654-L660)
+
+```js
+sys.isNative = CC_JSB;
+
+/**
+ * Is web browser ?
+ * @property {Boolean} isBrowser
+ */
+sys.isBrowser = typeof window === 'object' && typeof document === 'object' && !CC_JSB && !CC_RUNTIME;
+```
+
+`isNative` 直接取构建宏。`isBrowser` 不只找 `window` 和 `document`，还排除了 JSB 与 Runtime。原生适配层即使提供了类似浏览器的全局对象，也不会因此进入这个浏览器分支。
+
+**2. 看 Web 存储探测失败后留下了什么**<br>
+[CCSys.js:1009–1024](../../engine/2.4.15engine/cocos2d/core/platform/CCSys.js#L1009-L1024)
+
+```js
+try {
+    var localStorage = sys.localStorage = win.localStorage;
+    localStorage.setItem("storage", "");
+    localStorage.removeItem("storage");
+    localStorage = null;
+} catch (e) {
+    var warn = function () {
+        cc.warnID(5200);
+    };
+    sys.localStorage = {
+        getItem : warn,
+        setItem : warn,
+        removeItem : warn,
+        clear : warn
+    };
+}
+```
+
+试写的键是 `storage`，随即删除。若取接口或试写抛错，`catch` 给四个方法都装上了 `warn`。这时调用 `setItem` 只会报警，紧接着调 `getItem` 也取不回分数。要核对实际读回的值，不能只看方法是否存在。
+
+**3. 从一个真实的宿主调用识别绑定边界**<br>
+[CCGame.js:250–254](../../engine/2.4.15engine/cocos2d/core/CCGame.js#L250-L254)
+
+```js
+if (CC_JSB || CC_RUNTIME) {
+    jsb.setPreferredFramesPerSecond(frameRate);
+    window.requestAnimFrame = window.requestAnimationFrame;
+    window.cancelAnimFrame = window.cancelAnimationFrame;
+}
+```
+
+这里设置的是目标帧率，不是写存档。只有宏条件成立，脚本才会调用宿主提供的 `jsb.setPreferredFramesPerSecond`。用同样的方法在原生包查 `jsb.fileUtils`：若实例缺失，连查询目录都还没发生。本版快照不能给出该文件接口背后的设备实现。
 
 ## 实验：找到第一次失败的位置
 

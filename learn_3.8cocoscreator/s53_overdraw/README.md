@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage04<br>
 
 **本课目标：** 从实际分辨率和重复覆盖估算填充需求，用层数、几何面积和片元程序的独立对照判断低 DrawCall 下的 GPU 压力。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 全屏弹窗只有 6 个 DrawCall，为什么低端机掉到 20 FPS？
 
@@ -50,6 +50,90 @@ Fill Rate 是单位时间能处理或写入的像素量。能达到的速率还�
 若变为 **0**，要区分 `UIRenderer._canRender` 的组件 Alpha 判断与 `Batcher2D.walk` 的层级透明度。
 
 后者还乘父级和本地不透明度，近似零时不再走普通可见子树分支。这个 CPU 判断读不到纹理内部哪些区域透明。
+
+<a name="reading"></a>
+
+### 源码精读：调淡一层、去掉一层、缩小一层，省下的工作一样吗？
+
+**1. 先查组件颜色是否允许绘制**<br>
+[ui-renderer.ts:511–518](../../engine/3.8.7engine/cocos/2d/framework/ui-renderer.ts#L511-L518)
+
+```ts
+protected _canRender (): boolean {
+    if (DEBUG) {
+        assert(this.isValid, 'this component should not be invalid!');
+    }
+    return this.getSharedMaterial(0) !== null
+        && this._enabled
+        && this._color.a > 0;
+}
+```
+
+基础资格检查包含共享材质、启用和颜色 Alpha 大于零。150 与 50 都满足最后一个条件。把图像文件里某些像素画成透明，并没有把组件整体的 Alpha 设为零。
+
+**2. 再查父链合成的透明度**<br>
+[batcher-2d.ts:915–928](../../engine/3.8.7engine/cocos/2d/renderer/batcher-2d.ts#L915-L928)
+
+```ts
+const parentOpacity = this._pOpacity;
+let opacity = parentOpacity;
+// TODO Always cascade ui property's local opacity before remove it
+const selfOpacity = render && render.color ? render.color.a / 255 : 1;
+this._pOpacity = opacity *= selfOpacity * uiProps.localOpacity;
+// TODO Set opacity to ui property's opacity before remove it
+uiProps.setOpacity(opacity);
+
+const visable = !approx(opacity, 0, EPSILON);
+if (visable) {
+    if (uiProps.colorDirty) {
+        // Cascade color dirty state
+        this._opacityDirty++;
+    }
+```
+
+父级透明度还要乘组件颜色 Alpha 和 `localOpacity`。合成值接近零就不会进入可见分支，否则还要看是否向下传递颜色变化。关掉一整层与把它调淡，可能从遍历阶段就走了不同的路。
+
+**3. 从局部四角估算覆盖**<br>
+[simple.ts:147–161](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L147-L161)
+
+```ts
+const uiTrans = sprite.node._getUITransformComp()!;
+const dataList: IRenderData[] = renderData.data;
+const cw = uiTrans.width;
+const ch = uiTrans.height;
+const appX = uiTrans.anchorX * cw;
+const appY = uiTrans.anchorY * ch;
+let l = 0;
+let b = 0;
+let r = 0;
+let t = 0;
+if (sprite.trim) {
+    l = -appX;
+    b = -appY;
+    r = cw - appX;
+    t = ch - appY;
+```
+
+在这里的 `trim` 分支，左右和上下差就是 UITransform 的宽高。保持投影比例且不裁剪时，两边都缩小一半，面积才变成四分之一。8 层 1080p 从 16588800 降为 4147200 个候选点次。
+
+**4. Alpha Test 能不能省掉前面的采样？**<br>
+[builtin-sprite.effect:79–89](../../engine/3.8.7engine/editor/assets/effects/for2d/builtin-sprite.effect#L79-L89)
+
+```glsl
+#if USE_TEXTURE
+  o *= CCSampleWithAlphaSeparated(cc_spriteTexture, uv0);
+  #if IS_GRAY
+    float gray  = 0.2126 * o.r + 0.7152 * o.g + 0.0722 * o.b;
+    o.r = o.g = o.b = gray;
+  #endif
+#endif
+
+o *= color;
+ALPHA_TEST(o);
+return o;
+```
+
+在内置片元程序的源码顺序里，启用纹理后先采样，再乘插值颜色，最后才调用透明度测试。不能仅凭最后丢弃片元就认定前面的纹理工作全省了；具体硬件开销仍需测量。
 
 ## 工程实验：OverdrawProbe 逐层开关
 

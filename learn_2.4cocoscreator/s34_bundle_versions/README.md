@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage03<br>
 
 **本课目标：** 理解 Bundle 的组织边界，区分客户端、CDN 与源站的版本选择，能定位入口成功但依赖失败的原因，并提出可回滚的交付次序。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## `summer` 已经上传，为什么有的人还在看旧活动？
 
@@ -50,6 +50,71 @@ Creator 2.4.15 · Web · Stage03<br>
 适合长期缓存的内容使用不可变版本地址；负责选择版本的可变入口要明确重验证策略。下载缓存存在不等于已经反序列化、上传或实例化。
 
 退出活动时应作废页面请求、解除监听和动态持有，再判断哪些共享资源还在使用。
+
+<a name="reading"></a>
+
+### 源码精读：入口写了 v2，旧会话为什么仍显示 v1？
+
+**1. 先看请求有没有离开本地包表**<br>
+[CCAssetManager.js:697–705](../../engine/2.4.15engine/cocos2d/core/asset-manager/CCAssetManager.js#L697-L705)
+
+```js
+let bundleName = cc.path.basename(nameOrUrl);
+
+if (this.bundles.has(bundleName)) {
+    return asyncify(onComplete)(null, this.getBundle(bundleName));
+}
+
+options.preset = options.preset || 'bundle';
+options.ext = 'bundle';
+this.loadRemote(nameOrUrl, options, onComplete);
+```
+
+先取末段 `bundleName` 再查已加载表。命中 summer 就把旧对象交回并返回，根本没有进入下面的下载逻辑。只改版本参数重试，不能证明访问过新版配置。
+
+**2. 未命中时才选择入口地址**<br>
+[downloader.js:79–85](../../engine/2.4.15engine/cocos2d/core/asset-manager/downloader.js#L79-L85)
+
+```js
+var downloadBundle = function (nameOrUrl, options, onComplete) {
+    let bundleName = cc.path.basename(nameOrUrl);
+    let url = nameOrUrl;
+    if (!REGEX.test(url)) url = 'assets/' + bundleName;
+    var version = options.version || downloader.bundleVers[bundleName];
+    var count = 0;
+    var config = `${url}/config.${version ? version + '.' : ''}json`;
+```
+
+普通包名拼到 `assets/`，实验的远程请求则传入完整包地址。显式 `options.version` 优先，其次才取包版本表。它决定配置文件名，例如 `config.v2.json`。
+
+**3. 把失败的图片地址拆开**<br>
+[urlTransformer.js:158–178](../../engine/2.4.15engine/cocos2d/core/asset-manager/urlTransformer.js#L158-L178)
+
+```js
+let uuid = item.uuid;
+
+var ver = '';
+if (item.info) {
+    if (item.isNative) {
+        ver = item.info.nativeVer ? ('.' + item.info.nativeVer) : '';
+    }
+    else {
+        ver = item.info.ver ? ('.' + item.info.ver) : '';
+    }
+}
+
+// ugly hack, WeChat does not support loading font likes 'myfont.dw213.ttf'. So append hash to directory
+if (item.ext === '.ttf') {
+    url = `${base}/${uuid.slice(0, 2)}/${uuid}${ver}/${item.options.__nativeName__}`;
+}
+else {
+    url = `${base}/${uuid.slice(0, 2)}/${uuid}${ver}${item.ext}`;
+}
+
+item.url = url;
+```
+
+非字体的原始文件用 `nativeVer`，导入文件用 `ver`。代入示例 UUID `cd34`、原始版本 `t2` 和扩展名 `.png`，得到 `cd/cd34.t2.png`。若先切配置而图还没发布，入口成功后照样会 404。
 
 ## 三、BundleProbe：先在本地把两种失败分开
 

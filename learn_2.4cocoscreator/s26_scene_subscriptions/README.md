@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage03<br>
 
 **本课目标：** 在 Boot、Lobby、Battle 之间跟踪普通节点与常驻根，拦住重复初始化，给消息、计时器和异步回调明确的退出条件。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 1. 第二次回到 Lobby，为什么同时响起两段音乐？
 
@@ -58,6 +58,68 @@ onDestroy() {
 ```
 
 `beginServices` 由项目实现，重复候选不能提前在其他组件里启动同一服务。候选被销毁后，也不能把真正根的静态引用清空。
+
+<a name="reading"></a>
+
+### 源码精读：一个常驻 GameRoot，为什么能收到三次通知？
+
+**1. 先问常驻表按什么去重**<br>
+[CCGame.js:210–227](../../engine/2.4.15engine/cocos2d/core/CCGame.js#L210-L227)
+
+```js
+var id = node.uuid;
+if (!this._persistRootNodes[id]) {
+    var scene = cc.director._scene;
+    if (cc.isValid(scene)) {
+        if (!node.parent) {
+            node.parent = scene;
+        }
+        else if ( !(node.parent instanceof cc.Scene) ) {
+            cc.warnID(3801);
+            return;
+        }
+        else if (node.parent !== scene) {
+            cc.warnID(3802);
+            return;
+        }
+    }
+    this._persistRootNodes[id] = node;
+    node._persistNode = true;
+```
+
+常驻表的键是 `node.uuid`。已有父节点时还要检查它是不是当前场景。两个都叫 GameRoot 的新对象可以有不同 UUID；保留一个业务服务，需要在初始化时另外拒绝重复候选。
+
+**2. 再问消息表按什么去重**<br>
+[callbacks-invoker.js:223–229](../../engine/2.4.15engine/cocos2d/core/platform/callbacks-invoker.js#L223-L229)
+
+```js
+for (let i = 0; i < infos.length; ++i) {
+    const info = infos[i];
+    if (info && info.callback === callback && info.target === target) {
+        return true;
+    }
+}
+return false;
+```
+
+同一事件下要匹配函数对象和目标。每次进入 Lobby 都新建一个捕获页面的闭包，函数身份就变了。即使全程只有一个服务、每轮只广播一次，累计的回调也可从 1 份变成 3 份。
+
+**3. 查看预销毁能清理哪些登记**<br>
+[CCComponent.js:509–517](../../engine/2.4.15engine/cocos2d/core/components/CCComponent.js#L509-L517)
+
+```js
+this.unscheduleAllCallbacks();
+
+// Remove all listeners
+var eventTargets = this.__eventTargets;
+for (var i = eventTargets.length - 1; i >= 0; --i) {
+    var target = eventTargets[i];
+    target && target.targetOff(this);
+}
+eventTargets.length = 0;
+```
+
+组件会撤销自己的调度任务，并对已记录的事件目标调用 `targetOff(this)`。没有按该组件登记的外部闭包不能指望这段扫掉。页面隐藏可能根本还没销毁，启停成对退订才能保持每轮只收一次。
 
 ## 4. 关闭、销毁和切换完成不是同一个时刻
 

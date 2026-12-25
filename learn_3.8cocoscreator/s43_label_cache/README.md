@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage04<br>
 
 **本课目标：** 把一次 Label 更新拆成文本输入、排版、字形、几何、布局与批次，比较静态、逐帧和按秒显示的成本来源。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 活动页只有一个倒计时，为什么整个页面都跟着忙？
 
@@ -34,6 +34,96 @@ Simple Sprite 已有帧和纹理区域。Label 还要读取文本、字体、字
 组装器选择：BitmapFont 优先走位图字体，普通字体在 `CHAR` 时走 letter，其他情况走 ttf。
 
 整段路径由 `TTFUtils` 组织样式与测量，交给 `TextProcessing` 绘制与上传；逐字路径从 `LetterFont` 查到字符与样式键，即使字形命中也要按新内容排版。
+
+<a name="reading"></a>
+
+### 源码精读：12000 次写入为什么只剩 200 次更新申请？
+
+**1. 同值直接返回**<br>
+[label.ts:222–235](../../engine/3.8.7engine/cocos/2d/components/label.ts#L222-L235)
+
+```ts
+set string (value) {
+    if (value === null || value === undefined) {
+        value = '';
+    } else {
+        value = value.toString();
+    }
+
+    if (this._string === value) {
+        return;
+    }
+
+    this._string = value;
+    this._markForUpdateRenderData();
+}
+```
+
+先统一成字符串再比较。上次是 `"9"`，本次传数字 9，转换后相等，不会调用 `_markForUpdateRenderData()`。所以逐帧写整数的申请次数跟实际变化次数一致。
+
+**2. 不要把不同字体模式的成本加在一起**<br>
+[index.ts:33–44](../../engine/3.8.7engine/cocos/2d/assembler/label/index.ts#L33-L44)
+
+```ts
+const labelAssembler: IAssemblerManager = {
+    getAssembler (comp: Label): IAssembler {
+        let assembler: IAssembler = ttf;
+
+        if (comp.font instanceof BitmapFont) {
+            assembler = bmfont;
+        } else if (comp.cacheMode === CacheMode.CHAR) {
+            assembler = letter;
+        }
+
+        return assembler;
+    },
+```
+
+优先判断 BitmapFont，其次才看 CHAR，默认使用 TTF。测量倒计时前必须先确认自己在哪条路径，不能把整串绘制与字符缓存当成每次都会串行执行的两步。
+
+**3. TTF 的输入不只是一张已有图片**<br>
+[ttfUtils.ts:133–148](../../engine/3.8.7engine/cocos/2d/assembler/label/ttfUtils.ts#L133-L148)
+
+```ts
+processing.processingString(false, style, layout, outputLayoutData, comp.string);
+processing.generateRenderInfo(
+    false,
+    style,
+    layout,
+    outputLayoutData,
+    outputRenderData,
+    comp.string,
+    this.generateVertexData,
+);
+
+renderData.textureDirty = true;
+this._calDynamicAtlas(comp, outputLayoutData);
+
+comp.actualFontSize = style.actualFontSize;
+trans.setContentSize(outputLayoutData.nodeContentSize);
+```
+
+`comp.string` 同时参与文字处理和生成渲染信息，随后还有纹理标记和尺寸写回。即使字符数相同，实际字宽改变也可能传到布局；固定占位可单独隔离这一影响。
+
+**4. CHAR 的缓存查找以什么为键**<br>
+[font-utils.ts:407–418](../../engine/3.8.7engine/cocos/2d/assembler/label/font-utils.ts#L407-L418)
+
+```ts
+public getLetterDefinitionForChar (char: string, labelInfo: ILabelInfo): FontLetterDefinition | null {
+    const hash = getSymbolCodeAt(char, 0) + labelInfo.hash;
+    let letter: FontLetterDefinition | null = this.fontDefDictionary.letterDefinitions[hash];
+    if (!letter) {
+        const temp = new LetterTexture(char, labelInfo);
+        temp.updateRenderData();
+        letter = this.insertLetterTexture(temp);
+        temp.destroy();
+    }
+
+    return letter;
+}
+```
+
+字符编码加样式哈希用于查表，只有缺少定义才生成并插入字形。模型小数模式有 12000 次变化却只有 12 个新字形键，两个数字统计的不是同一种工作。
 
 ## 每帧算时间，不等于每帧都要写文本
 

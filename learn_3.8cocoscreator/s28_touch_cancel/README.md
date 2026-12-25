@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage03<br>
 
 **本课目标：** 从购买弹窗的三个故障出发，验证屏幕、世界与父子局部坐标的换算，追踪矩形命中和上层遮挡，给地图建立独立的业务输入边界。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 1. ConfirmButton 看得见却点不到，地图为什么反而动了？
 
@@ -68,6 +68,98 @@ PNG 的星形透明角落仍可能在这个矩形里；图片裁剪区域、内�
 在同一相机和普通 UI 层级下，先排地图，再排 ModalLayer；其中遮板在对话框下方，按钮先有机会响应，余下的空白由遮板接管。
 
 交换遮板与对话框的顺序，检查遮板是否连按钮也拦住。弹窗开启时，地图命令还要检查独立的输入模式；关闭时避免让同一手势又触发地图，不能只依靠透明度或停止冒泡。
+
+<a name="reading"></a>
+
+### 源码精读：透明遮板怎样通过命中检查并截住触点？
+
+**1. 从当前相机得到世界点**<br>
+[ui-transform.ts:467–478](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L467-L478)
+
+```ts
+const cameras = this._getRenderScene().cameras;
+for (let i = 0; i < cameras.length; i++) {
+    const camera = cameras[i];
+    if (!(camera.visibility & this.node.layer) || (camera.window && !camera.window.swapchain)) { continue; }
+    if (camera.systemWindowId !== windowId) {
+        continue;
+    }
+
+    // Convert Screen Space into World Space.
+    Vec3.set(v3WorldPt, screenPoint.x, screenPoint.y, 0);  // vec3 screen pos
+    camera.screenToWorld(v3WorldPt, v3WorldPt);
+    Vec2.set(v2WorldPt, v3WorldPt.x, v3WorldPt.y);
+```
+
+候选相机要通过层、渲染目标和窗口检查，再将屏幕点投到世界。传给 `hitTest` 的若已经是按钮的局部坐标，就会重复换算，父级旋转后误差尤其明显。
+
+**2. 把锚点坐标换成从左下角量起的坐标**<br>
+[ui-transform.ts:481–495](../../engine/3.8.7engine/cocos/2d/framework/ui-transform.ts#L481-L495)
+
+```ts
+this.node.getWorldMatrix(_worldMatrix);
+Mat4.invert(_mat4_temp, _worldMatrix);
+if (Mat4.strictEquals(_mat4_temp, _zeroMatrix)) {
+    continue;
+}
+Vec2.transformMat4(testPt, v2WorldPt, _mat4_temp);
+testPt.x += this._anchorPoint.x * w;
+testPt.y += this._anchorPoint.y * h;
+let hit = false;
+if (testPt.x >= 0 && testPt.y >= 0 && testPt.x <= w && testPt.y <= h) {
+    hit = this._maskTest(v2WorldPt);
+}
+if (hit) {
+    return true;
+}
+```
+
+先求逆变换得到局部点，再加上锚点乘尺寸。以 200×100、中心锚点为例，局部 (−75, 0) 变成 (25, 50)，通过矩形检查。还要考虑祖先遮罩；这里没有逐像素读取 PNG 的透明度。
+
+**3. 命中后同时发生两件事**<br>
+[node-event-processor.ts:645–653](../../engine/3.8.7engine/cocos/scene-graph/node-event-processor.ts#L645-L653)
+
+```ts
+event.getLocation(pos);
+
+if (uiTransformComp.hitTest(pos, event.windowId)) {
+    event.type = NodeEventType.TOUCH_START;
+    event.bubbles = true;
+    this._dispatchingTouch = event.touch;
+    node.dispatchEvent(event);
+    return true;
+}
+```
+
+节点派发允许冒泡的按下事件，处理函数还返回 `true`。前者决定沿这条父链通知谁，后者让上层输入分发器知道这个候选已处理。改遮板透明度并没有撤下这份监听。
+
+**4. 再看后方按钮还有没有机会**<br>
+[pointer-event-dispatcher.ts:134–153](../../engine/3.8.7engine/cocos/2d/event/pointer-event-dispatcher.ts#L134-L153)
+
+```ts
+if (pointerEventProcessor.isEnabled && pointerEventProcessor.shouldHandleEventTouch) {
+    if (eventTouch.type === InputEventType.TOUCH_START as string) {
+        if (pointerEventProcessor._handleEventTouch(eventTouch)) {
+            // pointerEventProcessor may be disabled in handling touch event above.
+            if (pointerEventProcessor.isEnabled) {
+                pointerEventProcessor.claimedTouchIdList.push(touch.getID());
+            } else {
+                const cancelEvent = new EventTouch([eventTouch.touch!], true, InputEventType.TOUCH_CANCEL);
+                cancelEvent.touch = eventTouch.touch!;
+                pointerEventProcessor.dispatchEvent(cancelEvent);
+                pointerEventProcessor.claimedTouchIdList.length = 0;
+            }
+
+            dispatchToNextEventDispatcher = false;
+            if (!eventTouch.preventSwallow) {
+                break;
+            } else {
+                eventTouch.preventSwallow = false;  // reset swallow state
+            }
+        }
+```
+
+命中且保持启用时记录触点 ID，默认在 `!eventTouch.preventSwallow` 处中断后续候选。这里检查的不是 `propagationStopped`。地图若另有输入来源，仍要独立检查弹窗状态。
 
 ## 5. CoordinateProbe：三种几何条件和一次遮挡对照
 

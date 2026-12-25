@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage04<br>
 
 **本课目标：** 从父子矩阵关系解释 Dirty，区分写状态、传播、读取和世界顶点更新，比较层级与查询频率对工作的影响。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 结算面板只改了 scale，为什么 300 个后代都可能受影响？
 
@@ -50,6 +50,107 @@ Dirty 表示旧的派生值已不可靠，不表示图像立刻刷新。静止�
 取一个中心锚点、宽 `w` 高 `h` 的矩形。左下角的局部值仍是 `(-w/2,-h/2)`，但顶点缓冲中的世界坐标也依赖祖先。
 
 平移不要求重新计算纹理 UV，更新矩阵也不会自动抹掉所有消费者自己的缓存。这里讨论普通 Web Simple Sprite；保留局部顶点交给着色器的实现要另查。
+
+<a name="reading"></a>
+
+### 源码精读：改 Panel 的缩放，为什么 Icon 的位置也会失效？
+
+**1. 缩放入口传下去的只有 SCALE**<br>
+[node.ts:2550–2562](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2550-L2562)
+
+```ts
+public setScale (val: Readonly<Vec3> | number, y?: number, z?: number): void {
+    const localScale = this._lscale;
+
+    if (y === undefined) {
+        Vec3.copy(localScale, val as Vec3);
+    } else {
+        if (z === undefined) {
+            z = localScale.z;
+        }
+        Vec3.set(localScale, val as number, y, z);
+    }
+
+    this.invalidateChildren(TransformBit.SCALE);
+```
+
+新值先写进 `_lscale`，然后才调用 `invalidateChildren`。单看这一行，似乎只影响缩放；要解释子节点原点为何从 (220, 60) 变成 (240, 70)，得进入下一段。
+
+**2. 找出多出来的 POSITION**<br>
+[node.ts:2286–2305](../../engine/3.8.7engine/cocos/scene-graph/node.ts#L2286-L2305)
+
+```ts
+    const childDirtyBit = dirtyBit | TransformBit.POSITION;
+
+    dirtyNodes[0] = this;
+
+    while (i >= 0) {
+        cur = dirtyNodes[i--];
+        hasChangedFlags = cur.hasChangedFlags;
+        if (cur.isValid && !cur.isSkipTransformUpdate && (cur._transformFlags & hasChangedFlags & dirtyBit) !== dirtyBit) {
+            cur._transformFlags |= dirtyBit;
+            cur.hasChangedFlags = hasChangedFlags | dirtyBit;
+
+            children = cur._children;
+            l = children.length;
+            for (j = 0; j < l; j++) {
+                dirtyNodes[++i] = children[j];
+            }
+        }
+        dirtyBit = childDirtyBit;
+    }
+}
+```
+
+第一个处理的是自身，后续用的 `childDirtyBit` 额外带上位置位。父级放大会拉大孩子相对父级的位移。循环还会检查有效性、跳过标志和已有变化位，不能把遍历次数直接当作重算次数。
+
+**3. 用变化版本判断是否还要更新顶点**<br>
+[simple.ts:103–111](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L103-L111)
+
+```ts
+const renderData = sprite.renderData;
+if (!renderData) return;
+const chunk = renderData.chunk;
+if (sprite._flagChangedVersion !== sprite.node.flagChangedVersion || renderData.vertDirty) {
+    // const vb = chunk.vertexAccessor.getVertexBuffer(chunk.bufferId);
+    this.updateWorldVerts(sprite, chunk);
+    renderData.vertDirty = false;
+    sprite._flagChangedVersion = sprite.node.flagChangedVersion;
+}
+```
+
+缓存的版本不同，或者几何本身标脏，任一条件成立就要改写世界顶点。完成后才清 `vertDirty` 并保存版本。这解释了为什么提前读取矩阵不一定能省掉顶点更新。
+
+**4. 一次矩阵更新对应多少次顶点写入？**<br>
+[simple.ts:73–95](../../engine/3.8.7engine/cocos/2d/assembler/sprite/simple.ts#L73-L95)
+
+```ts
+const dataList: IRenderData[] = renderData.data;
+const node = sprite.node;
+const m = node.worldMatrix;
+
+const m00 = m.m00; const m01 = m.m01; const m02 = m.m02; const m03 = m.m03;
+const m04 = m.m04; const m05 = m.m05; const m06 = m.m06; const m07 = m.m07;
+const m12 = m.m12; const m13 = m.m13; const m14 = m.m14; const m15 = m.m15;
+
+const stride = renderData.floatStride;
+let offset = 0;
+const length = dataList.length;
+for (let i = 0; i < length; ++i) {
+    const curData = dataList[i];
+    const x = curData.x;
+    const y = curData.y;
+    let rhw = m03 * x + m07 * y + m15;
+    rhw = rhw ? 1 / rhw : 1;
+
+    offset = i * stride;
+    vData[offset + 0] = (m00 * x + m04 * y + m12) * rhw;
+    vData[offset + 1] = (m01 * x + m05 * y + m13) * rhw;
+    vData[offset + 2] = (m02 * x + m06 * y + m14) * rhw;
+}
+```
+
+`node.worldMatrix` 提供矩阵，循环按 `stride` 找到每个顶点的位置槽，分别写入 x、y、z。普通二维仿射变换下 `rhw` 为 1。每个进入这里的 Simple 有四个角；300 个后代中要先数实际走到这里的 Sprite，不能直接用节点数代替。
 
 ## TransformProbe：分别改根、路径长度和读取频率
 

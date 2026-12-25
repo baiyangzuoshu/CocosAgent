@@ -7,7 +7,7 @@ Creator 3.8.7 · WebPipeline / WebGL2 · Stage04<br>
 
 **本课目标：** 从一次 DrawCall 反推 CPU 需要的状态、资源和范围，区分 UI 批次、GFX 命令、WebGL 调用与 GPU 工作量。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 合并图集把 DrawCall 从 80 降到 20，低端机为什么仍是 30 FPS？
 
@@ -58,6 +58,81 @@ CPU 准备下一帧时 GPU 可能仍在执行上一帧，队列拥塞时 CPU 又
 提交、三角形、片元是三个尺度。1000 次独立小绘制各两个三角形，合计 2000 个；一次大网格绘制却可以有几十万个三角形。
 
 只有两个三角形的全屏特效还可能反复采样和混合。
+
+<a name="reading"></a>
+
+### 源码精读：为什么批次数、命令缓冲计数和实际绘制数可能不同？
+
+**1. 一批要经过哪些筛选？**<br>
+[executor.ts:1197–1207](../../engine/3.8.7engine/cocos/rendering/custom/executor.ts#L1197-L1207)
+
+```ts
+if (!visible) continue;
+// shaders.length always equals actual used passes.length
+const count = batch.shaders.length;
+for (let j = 0; j < count; j++) {
+    const pass = batch.passes[j];
+    if (pass.phaseID !== this._currentQueue.phaseID) continue;
+    const shader = batch.shaders[j];
+    const ia: InputAssembler = batch.inputAssembler!;
+    const ds = batch.descriptorSet!;
+    recordCommand(context.commandBuffer, this._renderPass, pass, ds, shader, ia);
+}
+```
+
+可见批次按着色器列表逐项检查 Pass，阶段不匹配就跳过。两个匹配的 Pass 可以复用同一段 IA，因此 600 个索引既不代表 600 次调用，也不保证只画一次。
+
+**2. 从记录函数进入 GFX draw**<br>
+[web-pipeline-types.ts:1043–1050](../../engine/3.8.7engine/cocos/rendering/custom/web-pipeline-types.ts#L1043-L1050)
+
+```ts
+if (pso) {
+    const _ia = ia!;
+    cmdBuffer.bindPipelineState(pso);
+    cmdBuffer.bindDescriptorSet(SetIndex.MATERIAL, pass.descriptorSet);
+    cmdBuffer.bindDescriptorSet(SetIndex.LOCAL, localDesc);
+    cmdBuffer.bindInputAssembler(_ia);
+    cmdBuffer.draw(_ia);
+}
+```
+
+具备管线状态后还要绑定材质与局部描述符集、输入装配器，最后才调用 `draw`。这解释了为什么降低提交数可能减少 CPU 工作，却不必然降低覆盖点数。
+
+**3. 命令缓冲的计数点在这里**<br>
+[webgl2-primary-command-buffer.ts:69–80](../../engine/3.8.7engine/cocos/gfx/webgl2/webgl2-primary-command-buffer.ts#L69-L80)
+
+```ts
+public draw (infoOrAssembler: Readonly<DrawInfo> | Readonly<InputAssembler>): void {
+    if (this._isInRenderPass) {
+        if (this._isStateInvalid) {
+            this.bindStates();
+        }
+
+        const info = 'drawInfo' in infoOrAssembler ? infoOrAssembler.drawInfo : infoOrAssembler;
+
+        WebGL2CmdFuncDraw(WebGL2DeviceManager.instance, info as DrawInfo);
+
+        ++this._numDrawCalls;
+        this._numInstances += info.instanceCount;
+```
+
+在渲染通道内，必要时先绑定状态，再执行 `WebGL2CmdFuncDraw`。函数返回就增加 `_numDrawCalls`，不能直接把这个入口计数当成非空索引绘制的数量。
+
+**4. 再查普通 WebGL2 索引分支**<br>
+[webgl2-commands.ts:2631–2638](../../engine/3.8.7engine/cocos/gfx/webgl2/webgl2-commands.ts#L2631-L2638)
+
+```ts
+} else if (indexBuffer) {
+    if (drawInfo.indexCount > 0) {
+        const offset = drawInfo.firstIndex * indexBuffer.stride;
+        gl.drawElements(glPrimitive, drawInfo.indexCount, gpuInputAssembler.glIndexType, offset);
+    }
+} else if (drawInfo.vertexCount > 0) {
+    gl.drawArrays(glPrimitive, drawInfo.firstVertex, drawInfo.vertexCount);
+}
+```
+
+后端还判断 `indexCount > 0`。空范围可能进入上层却没有执行 `gl.drawElements`。非空时起点 6 乘 2 字节步长得到 12；多 Pass 复用同一段时，偏移仍是 12。
 
 ## 从 100 个 Sprite 推到 200 个的工程对照
 

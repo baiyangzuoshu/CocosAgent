@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage03<br>
 
 **本课目标：** 用 `coin.png` 的移动事故区分路径、UUID、`.meta` 和 AssetDB，验证 Inspector 中被保存的是哪一份资源，掌握合并后恢复绑定的检查顺序。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 1. 金币搬家没坏，同名图片放回来却丢了？
 
@@ -56,6 +56,75 @@ AssetDB 在编辑器里协调源文件变动、识别类型、更新元数据、
 这里跟到的是运行时还原路径，不能据此说 Web 包会打开工程的 `.meta` 或启动 AssetDB。
 
 `library/`、`temp/` 和 `build/` 里的产物可能被重新生成，在里面修一份本地副本不能修复上游绑定。
+
+<a name="reading"></a>
+
+### 源码精读：移动 coin.png 后，谁把精灵帧写回 coinFrame？
+
+**1. 记录资源身份，也记录写入位置**<br>
+[deserialize-editor.js:278–285](../../engine/2.4.15engine/cocos2d/core/platform/deserialize-editor.js#L278-L285)
+
+```js
+prototype._deserializeObjField = function (obj, jsonObj, propName) {
+    var id = jsonObj.__id__;
+    if (id === undefined) {
+        var uuid = jsonObj.__uuid__;
+        if (uuid) {
+            this.result.push(obj, propName, uuid);
+            return true;
+        }
+```
+
+没有内部 `__id__` 而存在 `__uuid__` 时，保存的是拥有者、属性名和资源键。对照本题就是 ShopItemView、`coinFrame` 和帧的 F；这里没有按文件名寻找金币。
+
+**2. 用同一个下标拼回依赖记录**<br>
+[deserialize.js:56–71](../../engine/2.4.15engine/cocos2d/core/asset-manager/deserialize.js#L56-L71)
+
+```js
+var uuidList = tdInfo.uuidList;
+var objList = tdInfo.uuidObjList;
+var propList = tdInfo.uuidPropList;
+var depends = [];
+
+for (var i = 0; i < uuidList.length; i++) {
+    var dependUuid = uuidList[i];
+    depends[i] = {
+        uuid: helper.decodeUuid(dependUuid),
+        owner: objList[i],
+        prop: propList[i]
+    };
+}
+
+// non-native deps
+asset.__depends__ = depends;
+```
+
+`decodeUuid` 解出依赖键，`owner` 和 `prop` 确定写入地点。结果跟在资源的 `__depends__` 上。只要元数据保留了身份，移动目录不会让这份记录自动改去找同名副本。
+
+**3. 区分找回原帧和只得到非空值**<br>
+[utilities.js:199–215](../../engine/2.4.15engine/cocos2d/core/asset-manager/utilities.js#L199-L215)
+
+```js
+for (var i = 0, l = depends.length; i < l; i++) {
+    var depend = depends[i];
+    var dependAsset = assetsMap[depend.uuid + '@import'];
+    if (!dependAsset) {
+        if (CC_EDITOR) {
+            !missingAssetReporter && (missingAssetReporter = new MissingObjectReporter(asset));
+            missingAssetReporter.stashByOwner(depend.owner, depend.prop, Editor.serialize.asAsset(depend.uuid));
+        }
+        else {
+            cc.error('The asset ' + depend.uuid + ' is missing!');
+        }
+        missingAsset = true;
+    }
+    else {
+        depend.owner[depend.prop] = dependAsset.addRef();
+    }
+}
+```
+
+结果键是依赖 UUID 加 `@import`。命中才把加过引用的资源写回；缺失时走报告分支。原路径同名重建若换了 UUID，新图再像也不会命中 F。
 
 ## 4. AssetIdentityLab：四种资源操作
 

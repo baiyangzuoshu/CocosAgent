@@ -7,7 +7,7 @@ Creator 2.4.15 · Web · Stage04<br>
 
 **本课目标：** 从父子矩阵关系解释 Dirty，区分写状态、传播、读取和世界顶点更新，比较层级与查询频率对工作的影响。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 结算面板只改了 scale，为什么 300 个后代都可能受影响？
 
@@ -52,6 +52,108 @@ Dirty 表示旧的派生值已不可靠，不表示图像立刻刷新。静止�
 取一个中心锚点、宽 `w` 高 `h` 的矩形。左下角的局部值仍是 `(-w/2,-h/2)`，但顶点缓冲中的世界坐标也依赖祖先。
 
 平移不要求重新计算纹理 UV，更新矩阵也不会自动抹掉所有消费者自己的缓存。这里讨论普通 Web Simple Sprite；保留局部顶点交给着色器的实现要另查。
+
+<a name="reading"></a>
+
+### 源码精读：父级 scale 的变化怎样传到 Icon 的四个角？
+
+**1. 先看输入有没有实际改变**<br>
+[CCNode.js:2683–2693](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L2683-L2693)
+
+```js
+if (trs[7] !== x || trs[8] !== y || trs[9] !== z) {
+    trs[7] = x;
+    trs[8] = y;
+    trs[9] = z;
+    this.setLocalDirty(LocalDirtyFlag.ALL_SCALE);
+    !CC_NATIVERENDERER && (this._renderFlag |= RenderFlow.FLAG_TRANSFORM);
+
+    if (this._eventMask & SCALE_ON) {
+        this.emit(EventType.SCALE_CHANGED);
+    }
+}
+```
+
+把 Panel 的缩放从 1 改到 2，分量比较命中，写入 `_trs` 并标记缩放失效。再写相同的三项不会进入这个分支。此时还没有逐个改写 300 个后代的顶点。
+
+**2. 看计数器包住了哪一段遍历**<br>
+[render-flow.js:35–50](../../engine/2.4.15engine/cocos2d/core/renderer/render-flow.js#L35-L50)
+
+```js
+_proto._worldTransform = function (node) {
+    _batcher.worldMatDirty ++;
+
+    let t = node._matrix;
+    let trs = node._trs;
+    let tm = t.m;
+    tm[12] = trs[0];
+    tm[13] = trs[1];
+    tm[14] = trs[2];
+
+    node._mulMat(node._worldMatrix, node._parent._worldMatrix, t);
+    node._renderFlag &= ~WORLD_TRANSFORM;
+    this._next._func(node);
+
+    _batcher.worldMatDirty --;
+};
+```
+
+进入世界变换步骤时加一，合成父子矩阵、清节点标志，再继续后面的流程，返回后才减一。因此处理后代时仍可通过计数器知道祖先发生过变换。
+
+**3. 检查孩子即使没改局部坐标也能收到的标志**<br>
+[render-flow.js:92–102](../../engine/2.4.15engine/cocos2d/core/renderer/render-flow.js#L92-L102)
+
+```js
+let worldTransformFlag = batcher.worldMatDirty ? WORLD_TRANSFORM : 0;
+let worldOpacityFlag = batcher.parentOpacityDirty ? OPACITY_COLOR : 0;
+let worldDirtyFlag = worldTransformFlag | worldOpacityFlag;
+
+let children = node._children;
+for (let i = 0, l = children.length; i < l; i++) {
+    let c = children[i];
+
+    // Advance the modification of the flag to avoid node attribute modification is invalid when opacity === 0.
+    c._renderFlag |= worldDirtyFlag;
+    if (!c._activeInHierarchy || c._opacity === 0) continue;
+```
+
+计数器非零就把 `WORLD_TRANSFORM` 混入子节点的标志。标记之后还会跳过层级未激活或透明度为零的孩子，所以标记数量不是本轮实际填充的顶点数量。
+
+**4. 从填缓冲的入口进入世界顶点更新**<br>
+[assembler-2d.js:100–110](../../engine/2.4.15engine/cocos2d/core/renderer/assembler-2d.js#L100-L110)
+
+```js
+fillBuffers (comp, renderer) {
+    if (renderer.worldMatDirty) {
+        this.updateWorldVerts(comp);
+    }
+
+    let renderData = this._renderData;
+    let vData = renderData.vDatas[0];
+    let iData = renderData.iDatas[0];
+
+    let buffer = this.getBuffer(renderer);
+    let offsetInfo = buffer.request(this.verticesCount, this.indicesCount);
+```
+
+条件检查的是渲染器当前的 `worldMatDirty`。脚本曾经读到正确世界矩阵，不表示组装器中缓存的四个角也已经改写。
+
+**5. 把左下角代入非纯平移分支**<br>
+[assembler-2d.js:77–85](../../engine/2.4.15engine/cocos2d/core/renderer/assembler-2d.js#L77-L85)
+
+```js
+let al = a * vl, ar = a * vr,
+bl = b * vl, br = b * vr,
+cb = c * vb, ct = c * vt,
+db = d * vb, dt = d * vt;
+
+// left bottom
+verts[vertexOffset] = al + cb + tx;
+verts[vertexOffset + 1] = bl + db + ty;
+vertexOffset += floatsPerVert;
+```
+
+`al + cb + tx` 把局部横纵分量经过线性变换，再加世界平移。题中 Icon 原点已随父级到达 (240, 70)；若左下角不在原点，顶点还要叠加缩放后的局部偏移。
 
 ## TransformProbe：分别改根、路径长度和读取频率
 

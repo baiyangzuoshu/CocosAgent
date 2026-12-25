@@ -7,7 +7,7 @@ Creator 2.4.15 · WebGL · Stage04<br>
 
 **本课目标：** 解释普通状态中插入一个特殊状态会新增几段；从资源、Render State、几何和上下文四方面找到真正的打断点，并用移动与还原验证。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 列表第 20 个按钮加了发光材质，为什么前后都多出边界？
 
@@ -42,6 +42,98 @@ Creator 2.4.15 · WebGL · Stage04<br>
 `MeshBuffer.request` 切换缓冲也会要求收尾；模板状态可经单独模型设置。组号为 0 时还要查继承到的实际掩码。
 
 两组都能被一台相机看到，不代表这两个掩码相等。
+
+<a name="reading"></a>
+
+### 源码精读：第 19 项到第 20 项，究竟哪份状态变了？
+
+**1. 先找真正参与比较的材质值**<br>
+[CCMaterial.js:376–378](../../engine/2.4.15engine/cocos2d/core/assets/material/CCMaterial.js#L376-L378)
+
+```js
+getHash () {
+    return this._manualHash || (this._effect && this._effect.getHash());
+},
+```
+
+`getHash()` 优先取有效的手动值，否则转到 Effect。这一步没有比较材质文件名。定位第一个隔断时，应该记下相邻两项的实际结果。
+
+**2. 追进变体的哈希输入**<br>
+[effect-variant.ts:69–85](../../engine/2.4.15engine/cocos2d/core/assets/material/effect-variant.ts#L69-L85)
+
+```ts
+getHash () {
+    if (!this._dirty) return this._hash;
+    this._dirty = false;
+
+    let hash = '';
+    hash += utils.serializePasses(this._passes);
+
+    let effect = this._effect;
+    if (effect) {
+        hash += utils.serializePasses(effect.passes);
+    }
+
+    this._hash = murmurhash2(hash, 666);
+
+    this.updateHash(this._hash);
+
+    return this._hash;
+```
+
+未标脏就复用旧值，重新计算时既序列化变体自己的 Pass，也纳入关联 Effect 的 Pass。即便高亮只持续一帧，进入和退出这套状态仍分别形成边界。
+
+**3. 把加法发光和普通透明分开**<br>
+[utils.js:30–38](../../engine/2.4.15engine/cocos2d/core/assets/material/utils.js#L30-L38)
+
+```js
+function serializePass (pass, excludeProperties) {
+    let str = pass._programName + pass._cullMode;
+    if (pass._blend) {
+        str += pass._blendEq + pass._blendAlphaEq + pass._blendSrc + pass._blendDst
+            + pass._blendSrcAlpha + pass._blendDstAlpha + pass._blendColor;
+    }
+    if (pass._depthTest) {
+        str += pass._depthWrite + pass._depthFunc;
+    }
+```
+
+混合启用时，颜色、Alpha 的方程与因子都参与序列化。第 20 项单独改混合，前后普通项的状态即使相同，也不能越过中间项直接合在一起。模型因此是 19、1、20。
+
+**4. 为什么一模一样的图也可能切开？**<br>
+[utils.js:74–83](../../engine/2.4.15engine/cocos2d/core/assets/material/utils.js#L74-L83)
+
+```js
+    if (param.type === enums.PARAM_TEXTURE_2D || param.type === enums.PARAM_TEXTURE_CUBE) {
+        hashArray[index] = prop._id;
+    }
+    else {
+        hashArray[index] = prop.toString();
+    }
+    index++
+}
+hashArray.length = index;
+return hashArray.join(';');
+```
+
+纹理类型使用底层对象的 `_id`，不是图像像素的比较结果。重复导入后要核对是否真的共用同一纹理。把特殊项移到端点只剩一次切换，前提是视觉与点击顺序允许。
+
+**5. 材质相同就继续查缓冲**<br>
+[mesh-buffer.js:185–193](../../engine/2.4.15engine/cocos2d/core/renderer/webgl/mesh-buffer.js#L185-L193)
+
+```js
+request (vertexCount, indiceCount) {
+    if (this._batcher._buffer !== this) {
+        this._batcher._flush();
+        this._batcher._buffer = this;
+    }
+
+    this.requestStatic(vertexCount, indiceCount);
+    return this._offsetInfo;
+},
+```
+
+若正在写的缓冲并不是当前请求的缓冲，`request` 也会先结算。两项哈希相同只能排除一个原因，不能排除这里的切换。
 
 ## 高亮按钮和列表 Mask 应该怎样处理？
 

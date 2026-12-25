@@ -9,7 +9,7 @@ Creator 2.4.15 · Web · Stage01<br>
 
 用 `ShopItem` 拆出哪些能力值得复用，哪些依赖需要显式连接。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## 如果所有能力都靠继承
 
@@ -56,6 +56,62 @@ refresh (item) {
 `Button` 只负责把合格的手势变成点击，配置的 Click Events 与节点 emit 是两个入口。
 
 若一次点击发出两笔购买命令，分别数两条接线，不能靠把 ShopItem 再细分成更多子类来去重。
+
+<a name="reading"></a>
+
+### 源码精读：同一份 ShopItem 外观，购买命令从哪里来？
+
+**1. 先分清子节点和组件**<br>
+[base-node.js:451–462](../../engine/2.4.15engine/cocos2d/core/utils/base-node.js#L451-L462)
+
+```js
+addChild (child) {
+
+    if (CC_DEV && !(child instanceof cc._BaseNode)) {
+        return cc.errorID(1634, cc.js.getClassName(child));
+    }
+    cc.assertID(child, 1606);
+    cc.assertID(child._parent === null, 1605);
+
+    // invokes the parent setter
+    child.setParent(this);
+
+},
+```
+
+加孩子最终走 `child.setParent(this)`。PriceLabel 因此拥有自己的父指针和相对位置；把它挂到 ShopItem 下，并不会把它上面的 Label 放进 ShopItem 的组件表。
+
+**2. Button 如何接到节点的手势**<br>
+[CCButton.js:614–618](../../engine/2.4.15engine/cocos2d/core/components/CCButton.js#L614-L618)
+
+```js
+_registerNodeEvent () {
+    this.node.on(cc.Node.EventType.TOUCH_START, this._onTouchBegan, this);
+    this.node.on(cc.Node.EventType.TOUCH_MOVE, this._onTouchMove, this);
+    this.node.on(cc.Node.EventType.TOUCH_END, this._onTouchEnded, this);
+    this.node.on(cc.Node.EventType.TOUCH_CANCEL, this._onTouchCancel, this);
+```
+
+按下、移动、结束和取消都登记在 Button 所属的节点上。末尾的接收者是这个 Button 实例，不是商品数据。价格显示和红点逻辑可以不变，预览项则可以不接购买命令。
+
+**3. 一次触摸结束，可能有两条业务入口**<br>
+[CCButton.js:712–722](../../engine/2.4.15engine/cocos2d/core/components/CCButton.js#L712-L722)
+
+```js
+_onTouchEnded (event) {
+    if (!this.interactable || !this.enabledInHierarchy) return;
+
+    if (this._pressed) {
+        cc.Component.EventHandler.emitEvents(this.clickEvents, event);
+        this.node.emit('click', this);
+    }
+    this._pressed = false;
+    this._updateState();
+    event.stopPropagation();
+},
+```
+
+先排除不可交互或未在层级中启用的按钮。`_pressed` 成立时，配置事件得到触摸事件，随后节点的点击监听得到 Button 实例。两条接线都调用购买方法就可能扣两次；末尾阻止触摸传播不能撤回已经发出的通知。
 
 ## 工程案例：ActivityPanel.ts 越写越大，按什么拆？
 

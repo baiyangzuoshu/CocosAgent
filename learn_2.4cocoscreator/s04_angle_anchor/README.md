@@ -9,7 +9,7 @@ Creator 2.4.15 · Web · Stage01<br>
 
 Panel 放大两倍以后，Button 的世界 x 是 130、160 还是 260？为什么只记一对世界坐标解决不了这道题？
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 ## Transform 描述了哪三件事
 
@@ -60,6 +60,84 @@ cc.log(button.convertToWorldSpaceAR(cc.v2(0, 0)));
 不要再额外反一次，接着看缩放后的矩阵列和 `Vec2.transformMat4` 如何相乘，最终效果符合上面的式子。
 
 题目取的是节点锚点，使用 AR 转换的局部零点；锚点改变会影响矩形相对原点的偏移，不是给世界位置多加一个固定常量。
+
+<a name="reading"></a>
+
+### 源码精读：把缩放、旋转和平移代回同一个点
+
+**1. 写 `angle` 时保留角度和旋转表示**<br>
+[CCNode.js:1076–1084](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L1076-L1084)
+
+```js
+set (value) {
+    Vec3.set(this._eulerAngles, 0, 0, value);
+    Trs.fromAngleZ(this._trs, value);
+    this.setLocalDirty(LocalDirtyFlag.ALL_ROTATION);
+
+    if (this._eventMask & ROTATION_ON) {
+        this.emit(EventType.ROTATION_CHANGED);
+    }
+}
+```
+
+`_eulerAngles.z` 留下角度，`Trs.fromAngleZ` 更新旋转数据，`ALL_ROTATION` 让后续步骤重建矩阵。用旧 `rotation = 90` 测试时，进入这里的 `value` 是 −90；用 `angle = 90` 时则是正 90。
+
+**2. 检查旋转符号和缩放落在哪一列**<br>
+[CCNode.js:719–738](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L719-L738)
+
+```js
+if (dirtyFlag & (LocalDirtyFlag.RS | LocalDirtyFlag.SKEW)) {
+    let rotation = -this._eulerAngles.z;
+    let hasSkew = this._skewX || this._skewY;
+    let sx = trs[7], sy = trs[8];
+
+    if (rotation || hasSkew) {
+        let a = 1, b = 0, c = 0, d = 1;
+        // rotation
+        if (rotation) {
+            let rotationRadians = rotation * ONE_DEGREE;
+            c = Math.sin(rotationRadians);
+            d = Math.cos(rotationRadians);
+            a = d;
+            b = -c;
+        }
+        // scale
+        tm[0] = a *= sx;
+        tm[1] = b *= sx;
+        tm[4] = c *= sy;
+        tm[5] = d *= sy;
+```
+
+在无斜切的旋转分支里，代码先取负角，又令 `b = -c`。`angle = 90` 时，`c ≈ -1`，`b ≈ 1`。水平轴的两个分量都乘 `sx`，所以放大两倍后的第一列约为 `(0, 2)`。
+
+**3. 平移单独写入**<br>
+[CCNode.js:762–768](../../engine/2.4.15engine/cocos2d/core/CCNode.js#L762-L768)
+
+```js
+// position
+tm[12] = trs[0];
+tm[13] = trs[1];
+
+this._localMatDirty &= ~LocalDirtyFlag.TRSS;
+// Register dirty status of world matrix so that it can be recalculated
+this._worldMatDirty = true;
+```
+
+位置直接来自 `trs[0]`、`trs[1]`，没有乘 `sx` 或 `sy`。Panel 自己放大两倍，原点仍在 `(100, 0)`；缩放的是从这个原点量起的距离。
+
+**4. 将 Button 的局部位置作为 Panel 中的点**<br>
+[vec2.ts:650–655](../../engine/2.4.15engine/cocos2d/core/value-types/vec2.ts#L650-L655)
+
+```ts
+_x = a.x;
+_y = a.y;
+let m = mat.m;
+out.x = m[0] * _x + m[4] * _y + m[12];
+out.y = m[1] * _x + m[5] * _y + m[13];
+return out;
+```
+
+把 `(30, 0)` 代入 Panel 的矩阵：不转时 `out.x = 2 × 30 + 100 = 160`；逆时针 90° 时第一列约为 `(0, 2)`，结果约为 `(100, 60)`。这与用 Button 自己的世界矩阵变换局部零点是同一个落点。
 
 ## 工程案例与三个误区
 

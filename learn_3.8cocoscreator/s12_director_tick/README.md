@@ -8,7 +8,7 @@ Creator 3.8.7 · Web · Stage02<br>
 
 **本课目标：** 按本版 Web 调用顺序还原一帧，解释角色移动、相机跟随、延迟销毁与渲染的关系，区分哪些条件只挡住逻辑，哪些会挡住整帧。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 在 `Canvas / GameRoot` 下放两个同父节点 Player 与 FollowCamera，给 Player 挂 `PlayerMove`。
 
@@ -35,6 +35,52 @@ Creator 3.8.7 · Web · Stage02<br>
 3. 绘制与帧尾在暂停判断之外：`BEFORE_DRAW`、UI 脏数据刷新、`Root.frameMove`、`AFTER_DRAW`，然后整理节点和容器，发 `END_FRAME`，最后帧数加一。
 
    `stopAnimation` 所设置的 `_invalid` 与内部逻辑暂停是两层不同条件。
+
+<a name="reading"></a>
+
+### 源码精读：PlayerMove 写完后，FollowCamera 一定读到原值吗？
+
+**1. 找出两次组件调用中间的写入机会**<br>
+[director.ts:775–786](../../engine/3.8.7engine/cocos/game/director.ts#L775-L786)
+
+```ts
+if (!this._paused) {
+    this.emit(DirectorEvent.BEFORE_UPDATE);
+    // Call start for new added components
+    this._compScheduler.startPhase();
+    // Update for components
+    this._compScheduler.updatePhase(dt);
+    // Update systems
+    for (let i = 0; i < this._systems.length; ++i) {
+        this._systems[i].update(dt);
+    }
+    // Late update for components
+    this._compScheduler.lateUpdatePhase(dt);
+```
+
+在 `updatePhase` 与 `lateUpdatePhase` 之间，Director 用同一个 `dt` 依次更新系统。第一帧相机读到 2 的前提是中途没有动画或补间改写这个位置。
+
+**2. 沿着暂停分支的右花括号往下看**<br>
+[director.ts:788–801](../../engine/3.8.7engine/cocos/game/director.ts#L788-L801)
+
+```ts
+    this.emit(DirectorEvent.AFTER_UPDATE);
+    // Destroy entities that have been removed recently
+    CCObject._deferredDestroy();
+
+    // Post update systems
+    for (let i = 0; i < this._systems.length; ++i) {
+        this._systems[i].postUpdate(dt);
+    }
+}
+
+this.emit(DirectorEvent.BEFORE_DRAW);
+uiRendererManager.updateAllDirtyRenderers();
+this._root!.frameMove(dt);
+this.emit(DirectorEvent.AFTER_DRAW);
+```
+
+延迟销毁后还有系统 `postUpdate`。第 796 行结束暂停判断，脏 UI 更新和 `frameMove` 在外面。第三帧只暂停 Director 仍能画 4；第四帧系统和相机恢复，移动脚本未写入，读数还是 4。
 
 ## 2. 从这一帧到下一帧
 

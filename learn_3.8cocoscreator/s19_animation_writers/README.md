@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage02<br>
 
 **本课目标：** 从一次定时提示、组合位移、透明度过渡和关键帧动画追到实际时间输入。能说明暂停、停止、页面失活和同属性争写为何不是一回事。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 从 x=0 出发，要求 1 秒后到 100。一秒后才把 x 写成 100，与在这 1 秒内连续移动，终点一样，过程一样吗？
 
@@ -46,6 +46,70 @@ Scheduler 是已登记的系统，它在自己的 update 里改变局部步长�
 暂停一条 Tween 保留进度，停止则将它移除。首次给 Node 目标登记动作时还要看节点状态绑定。
 
 **UIOpacity 是组件，不是 Node**，不能据此断言组件目标的补间也随节点自动暂停。本实验的淡出由脚本显式暂停和恢复。剪辑另看动画组件启停。
+
+<a name="reading"></a>
+
+### 源码精读：Scheduler 半速，为什么补间和剪辑仍能走完一秒？
+
+**1. 从 Director 找每个系统的入参**<br>
+[director.ts:780–786](../../engine/3.8.7engine/cocos/game/director.ts#L780-L786)
+
+```ts
+this._compScheduler.updatePhase(dt);
+// Update systems
+for (let i = 0; i < this._systems.length; ++i) {
+    this._systems[i].update(dt);
+}
+// Late update for components
+this._compScheduler.lateUpdatePhase(dt);
+```
+
+Director 每次迭代都传自己的 `dt`，没有把上一个系统的返回值传给下一个。因此查三个时钟是否一起减速，要分别进入系统内部。
+
+**2. 缩放发生在 Scheduler 里面**<br>
+[scheduler.ts:441–445](../../engine/3.8.7engine/cocos/core/scheduler.ts#L441-L445)
+
+```ts
+public update (dt: number): void {
+    this._updateHashLocked = true;
+    if (this._timeScale !== 1) {
+        dt *= this._timeScale;
+    }
+```
+
+数值形参 `dt` 是本次调用的局部值。传入 0.1 秒、比例 0.5，计时任务按 0.05 秒推进，Director 手里仍是 0.1 秒。
+
+**3. 确认剪辑由谁登记**<br>
+[animation-manager.ts:171–174](../../engine/3.8.7engine/cocos/animation/animation-manager.ts#L171-L174)
+
+```ts
+director.on(DirectorEvent.INIT, (): void => {
+    const animationManager = new AnimationManager();
+    director.registerSystem(AnimationManager.ID, animationManager, SystemPriority.HIGH);
+});
+```
+
+AnimationManager 以 HIGH 登记为 Director 的系统，并非 Scheduler 里的目标。所以只调 Scheduler 比例，不会自动把剪辑的一秒压成半秒。
+
+**4. 再看奖励补间的入口**<br>
+[tween-system.ts:76–87](../../engine/3.8.7engine/cocos/tween/tween-system.ts#L76-L87)
+
+```ts
+    update (dt: number): void {
+        if (!EDITOR_NOT_IN_PREVIEW || this._executeInEditMode) {
+            this.actionMgr.update(dt);
+        }
+    }
+}
+
+director.on(DirectorEvent.INIT, () => {
+    const sys = new TweenSystem();
+    (TweenSystem as any).instance = sys;
+    director.registerSystem(TweenSystem.ID, sys, SystemPriority.MEDIUM);
+});
+```
+
+TweenSystem 以 MEDIUM 单独登记，普通运行时把自己的 `dt` 直接传给动作管理器。三秒计时可能更晚才到，但触发后放大 0.3 秒、还原 0.2 秒的补间不会因此自动变慢。
 
 ## 3. 倒计时结束后播放奖励动画
 

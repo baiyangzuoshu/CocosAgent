@@ -7,7 +7,7 @@ Creator 3.8.7 · Web · Stage02<br>
 
 **本课目标：** 能从 FPS 计算帧预算，说明步长 `dt` 的来源，并为不同帧率、暂停恢复、慢动作和后台长间隔选择独立的时间策略。
 
-[实验结果](#lab)　·　[练习](#practice)　·　[源码定位](#sources)
+[源码精读](#reading) · [实验结果](#lab) · [练习](#practice) · [源码定位](#sources)
 
 目标 60 FPS 的游戏中突然出现一个 40 ms 的间隔，平均 FPS 仍很高，玩家会不会察觉？
 
@@ -36,6 +36,59 @@ Creator 3.8.7 · Web · Stage02<br>
 超过 `DEBUG_DT_THRESHOLD` 的默认 1 秒时，回退到目标帧间隔 `frameTime / 1000`。恰好 1 秒不替换；周围没有只在调试包生效的条件。
 
 固定步长分支直接返回目标间隔，也不是一个自动追赶循环。
+
+<a name="reading"></a>
+
+### 源码精读：五秒的时间差，为什么能变成 33.33 或 16.67 毫秒？
+
+**1. 先辨认两个返回目标步长的入口**<br>
+[game.ts:1045–1060](../../engine/3.8.7engine/cocos/game/game.ts#L1045-L1060)
+
+```ts
+public _calculateDT (useFixedDeltaTime: boolean): number {
+    this._useFixedDeltaTime = useFixedDeltaTime;
+
+    if (useFixedDeltaTime) {
+        this._startTime = performance.now();
+        return this.frameTime / 1000;
+    }
+
+    const now = performance.now();
+    this._deltaTime = now > this._startTime ? (now - this._startTime) / 1000 : 0;
+    if (this._deltaTime > Game.DEBUG_DT_THRESHOLD) {
+        this._deltaTime = this.frameTime / 1000;
+    }
+    this._startTime = now;
+    return this._deltaTime;
+}
+```
+
+固定步长分支直接返回目标间隔；常规分支先算正差，再检查阈值。五秒超过默认一秒，回退到 `frameTime / 1000`：目标 30 帧约 33.33 毫秒，60 帧约 16.67 毫秒。这里没有循环补跑。
+
+**2. Game 暂停会停掉节拍器**<br>
+[game.ts:591–596](../../engine/3.8.7engine/cocos/game/game.ts#L591-L596)
+
+```ts
+public pause (): void {
+    if (this._paused) { return; }
+    this._paused = true;
+    this._pacer?.stop();
+    this.emit(Game.EVENT_PAUSE);
+}
+```
+
+`_paused` 改为真后调用 Pacer 的 `stop`。没有节拍就不能靠每帧扣减来记录后台时长；恢复时需要区分时间戳差值和业务截止时间。
+
+**3. 不要把 Director 恢复当作校时**<br>
+[director.ts:612–614](../../engine/3.8.7engine/cocos/game/director.ts#L612-L614)
+
+```ts
+public resume (): void {
+    this._paused = false;
+}
+```
+
+Director 的 `resume` 只清自己的暂停位，既没启动 Pacer，也没有读时钟。即便两层都恢复，活动还剩多久也不能从这一个布尔量推出。
 
 ## 3. 暂停、恢复、时间比例如何分层？
 
