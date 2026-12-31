@@ -38,23 +38,22 @@ function cabbage(g:Geometry,x:number,z:number,phase:number,spin:number) {
         for(let i=0;i<3;i++) leaf(g,[x,.27,z],spin+i*tau/3,.135,.31,.075,0xc2ed73)
     }
 }
-function beans(g:Geometry,x:number,z:number,phase:number) {
-    for(const side of [-1,1]) post(g,x+.28*side,.03,z,.025,1.06,0xc28345,.027,5)
-    for(const height of [.51,1.02]) beam(g,[x-.34,height,z],[x+.34,height,z],.02,0xf1bb6f)
-    const h=.22+.25*Math.min(phase,3)
+function beans(g:Geometry,x:number,z:number,phase:number,rack:boolean) {
+    const levels=Math.min(phase,rack?3:1)
+    const h=.22+.25*levels
     post(g,x,.06,z,.028,h,0x459447,.016,5)
-    for(let i=0;i<=Math.min(phase,3);i++){
+    for(let i=0;i<=levels;i++){
         const y=.14+i*.22
         for (const s of [0,1]) leaf(g,[x,y,z],.48+i*.81+Math.PI*s,.31,.19,.116,i%2?0x85ce4e:0x49ad5b)
     }
     if (phase===4) for(const a of [-1,1]) for(const b of [-1,1]) {
         const u=x+.17*a,v=z+.11*b
-        beam(g,[x,.99,z],[u,.92,v],.018,0x569338)
-        beam(g,[u,.94,v],[u+.045,.73,v],.042,0xe9de53)
-        beam(g,[u+.045,.73,v],[u-.02,.61,v],.032,0xe4b73a)
+        beam(g,[x,h+.02,z],[u,h-.05,v],.018,0x569338)
+        beam(g,[u,h-.03,v],[u+.045,h-.24,v],.042,0xe9de53)
+        beam(g,[u+.045,h-.24,v],[u-.02,h-.36,v],.032,0xe4b73a)
     }
 }
-export function drawPlant(g:Geometry,x:number,z:number,p:Plant,shadow:boolean,dead:boolean,projected:boolean) {
+export function drawPlant(g:Geometry,x:number,z:number,p:Plant,shadow:boolean,dead:boolean,projected:boolean,rack=false) {
     const step=stage(p)
     if(dead) {
         for (const a of [0,2,4]) leaf(g,[x,.08,z],a,.27,.14,.105,0x936635)
@@ -82,7 +81,7 @@ export function drawPlant(g:Geometry,x:number,z:number,p:Plant,shadow:boolean,de
             blob(g,u,y,z,.102,purple?.19:.11,.111,purple?0xff79a0:0xffdc31,5)
         }
     }
-    else if (style==='pod') beans(g,x,z,step)
+    else if (style==='pod') beans(g,x,z,step,rack)
     else cabbage(g,x,z,step,p.id*.72)
 }
 function pond(g:Geometry,x:number,z:number) {
@@ -116,13 +115,14 @@ export function garden(parent:cc.Node,material:cc.Material,game:Game) {
             const ids=Array.from({length:extra?10:8},(_,i)=>i<8?first+i:64+(row-2)*2+i-8)
             const plants=ids.map(i=>game.data.crops[i])
             const dead=(i:number)=>!game.data.land.beds[ids[i]]?.health
-            const signature=plants.map((p,i)=>p ? p.seed+p.id+'/'+stage(p)+dead(i):'').join(',')
+            const rack=(i:number)=>game.data.land.racks.includes(ids[i])
+            const signature=plants.map((p,i)=>p ? p.seed+p.id+'/'+stage(p)+dead(i)+rack(i):'').join(',')
             const ponds=game.data.ponds.filter(id=>Math.floor(id/side)===row)
             const key=signature+'|'+ponds.join(',')+(row===0 && preview?'|'+game.selected+game.preview().ok:'')
             if (keys.get(row)===key) continue
             keys.set(row,key)
             const g=new Geometry()
-            plants.forEach((p,i)=>{ if (p) drawPlant(g,i+.5,row+.5,p,shadow,dead(i),projected) })
+            plants.forEach((p,i)=>{ if (p) drawPlant(g,i+.5,row+.5,p,shadow,dead(i),projected,rack(i)) })
             if (g.indices.length && !ponds.length && !(preview && row===0) && !plants.some(p=>p?.seed==='beanSeed')) waving.set(row,g)
             else waving.delete(row)
             for (const id of ponds) pond(g,id%side+1,row+1)

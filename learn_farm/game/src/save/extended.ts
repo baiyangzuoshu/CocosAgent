@@ -23,6 +23,13 @@ export function checkExtended(s:Snapshot,occupied:Set<number>) {
         !counters(l.upper,l.lower,l.used,l.quota,l.trips) || l.upper+l.lower+l.used!==6 ||
         l.upper>l.quota || l.lower>6-l.quota || !count(s.juice,10) || !count(s.bonusUntil)) return '渠道或水壶损坏'
     if (Object.keys(l.beds).length!==s.soil.length) return '耕地与湿度数量不符'
+    if (l.fallow!==undefined) {
+        if (!l.fallow || typeof l.fallow!=='object' || Array.isArray(l.fallow)) return '休耕记录损坏'
+        for (const [id,b] of Object.entries(l.fallow)) {
+            if (String(+id)!==id || !cell(+id) || s.soil.includes(+id) || !b ||
+                !count(b.water,3) || !count(b.elapsed,99)) return '休耕记录损坏'
+        }
+    }
     for (const id of s.soil) {
         const b=l.beds[id]
         if (!b || !count(b.water,3) || !count(b.elapsed,99) || !count(b.health,100) ||
@@ -40,7 +47,8 @@ export function checkExtended(s:Snapshot,occupied:Set<number>) {
         if (cells.length!==4 || !cells.every(claim) || !count(b.ready,100)) return '浆果丛损坏'
     }
     if (!flags(l.additives,2) || !Array.isArray(l.doses) || l.doses.length!==3 ||
-        !l.doses.every(x=>count(x.units,10) && typeof x.rich==='boolean') || !count(l.heap.leaves,2) ||
+        !l.doses.every(x=>count(x.units,10) && typeof x.rich==='boolean' &&
+            (x.recipe===undefined || (x.rich?x.recipe==='both':['base','ash','peat'].includes(x.recipe)))) || !count(l.heap.leaves,2) ||
         !count(l.heap.due) || l.heap.due && l.heap.leaves!==2) return '堆肥记录损坏'
     if (!Array.isArray(w.studied) || new Set(w.studied).size!==w.studied.length || w.studied.length>rank(s.sales) ||
         w.studied.some(k=>k!=='press'&&k!=='canal') || !Array.isArray(w.channels) ||

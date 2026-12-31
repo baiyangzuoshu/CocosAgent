@@ -69,6 +69,7 @@ export function session(view:cc.Node) {
         clock.speed=1
         clock.pause=false
         world.orbit.reset()
+        world.dock()?.reset()
         travel(-1)
         redraw(true)
     }

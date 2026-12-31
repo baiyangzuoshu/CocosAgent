@@ -29,10 +29,32 @@ for (const file of files) {
     }
 }
 const outline=read(join(base,'课程大纲.md'))
+const review=read(join(base,'逐集复核.md'))
+const rows=review.split('\n').filter(l=>l.startsWith('| <a id="review-'))
+const statuses=new Map(['已验','部分','待做','待观察'].map(k=>[k,0]))
+const videos=new Set()
+assert.equal(rows.length,50)
 for(let i=1;i<=50;i++) {
     const id=String(i).padStart(2,'0')
     assert.ok(existsSync(join(base,'research',id+'.md')))
     assert.ok(outline.includes('id="lesson-'+id+'"'))
+    const row=rows[i-1],notes=read(join(base,'research',id+'.md'))
+    assert.ok(row.includes('id="review-'+id+'"') && row.includes('](research/'+id+'.md)'),row)
+    const [,url,video,seconds]=row.match(/\((https:\/\/www\.youtube\.com\/watch\?v=([\w-]+)&t=(\d+)s)\)/)??[]
+    assert.ok(url && notes.includes('('+url+')'),id+' 复核时间点未对应原笔记')
+    const time=[Math.floor(+seconds/60),+seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
+    assert.ok(row.includes('['+time+']('+url+')'))
+    videos.add(video)
+    const status=row.match(/\*\*([^*]+)\*\*/)?.[1]
+    assert.ok(statuses.has(status))
+    statuses.set(status,statuses.get(status)+1)
+    const lesson=outline.split('\n').find(l=>l.includes('id="lesson-'+id+'"'))
+    assert.ok(lesson.includes('['+status+'](逐集复核.md#review-'+id+')'))
+    const source=row.match(/\((game\/(?:src|tools)\/[^)]+)\)/)?.[1]
+    assert.ok(source && lesson.includes('('+source+')'),id+' 大纲应指向当前源码')
 }
+assert.equal(videos.size,50)
+for (const [status,n] of statuses) assert.ok(review.includes('| '+status+' | '+n+' |'),status+' 讲数应为 '+n)
+console.log('原片时间点与工程入口通过',Object.fromEntries(statuses))
 for(let i=0;i<=7;i++) assert.ok(existsSync(join(base,'game','guide','M'+i+'.md')))
 console.log('课程导航通过 · '+files.length+' 篇 Markdown、'+count+' 个本地链接、50 集、M0–M7')

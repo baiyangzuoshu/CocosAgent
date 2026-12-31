@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { Game } from '../src/app/game.ts'
 import { give } from '../src/bag/stacks.ts'
-import { daily } from '../src/farm/soil.ts'
+import { daily, symptoms } from '../src/farm/soil.ts'
 import { operate } from '../src/production/mill.ts'
 import { preflight } from '../src/save/preflight.ts'
 const ok=r=>assert.ok(r.ok,r.message)
@@ -66,6 +66,67 @@ console.log({hand,auto})
     const bad=g.snapshot()
     bad.crops[28].seed='greensSeed'
     assert.match(preflight(bad),/支架/)
+}
+{
+    // 取水、单格、宽嘴和临时缩窄共用 W。检查计数与两个方向的边界。
+    const g=new Game(),l=g.data.land
+    g.data.cash=20
+    ok(g.work('annex'))
+    for(const id of [22,23,64]) {
+        g.select(id);ok(g.till());g.bed.water=0
+    }
+    const moisture=()=>[22,23,64].map(id=>l.beds[id].water)
+    ok(g.work('water',23))
+    assert.deepEqual(moisture(),[0,1,0])
+    g.select(16);ok(g.work('stake'));ok(g.work('water'))
+    assert.equal(l.can,3)
+    assert.deepEqual(moisture(),[0,1,0])
+    ok(g.work('wide'));ok(g.work('water',23))
+    assert.deepEqual(moisture(),[1,2,1])
+    assert.equal(l.can,0)
+    ok(g.work('focus'));ok(g.work('fill'));ok(g.work('water',23))
+    assert.deepEqual(moisture(),[1,3,1])
+    assert.equal(l.can,2)
+    assert.ok(l.wide && l.narrow)
+    assert.equal(g.data.cash,3)
+    ok(g.work('rack',22))
+    assert.ok(!g.sow(g.data.bag.equipped,22).ok)
+    assert.equal(g.quantity('greensSeed'),2)
+    assert.equal(preflight(g.snapshot()),'')
+}
+{
+    const g=twoBeds()
+    const b=g.bed
+    g.advance(10)
+    b.water=0;b.weeds=2;b.health=70
+    assert.deepEqual(symptoms(b),['缺水','杂草'])
+    ok(g.work('water'))
+    assert.deepEqual(symptoms(b),['杂草'])
+    assert.equal(b.health,70)
+    g.advance(10)
+    assert.equal(b.health,69)
+    ok(g.work('pull'));g.advance(10)
+    assert.equal(b.health,72)
+}
+{
+    // 每轮都摘果，排除果实容量上限造成的假停产。
+    const g=new Game(),trees=g.data.land.trees
+    g.data.cash=6
+    ok(g.work('tree',26));ok(g.work('tree',27))
+    for(const step of [120,240,360,480]) {
+        g.advance(120)
+        if(step===240) {
+            assert.equal(trees[26].branches,2)
+            ok(g.work('prune',26))
+        }
+        assert.equal(trees[26].fruit,1)
+        assert.equal(trees[27].fruit,step===480?0:1)
+        ok(g.work('pick',26))
+        if (step!==480) ok(g.work('pick',27))
+    }
+    ok(g.work('prune',27));g.advance(120)
+    assert.equal(trees[27].fruit,1)
+    assert.equal(preflight(g.snapshot()),'')
 }
 {
     // 三处可采蜜花源。中断前后的产出、损耗与库存必须能还原总产。

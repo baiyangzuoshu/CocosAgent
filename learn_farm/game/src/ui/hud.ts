@@ -19,6 +19,7 @@ export interface Sheet {
     back?: () => void
     start?: number
     system?: boolean
+    live?: () => void
 }
 
 export function hud(root:cc.Node, game:Game, clock:Clock) {
@@ -73,6 +74,11 @@ export function hud(root:cc.Node, game:Game, clock:Clock) {
         label('Wallet/Cash').string=game.data.cash>99999?Math.floor(game.data.cash/1000)+'k':String(game.data.cash)
         label('Wallet/Day').string='第 '+game.day+' 天'
         label('Wallet/Speed').string=clock.pause?'暂停':clock.speed+'×'
+        // 菜单打开时世界仍在推进。重新读取当前页，保留翻页位置和短时操作回执。
+        if (current?.live) {
+            updating=true
+            try { current.live() } finally { updating=false }
+        }
     }
     // 按钮和菜单留白一并拦住世界输入。
     function blocks(p:cc.Point) {
@@ -88,19 +94,20 @@ export function hud(root:cc.Node, game:Game, clock:Clock) {
     }
     let current:Sheet|undefined
     let index=0
+    let updating=false,receiptUntil=0
     const rowPath=(i:number)=>'Sheet/Desk/Rows/Row'+i
     function close() {
         sheet.active=false
         current=undefined
     }
-    function show(info:Sheet, page=info.start??0) {
-        note('')
+    function show(info:Sheet, page=updating?index:info.start??0) {
+        if (!updating) { note('');receiptUntil=0 }
         sheet.active=true
         current=info
         const pages=Math.max(1,Math.ceil(info.rows.length/6))
         index=Math.min(pages-1,Math.max(0,page))
         label('Sheet/Desk/Heading').string=info.title+(pages>1?'  '+(index+1)+' / '+pages:'')
-        label('Sheet/Desk/Summary').string=info.subtitle
+        if (performance.now()>=receiptUntil) label('Sheet/Desk/Summary').string=info.subtitle
         for(let i=0;i<6;i++) {
             const path=rowPath(i), button=node(path)
             const row=info.rows[index*6+i]
@@ -125,7 +132,7 @@ export function hud(root:cc.Node, game:Game, clock:Clock) {
     bind('Inspector',()=>{locked=-1;node('Inspector').active=false})
     return { panel,sheet,blocks,node,mode,
         pin(id:number) {locked=id;node('Inspector').active=id>=0},
-        status(text:string){label('Sheet/Desk/Summary').string=text},
+        status(text:string){receiptUntil=performance.now()+2100;label('Sheet/Desk/Summary').string=text},
         get pinned(){return locked},refresh,bind,show,close,back,note,
         get suspended() { return !!current?.system || panel.active },
         dispose() {

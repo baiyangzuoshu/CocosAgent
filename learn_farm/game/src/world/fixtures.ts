@@ -25,9 +25,9 @@ export function fixtures(g:Geometry,game:Game,id:number) {
         blob(g,x+i,.39,z+j,.55,.58,.55,0x428755)
         if (!bush.ready) for(const k of [-1,1]) blob(g,x+i+k*.17,.78,z+j+.22,.11,.12,.11,0xd64b55)
     }
-    if (l.racks.includes(id) && !game.data.crops[id]?.age) {
+    if (l.racks.includes(id)) {
         for(const k of [-1,1]) post(g,x+k*.28,0,z,.028,1,0xb67341)
-        beam(g,[x-.33,1,z],[x+.33,1,z],.032,0xe6bf7b)
+        for (const y of [.51,1]) beam(g,[x-.33,y,z],[x+.33,y,z],.032,0xe6bf7b)
     }
     if (l.well===id || w.channels.includes(id)) {
         post(g,x-.38,.08,z-.34,.06,.6,0x4e685e)

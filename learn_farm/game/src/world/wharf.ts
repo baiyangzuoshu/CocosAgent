@@ -1,6 +1,7 @@
 import { Geometry,Model,spatial,tone } from './mesh'
 import { beam,blob,post,oval } from './shapes'
 import { open } from '../trade/wharf'
+import { visitorAt } from './visitor'
 
 // 渡口使用独立节点组。三个视点共享一段弯曲木栈道，田间相机参数在返田时还原。
 export function wharf(root:cc.Node,material:cc.Material) {
@@ -67,13 +68,20 @@ export function wharf(root:cc.Node,material:cc.Material) {
     const walker=new Model(group,'Visitor',material,v)
     group.active=false
     let progress=0
+    function hit(p:cc.Point,camera:cc.Camera) {
+        const {x,z}=visitorAt(progress)
+        // scene.travel 只沿 X 把渡口移到田间之外。
+        const center=camera.getWorldToScreenPoint(cc.v3(group.x+x,.43,z))
+        const scale=cc.visibleRect.height/(2*camera.orthoSize)
+        return Math.hypot(p.x-center.x,p.y-center.y)<=Math.max(24,.68*scale)
+    }
     function frame(dt:number,tick:number,pause:boolean,stop:number) {
         if (!group.active) return
-        if (!pause) progress+=dt*.48
-        const x=stop*5+Math.sin(progress)*1.8
-        walker.node.setPosition(x,-.065,4.45+.55*Math.sin(.7*x))
+        if (!pause && dt<=1) progress+=dt
+        const {x,z}=visitorAt(progress)
+        walker.node.setPosition(x,-.065,z)
         boat.node.active=open(tick)
         boat.node.setPosition(5*stop-.8,.04*Math.sin(progress*3),6.33)
     }
-    return {group,frame,dispose(){[walker,boat,stalls].forEach(m=>m.dispose())}}
+    return {group,frame,hit,reset:()=>{progress=0},dispose(){[walker,boat,stalls].forEach(m=>m.dispose())}}
 }

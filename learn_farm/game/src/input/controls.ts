@@ -77,7 +77,7 @@ export function controls(world: Landscape, ui: Hud, commands: Commands) {
         const p = screen(e)
         clearHover()
         if (ui.mode.stop>=0) {
-            if (!ui.blocks(p)) commands.hotkey('KeyV')
+            if (e.button===0 && !ui.blocks(p) && world.dock()?.hit(p,orbit.camera)) commands.hotkey('KeyV')
             return
         }
         if (ui.blocks(p) || fingers.size >= 2 || (e.button !== 0 && e.button !== 2)) return

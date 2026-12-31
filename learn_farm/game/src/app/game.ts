@@ -54,22 +54,31 @@ export class Game extends Field {
     load(saved:Snapshot) {
         const {soil,selected,...data}=structuredClone(saved)
         this.data=data
+        this.data.land.fallow??={}
         this.restoreGround(selected,soil)
-    }
-    private syncBed() {
-        if (this.soil.has(this.selected)) this.data.land.beds[this.selected]=freshBed()
-        else delete this.data.land.beds[this.selected]
-    }
-    undo() {
-        if (!super.undo()) return false
-        this.syncBed()
-        return true
     }
     till() {
         if (this.plant || obstruction(this,this.selected)) return reject('这里已有作物或设施')
         if (this.bed && (this.bed.weeds || this.bed.feed)) return reject('先清根或用完肥料')
-        this.edit()
-        this.syncBed()
+        const {beds,fallow}=this.data.land,id=this.selected,old=beds[id],rest=fallow[id]
+        // 只撤销这一格。草地也记住上次的水量与耗水进度，避免反复开垦凭空补水。
+        this.edit(()=>{
+            if (old) beds[id]=old
+            else delete beds[id]
+            if (rest) fallow[id]=rest
+            else delete fallow[id]
+        })
+        if (old) {
+            fallow[id]={water:old.water,elapsed:old.elapsed}
+            delete beds[id]
+        } else {
+            beds[id]=freshBed()
+            if (rest) {
+                beds[id].water=rest.water
+                beds[id].elapsed=rest.elapsed
+            }
+            delete fallow[id]
+        }
         return success(this.soil.has(this.selected)?'土地已开垦':'已恢复草地',true)
     }
     sow(stackId=this.data.bag.equipped,cell=this.selected) {
@@ -94,7 +103,8 @@ export class Game extends Field {
         if (!give(s.bag,product,n)) return reject('背包已满，作物仍在田里')
         if (repeat) {
             p.picked++
-            p.age=growth-repeat
+            // 藤架让下一批果荚早一秒成熟。采后拆装不追溯改变已经开始的这一批。
+            p.age=growth-repeat+(p.seed==='beanSeed' && s.land.racks.includes(cell)?stepsPerSecond:0)
         } else delete s.crops[cell]
         s.revision++
         return success(itemName(product)+' +'+n+'  ·  已放进背包',false,true)

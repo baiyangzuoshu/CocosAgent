@@ -5,6 +5,7 @@ import { showcase } from '../src/app/demo.ts'
 import { compost,transfer } from '../src/farm/soil.ts'
 import { pathInfo,parcel } from '../src/farm/plots.ts'
 import { Stroke } from '../src/input/actions.ts'
+import { visitorAt } from '../src/world/visitor.ts'
 import { give, take } from '../src/bag/stacks.ts'
 import { audit } from '../src/content/audit.ts'
 import { items } from '../src/content/items.ts'
@@ -12,10 +13,15 @@ import { generate } from '../tools/crops.mjs'
 import { preflight } from '../src/save/preflight.ts'
 import { Slots } from '../src/save/slots.ts'
 import { quote } from '../src/trade/checkout.ts'
-import { bonus, claim, consign, order, present, promote, recovery,recordPears } from '../src/trade/wharf.ts'
+import { balance, bonus, claim, consign, order, present, promote, recovery,recordPears } from '../src/trade/wharf.ts'
 import { operate,upgrade,goods,irrigate,reasons } from '../src/production/mill.ts'
 const yes=r=>assert.ok(r.ok,r.message)
 const no=r=>assert.ok(!r.ok,r.message)
+assert.deepEqual([0,2,4.5,7,9,14,21,28].map(t=>visitorAt(t).x),[0,0,2.5,5,5,10,5,0])
+for (let i=1;i<=2800;i++) {
+    const a=visitorAt((i-1)/100),b=visitorAt(i/100)
+    assert.ok(Math.hypot(a.x-b.x,a.z-b.z)<.017)
+}
 const verify=g=>assert.equal(preflight(g.snapshot()),'')
 function demo() {
     const g=new Game()
@@ -31,6 +37,67 @@ function reload(g) {
     other.load(slots.inspect().state)
     assert.deepEqual(other.snapshot(),g.snapshot())
     return other
+}
+{
+    // 同一块地收菜后还记得上次扣水经过了多少步。恢复草地或存读都不能重置水量。
+    const g=new Game()
+    yes(g.till());yes(g.sow());g.advance(164);yes(g.harvest())
+    const bed=structuredClone(g.bed)
+    assert.equal(bed.water,2)
+    assert.equal(bed.elapsed,64)
+    yes(g.till())
+    g.select(29);yes(g.till())
+    assert.ok(g.undo());assert.ok(g.undo())
+    assert.equal(g.selected,27)
+    assert.deepEqual(g.bed,bed)
+    yes(g.till())
+    const h=reload(g)
+    assert.ok(!h.canUndo)
+    yes(h.till())
+    assert.deepEqual(h.bed,bed)
+    yes(h.sow());h.advance(36)
+    assert.equal(h.bed.water,1)
+    const bad=h.snapshot()
+    bad.land.fallow[27]={water:2,elapsed:64}
+    assert.match(preflight(bad),/休耕/)
+}
+{
+    // 草木灰和腐殖土均为单料，保湿轮数相同，也不可合罐。
+    const g=new Game(),l=g.data.land
+    give(g.data.bag,'compost',2);give(g.data.bag,'ash');give(g.data.bag,'peat')
+    l.additives=[true,false]
+    yes(compost(g,'mix'));yes(compost(g,'left'));yes(compost(g,'right'))
+    l.additives=[false,true]
+    yes(g.till());yes(compost(g,'apply'))
+    assert.equal(g.bed.feed,3)
+    assert.ok(!g.canUndo)
+    yes(compost(g,'mix'))
+    const h=reload(g),tanks=h.data.land.doses
+    assert.deepEqual(tanks.map(d=>d.recipe),['peat','ash','ash'])
+    const before=h.snapshot()
+    no(compost(h,'left'))
+    assert.deepEqual(h.snapshot(),before)
+    assert.ok(transfer(tanks[1],tanks[2],2))
+    assert.deepEqual(tanks.map(d=>d.units),[8,1,6])
+    const bad=h.snapshot()
+    bad.land.doses[0].recipe='both'
+    assert.match(preflight(bad),/堆肥/)
+    const old=h.snapshot()
+    delete old.land.fallow
+    for(const dose of old.land.doses) delete dose.recipe
+    assert.equal(preflight(old),'')
+    g.load(old);g.select(28);yes(g.till());yes(compost(g,'apply'))
+    assert.equal(g.bed.feed,2)
+}
+{
+    // 先种后搭。按采摘时是否有架决定下一批，拆架不回滚已确定的进度。
+    const g=new Game()
+    give(g.data.bag,'beanSeed');yes(g.stock('equip',2))
+    yes(g.till());yes(g.sow());g.advance(90);yes(g.work('rack'));yes(g.harvest())
+    const h=reload(g)
+    yes(h.work('rack'));h.advance(39);no(h.harvest());h.advance(1);yes(h.harvest())
+    h.advance(49);no(h.harvest());h.advance(1);yes(h.harvest())
+    assert.equal(h.quantity('bean'),3)
 }
 {
     const g=new Game(),l=g.data.land
@@ -132,6 +199,23 @@ function reload(g) {
     const made=w.hive.made
     g.advance(100);assert.equal(w.hive.made,made)
     reload(g)
+}
+{
+    // 头一天即交船，第三天开市边界不可多卖一份。
+    const g=new Game(),d=g.data.dock
+    give(g.data.bag,'greens',10)
+    yes(consign(g,'greens',10));g.advance(1200)
+    assert.equal(d.due,0)
+    g.advance(300);d.price=8
+    assert.deepEqual(balance(d),{pending:18,ready:0,rest:0})
+    g.advance(300)
+    assert.deepEqual(balance(d),{pending:0,ready:34,rest:5})
+    assert.equal(g.data.cash,0)
+    g.advance(1800)
+    const h=reload(g)
+    yes(claim(h,1))
+    assert.deepEqual(balance(h.data.dock),{pending:0,ready:0,rest:0})
+    assert.deepEqual([h.quantity('greens'),h.data.cash,h.data.sales],[5,34,34])
 }
 {
     const g=demo(),d=g.data.dock

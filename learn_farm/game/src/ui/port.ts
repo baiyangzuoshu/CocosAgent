@@ -1,6 +1,6 @@
 import type { Game } from '../app/game'
 import { success,type Result } from '../app/result'
-import { bonus,boundary,claim,consign,contracts,open,order,present,promote,promotion,vegetables,voyage } from '../trade/wharf'
+import { balance,bonus,boundary,claim,consign,contracts,open,order,present,promote,promotion,vegetables,voyage } from '../trade/wharf'
 import { itemName } from '../content/items'
 import type { Hud,Choice } from './hud'
 
@@ -21,7 +21,7 @@ export function port(g:Game,ui:Hud,finish:(r:Result)=>void,shop:()=>void,works:(
                 act:d.combo?undefined:()=>again(promote(g,trip))},
             {text:'收船账本',detail:'待取 '+d.receipts.length+' 笔',act:ledger,accent:true}
         ]
-        ui.show({title:'第 '+trip+' 班 · 寄售',subtitle:'距'+(open(g.data.tick)?'离港':'开市')+' '+Math.ceil(boundary(g.data.tick)/10)+' 秒   ·   本班待领 '+d.due+' 枚',rows})
+        ui.show({title:'第 '+trip+' 班 · 寄售',subtitle:'距'+(open(g.data.tick)?'离港':'开市')+' '+Math.ceil(boundary(g.data.tick)/10)+' 秒   ·   本班未结 '+d.due+' 枚',rows,live:trade})
     }
     function ledger() {
         const d=g.data.dock
@@ -29,7 +29,8 @@ export function port(g:Game,ui:Hud,finish:(r:Result)=>void,shop:()=>void,works:(
             detail:r.cash+' 枚 · 余 '+r.rest.reduce((n,c)=>n+c.units,0)+' 份',act:()=>{const x=claim(g,r.trip);finish(x);ledger();ui.status(x.message)}}))
         for (const x of d.deals) rows.push({text:itemName(x.item)+' × 1',detail:'成交 '+x.price+' 枚'})
         if (!rows.length) rows.push({text:'暂无记录',detail:'第三天每 10 秒一位客人'})
-        ui.show({title:'收船账本',subtitle:'现金 '+g.data.cash+' 枚    ·    本班未结 '+d.due+' 枚',rows,back:trade})
+        const bill=balance(d)
+        ui.show({title:'收船账本',subtitle:'现金 '+g.data.cash+' · 未结 '+bill.pending+' · 可领 '+bill.ready+' 枚 · 余货 '+bill.rest+' 份',rows,back:trade,live:ledger})
     }
     function tea() {
         const d=g.data.dock,trip=voyage(g.data.tick)

@@ -1,7 +1,7 @@
 import type { Game } from '../app/game'
 import { symptoms } from '../farm/soil'
 import { obstruction } from '../farm/plots'
-import { boundary,open } from '../trade/wharf'
+import { balance,boundary,open } from '../trade/wharf'
 import { cellName } from '../farm/field'
 import { items } from '../content/items'
 import { remaining } from '../farm/crops'
@@ -19,7 +19,9 @@ export function diagnosis(game:Game,node:(key:string)=>cc.Node,mode:Mode,locked:
     label('Actions/Field/FieldTitle').string=port?'班船寄售':brush==='off'?'田间':'停止连作'
     label('Actions/Field/FieldHint').string=port?ferry:'壶 '+l.can+' · 渠 '+l.upper+' / '+l.lower
     label('Actions/Works/WorksTitle').string=port?'收船账本':'修造铺'
-    label('Actions/Works/WorksHint').string=port?'待领 '+s.dock.due+' 枚':s.works.mill.remaining?'压榨 '+Math.ceil(s.works.mill.remaining/10)+' 秒':'水磨 · 蜂场'
+    const bill=balance(s.dock)
+    label('Actions/Works/WorksHint').string=port?(s.dock.receipts.length?'可领 '+bill.ready+' 枚 · 余 '+bill.rest:'本班未结 '+bill.pending+' 枚'):
+        s.works.mill.remaining?'压榨 '+Math.ceil(s.works.mill.remaining/10)+' 秒':'水磨 · 蜂场'
     label('Actions/Port/PortTitle').string=port?'回到田间':'河湾渡口'
     label('Actions/Port/PortHint').string=port?'返回农场':s.dock.receipts.length?'有货待领':ferry
     node('Inspector').active=locked>=0 && !port
@@ -37,7 +39,8 @@ export function diagnosis(game:Game,node:(key:string)=>cc.Node,mode:Mode,locked:
         s.works.channels.some(i=>i>=0) && !l.upper?'上渠已用完 · W 可手动浇水':
         l.trees[game.selected]?.branches>=2?'枝条过长 · 田间 → 果木与堆肥 → 修枝':
         plant && !game.alive?'先清除枯株，再选种播种':
-        plant && !game.bed.water && remaining(plant)>0?'按 W 浇水，壶空时去田间补水':
+        plant && !game.bed.water && remaining(plant)>0?(plant.age?'缺水停长':'干种休眠')+' · 按 W 浇水，壶空时去田间补水':
+        plant && game.bed.weeds===2?'杂草影响健康 · 田间 → 田间作业 → 清根':
         s.sales===0?(game.quantity('greens')?'③ 打开菜社，出售小青菜':plant?!remaining(plant)?'② 点击采收，把小青菜放入背包':'等青菜成熟，点钱袋可加速':game.bed?'② 在耕地播下第一粒种子':'① 选一格草地，点下方「开垦地块」'):
         !plant && s.sales===5 && game.quantity('greensSeed')<2?'④ 在菜社买一粒青菜种，完成第一轮':''
     node('Hint').active=!!guide

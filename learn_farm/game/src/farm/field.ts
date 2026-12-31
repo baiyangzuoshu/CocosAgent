@@ -9,7 +9,7 @@ export class Field {
     get limit() { return side*side }
     selected = 27
     readonly soil = new Set<number>()
-    private history: number[] = []
+    private history: {id:number, restore?:()=>void}[] = []
     clearHistory() { this.history.length = 0 }
     restoreGround(selected:number, tiles:number[]) {
         this.select(selected)
@@ -24,16 +24,17 @@ export class Field {
     private flip() {
         if (!this.soil.delete(this.selected)) this.soil.add(this.selected)
     }
-    edit() {
-        this.history.push(this.selected)
+    edit(restore?:()=>void) {
+        this.history.push({id:this.selected,restore})
         if (this.history.length > 128) this.history.shift()
         this.flip()
     }
     undo() {
-        const id = this.history.pop()
-        if (id === undefined) return false
-        this.selected = id
+        const edit = this.history.pop()
+        if (!edit) return false
+        this.selected = edit.id
         this.flip()
+        edit.restore?.()
         return true
     }
 }

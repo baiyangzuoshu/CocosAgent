@@ -24,6 +24,15 @@ export function bonus(g:Game) {
     const dock=g.data.dock
     return dock.combo && vegetables.every(k=>dock.cargo.some(c=>c.item===k && c.units>0))
 }
+// 只有已离港的收据可领。本班成交额单列，领取之前都不算现金或累计销售。
+export function balance(d:ReturnType<typeof portState>) {
+    let ready=0,rest=0
+    for (const r of d.receipts) {
+        ready+=r.cash
+        for (const c of r.rest) rest+=c.units
+    }
+    return {pending:d.due,ready,rest}
+}
 // 到达新班次时先清算，再开放新订单。货款与余货一起封存。
 export function depart(g:Game) {
     const s=g.data,d=s.dock
@@ -39,7 +48,7 @@ export function depart(g:Game) {
 }
 export function passenger(g:Game) {
     const s=g.data,d=s.dock
-    if (!open(s.tick) || s.tick%100!==0 || !d.cargo.length) return false
+    if (!open(s.tick) || s.tick%dayLength===0 || s.tick%100!==0 || !d.cargo.length) return false
     const c=d.cargo[0]
     const price=d.price+(bonus(g)?promotion(s.tick):0)
     d.due+=price

@@ -13,12 +13,19 @@ export interface Bed {
     rich:boolean
 }
 export const freshBed = ():Bed=>({water:3,elapsed:0,health:100,weeds:0,feed:0,rich:false})
-export type Dose={ units:number, rich:boolean }
+export type Recipe='base'|'ash'|'peat'|'both'
+export type Dose={ units:number, rich:boolean, recipe?:Recipe }
+// 旧版只记录浓度，不能从余量反推单料种类。
+export const recipeOf=(d:Dose)=>d.recipe??(d.rich?'both':'legacy')
+export const doseName=(d:Dose)=>({
+    base:'基础肥',ash:'草木灰肥',peat:'腐殖土肥',both:'灰土浓肥',legacy:'旧保湿肥'
+})[recipeOf(d)]
 export type Tree={age:number,branches:number,leaves:number,fruit:number}
 export function landscapeState() {
     return {
         extended:false, well:-1, roads:[] as number[], racks:[] as number[],
-        beds:{} as Record<number,Bed>, trees:{} as Record<number,Tree>, bushes:[] as {cell:number,ready:number}[],
+        beds:{} as Record<number,Bed>, fallow:{} as Record<number,Pick<Bed,'water'|'elapsed'>>,
+        trees:{} as Record<number,Tree>, bushes:[] as {cell:number,ready:number}[],
         can:3, level:0, wide:false, narrow:false, trips:0, fast:false,
         upper:4, lower:2, used:0, quota:4,
         heap:{leaves:0,due:0}, additives:[false,false], doses:[0,1,2].map(():Dose=>({units:0,rich:false}))
@@ -28,8 +35,10 @@ export type Land=ReturnType<typeof landscapeState>
 export const capacityOf=(l:Land)=>3+l.level*2
 export function transfer(from:Dose,to:Dose,n:number) {
     if (from===to || !Number.isInteger(n) || n<=0 || n>from.units || n+to.units>10 ||
-        (to.units && to.rich!==from.rich)) return false
+        (to.units && recipeOf(to)!==recipeOf(from))) return false
     to.rich=from.rich
+    if (from.recipe) to.recipe=from.recipe
+    else delete to.recipe
     from.units-=n
     to.units+=n
     return true
@@ -55,8 +64,9 @@ export function compost(game:Game,op:'load'|'seal'|'empty'|'mix'|'apply'|'left'|
             if (d.units || recipe.some(k=>!amount(s.bag,k))) return reject('清空调配桶并备齐配料')
             recipe.forEach(k=>take(s.bag,k,1))
             d.rich=recipe.length===3
+            d.recipe=d.rich?'both':l.additives[0]?'ash':l.additives[1]?'peat':'base'
             d.units=recipe.length===2?8:10
-            return success(d.rich?'浓肥 10 份':'保湿肥 '+d.units+' 份')
+            return success(doseName(d)+' '+d.units+' 份')
         }
         case 'left':case 'right': {
             const left=op==='left'
@@ -66,8 +76,9 @@ export function compost(game:Game,op:'load'|'seal'|'empty'|'mix'|'apply'|'left'|
             const b=l.beds[game.selected]
             if (!d.units || !b || b.feed) return reject('请检查肥液和田间余肥')
             d.units--
-            b.feed=d.rich?4:2
+            b.feed=d.rich?4:d.recipe==='ash'||d.recipe==='peat'?3:2
             b.rich=d.rich
+            game.clearHistory()
             return success('本格保湿 '+b.feed+' 轮',true)
         }
     }

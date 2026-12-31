@@ -86,11 +86,13 @@ export function market(game:Game,ui:Hud,finish:(r:Result)=>void,preview:()=>void
             return
         }
         const spec=items[p.seed].crop!
-        ui.show({title:cellName(game.selected)+' · '+itemName(spec.product),subtitle:spec.repeat?'保留植株，连续采摘':'整株收获，保留耕地',rows:[
+        const rack=game.data.land.racks.includes(game.selected)
+        ui.show({title:cellName(game.selected)+' · '+itemName(spec.product),live:()=>game.plant===p?details():ui.close(),subtitle:spec.repeat?
+            (rack?'已搭架 · 采后 4 秒再结果':'无架也能采 · 采后 5 秒再结果'):'整株收获，保留耕地',rows:[
             {text:'锁定田间详情',detail:'水 '+game.bed.water+' · 健康 '+game.bed.health,act:pin},
             {text:'当前阶段',detail:game.alive?phase(p):'枯萎'},
             {text:'生长进度',detail:Math.floor(p.age/spec.growth*100)+' %'},
-            {text:'距离采收',detail:Math.ceil(remaining(p)/10)+' 秒'},
+            {text:'距离采收',detail:!game.alive?'已枯萎':!remaining(p)?'可以采收':!game.bed.water?(p.age?'缺水停长':'干种休眠'):Math.ceil(remaining(p)/10)+' 秒'},
             {text:'本株采摘',detail:p.picked+' 次'},
             {text:'柜台单价',detail:items[spec.product].sell+' 枚'}
         ]})

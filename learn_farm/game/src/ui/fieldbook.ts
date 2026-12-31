@@ -2,7 +2,7 @@ import type { Game } from '../app/game'
 import type { Result } from '../app/result'
 import { success } from '../app/result'
 import type { Work } from '../farm/care'
-import { capacityOf,compost,symptoms } from '../farm/soil'
+import { capacityOf,compost,doseName,symptoms } from '../farm/soil'
 import { obstruction,pathInfo,bushAt } from '../farm/plots'
 import { cellName } from '../farm/field'
 import { itemName,items } from '../content/items'
@@ -32,7 +32,7 @@ export function fieldbook(g:Game,ui:Hud,submit:Submit,brush:(op:Brush)=>void,pin
         ]
         if (p && !b.health) rows[0]=act('移除枯株','腾空后可以补种','clear',true)
         const message=b?'水 '+b.water+'/3   健康 '+b.health+'   '+(symptoms(b).join(' · ')||'适宜'):'在田间选格后作业'
-        ui.show({title:cellName(g.selected)+' · '+detail,subtitle:message,rows})
+        ui.show({title:cellName(g.selected)+' · '+detail,subtitle:message,rows,live:field})
     }
     function tasks() {
         const l=g.data.land,id=g.selected,info=pathInfo(id,l.roads,l.extended)
@@ -41,7 +41,7 @@ export function fieldbook(g:Game,ui:Hud,submit:Submit,brush:(op:Brush)=>void,pin
             {text:'连续浇水',detail:'在每格停留片刻',act:()=>brush('water')},
             act('除叶','清晨可能再长','cut'),act('清根','同时除叶','pull'),
             act(l.roads.includes(id)?'挖去步道':'铺步道','铺在空草地上','road'),
-            act('搭拆藤架','与藤豆共存','rack'),
+            act(l.racks.includes(id)?'拆除藤架':'搭建藤架','有架采豆，下批早 1 秒','rack'),
             act('设置取水桩','选 A 列草地','stake'),
             act('移除枯株','保留耕地','clear')
         ]})
@@ -65,23 +65,23 @@ export function fieldbook(g:Game,ui:Hud,submit:Submit,brush:(op:Brush)=>void,pin
             act('摘山梨',t.fruit+' 份 · 渡口品评','pick'),act('砍树','释放土地，得到木柴','chop'))
         else if (b) rows.push(act('收浆果',b.ready?'还有 '+Math.ceil(b.ready/10)+' 秒':'可以摘了','berry'),act('挖除浆果丛','腾出四格','shovel'))
         else rows.push(act('种山梨树','一格草地 · 3 枚','tree'),act('栽浆果丛','四格草地 · 4 枚','bush'))
-        ui.show({title:'果木与堆肥',subtitle:cellName(g.selected)+'  ·  '+(t?'三枝后暂停结果，修剪后恢复':'种在草地上，选中后再次打开'),back:field,rows})
+        ui.show({title:'果木与堆肥',subtitle:cellName(g.selected)+'  ·  '+(t?'三枝后暂停结果，修剪后恢复':'种在草地上，选中后再次打开'),back:field,rows,live:grove})
     }
     function heap() {
         const l=g.data.land,h=l.heap
         const status=h.due?Math.max(0,Math.ceil((h.due-g.data.tick)/10))+' 秒取出':'落叶 '+h.leaves+' / 2'
         const action=(op:Parameters<typeof compost>[1],i=0)=>()=>submit(compost(g,op,i))
-        ui.show({title:'堆肥箱',subtitle:status+'    ·    现有堆肥 '+g.quantity('compost')+' 份',back:grove,rows:[
+        ui.show({title:'堆肥箱',live:heap,subtitle:status+'    ·    现有堆肥 '+g.quantity('compost')+' 份',back:grove,rows:[
             {text:'装入落叶',detail:'背包 '+g.quantity('leaves')+' 份',act:action('load')},
             {text:'封盖',detail:'熟成需 18 秒',act:action('seal')},
             {text:'取出堆肥',detail:'盖板留在箱上',act:action('empty')},
             ...['ash','peat'].map((k,i)=>({text:itemName(k),detail:(l.additives[i]?'已接入':'未接入')+' · 持有 '+g.quantity(k),
                 act:()=>{ l.additives[i]=!l.additives[i];submit(success('配方已更新'));heap() }})),
-            {text:'调配与施肥',detail:'浓肥可保湿四轮',act:()=>ui.show({title:'配肥站',back:heap,subtitle:'每次消耗堆肥与已接入配料各一份',rows:[
-                {text:'调配一桶',detail:'两种添加剂制浓肥',act:action('mix')},
+            {text:'调配与施肥',detail:'保湿 2、3 或 4 轮',act:()=>ui.show({title:'配肥站',back:heap,subtitle:'消耗堆肥和已接入配料各一份，异方不能混装',rows:[
+                {text:'调配一桶',detail:['基础 10 份 · 2 轮','单料 8 份 · 3 轮','双料 10 份 · 4 轮'][l.additives.filter(Boolean).length],act:action('mix')},
                 {text:'分入左罐',detail:'3 份',act:action('left')},
                 {text:'分入右罐',detail:'4 份',act:action('right')},
-                ...l.doses.map((d,i)=>({text:['从桶施肥','左罐施肥','右罐施肥'][i],detail:d.units?(d.rich?'浓肥 ':'保湿肥 ')+d.units+' 份':'空',act:action('apply',i)}))
+                ...l.doses.map((d,i)=>({text:['从桶施肥','左罐施肥','右罐施肥'][i],detail:d.units?doseName(d)+' '+d.units+' 份':'空',act:action('apply',i)}))
             ]})}
         ]})
     }
@@ -123,7 +123,7 @@ export function fieldbook(g:Game,ui:Hud,submit:Submit,brush:(op:Brush)=>void,pin
     }
     function rail() {
         const t=g.data.works.track,at=(i:number)=>i<0?'未设置':cellName(i)
-        ui.show({title:'收播轨道',back:canals,subtitle:'选 A–F 列作为起点，向东作业三格',rows:[
+        ui.show({title:'收播轨道',back:canals,live:rail,subtitle:'选 A–F 列作为起点，向东作业三格',rows:[
                 job('铺设或移位','起点 '+at(t.start),'setRail',rail),
                 job('拆接中段',t.links[1]?'已接通':'已断开','middle',rail),
                 job('投一粒青菜种','料箱 '+t.seed+' / 12','seed',rail),
@@ -133,7 +133,7 @@ export function fieldbook(g:Game,ui:Hud,submit:Submit,brush:(op:Brush)=>void,pin
     }
     function mill() {
         const m=g.data.works.mill,issues=reasons(g)
-        ui.show({title:'水磨 '+m.id+'  ·  '+(m.level===1?'单轮':'双轮'),back:works,
+        ui.show({title:'水磨 '+m.id+'  ·  '+(m.level===1?'单轮':'双轮'),back:works,live:mill,
             subtitle:'料 '+m.grain+'   ·   水 '+g.data.land.lower+'   ·   油 '+m.oil+' / '+capacity(m)+'   ·   剩 '+Math.ceil(m.remaining/10)+' 秒',rows:[
             job(m.inlet?'拆进料筐':'接进料筐','最多 12 份','inlet',mill),
             job(m.outlet?'拆出料罐':'接出料罐','预留 '+m.reserved+' 份','outlet',mill),
@@ -146,7 +146,7 @@ export function fieldbook(g:Game,ui:Hud,submit:Submit,brush:(op:Brush)=>void,pin
     }
     function hive() {
         const h=g.data.works.hive
-        ui.show({title:'山花蜂场',subtitle:'花蜜 '+h.nectar+' / 5    ·    已装 '+h.bottles+' 瓶    ·    损耗 '+h.lost,back:works,rows:[
+        ui.show({title:'山花蜂场',live:hive,subtitle:'花蜜 '+h.nectar+' / 5    ·    已装 '+h.bottles+' 瓶    ·    损耗 '+h.lost,back:works,rows:[
             job('取蜂蜜','累计已取 '+h.collected+' 瓶','bottle',hive),
             job('中断采集','清空散蜜，保留成瓶','interrupt',hive),
             job('扩大蜂箱',h.level===1?'5 枚':'已升级','hive',hive),
