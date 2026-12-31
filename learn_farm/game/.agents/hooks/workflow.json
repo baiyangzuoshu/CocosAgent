@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "start": ["route"],
+  "before": ["check-project"],
+  "after": ["check-report"],
+  "delivery": ["verify-build"],
+  "tasks": {
+    "play": {
+      "title": "三维试验田的工具栏与视角",
+      "knowledge": "knowledge/play.md",
+      "rule": "rules/game.md",
+      "skill": "skills/play/SKILL.md",
+      "case": "tests/play.json"
+    },
+    "web": {
+      "title": "WebGL、Canvas 提示与离线页",
+      "knowledge": "knowledge/web.md",
+      "rule": "rules/local-web.md",
+      "skill": "skills/cocos2-web/SKILL.md",
+      "suite": "play"
+    },
+    "rounds": {
+      "title": "选格、开垦和撤销",
+      "knowledge": "knowledge/rounds.md",
+      "rule": "rules/local-web.md",
+      "skill": "skills/cocos2-rounds/SKILL.md",
+      "suite": "rounds",
+      "rounds": 3
+    }
+  }
+}

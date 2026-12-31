@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "valley-farm",
+  "name": "溪谷农场",
+  "version": "0.1.0",
+  "orientation": "landscape",
+  "resolution": [1334,750],
+  "icon": "assets/sprout.png"
+}

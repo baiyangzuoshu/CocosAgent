@@ -1,0 +1,147 @@
+// 工具和面板按需画入小纹理。按钮、文字、布局和命中由 TSX 与 Cocos 组件管理。
+type Pen = CanvasRenderingContext2D
+const ink='#425944'
+function round(c:Pen,x:number,y:number,w:number,h:number,r:number,color:string){
+    c.fillStyle=color
+    c.beginPath()
+    c.roundRect(x,y,w,h,r)
+    c.fill()
+}
+function circle(c:Pen,x:number,y:number,r:number,color:string) {
+    c.fillStyle=color
+    c.beginPath()
+    c.arc(x,y,r,0,2*Math.PI)
+    c.fill()
+}
+function path(c:Pen, d:string, fill:string, stroke?:string,width=3) {
+    const shape=new Path2D(d)
+    if(fill){ c.fillStyle=fill; c.fill(shape) }
+    if(stroke){
+        c.strokeStyle=stroke;c.lineWidth=width
+        c.lineJoin='round';c.lineCap='round'
+        c.stroke(shape)
+    }
+}
+function panel(c:Pen,w:number,h:number,r=25) {
+    c.shadowColor='rgba(46,59,28,.26)'
+    c.shadowBlur=11
+    c.shadowOffsetY=6
+    round(c,8,7,w-16,h-15,r,'#c8ad78')
+    c.shadowColor='transparent'
+    round(c,8,6,w-16,h-18,r,'#fff5d9')
+    round(c,11,8,w-22,h-23,r-3,'#fffef0')
+    round(c,11,10,w-22,h-25,r-3,'#fff7e3')
+}
+function tile(c:Pen,soil:boolean) {
+    path(c,'M-24 -3 L-24 10 L0 22 L24 10 L24 -3 Z','#995732','#6d482e',2.3)
+    path(c,'M0 10 L23 -2 L23 9 L0 20 Z','#7c472a')
+    const dark=soil?'#a66336':'#568c44'
+    path(c,'M-24 -7 L0 -19 L24 -7 L24 1 L0 13 L-24 1Z',dark,dark,2.6)
+    path(c,'M-24 -7 L0 -19 L24 -7 L0 5Z',soil?'#ce8247':'#a8d656',dark,2)
+    if(soil){
+        path(c,'M-16 -3 L7 -14 M-8 1 L15 -10','', '#8c542e',3)
+    }else{
+        path(c,'M-5 -6 Q-4 -15 -11 -16 Q-3 -17 0 -11 Q1 -18 7 -20 L2 -6Z','#66a546')
+        path(c,'M-14 -6 L-11 -4 M10 -8 L13 -9','', '#d6f688',2)
+    }
+}
+function hoe(c:Pen) {
+    path(c,'M-13 16 L9 -14','','#7e552e',8)
+    path(c,'M-14 15 L8 -15','','#f6bb58',5)
+    path(c,'M-10 -18 L-4 -19 L17 -7 L20 2 L12 6 L8 -5 L-10 -14Z','#bfdad5','#254c43',2)
+    path(c,'M-8 -17 L-4 -17 L14 -7','', '#fffdeb',2)
+    path(c,'M12 5 L19 1 L20 4 L13 8Z','#fff3d3')
+}
+function action(c:Pen,w:number,h:number,soil:boolean) {
+    round(c,5,6,w-10,h-9,20,soil?'#526b33':'#21634b')
+    round(c,5,4,w-10,h-12,20,soil?'#86b649':'#55ae79')
+    round(c,5,7,w-10,h-15,19,soil?'#6c9838':'#319565')
+}
+function paint(c:Pen,key:string,w:number,h:number) {
+    const cx=w/2,cy=h/2
+    switch(key) {
+        case 'Brand':
+            panel(c,w,h,32)
+            return
+        case 'Progress':
+            panel(c,w,h,31)
+            round(c,67,cy+11,132,7,4,'#e8dfbd')
+            c.translate(39,cy-3);c.scale(.78,.78);tile(c,true)
+            return
+        case 'Tools':
+            panel(c,w,h,36)
+            return
+        case 'Navigation':
+            panel(c,w,h,35)
+            return
+        case 'Zoom':
+            panel(c,w,h,33)
+            round(c,22,cy-3,38,2,1,'#e3dbbb')
+            return
+        case 'Card':
+            panel(c,w,h,38)
+            return
+        case 'Close':
+            action(c,w,h,false)
+            return
+        case 'Help':
+            panel(c,w,h,32)
+            c.translate(cx,cy-3)
+            path(c,'M-9 -8 C-9 -20 11 -20 10 -7 Q10 -2 4 0 Q-1 2 -1 6','',ink,4.8)
+            circle(c,-1,14,2.8,ink)
+            return
+        case 'Edit':case 'Restore':
+            action(c,w,h,key==='Restore')
+            c.translate(39,cy-2)
+            if(key==='Restore'){c.scale(.77,.77);tile(c,false)}
+            else hoe(c)
+            return
+    }
+    c.translate(cx,cy)
+    switch(key) {
+        case 'Grass':case 'Soil':tile(c,key==='Soil');break
+        case 'Home':
+            circle(c,0,0,23,'#e7e1bf')
+            circle(c,0,0,20,'#fffdf2')
+            c.rotate(.55)
+            path(c,'M0 -18 L8 0 L0 18 L-8 0 Z','#42765c')
+            path(c,'M0 -18 L8 0 L-8 0Z','#ec7747')
+            circle(c,0,0,3.5,'#fff9e3')
+            break
+        case 'Undo':
+            path(c,'M-15 -7 L5 -7 C22 -7 22 14 6 14 L-4 14 M-6 -16 L-16 -7 L-6 2','',ink,4.5)
+            break
+        case 'TurnRight':case 'TurnLeft':
+            if(key==='TurnRight')c.scale(-1,1)
+            path(c,'M-16 0 A16 14 0 1 1 4 13 M-18 -12 L-17 1 L-5 -3','',ink,3.8)
+            break
+        case 'Plus':case 'Minus':
+            path(c,'M-11 0 L11 0'+(key==='Plus'?' M0 -11 L0 11':''),'',ink,4.2)
+            break
+    }
+}
+export function artwork() {
+    const sprites = new Map<string,cc.SpriteFrame>()
+    const textures: cc.Texture2D[]=[]
+    function apply(node:cc.Node, key=node.name) {
+        let frame=sprites.get(key)
+        if (!frame) {
+            const canvas=document.createElement('canvas')
+            canvas.width=node.width*2
+            canvas.height=node.height*2
+            const c=canvas.getContext('2d')!
+            c.scale(2,2)
+            paint(c,key,node.width,node.height)
+            const texture=new cc.Texture2D()
+            texture.initWithElement(canvas)
+            textures.push(texture.addRef())
+            frame=new cc.SpriteFrame(texture).addRef()
+            sprites.set(key,frame)
+        }
+        node.getComponent(cc.Sprite)!.spriteFrame=frame
+    }
+    return { apply, dispose() {
+        sprites.forEach(sprite=>sprite.decRef())
+        textures.forEach(texture=>texture.decRef())
+    }}
+}

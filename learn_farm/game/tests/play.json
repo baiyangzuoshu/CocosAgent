@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "kind": "interaction",
+  "renderer": "webgl",
+  "initial": { "scene": "Valley", "state.selected": "D4", "state.count": 0, "state.tilled": false, "state.yaw": 28 },
+  "steps": [
+    { "click": { "id": "Edit" }, "expect": { "state.count": 1, "state.tilled": true, "state.canUndo": true },
+      "label": { "id": "Action", "text": "恢复草地" },
+      "pixels": { "rect": [483, 225, 78, 57], "min": 420 } },
+    { "click": { "id": "Edit" }, "expect": { "state.count": 0, "state.tilled": false },
+      "label": { "id": "Kind", "text": "草地" } },
+    { "click": { "id": "Undo" }, "expect": { "state.count": 1, "state.tilled": true },
+      "label": { "id": "Count", "text": "已开垦  1 / 64" } },
+    { "click": { "id": "TurnRight" }, "expect": { "state.yaw": 73, "state.selected": "D4" } },
+    { "click": { "id": "Home" }, "expect": { "state.yaw": 28, "state.count": 1 } },
+    { "click": { "id": "Undo" }, "expect": { "state.count": 0, "state.canUndo": false } },
+    { "click": { "id": "Help" }, "expect": { "state.help": true } },
+    { "click": { "id": "Close" }, "expect": { "state.help": false, "state.selected": "D4" } }
+  ]
+}

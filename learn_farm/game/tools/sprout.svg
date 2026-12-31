@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="-32 -32 64 64">
+  <title>溪谷农场 · 双叶苗</title>
+  <circle r="29" fill="#276448"/>
+  <circle r="26" cy="-1" fill="#397f50"/>
+  <path d="M-18 14 Q-4 8 16 14 L8 19 L-8 19 Z" fill="#ffc75e"/>
+  <path d="M0 12 Q0 2 4 -5" fill="none" stroke="#edffac" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M2 0 Q0 -17 19 -18 Q21 -2 2 0" fill="#e8f687"/>
+  <path d="M-1 6 Q-17 6 -19 -9 Q-2 -10 -1 6" fill="#b1e879"/>
+  <path d="M-21 12 Q-13 9 -8 9 M10 9 L19 11" fill="none" stroke="#ecde85" stroke-width="2" stroke-linecap="round"/>
+</svg>

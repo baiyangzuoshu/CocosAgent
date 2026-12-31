@@ -1,0 +1,8 @@
+{
+    "frames": {
+        "sprout": {"file":"assets/sprout.png","rect":[0,0,128,128]}
+    },
+    "tables": {
+        "messages":"public/messages.json"
+    }
+}
