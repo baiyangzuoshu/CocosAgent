@@ -6,13 +6,15 @@
 
 课程按原片顺序分 9 个单元，实作按开发依赖分 8 个阶段。配套项目暂名《溪谷农场》，用有限的水量、分渠灌溉、水磨和班船经营串起这些问题。
 
-## [动手做 M0 三维试验田](game/README.md)
+## [动手做《溪谷农场》M0–M7](game/README.md)
 
-在独立的 cocos-cli-2.0 工程中，用 Creator 2.4.15 WebGL、TypeScript 和 TSX 做出第一块可以操作的土地。打开游戏后，点锄头把 D4 变成耕地，旋转镜头，再选另一格撤销。留意选择框回到了哪里。刷新会重新开始，播种和经营留到 M1。
+在独立的 cocos-cli-2.0 工程中，用 Creator 2.4.15 WebGL、TypeScript 和 TSX 做出第一块可以操作的土地。打开游戏后，点锄头把 D4 变成耕地，旋转镜头，再选另一格撤销。留意选择框回到了哪里。继续播种、收获，去菜社卖掉第一份菜。个人档会自动保存。想先试制油和班船，可从存档菜单进入独立试玩。
 
-[运行与操作](game/README.md#run) · [跟读一次选格与开垦](game/README.md#walkthrough) · [浏览器验收记录](game/guide/M0.md) · [设计依据](技术架构.md#m0)
+[M1 第一笔收入](game/guide/M1.md) · [M2 田间管理](game/guide/M2.md) · [M3 画面和声音](game/guide/M3.md) · [M4 界面与数据](game/guide/M4.md) · [M5 河湾渡口](game/guide/M5.md) · [M6 灌溉与水磨](game/guide/M6.md) · [M7 首次试玩与回归](game/guide/M7.md)
 
-![试验田中开出的两畦地，右侧工具栏显示已开垦 10 格](game/guide/beds.png)
+[运行与操作](game/README.md#run) · [跟读一次选格与开垦](game/README.md#walkthrough) · [首版验收](game/guide/M0.md) · [综合回归](game/guide/M7.md) · [设计依据](技术架构.md#m0)
+
+![溪谷农场的河湾渡口，班船停靠在茶棚旁](game/guide/wharf.png)
 
 ## Homegrown 开发日志研读索引
 

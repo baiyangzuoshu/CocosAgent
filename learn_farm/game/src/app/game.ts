@@ -1,7 +1,14 @@
+import { workshop,irrigate,machines } from '../production/mill.ts'
+import { depart,passenger,portState } from '../trade/wharf.ts'
+import { landscapeState, freshBed, daily, grow } from '../farm/soil.ts'
+import { obstruction } from '../farm/plots.ts'
+import { tend, type Work } from '../farm/care.ts'
+import { success,reject,type Result } from './result.ts'
+export type { Result } from './result.ts'
 import { Field, cellName } from '../farm/field.ts'
 import { dayLength, items, itemName, stepsPerSecond } from '../content/items.ts'
 import { initialBag, lookup, consume, give, amount, take, equip, merge, split } from '../bag/stacks.ts'
-import { remaining, stage, footprint, type Plant } from '../farm/crops.ts'
+import { remaining, footprint, type Plant } from '../farm/crops.ts'
 import { pay, type Account, type Proposal } from '../trade/checkout.ts'
 
 export interface FarmState extends Account {
@@ -9,19 +16,34 @@ export interface FarmState extends Account {
     nextPlant: number
     crops: Record<number, Plant>
     ponds: number[]
+    works: ReturnType<typeof workshop>
+    dock: ReturnType<typeof portState>
+    bonusUntil:number
+    juice:number
+    land: ReturnType<typeof landscapeState>
 }
 export type Snapshot = FarmState & { selected:number, soil:number[] }
-export interface Result { ok:boolean, message:string, terrain?:boolean, plants?:boolean }
-export const reject = (message:string):Result => ({ok:false,message})
-export const success = (message:string,terrain=false,plants=false):Result => ({ok:true,message,terrain,plants})
+
 
 export function fresh(): FarmState {
-    return { tick:0, cash:0, sales:0, revision:0, bag:initialBag(), nextPlant:1, crops:{}, ponds:[] }
+    return { tick:0, cash:0, sales:0, revision:0, bag:initialBag(), nextPlant:1, crops:{}, ponds:[], land:landscapeState(), works:workshop(),
+        dock:portState(),bonusUntil:0,juice:0 }
 }
 
 // 输入按调用顺序结算，只有完整指令才产生可保存的状态。这里不读墙钟和渲染节点。
 export class Game extends Field {
     data = fresh()
+    get limit() { return this.data.land.extended?70:64 }
+    get bed() { return this.data.land.beds[this.selected] }
+    get alive() { return !!this.bed?.health }
+    work(op:Work,id=this.selected) {
+        const result=tend(this,op,id)
+        if (result.ok) {
+            this.data.revision++
+            if (result.terrain) this.clearHistory()
+        }
+        return result
+    }
     get plant() { return this.data.crops[this.selected] }
     get day() { return 1+Math.floor(this.data.tick/dayLength) }
     get seed() { return lookup(this.data.bag,this.data.bag.equipped) }
@@ -31,12 +53,23 @@ export class Game extends Field {
     }
     load(saved:Snapshot) {
         const {soil,selected,...data}=structuredClone(saved)
-        this.restoreGround(selected,soil)
         this.data=data
+        this.restoreGround(selected,soil)
+    }
+    private syncBed() {
+        if (this.soil.has(this.selected)) this.data.land.beds[this.selected]=freshBed()
+        else delete this.data.land.beds[this.selected]
+    }
+    undo() {
+        if (!super.undo()) return false
+        this.syncBed()
+        return true
     }
     till() {
-        if (this.plant || this.pondAt(this.selected)!==undefined) return reject('这里已有作物或设施')
+        if (this.plant || obstruction(this,this.selected)) return reject('这里已有作物或设施')
+        if (this.bed && (this.bed.weeds || this.bed.feed)) return reject('先清根或用完肥料')
         this.edit()
+        this.syncBed()
         return success(this.soil.has(this.selected)?'土地已开垦':'已恢复草地',true)
     }
     sow(stackId=this.data.bag.equipped,cell=this.selected) {
@@ -45,7 +78,9 @@ export class Game extends Field {
         if (!this.soil.has(cell)) return reject('请先开垦一格草地')
         if (s.crops[cell] || this.pondAt(cell)!==undefined) return reject('地块已占用')
         if (!stack || !items[stack.item].crop) return reject('请从背包选择种子')
+        if (s.land.racks.includes(cell) && stack.item!=='beanSeed') return reject('藤架只容纳藤豆')
         if (!consume(s.bag,stack.id)) return reject('没有可用种子')
+        s.land.beds[cell].health=100
         s.crops[cell]={id:s.nextPlant++,seed:stack.item,age:0,picked:0}
         this.clearHistory()
         s.revision++
@@ -53,15 +88,16 @@ export class Game extends Field {
     }
     harvest(cell=this.selected,plantId=this.data.crops[cell]?.id) {
         const s=this.data, p=s.crops[cell]
-        if (!p || plantId!==p.id || remaining(p)>0) return reject('没有成熟作物')
+        if (!p || plantId!==p.id || remaining(p)>0 || !s.land.beds[cell].health) return reject('没有成熟作物')
         const {product,growth,repeat}=items[p.seed].crop!
-        if (!give(s.bag,product)) return reject('背包已满，作物仍在田里')
+        const n=s.bonusUntil>s.tick?2:1
+        if (!give(s.bag,product,n)) return reject('背包已满，作物仍在田里')
         if (repeat) {
             p.picked++
             p.age=growth-repeat
         } else delete s.crops[cell]
         s.revision++
-        return success(itemName(product)+' +1  ·  已放进背包',false,true)
+        return success(itemName(product)+' +'+n+'  ·  已放进背包',false,true)
     }
     trade(q:Proposal) {
         if (!pay(this.data,q)) return reject('库存或价格已变，请重新选择')
@@ -83,7 +119,7 @@ export class Game extends Field {
     }
     preview(cell=this.selected) {
         const tiles=footprint(cell)
-        const ok=tiles.length===4 && tiles.every(i=>!this.data.crops[i] && this.pondAt(i)===undefined)
+        const ok=tiles.length===4 && tiles.every(i=>!this.data.crops[i] && !obstruction(this,i))
         return {tiles,ok}
     }
     build() {
@@ -109,12 +145,12 @@ export class Game extends Field {
         const s=this.data
         for (let i=0; i<steps; i++) {
             s.tick++
-            for (const plant of Object.values(s.crops)) {
-                if (!remaining(plant)) continue
-                const before=stage(plant)
-                plant.age++
-                if (stage(plant)!==before) changed=true
-            }
+            if (s.tick%dayLength===0) { daily(s.land);changed=true }
+            if (s.tick%(3*dayLength)===0) depart(this)
+            if (s.tick%10===0 && irrigate(this)) changed=true
+            if (grow(this)) changed=true
+            if (machines(this)) changed=true
+            if (passenger(this)) changed=true
         }
         return changed
     }

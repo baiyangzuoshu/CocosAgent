@@ -61,6 +61,29 @@ export function FieldView() {
             <Piece name="Plus" size={[62,60]} at={[0,33,0]} parts={[sprite(),button()]}/>
             <Piece name="Minus" size={[62,60]} at={[0,-30,0]} parts={[sprite(),button()]}/>
         </Piece>
+        <Piece name="Actions" size={[164,232]}>
+            {['Field','Works','Port'].map((key,i)=>
+                <Piece name={key} key={i} at={[0,78-i*78,0]} size={[164,78]} parts={[sprite(),button()]}>
+                    <Piece name={key+'Title'} size={[0,0]} at={[0,8,0]} tint={ink} parts={[label('',21)]}/>
+                    <Piece name={key+'Hint'} size={[0,0]} at={[0,-14,0]} tint={muted} parts={[label('',15,false)]}/>
+                </Piece>)}
+        </Piece>
+        <Piece name="WharfBar" active={false} size={[626,108]} parts={[sprite()]}>
+            {['West','Enter','East','Talk'].map((key,i)=>
+                <Piece name={key} key={i} size={[145,76]} at={[-219+146*i,0,0]} parts={[sprite(),button()]}>
+                    <Piece name={key+'Name'} size={[0,0]} at={[0,-3,0]} tint={[255,255,230]}
+                        parts={[label(['‹ 上一站','菜社','下一站 ›','问路'][i],20)]}/>
+                </Piece>)}
+        </Piece>
+        <Piece name="Hint" size={[458,56]} active={false} parts={[sprite()]}>
+            <Piece name="Step" size={[0,0]} at={[0,-2,0]} tint={[255,252,223]} parts={[label('',18)]}/>
+        </Piece>
+        <Piece name="Inspector" size={[276,154]} active={false} parts={[sprite(),button()]}>
+            <Piece name="Diagnose" size={[0,0]} at={[0,15,0]} tint={ink} parts={[label('',17)]}/>
+            <Piece name="Meter" size={[1,8]} at={[-107,-42,0]} anchor={[0,.5]} tint={[62,144,91]}
+                parts={[{type:'Sprite',props:{sizeMode:cc.Sprite.SizeMode.CUSTOM,spriteFrame:{asset:'builtin/white'}}}]}/>
+        </Piece>
+        <Piece name="Pickup" size={[46,46]} active={false} parts={[sprite()]}/>
         <Piece name="Notice" size={[465,61]} active={false} parts={[sprite()]}>
             <Piece name="Result" size={[0,0]} at={[0,-3,0]} tint={[255,254,232]} parts={[label('',19)]}/>
         </Piece>
@@ -70,7 +93,7 @@ export function FieldView() {
             <Piece name="Card" size={[586,480]} parts={[sprite(),{type:'Button'}]}>
                 <Piece name="Guide" size={[0,0]} at={[0,173,0]} tint={ink} parts={[label('试验田操作',32)]}/>
                 <Piece name="GuideText" size={[0,0]} at={[0,12,0]} tint={ink} parts={[label(
-                    '选地、开垦、播种，成熟后点采收。\n去菜社卖出收成，在背包中装备种子。\n点顶部钱袋切换速度，存档菜单暂停。\n\n拖动旋转，右键拖动或双指平移。\n滚轮或捏合缩放，点罗盘复位。\n方向键选格，空格锄地，F 播种或采收。',21,false)]}/>
+                    '选地、开垦、播种，成熟后点采收。\n去菜社卖菜，在背包装备种子。\n田间管水肥，修造铺研究，渡口寄售。\n\n拖动旋转，右键拖动或双指平移。\n滚轮或捏合缩放，点罗盘复位。\n空格开垦，F 收播，W 浇水，T 去渡口。',21,false)]}/>
                 <Piece name="Close" size={[220,74]} at={[0,-160,0]} parts={[sprite(),button()]}>
                     <Piece name="Dismiss" size={[0,0]} at={[0,-4,0]} tint={[255,255,240]} parts={[label('回到田间',22)]}/>
                 </Piece>

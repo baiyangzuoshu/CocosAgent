@@ -11,7 +11,7 @@ export type Deal = 'buy' | 'sell'
 export type Proposal = ReturnType<typeof quote>
 
 export function quote(s:Account,kind:Deal,item:string,request:number) {
-    const price = items[item]?.[kind] ?? 0
+    const price = kind==='buy' && s.sales<(items[item]?.unlock??0) ? 0 : items[item]?.[kind] ?? 0
     const cashLimit = price ? Math.floor(s.cash/price) : 0
     const room = space(s.bag,item)
     const max = !price ? 0 : kind==='buy' ? Math.min(cashLimit,room) : amount(s.bag,item)

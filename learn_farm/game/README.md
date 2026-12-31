@@ -1,4 +1,23 @@
-# 溪谷农场 · M0 三维试验田
+# 溪谷农场 · 从两粒青菜种到河湾渡口
+
+[运行](#run) · [操作](#controls) · [复验](#verify) · [完整课程](../课程大纲.md#build)
+
+在 D4 开一格地，播种，等“采收”亮起，去菜社卖掉小青菜，再买一粒青菜种。这时手里应有 **2 粒种子、3 枚现金、5 枚累计销售**。想先看看班船和水磨，打开“存档 → 进入试玩”。预置农场有两株成熟菜、10 份寄售用青菜、6 份油籽和两点研究。试玩可重置，不会写入个人存档。
+
+| 阶段 | 从哪里开始 | 自己核对 |
+| --- | --- | --- |
+| [M0 三维试验田](guide/M0.md) | 选格、开垦、拖动旋转、撤销 | 选框是否回到原格 |
+| [M1 第一笔收入](guide/M1.md) | 在菜社买种、卖菜，到背包装备 | 两轮后有 6 枚现金 |
+| [M2 田间管理](guide/M2.md) | 打开田间，比较井水、分渠、宽嘴和保湿肥 | 两渠余水加已用量为 6 |
+| [M3 画面和声音](guide/M3.md) | 修造铺 → 画面与声音 | 关掉反馈后库存仍一致 |
+| [M4 界面与数据](guide/M4.md) | I 锁定详情，存档菜单切换农场 | 缺水与杂草分别诊断 |
+| [M5 河湾渡口](guide/M5.md) | 选择渡口，换站，交单或寄售 | 34 枚货款与 5 份余货仅领一次 |
+| [M6 灌溉与水磨](guide/M6.md) | 研究制油，接进料筐和油罐 | 两份油籽、两份水换一份油 |
+| [M7 首次试玩与回归](guide/M7.md) | 分别打开全新档和试玩档 | 重置后原个人档无变化 |
+
+![进入独立试玩后锁定成熟青菜，选框可以移到别处](guide/diagnosis.png)
+
+## 重做 M0 的选格练习
 
 [课程首页](../README.md) · [M0 学习目标](../课程大纲.md#m0) · [架构与坐标约定](../技术架构.md#m0) · [浏览器验收记录](guide/M0.md)
 
@@ -10,7 +29,7 @@
 
 ## 运行
 
-这是独立的 cocos-cli-2.0 横屏工程，场景和 UI 分别由 TypeScript 与 TSX 创建。在浏览器中运行。首个里程碑只有草地、耕地、相机和工具。周围的农舍、风旗、木桥、溪流和水井用于辨认方向。**刷新会从草地重新开始。** 播种、作物、库存、经济和存读档留在后续阶段。
+这是独立的 cocos-cli-2.0 横屏工程，场景和 UI 分别由 TypeScript 与 TSX 创建。在浏览器中运行。当前版本自动保存经营数据。个人农场有溪畔和南坡两槽，每槽保留最近两代。存档依赖本站点的浏览器存储，切换端口、浏览器或文件路径可能看到另一套记录。建议长期使用固定端口。离线页可独立启动，使用 file 协议时能否持久保存取决于浏览器。禁用存储时仍可玩当前局。
 
 - 已有本机构建时，直接用支持 WebGL 的浏览器打开 `dist/web/standalone.html`。单文件包含所需的引擎、图形和文案，打开后无需联网。
 - 从源码开始时，需自行准备 cocos-cli-2.0 0.12.0 及其工具链、Node.js 22.16 或以上、与 [cocos.json](cocos.json) 的版本和摘要匹配的 Creator 2.4.15 Web 引擎。引擎需要包含 Mesh、MeshRenderer、Camera 与 geomUtils。CLI 和浏览器构建产物不随课程提交。
@@ -20,7 +39,7 @@
 $game = (Resolve-Path -LiteralPath .\learn_farm\game).Path
 $cli = (Resolve-Path -LiteralPath .\engine\cocos-cli-2.0\cocos.cmd).Path
 & $cli doctor --project $game
-& $cli dev --project $game --port 0
+& $cli dev --project $game --port 7462
 ```
 
 在浏览器打开终端给出的本地地址。默认会尝试 WebGL。地址末尾加 `?renderer=canvas` 可检查降级提示。按 Ctrl+C 结束预览，仍在同一个 PowerShell 窗口中打包。
@@ -29,6 +48,8 @@ $cli = (Resolve-Path -LiteralPath .\engine\cocos-cli-2.0\cocos.cmd).Path
 & $cli build web --project $game
 Get-Item -LiteralPath "$game\dist\web\standalone.html"
 ```
+
+<a id="controls"></a>
 
 ### 操作
 
@@ -40,6 +61,12 @@ Get-Item -LiteralPath "$game\dist\web\standalone.html"
 | 转动镜头 | 拖动画面改变方位和俯角，左下两侧按钮每次转 45° | Q、E |
 | 平移与缩放 | 右键拖动、按住 Shift 拖动或双指平移。滚轮、加减按钮或双指捏合缩放 |  |
 | 回到初始视角 | 点左下罗盘，保留地块和选格 |  |
+| 播种或采收 | 选中耕地后点播种。成熟后再点采收 | F |
+| 切换速度 | 点顶部钱袋，依次为 1 倍、3 倍、暂停 | P |
+| 背包和菜社 | 左侧按钮，物品多时点下一页 | B、S，数字 1–4 查看快捷物品 |
+| 田间管理 | 右侧田间 → 田间作业。开启连续操作后按住每格片刻 | W 浇水，I 锁定，Esc 结束 |
+| 分水和加工 | 修造铺 → 分水闸、研究、设备或蜂场 | |
+| 切换场景 | 河湾渡口或回到田间 | T，方向键换站，回车进入 |
 | 查看操作说明 | 点右上问号，再点“回到田间”或卡片外侧关闭 | Esc 关闭 |
 
 <a id="walkthrough"></a>
@@ -50,7 +77,7 @@ Get-Item -LiteralPath "$game\dist\web\standalone.html"
 
 看 [field.ts](src/farm/field.ts)。从西北角 A1 开始，沿 X 正向走到 H1，沿 Z 正向走到 A8。每格边长为 1，地面为 `y = 0`。D4 的中心是 `(3.5, 0, 3.5)`，取整后得到 `3 × 8 + 3 = 27`。右边界和下边界都不包含 8。越界返回 -1，选格不变。
 
-`Field.selected` 保存当前编号，`soil` 只收录已开垦编号。选格不会改变集合。每次编辑把编号放入历史，再切换它是否属于集合。撤销时先取回编号再切换一次。这个简化依赖于地面只有两种状态，增加湿度和作物后就需要记录更多数据。
+`Field.selected` 保存当前编号，`soil` 只收录已开垦编号。选格不会改变集合。每次编辑把编号放入历史，再切换它是否属于集合。撤销时先取回编号再切换一次。[Game](src/app/game.ts) 在此基础上同步耕地记录。播种和改造设施会清空地形历史，读档也不会重建撤销栈。
 
 ### 2　相机转了，为什么还能点到 D4
 
@@ -81,6 +108,12 @@ Get-Item -LiteralPath "$game\dist\web\standalone.html"
 
 ```powershell
 node --experimental-strip-types "$game\tests\rules.mjs"
+node --experimental-strip-types "$game\tests\economy.mjs"
+node --experimental-strip-types "$game\tests\valley.mjs"
+node --experimental-strip-types "$game\tests\comparison.mjs"
+node "$game\tests\course.mjs"
+node --experimental-strip-types "$game\tools\crops.mjs" --check
+node "$game\tools\icons.mjs" --check
 & $cli scene validate --project $game
 & $cli asset analyze --project $game
 & $cli runtime inspect --project $game --renderer webgl --id Edit
@@ -89,4 +122,4 @@ node --experimental-strip-types "$game\tests\rules.mjs"
 & $cli agent verify --project $game --task rounds
 ```
 
-[纯规则](tests/rules.mjs)独立于渲染运行。[开发用例](tests/play.json)检查按钮、文字与像素变化。`web` 会构建并运行 [play.mjs](tests/play.mjs)，也可直接执行 `& $cli test --project $game`。[连续用例](tests/rounds.mjs)在同一页跑三轮。浏览器报告、截图和验收回执写入本机 `.cocos/`，目录名由每次执行生成。课程插图保存在 [guide](guide/) 下。
+[纯规则](tests/rules.mjs)独立于渲染运行。[开发用例](tests/play.json)检查按钮、文字与像素变化。`web` 会构建并运行 [play.mjs](tests/play.mjs)，也可直接执行 `& $cli test --project $game`。[旅程](tests/journey.mjs)检查独立试玩、锁定、购地、加工与渡口。[连续用例](tests/rounds.mjs)在同一页经营三轮，每轮种一粒、收卖一份并补买一粒。浏览器报告、截图和验收回执写入本机 `.cocos/`，目录名由每次执行生成。课程插图保存在 [guide](guide/) 下。

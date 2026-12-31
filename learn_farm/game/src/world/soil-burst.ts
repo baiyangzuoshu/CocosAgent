@@ -1,4 +1,4 @@
-import { side } from '../farm/field'
+import { column,row } from '../farm/plots'
 import { Geometry, Model, spatial } from './mesh'
 import { blob, tau } from './shapes'
 
@@ -13,7 +13,7 @@ export function soilBurst(parent: cc.Node, material: cc.Material) {
         return new Model(group,'Clod'+i,material,g)
     })
     group.active = false
-    let elapsed = 0
+    let elapsed = 0, wet=false
     function tick(dt: number) {
         elapsed += dt
         let alive = false
@@ -34,10 +34,22 @@ export function soilBurst(parent: cc.Node, material: cc.Material) {
         }
     }
     return {
-        play(id: number) {
+        clear() {
+            group.active=false
+            cc.director.off(cc.Director.EVENT_BEFORE_UPDATE,tick)
+        },
+        play(id: number,water=false) {
+            if (wet!==water) {
+                wet=water
+                clods.forEach((model,i)=>{
+                    const g=new Geometry()
+                    blob(g,0,0,0,.052,water?.082:.052,.052,water?0x75e7ff:i%2?0xab6632:0xe69c58,5)
+                    model.replace(g)
+                })
+            }
             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
             if (!group.active) cc.director.on(cc.Director.EVENT_BEFORE_UPDATE,tick)
-            group.setPosition(id%side+.5,0,Math.floor(id/side)+.5)
+            group.setPosition(column(id)+.5,0,row(id)+.5)
             group.active = true
             elapsed = 0
             tick(0)

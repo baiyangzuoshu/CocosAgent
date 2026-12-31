@@ -1,3 +1,4 @@
+import { migrate } from './extended.ts'
 import { preflight } from './preflight.ts'
 import type { Snapshot } from '../app/game.ts'
 
@@ -23,7 +24,8 @@ function decode(id:Slot,raw:string|null):RecordInfo {
     if (raw===null) return {id}
     try {
         const file=JSON.parse(raw)
-        if (file.schema!==1 || file.content!==1) return {id,error:'存档版本不兼容'}
+        if (file.schema===1 && file.content===1) file.state=migrate(file.state)
+        else if (file.schema!==2 || ![1,2].includes(file.content)) return {id,error:'存档版本不兼容'}
         if (!Number.isSafeInteger(file.stamp) || file.stamp<0) return {id,error:'存档时间损坏'}
         const error=preflight(file.state)
         return error ? {id,error} : {id,state:file.state,stamp:file.stamp}
@@ -56,7 +58,7 @@ export class Slots {
         const error=preflight(snapshot)
         if (error) return error
         const next=old.version===0?1:0
-        const file=JSON.stringify({schema:1,content:1,stamp:Date.now(),state:snapshot})
+        const file=JSON.stringify({schema:2,content:2,stamp:Date.now(),state:snapshot})
         try {
             const key=generation(id,next)
             if (old.fallback) this.store.setItem(head(id),String(old.version))

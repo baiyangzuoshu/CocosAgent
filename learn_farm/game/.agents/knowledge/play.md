@@ -6,4 +6,4 @@
 
 [目录](../../public/catalog.json) 指向双叶苗 PNG 和[提示文案](../../public/messages.json)。其余 UI 由[绘制函数](../../src/ui/art.ts) 缓存。地块、农舍和溪岸的几何在 `src/world/`，通过 cc.MeshRenderer 绘制。
 
-开发验收点 Edit、Undo、TurnRight、Home 和 Help。发布验收用实际输入反查已知投影点，覆盖 Canvas 提示、WebGL 与离线页。连续验收在同一页轮换 A1、H8、D4，另选 E5 后再撤销。
+开发验收点 Edit、Undo、TurnRight、Home 和 Help。发布验收用实际输入反查已知投影点，覆盖 Canvas 提示、WebGL 与离线页。连续验收在同一页轮换 A1、H8、D4，每轮从同一份背包取种、采收、卖菜、补种，检查余额 3、6、9。经营状态由 [Game](../../src/app/game.ts) 管理。发布包还要检查[试玩档与渡口](../../tests/journey.mjs)。

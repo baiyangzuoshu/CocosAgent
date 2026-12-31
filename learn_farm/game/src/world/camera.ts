@@ -1,4 +1,4 @@
-import { cellAt } from '../farm/field'
+import { parcel } from '../farm/plots'
 import { spatial } from './mesh'
 
 const rad = Math.PI / 180
@@ -6,6 +6,9 @@ const limit = (v:number, min:number, max:number) => Math.max(min,Math.min(max,v)
 
 export class Orbit {
     readonly camera: cc.Camera
+    onChange?:()=>void
+    extended=false
+    stop=-1
     yaw = 28
     pitch = 42
     zoom = 1
@@ -53,6 +56,15 @@ export class Orbit {
         this.sync()
     }
     sync() {
+        if (this.stop>=0) {
+            const c=this.camera,x=100+this.stop*5
+            c.orthoSize=Math.max(3.4,4.8*cc.visibleRect.height/cc.visibleRect.width)
+            c.node.setPosition(x+3,13,18)
+            c.node.lookAt(cc.v3(x,.43,3.45),cc.v3(0,1,0))
+            c.beforeDraw()
+            this.onChange?.()
+            return
+        }
         const a = this.yaw*rad, p = this.pitch*rad
         const d = 32 * Math.cos(p)
         const c = this.camera
@@ -61,6 +73,7 @@ export class Orbit {
         c.node.setPosition(target.x+d*Math.sin(a),32*Math.sin(p),target.z+d*Math.cos(a))
         c.node.lookAt(target,cc.v3(0,1,0))
         c.beforeDraw()
+        this.onChange?.()
     }
     pick(point:cc.Point) {
         const ray = this.camera.getRay(point)
@@ -68,6 +81,6 @@ export class Orbit {
         const {o,d} = ray
         if (Math.abs(d.y)<1e-6) return -1
         const t = -o.y/d.y
-        return t>0 ? cellAt(o.x + t*d.x, o.z + t*d.z) : -1
+        return t>0 ? parcel(o.x + t*d.x, o.z + t*d.z,this.extended) : -1
     }
 }

@@ -5,7 +5,7 @@ const grass = -.125
 const water = -.445
 const creek = (x:number) => 10.1 + Math.sin(x*.56)*.54 + Math.sin(x*.09)*1.25
 const shore = (x:number) => creek(x) - 1.12
-const away = (x:number,z:number) => x<-.3 || z<-.3 || x>8.3 || z>8.3
+const away = (x:number,z:number) => x<-.3 || z<-.3 || x>10.26 || z>8.3
 
 function patch(g:Geometry, x:number,z:number,w:number,d:number,c:number,y=grass+.006) {
     g.face(c,...oval(x,y,z,w,d,9,x+z))
@@ -115,14 +115,14 @@ function flower(g:Geometry,x:number,z:number,s:number,c:number) {
     post(g,x,y-.001,z,.036,.03,0xffbd25,.029,6)
 }
 
-export function woodland() {
+export function woodland(blocks:Geometry[]) {
     const g=new Geometry(),rng=noise(7121)
     const palette=[0x5bb45f,0x91c641,0x419d65,0x287f62,0x70ba46,0x38885e]
-    const row=(x:number,z:number,k:number,i:number)=>{
+    const row=(x:number,z:number,k:number,i:number,target=g)=>{
         // 限制靠近田边的树高。按 38° 最低俯角为树冠和树梢留出投影距离。
         const reach=Math.hypot(Math.max(-x,0,x-8),Math.max(-z,0,z-8))
         const pine=i%6===3 || i%6===5
-        tree(g,x,z,Math.min(k,reach/(pine?3.2:4.2)),palette[i%6],pine)
+        tree(target,x,z,Math.min(k,reach/(pine?3.2:4.2)),palette[i%6],pine)
     }
     // 编辑区域附近留出低矮的植被带，避免旋转到背面时整排树冠挡住可操作格。
     const nearby=[[-4.45,6.5,1.06],[-5.3,5.8,.82],[-3.25,1.2,1.2],[-1.1,-2.35,1],
@@ -131,14 +131,21 @@ export function woodland() {
         [12.57,6.75,.87],[11.82,7.25,.72],[11.18,9.13,.9],[9.27,9.37,.78],
         [7,12.66,1.23],[2.7,13.2,1.12],[-.25,12.52,1.04],[-3.5,11.38,.86]]
     nearby.forEach(([x,z,k],i)=>row(x,z,k,i))
+    const sectors=new Map<number,Geometry>()
     for(let i=0;i<50;i++){
         const a=tau*i/50,k=10+rng()*3.7
         const x=4+Math.cos(a)*k,z=4+Math.sin(a)*k
-        if(Math.abs(z-creek(x))>1.5) row(x,z,.8+.74*rng(),i+3)
+        if(Math.abs(z-creek(x))>1.5) {
+            const key=Math.floor(i/5)
+            const group=sectors.get(key)??new Geometry()
+            row(x,z,.8+.74*rng(),i+3,group)
+            sectors.set(key,group)
+        }
     }
+    blocks.push(...sectors.values())
     for(let i=0;i<74;i++){
         const x=rng()*18-5,z=rng()*14-3
-        if(x>-.72&&x<8.78&&z>-.76&&z<8.7 || Math.abs(z-creek(x))<1.64 || Math.abs(x+1.4)<.88&&z>2)continue
+        if(x>-.72&&x<10.27&&z>-.76&&z<8.7 || Math.abs(z-creek(x))<1.64 || Math.abs(x+1.4)<.88&&z>2)continue
         const r=.16+.4*rng()
         shadow(g,x,z,r*1.3,r)
         blob(g,x,grass+.33*r,z,r,.87*r,.86*r,i%3===0?0xb6bba7:i%2===0?0x4ea553:0x78b83e)

@@ -29,11 +29,26 @@ export async function firstIncome(page,web,capture) {
     await click('Wallet')
     await waitLabel('Wallet/Speed','3×')
     await check(page,'B6',1,true,false)
+    // 屏幕截图和实际交互耗时随机器负载而变。每次播种前读水量，再通过实际菜单补水。
+    async function prepare() {
+        await page.keyboard.press('KeyI')
+        if (!(await label('Inspector/Diagnose')).includes('水 3/3')) {
+            await click('Actions/Field')
+            await row('浅井补水')
+            for (let i=0;i<3 && !(await label('Inspector/Diagnose')).includes('水 3/3');i++)
+                await page.keyboard.press('KeyW')
+        }
+        assert.match(await label('Inspector/Diagnose'),/水 3\/3/)
+        await page.keyboard.press('Escape')
+    }
     const cycles=[]
     for (let i=1;i<=2;i++) {
+        await prepare()
         await click('Tools/Use')
         await waitLabel('Tools/Use/SeedStock','小青菜')
         await waitLabel('Tools/Use/UseName','采收')
+        await click('Wallet')
+        await waitLabel('Wallet/Speed','暂停')
         const shown=await page.evaluate(()=>!!cc.find('ValleyLand/Garden/CropRow5')?.activeInHierarchy)
         assert.ok(shown)
         if (i===1) await capture('grown')
@@ -55,6 +70,9 @@ export async function firstIncome(page,web,capture) {
         const seeds=await label('Tools/Use/SeedStock')
         assert.equal(seeds,'青菜种 × 2')
         cycles.push({summary,seeds})
+        await click('Wallet')
+        await click('Wallet')
+        await waitLabel('Wallet/Speed','3×')
     }
     await click('Pockets/Shop')
     await row('购买藤豆种')
@@ -63,11 +81,12 @@ export async function firstIncome(page,web,capture) {
     await click('Pockets/Bag')
     await row('藤豆种 × 1')
     await row('装备种子')
+    await prepare()
     await click('Tools/Use')
     await waitLabel('Tools/Use/UseName','采收')
-    await capture('beans')
     await click('Wallet')
     await waitLabel('Wallet/Speed','暂停')
+    await capture('beans')
     await click('Tools/Use')
     await waitLabel('Tools/Kind','再结果')
     await click('Wallet')

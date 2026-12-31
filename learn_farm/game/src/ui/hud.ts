@@ -1,7 +1,9 @@
-import { cellName, side } from '../farm/field'
+import { cellName } from '../farm/field'
 import { phase, remaining } from '../farm/crops'
 import { itemName, items, stepsPerSecond } from '../content/items'
 import type { Game, Clock } from '../app/game'
+import { diagnosis,type Mode } from './diagnosis'
+import { obstruction } from '../farm/plots'
 import { artwork } from './art'
 
 export interface Choice {
@@ -24,14 +26,16 @@ export function hud(root:cc.Node, game:Game, clock:Clock) {
     const node=(path:string) => path.split('/').reduce((p,key)=>p.getChildByName(key)!,root)
     const label=(path:string) => node(path).getComponent(cc.Label)!
     const panel=node('HelpPanel'), sheet=node('Sheet')
-    const controls=['Brand','Progress','Help','Tools','Navigation','Zoom','Wallet','Pockets'].map(node)
-    for (const n of controls) if(n.name!=='Pockets') art.apply(n)
+    const controls=['Brand','Progress','Help','Tools','Navigation','Zoom','Wallet','Pockets','WharfBar','Inspector','Actions'].map(node)
+    for (const n of controls) if(n.name!=='Pockets' && n.name!=='Actions') art.apply(n)
     for (const path of [
+        'Actions/Field','Actions/Works','Actions/Port','Hint','Pickup',
         'Tools/Undo','Navigation/TurnLeft','Navigation/Home','Navigation/TurnRight',
         'Zoom/Plus','Zoom/Minus','HelpPanel/Card','HelpPanel/Card/Close',
         'Pockets/Bag','Pockets/Shop','Pockets/Save','Sheet/Desk','Sheet/Desk/Leave',
         'Sheet/Desk/Prev','Sheet/Desk/Next','Notice'
     ]) art.apply(node(path))
+    for (const key of ['West','Enter','East','Talk']) art.apply(node('WharfBar/'+key),'Primary')
     const cleanup:Array<()=>void>=[]
     function bind(path:string,action:()=>void) {
         const button=node(path)
@@ -39,25 +43,28 @@ export function hud(root:cc.Node, game:Game, clock:Clock) {
         cleanup.push(()=>{ if (cc.isValid(button)) button.off('click',action) })
     }
     const fill=node('Progress/Fill'),undo=node('Tools/Undo')
+    let locked=-1
+    const mode:Mode={stop:-1,brush:'off',demo:false}
     function refresh(preview=false) {
+        diagnosis(game,node,mode,locked)
         const tilled=game.soil.has(game.selected)
         const plant=game.plant, seed=game.seed
         const pond=game.pondAt(game.selected)!==undefined
         label('Tools/Cell').string=cellName(game.selected)
-        label('Tools/Kind').string=pond?'水池':plant?phase(plant):tilled?'耕地':'草地'
-        label('Tools/Edit/Action').string=preview?'取消放置':pond?'收回水池':plant?'作物详情':tilled?'恢复草地':'开垦地块'
-        label('Progress/Count').string='已开垦  '+game.soil.size+' / '+side*side
+        label('Tools/Kind').string=plant?game.alive?phase(plant):'枯萎':obstruction(game,game.selected)||(tilled?'耕地':'草地')
+        label('Tools/Edit/Action').string=preview?'取消放置':pond?'收回水池':plant?'作物详情':obstruction(game,game.selected)?'田间作业':tilled?'恢复草地':'开垦地块'
+        label('Progress/Count').string='已开垦  '+game.soil.size+' / '+game.limit
         fill.active=game.soil.size>0
-        if (fill.active) fill.width=132*game.soil.size/(side*side)
+        if (fill.active) fill.width=132*game.soil.size/game.limit
         art.apply(node('Tools/PlotIcon'),tilled?'Soil':'Grass')
         art.apply(node('Tools/Edit'),tilled?'Restore':'Edit')
         undo.getComponent(cc.Button)!.interactable=game.canUndo && !preview
         undo.opacity=game.canUndo && !preview?255:82
-        const ready=plant && !remaining(plant)
+        const ready=plant && game.alive && !remaining(plant)
         const valid=preview && game.preview().ok
         const use=node('Tools/Use')
         const status=preview ? (valid?'确认建造':'无法放置') : pond?'查看设施':
-            plant ? (ready?'采收':'还需 '+Math.ceil(remaining(plant)/stepsPerSecond)+' 秒') : seed?'播种':'选种'
+            plant ? (!game.alive?'清除枯株':ready?'采收':!game.bed.water?'缺水 · 去浇水':'还需 '+Math.ceil(remaining(plant)/stepsPerSecond)+' 秒') : seed?'播种':'选种'
         const caption=preview?'蓄水池 · 2 × 2':pond?'蓄水池':plant?itemName(items[plant.seed].crop!.product):
             seed?itemName(seed.item)+' × '+seed.count:'打开背包'
         label('Tools/Use/UseName').string=status
@@ -115,7 +122,11 @@ export function hud(root:cc.Node, game:Game, clock:Clock) {
     bind('Sheet/Desk/Leave',back)
     bind('Sheet/Shade',close)
     refresh()
-    return { panel,sheet,blocks,refresh,bind,show,close,back,note,
+    bind('Inspector',()=>{locked=-1;node('Inspector').active=false})
+    return { panel,sheet,blocks,node,mode,
+        pin(id:number) {locked=id;node('Inspector').active=id>=0},
+        status(text:string){label('Sheet/Desk/Summary').string=text},
+        get pinned(){return locked},refresh,bind,show,close,back,note,
         get suspended() { return !!current?.system || panel.active },
         dispose() {
         window.clearTimeout(noticeTimer)

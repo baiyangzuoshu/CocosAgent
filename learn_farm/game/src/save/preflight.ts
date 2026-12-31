@@ -1,16 +1,18 @@
 import { items } from '../content/items.ts'
 import { capacity, quickSize, stackSize } from '../bag/stacks.ts'
 import { footprint } from '../farm/crops.ts'
-import { side } from '../farm/field.ts'
+import { checkExtended } from './extended.ts'
+import { valid } from '../farm/plots.ts'
 import type { Snapshot } from '../app/game.ts'
 
 const natural = (n:number) => Number.isSafeInteger(n) && n>=0
-const cell = (n:number) => natural(n) && n<side*side
+
 const unique = (values:number[]) => new Set(values).size===values.length
 
 // 先在独立副本检查结构、引用和占用，再允许切换当前农场。
 export function preflight(s: Snapshot):string {
     try {
+        const cell=(n:number)=>valid(n,s.land.extended)
         if (![s.tick,s.cash,s.sales,s.revision,s.nextPlant].every(natural) || !s.nextPlant ||
             !cell(s.selected) || !Array.isArray(s.soil) || !unique(s.soil) || !s.soil.every(cell)) return '地块或账目损坏'
         const b=s.bag
@@ -40,6 +42,6 @@ export function preflight(s: Snapshot):string {
                 p.age>spec.growth || !natural(p.picked) || (p.picked>0 && !spec.repeat)) return '生长记录损坏'
             plants.add(p.id)
         }
-        return ''
+        return checkExtended(s,occupied)
     } catch { return '存档结构损坏' }
 }

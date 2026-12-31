@@ -1,0 +1,3 @@
+# 两个可重复生成的文件按字节比较，Windows 检出后也保留生成器的换行符。
+/src/content/extra.ts text eol=lf
+/guide/cans.svg text eol=lf

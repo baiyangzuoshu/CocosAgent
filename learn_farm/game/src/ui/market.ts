@@ -1,4 +1,5 @@
 import { itemName, items, soldHere } from '../content/items'
+import { recovery } from '../trade/wharf'
 import { amount, capacity, lookup } from '../bag/stacks'
 import { cellName } from '../farm/field'
 import { phase, remaining } from '../farm/crops'
@@ -6,7 +7,7 @@ import { quote, type Deal } from '../trade/checkout'
 import type { Game, Result } from '../app/game'
 import type { Choice, Hud } from './hud'
 
-export function market(game:Game,ui:Hud,finish:(r:Result)=>void,preview:()=>void) {
+export function market(game:Game,ui:Hud,finish:(r:Result)=>void,preview:()=>void,canPlace:()=>boolean,pin:()=>void) {
     function bag() {
         const b=game.data.bag
         const rows:Choice[]=b.slots.map(s=>{
@@ -24,7 +25,7 @@ export function market(game:Game,ui:Hud,finish:(r:Result)=>void,preview:()=>void
         if (!s) { bag(); return }
         const item=items[s.item],rows:Choice[]=[]
         if (item.crop) rows.push({text:'装备种子',detail:'选择耕地后点播种',accent:true,act:()=>finish(game.stock('equip',id))})
-        if (s.item==='pond') rows.push({text:'放到田间',detail:'先预览 2 × 2 格',accent:true,act:preview})
+        if (canPlace() && s.item==='pond') rows.push({text:'放到田间',detail:'先预览 2 × 2 格',accent:true,act:preview})
         if (item.sell) rows.push({text:'卖到菜社',detail:'每份 '+item.sell+' 枚',accent:true,act:()=>checkout('sell',s.item,1)})
         if (s.count>=2) rows.push({text:'拆出一半',detail:'新一叠 '+Math.floor(s.count/2)+' 份',act:()=>finish(game.stock('split',id))})
         if (game.data.bag.slots.some(t=>t.item===s.item && t!==s))
@@ -41,11 +42,17 @@ export function market(game:Game,ui:Hud,finish:(r:Result)=>void,preview:()=>void
                 accent:true,act:()=>checkout('sell',key,1)})
         }
         for (const key of soldHere()) {
+            if ((items[key].unlock??0)>s.sales) {
+                rows.push({text:itemName(key),detail:'累计卖到 '+items[key].unlock+' 枚解锁'})
+                continue
+            }
             const price=items[key].buy!
             rows.push({text:'购买'+itemName(key),detail:price+' 枚  ·  持有 '+amount(s.bag,key),
                 act:()=>checkout('buy',key,1)})
         }
         rows.push({text:'打开背包',detail:'选择种子和设施',act:bag})
+        if (game.quantity('pond')) rows.push({text:'回售闲置水池',detail:'4 枚 · 不计销售',act:()=>finish(recovery(game,true))})
+        rows.push({text:'申请救济种',detail:'无可用资源 · 每班一次',act:()=>finish(recovery(game))})
         ui.show({title:'溪谷菜社',subtitle:message || '可用 '+s.cash+' 枚    ·    累计销售 '+s.sales+' 枚',rows})
     }
     function checkout(kind:Deal,key:string,request:number) {
@@ -80,7 +87,8 @@ export function market(game:Game,ui:Hud,finish:(r:Result)=>void,preview:()=>void
         }
         const spec=items[p.seed].crop!
         ui.show({title:cellName(game.selected)+' · '+itemName(spec.product),subtitle:spec.repeat?'保留植株，连续采摘':'整株收获，保留耕地',rows:[
-            {text:'当前阶段',detail:phase(p)},
+            {text:'锁定田间详情',detail:'水 '+game.bed.water+' · 健康 '+game.bed.health,act:pin},
+            {text:'当前阶段',detail:game.alive?phase(p):'枯萎'},
             {text:'生长进度',detail:Math.floor(p.age/spec.growth*100)+' %'},
             {text:'距离采收',detail:Math.ceil(remaining(p)/10)+' 秒'},
             {text:'本株采摘',detail:p.picked+' 次'},

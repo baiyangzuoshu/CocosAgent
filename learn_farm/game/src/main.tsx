@@ -8,7 +8,8 @@ const resources=createResources({views:{FieldView}})
 let root:cc.Node
 let farm:ReturnType<typeof session> | undefined
 
-cc.macro.ENABLE_WEBGL_ANTIALIAS=true
+// 软件 WebGL 多窗口时，默认省去 MSAA 颜色缓冲。可在启动地址加 ?aa=1 做对照。
+cc.macro.ENABLE_WEBGL_ANTIALIAS=new URLSearchParams(location.search).get('aa')==='1'
 startViewGame({
     scene:'Valley',size,resources,view:'FieldView',pauseOnHide:true,
     fit() {

@@ -6,7 +6,7 @@
   "delivery": ["verify-build"],
   "tasks": {
     "play": {
-      "title": "三维试验田的工具栏与视角",
+      "title": "三维试验田的工具栏、视角与播种",
       "knowledge": "knowledge/play.md",
       "rule": "rules/game.md",
       "skill": "skills/play/SKILL.md",
@@ -20,7 +20,7 @@
       "suite": "play"
     },
     "rounds": {
-      "title": "选格、开垦和撤销",
+      "title": "连续三轮种植、收获、卖菜与补种",
       "knowledge": "knowledge/rounds.md",
       "rule": "rules/local-web.md",
       "skill": "skills/cocos2-rounds/SKILL.md",

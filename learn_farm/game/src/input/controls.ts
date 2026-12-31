@@ -1,3 +1,4 @@
+import { Stroke } from './actions'
 import type { Landscape } from '../world/scene'
 import type { Hud } from '../ui/hud'
 
@@ -8,6 +9,8 @@ interface Touch {
     moving: boolean
 }
 interface Commands {
+    stroke(id:number):void
+    delay():number
     select(id: number): void
     move(dx: number, dz: number): void
     edit(): void
@@ -28,10 +31,21 @@ function screen(e: MouseEvent): cc.Point {
 export function controls(world: Landscape, ui: Hud, commands: Commands) {
     const { orbit, highlight } = world
     const canvas = cc.game.canvas
+    const stroke=new Stroke()
+    function work() {
+        if (ui.mode.brush==='off' || fingers.size!==1 || ui.sheet.active || ui.panel.active || ui.mode.stop>=0) {
+            stroke.cancel()
+            return
+        }
+        const id=stroke.due(performance.now(),commands.delay())
+        if (id>=0) commands.stroke(id)
+    }
+    cc.director.on(cc.Director.EVENT_BEFORE_UPDATE,work)
     const events = new AbortController(), signal = events.signal
     const fingers = new Map<number, Touch>()
     const clearHover = () => highlight(-1)
     function cancel() {
+        stroke.cancel()
         fingers.clear()
         clearHover()
     }
@@ -62,16 +76,27 @@ export function controls(world: Landscape, ui: Hud, commands: Commands) {
     function down(e: PointerEvent) {
         const p = screen(e)
         clearHover()
+        if (ui.mode.stop>=0) {
+            if (!ui.blocks(p)) commands.hotkey('KeyV')
+            return
+        }
         if (ui.blocks(p) || fingers.size >= 2 || (e.button !== 0 && e.button !== 2)) return
         // 只捕获从世界开始的指针。交给 Cocos Button 的按下不会在田里生成抬起动作。
         canvas.setPointerCapture(e.pointerId)
         fingers.set(e.pointerId, { start:p, point:p, pan:e.button === 2 || e.shiftKey, moving:false })
+        if (ui.mode.brush!=='off' && e.button===0 && !e.shiftKey && fingers.size===1) stroke.visit(orbit.pick(p),performance.now())
         if (fingers.size > 1) fingers.forEach(f => f.moving = true)
     }
     const distance = (a: cc.Point, b: cc.Point) => Math.hypot(a.x-b.x,a.y-b.y)
     function move(e: PointerEvent) {
+        if (ui.mode.stop>=0) return
         const f = fingers.get(e.pointerId)
         const p = screen(e)
+        if (f && !f.pan && ui.mode.brush!=='off' && fingers.size===1) {
+            stroke.visit(ui.blocks(p)?-1:orbit.pick(p),performance.now())
+            f.moving=true
+            return
+        }
         if (!f) {
             if (e.pointerType === 'mouse' && !e.buttons && !fingers.size)
                 highlight(ui.blocks(p) ? -1 : orbit.pick(p))
@@ -92,11 +117,13 @@ export function controls(world: Landscape, ui: Hud, commands: Commands) {
     function up(e: PointerEvent) {
         const f = fingers.get(e.pointerId)
         if (!f) return
+        stroke.cancel()
         fingers.delete(e.pointerId)
         const p = screen(e)
         if (!f.moving && !f.pan && distance(p,f.start) < 6 && !ui.blocks(p)) {
             const id = orbit.pick(p)
             if (id >= 0) commands.select(id)
+            else ui.pin(-1)
         }
     }
     function key(e: KeyboardEvent) {
@@ -108,6 +135,7 @@ export function controls(world: Landscape, ui: Hud, commands: Commands) {
             return
         }
         if (ui.panel.active || ui.sheet.active) return
+        if (ui.mode.stop>=0) { if (!e.repeat) commands.hotkey(e.code);return }
         switch (e.code) {
             case 'ArrowLeft': commands.move(-1,0); break
             case 'ArrowRight': commands.move(1,0); break
@@ -132,11 +160,11 @@ export function controls(world: Landscape, ui: Hud, commands: Commands) {
     canvas.addEventListener('contextmenu', e => e.preventDefault(), {signal})
     canvas.addEventListener('wheel', e => {
         e.preventDefault()
-        if (!ui.blocks(screen(e))) zoom(Math.exp(-Math.sign(e.deltaY)*.12))
+        if (ui.mode.stop<0 && !ui.blocks(screen(e))) zoom(Math.exp(-Math.sign(e.deltaY)*.12))
     }, {passive:false,signal})
     // 画布获得焦点后，2.4.15 的键盘监听会阻止冒泡，在捕获阶段统一读取按键。
     window.addEventListener('keydown', key, {capture:true,signal})
     window.addEventListener('blur', cancel, {signal})
     document.addEventListener('visibilitychange', cancel, {signal})
-    return () => { fingers.clear(); events.abort() }
+    return () => { cancel(); events.abort();cc.director.off(cc.Director.EVENT_BEFORE_UPDATE,work) }
 }

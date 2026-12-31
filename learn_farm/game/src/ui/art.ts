@@ -60,6 +60,19 @@ function action(c:Pen,w:number,h:number,soil:boolean) {
 function paint(c:Pen,key:string,w:number,h:number) {
     const cx=w/2,cy=h/2
     switch(key) {
+        case 'Pickup':
+            circle(c,cx,cy,21,'#fff6cc')
+            c.translate(cx,cy)
+            path(c,'M0 12 Q-20 7 -13 -10 Q1 -9 0 4 Q2 -13 15 -14 Q18 6 0 12','#65af48','#315f33',2)
+            return
+        case 'Field':case 'Works':case 'Port':
+            panel(c,w,h,23)
+            round(c,15,20,5,32,3,key==='Field'?'#54ad75':key==='Works'?'#e49c44':'#359caa')
+            return
+        case 'Inspector':
+            panel(c,w,h,27)
+            round(c,31,115,214,8,4,'#ded3a9')
+            return
         case 'Wallet':
             panel(c,w,h,29)
             circle(c,46,37,18,'#c37828')
@@ -107,7 +120,7 @@ function paint(c:Pen,key:string,w:number,h:number) {
                 path(c,'M-3 -6 L3 0 L-3 6','','#74965d',3)
             }
             return
-        case 'Notice':
+        case 'Hint':case 'Notice':
             round(c,3,2,w-6,h-4,25,'rgba(29,70,55,.94)')
             return
         case 'Brand':
@@ -118,7 +131,7 @@ function paint(c:Pen,key:string,w:number,h:number) {
             round(c,67,cy+11,132,7,4,'#e8dfbd')
             c.translate(39,cy-3);c.scale(.78,.78);tile(c,true)
             return
-        case 'Tools':
+        case 'WharfBar':case 'Tools':
             panel(c,w,h,36)
             return
         case 'Navigation':

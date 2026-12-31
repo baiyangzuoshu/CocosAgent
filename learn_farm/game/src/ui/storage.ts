@@ -2,7 +2,7 @@ import { Game } from '../app/game'
 import { locations, type Slot, type Slots } from '../save/slots'
 import type { Hud, Choice } from './hud'
 
-export function storageMenu(game:Game,slots:Slots,ui:Hud,refresh:()=>void) {
+export function storageMenu(game:Game,slots:Slots,ui:Hud,refresh:()=>void,trial:()=>void) {
     function load(id:Slot) {
         const r=slots.switchTo(id)
         if (r.error || !r.state) { menu(r.error??'没有可读取的存档'); return }
@@ -38,10 +38,11 @@ export function storageMenu(game:Game,slots:Slots,ui:Hud,refresh:()=>void) {
             const label=locations[id]+(active?'  ·  当前':'')
             const text=r.state ? '读取'+label : '新建'+label
             const detail=r.state?r.state.cash+' 枚  ·  '+r.state.soil.length+' 格':'独立开局'
-            if (r.fallback) rows.push({text:'恢复'+label,detail:'当前代损坏，查看备份',act:()=>recover(id)})
+            if (r.fallback) rows.push({text:'恢复'+label,detail:r.error?.slice(0,13)??'当前代损坏，查看备份',act:()=>recover(id)})
             else if(r.error) rows.push({text:label,detail:r.error})
             else rows.push({text,detail,accent:active,act:r.state?()=>load(id):()=>create(id)})
         }
+        rows.push({text:'进入试玩',detail:'预置农场 · 不写个人档',act:trial})
         rows.push({text:'自动保存',detail:'操作后、每 5 秒和离开时'})
         ui.show({title:'农场存档',subtitle:message || '已暂停  ·  重开时从上次的农场继续',rows,system:true})
     }

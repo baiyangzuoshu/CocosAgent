@@ -28,6 +28,7 @@ declare namespace cc {
     }
     const dynamicAtlasManager: { enabled: boolean }
     const game: {
+        setFrameRate(rate:number):void
         EVENT_HIDE: string
         EVENT_SHOW: string
         on(event: string, fn: () => void): void

@@ -17,7 +17,13 @@ export function positionHUD(root:cc.Node) {
     at('Help',x-59,y-63)
     at('Wallet',-29,y-(narrow?145:61))
     at('Pockets',-x+85,y-(narrow?252:238))
-    at('Notice',0,-y+156)
+    at('Actions',x-97,y-(narrow?302:238))
+    at('WharfBar',0,-y+78)
+    const tight=width<810
+    root.getChildByName('Hint')!.scale=tight?.78:1
+    at('Hint',tight?-13:0,y-(narrow?224:128))
+    at('Inspector',narrow && height<850?0:-x+154,narrow?y-449:y-459)
+    at('Notice',0,-y+(narrow?355:156))
     at('Tools',0,-y+78)
     at('Navigation',-x+129,-y+(narrow?203:78))
     at('Zoom',x-62,-y+(narrow?238:111))

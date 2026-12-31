@@ -1,5 +1,6 @@
 import type { Game } from '../app/game'
 import { stage, type Plant } from '../farm/crops'
+import { items } from '../content/items'
 import { side } from '../farm/field'
 import { Geometry, Model, spatial, tone, type P } from './mesh'
 import { beam, blob, oval, post, tau } from './shapes'
@@ -53,14 +54,35 @@ function beans(g:Geometry,x:number,z:number,phase:number) {
         beam(g,[u+.045,.73,v],[u-.02,.61,v],.032,0xe4b73a)
     }
 }
-export function drawPlant(g:Geometry,x:number,z:number,p:Plant) {
+export function drawPlant(g:Geometry,x:number,z:number,p:Plant,shadow:boolean,dead:boolean,projected:boolean) {
     const step=stage(p)
+    if(dead) {
+        for (const a of [0,2,4]) leaf(g,[x,.08,z],a,.27,.14,.105,0x936635)
+        return
+    }
     if (step===0) {
         for (const i of [-1,0,1]) blob(g,x+i*.18,.096,z,.06,.042,.085,0xffd57b,5)
         return
     }
-    g.face(0x88492c,...oval(x+.025,.081,z,.14+step*.048,.075+step*.03,8))
-    if (p.seed==='beanSeed') beans(g,x,z,step)
+    if (shadow) {
+        const offset=projected?step*.045:.025
+        g.face(0x764024,...oval(x+offset,.081,z-offset*.58,.14+step*.048,.075+step*.03,8))
+    }
+    const style=items[p.seed].crop!.model
+    if (style==='purple'||style==='bloom') {
+        const purple=style==='purple',h=step*.21
+        post(g,x,.08,z,.032,h,purple?0x9f2142:0x67a535,.025,5)
+        for(let i=0;i<step*2;i++) {
+            const y=.1+i*.091,a=i*2.4
+            leaf(g,[x,y,z],a,.23+step*.03,.17,.113,purple?(i%2?0xae3962:0x77245a):0x87c446)
+        }
+        if (step===4) for(const i of [-1,0,1]) {
+            const y=h+.18-.12*Math.abs(i),u=x+i*.17
+            beam(g,[x,h*.8,z],[u,y,z],.016,purple?0xbe3258:0x85ae33)
+            blob(g,u,y,z,.102,purple?.19:.11,.111,purple?0xff79a0:0xffdc31,5)
+        }
+    }
+    else if (style==='pod') beans(g,x,z,step)
     else cabbage(g,x,z,step,p.id*.72)
 }
 function pond(g:Geometry,x:number,z:number) {
@@ -77,17 +99,32 @@ export function garden(parent:cc.Node,material:cc.Material,game:Game) {
     const group=spatial(parent,'Garden')
     const rows=new Map<number,Model>()
     const keys=new Map<number,string>()
+    const waving=new Map<number,Geometry>()
+    let phase=0,last=0,shadow=true,projected=false
+    function frame(dt:number,wind:boolean) {
+        phase+=dt
+        if (phase-last<.1 || !waving.size) return
+        last=phase
+        for(const [i,data] of waving) rows.get(i)?.sway(data,wind?phase*2:0)
+        if (!wind) waving.clear()
+    }
+    function style(active:boolean,slant:boolean) {shadow=active;projected=slant;keys.clear()}
     function sync(preview:boolean) {
         for (let row=0;row<side;row++) {
             const first=row*side
-            const plants=Array.from({length:side},(_,i)=>game.data.crops[first+i])
-            const signature=plants.map(p=>p ? p.seed+p.id+'/'+stage(p):'').join(',')
+            const extra=game.data.land.extended && row>=2 && row<=4
+            const ids=Array.from({length:extra?10:8},(_,i)=>i<8?first+i:64+(row-2)*2+i-8)
+            const plants=ids.map(i=>game.data.crops[i])
+            const dead=(i:number)=>!game.data.land.beds[ids[i]]?.health
+            const signature=plants.map((p,i)=>p ? p.seed+p.id+'/'+stage(p)+dead(i):'').join(',')
             const ponds=game.data.ponds.filter(id=>Math.floor(id/side)===row)
             const key=signature+'|'+ponds.join(',')+(row===0 && preview?'|'+game.selected+game.preview().ok:'')
             if (keys.get(row)===key) continue
             keys.set(row,key)
             const g=new Geometry()
-            plants.forEach((p,i)=>{ if (p) drawPlant(g,i+.5,row+.5,p) })
+            plants.forEach((p,i)=>{ if (p) drawPlant(g,i+.5,row+.5,p,shadow,dead(i),projected) })
+            if (g.indices.length && !ponds.length && !(preview && row===0) && !plants.some(p=>p?.seed==='beanSeed')) waving.set(row,g)
+            else waving.delete(row)
             for (const id of ponds) pond(g,id%side+1,row+1)
             if (!row && preview) {
                 const { tiles,ok }=game.preview()
@@ -108,5 +145,5 @@ export function garden(parent:cc.Node,material:cc.Material,game:Game) {
             } else rows.set(row,new Model(group,'CropRow'+row,material,g))
         }
     }
-    return {sync,dispose:()=>rows.forEach(model=>model.dispose())}
+    return {sync,frame,style,dispose:()=>rows.forEach(model=>model.dispose())}
 }

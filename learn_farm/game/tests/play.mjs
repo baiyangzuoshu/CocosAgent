@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { center, check, choose, inspect, project, root } from './field.mjs'
+import { journey } from './journey.mjs'
 import { firstIncome,driver } from './market.mjs'
 
 const draw = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() =>
@@ -110,9 +111,11 @@ async function touchTrial(page, session, ui) {
 }
 
 export async function play({ page, control, capture, mode, web }) {
+    page.setDefaultTimeout(60000)
+    control.setDefaultTimeout(60000)
     const ui = web.createUI(root)
     const click = name => ui.click(page,name)
-    const [backend] = await Promise.all([web.ready(page,mode),web.ready(control,mode)])
+    const [backend] = await Promise.all([web.ready(page,mode,root,90000),web.ready(control,mode,root,90000)])
     if (mode === 'canvas') {
         const reason = await page.evaluate(root => {
             if (cc.find('FarmCamera') || cc.find(root+'/Tools').activeInHierarchy) throw Error('降级页面误启用三维操作')
@@ -243,7 +246,7 @@ export async function play({ page, control, capture, mode, web }) {
     await choose(page,'B6')
     await check(page,'B6',1,true)
     await check(control,'D4',0,false)
-    let reload, filled
+    let reload, filled, trip
     if (mode==='webgl') {
         await page.reload({waitUntil:'commit',timeout:90000})
         await web.ready(page,mode,root,90000)
@@ -268,9 +271,10 @@ export async function play({ page, control, capture, mode, web }) {
         await click('Pockets/Save')
         await row('新建南坡')
         await check(page,'D4',0,false)
+        trip=await journey(page,web,capture)
         filled=await fullField(page,ui,capture)
         await check(control,'D4',0,false)
     }
     await session.detach()
-    return {backend,startup,picks,outside,rotated,magnified,panned,replaced,touch,reload,filled,economy}
+    return {backend,startup,picks,outside,rotated,magnified,panned,replaced,touch,reload,filled,economy,trip}
 }
