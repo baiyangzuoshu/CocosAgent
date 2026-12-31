@@ -12,6 +12,8 @@ interface Commands {
     move(dx: number, dz: number): void
     edit(): void
     undo(): void
+    use(): void
+    hotkey(code:string): void
 }
 
 // 从左上角 CSS 像素到左下角 Cocos 设计坐标。缩放后的画布尺寸不一定等于窗口尺寸。
@@ -46,6 +48,7 @@ export function controls(world: Landscape, ui: Hud, commands: Commands) {
         orbit.magnify(by)
     }
     ui.bind('Tools/Edit', commands.edit)
+    ui.bind('Tools/Use', commands.use)
     ui.bind('Tools/Undo', commands.undo)
     ui.bind('Navigation/TurnLeft', () => rotate(-45))
     ui.bind('Navigation/TurnRight', () => rotate(45))
@@ -98,17 +101,25 @@ export function controls(world: Landscape, ui: Hud, commands: Commands) {
     }
     function key(e: KeyboardEvent) {
         if (e.ctrlKey || e.metaKey || e.altKey) return
-        if (e.code === 'Escape') { help(false); return }
-        if (ui.panel.active) return
+        if (e.code === 'Escape') {
+            if (ui.sheet.active) ui.back()
+            else if (ui.panel.active) help(false)
+            else commands.hotkey(e.code)
+            return
+        }
+        if (ui.panel.active || ui.sheet.active) return
         switch (e.code) {
             case 'ArrowLeft': commands.move(-1,0); break
             case 'ArrowRight': commands.move(1,0); break
             case 'ArrowUp': commands.move(0,-1); break
             case 'ArrowDown': commands.move(0,1); break
             case 'Space': if (!e.repeat) commands.edit(); break
+            case 'KeyF': if (!e.repeat) commands.use(); break
             case 'KeyQ': rotate(-45); break
             case 'KeyE': rotate(45); break
-            default: return
+            default:
+                if (!e.repeat) commands.hotkey(e.code)
+                return
         }
         e.preventDefault()
     }

@@ -60,6 +60,56 @@ function action(c:Pen,w:number,h:number,soil:boolean) {
 function paint(c:Pen,key:string,w:number,h:number) {
     const cx=w/2,cy=h/2
     switch(key) {
+        case 'Wallet':
+            panel(c,w,h,29)
+            circle(c,46,37,18,'#c37828')
+            circle(c,46,35,16,'#f5b53b')
+            circle(c,46,35,12,'#ffda59')
+            path(c,'M46 26 L53 35 L46 44 L39 35Z','#e39a20')
+            round(c,134,23,2,29,1,'#dfd4ae')
+            round(c,w-78,17,58,42,17,'#347663')
+            return
+        case 'Bag':case 'Shop':case 'Save':
+            panel(c,w,h,24)
+            c.translate(39,cy-2)
+            if (key==='Bag') {
+                round(c,-8,-18,16,12,5,'#704333')
+                round(c,-15,-14,30,30,8,'#a46233')
+                round(c,-14,-13,28,24,7,'#f5b456')
+                round(c,-11,0,22,12,4,'#a4663d')
+                round(c,-10,-1,20,10,4,'#e58b35')
+                circle(c,0,1,2,'#fff5c7')
+            } else if (key==='Shop') {
+                round(c,-14,-6,28,21,3,'#a27143')
+                round(c,-11,-3,22,15,2,'#39785b')
+                for(let i=0;i<5;i++) round(c,-16+i*6.4,-12,6.5,13,3,i%2?'#f8e7a2':'#e0653c')
+                round(c,-16,8,32,6,2,'#e9a55c')
+            } else {
+                round(c,-13,-16,27,33,5,'#265749')
+                round(c,-11,-15,26,29,4,'#398a68')
+                round(c,-8,-10,18,10,2,'#fff5cc')
+                path(c,'M-5 6 L-1 10 L8 3','','#f4da77',3)
+            }
+            return
+        case 'Primary': case 'Gold': case 'Quiet':
+            round(c,5,7,w-10,h-9,20,key==='Gold'?'#99511e':'#225c48')
+            round(c,5,4,w-10,h-11,20,key==='Gold'?'#cb6729':key==='Quiet'?'#70835a':'#238065')
+            return
+        case 'Desk':
+            panel(c,w,h,42)
+            round(c,55,131,w-110,2,1,'#ebdfbd')
+            return
+        case 'Row':case 'Pick':case 'Read':case 'Prev':case 'Next':
+            round(c,1,3,w-2,h-4,18,key==='Pick'?'#b9cc77':'#e4d8b7')
+            round(c,1,1,w-2,h-5,18,key==='Pick'?'#e2f2b6':key==='Read'?'#f3edd6':'#fffdf0')
+            if (key==='Row' || key==='Pick') {
+                c.translate(w-28,h/2-1)
+                path(c,'M-3 -6 L3 0 L-3 6','','#74965d',3)
+            }
+            return
+        case 'Notice':
+            round(c,3,2,w-6,h-4,25,'rgba(29,70,55,.94)')
+            return
         case 'Brand':
             panel(c,w,h,32)
             return
@@ -81,7 +131,7 @@ function paint(c:Pen,key:string,w:number,h:number) {
         case 'Card':
             panel(c,w,h,38)
             return
-        case 'Close':
+        case 'Leave':case 'Close':
             action(c,w,h,false)
             return
         case 'Help':
@@ -124,7 +174,8 @@ export function artwork() {
     const sprites = new Map<string,cc.SpriteFrame>()
     const textures: cc.Texture2D[]=[]
     function apply(node:cc.Node, key=node.name) {
-        let frame=sprites.get(key)
+        const id=key+'@'+node.width+'x'+node.height
+        let frame=sprites.get(id)
         if (!frame) {
             const canvas=document.createElement('canvas')
             canvas.width=node.width*2
@@ -136,7 +187,7 @@ export function artwork() {
             texture.initWithElement(canvas)
             textures.push(texture.addRef())
             frame=new cc.SpriteFrame(texture).addRef()
-            sprites.set(key,frame)
+            sprites.set(id,frame)
         }
         node.getComponent(cc.Sprite)!.spriteFrame=frame
     }

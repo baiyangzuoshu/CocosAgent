@@ -1,0 +1,45 @@
+import { items } from '../content/items.ts'
+import { capacity, quickSize, stackSize } from '../bag/stacks.ts'
+import { footprint } from '../farm/crops.ts'
+import { side } from '../farm/field.ts'
+import type { Snapshot } from '../app/game.ts'
+
+const natural = (n:number) => Number.isSafeInteger(n) && n>=0
+const cell = (n:number) => natural(n) && n<side*side
+const unique = (values:number[]) => new Set(values).size===values.length
+
+// 先在独立副本检查结构、引用和占用，再允许切换当前农场。
+export function preflight(s: Snapshot):string {
+    try {
+        if (![s.tick,s.cash,s.sales,s.revision,s.nextPlant].every(natural) || !s.nextPlant ||
+            !cell(s.selected) || !Array.isArray(s.soil) || !unique(s.soil) || !s.soil.every(cell)) return '地块或账目损坏'
+        const b=s.bag
+        if (!Array.isArray(b.slots) || b.slots.length>capacity || !natural(b.next) || !b.next ||
+            !Array.isArray(b.quick) || b.quick.length>quickSize || !unique(b.quick)) return '背包损坏'
+        const ids=new Set<number>()
+        for (const t of b.slots) {
+            if (!natural(t.id) || !t.id || t.id>=b.next || ids.has(t.id) || !natural(t.count) ||
+                !t.count || t.count>stackSize) return '物品数量或编号损坏'
+            if (typeof t.item!=='string' || !Object.hasOwn(items,t.item)) return '缺少物品 '+String(t.item).slice(0,24)
+            ids.add(t.id)
+        }
+        if (!b.quick.every(id=>ids.has(id)) || (b.equipped!==null && (!b.quick.includes(b.equipped) ||
+            !items[b.slots.find(t=>t.id===b.equipped)!.item].crop))) return '快捷栏引用损坏'
+        if (!Array.isArray(s.ponds) || !s.crops || typeof s.crops!=='object' || Array.isArray(s.crops)) return '田地记录损坏'
+        const occupied=new Set<number>(), plants=new Set<number>()
+        for (const anchor of s.ponds) {
+            const tiles=footprint(anchor)
+            if (!tiles.length || tiles.some(i=>occupied.has(i))) return '设施占地冲突'
+            tiles.forEach(i=>occupied.add(i))
+        }
+        for (const [key,p] of Object.entries(s.crops)) {
+            if (String(Number(key))!==key || !s.soil.includes(Number(key)) || occupied.has(Number(key))) return '作物占地冲突'
+            const spec=items[p.seed]?.crop
+            if (!spec) return '缺少作物 '+String(p.seed).slice(0,24)
+            if (!natural(p.id) || !p.id || p.id>=s.nextPlant || plants.has(p.id) || !natural(p.age) ||
+                p.age>spec.growth || !natural(p.picked) || (p.picked>0 && !spec.repeat)) return '生长记录损坏'
+            plants.add(p.id)
+        }
+        return ''
+    } catch { return '存档结构损坏' }
+}

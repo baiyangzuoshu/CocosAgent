@@ -1,0 +1,135 @@
+import { Field, cellName } from '../farm/field.ts'
+import { dayLength, items, itemName, stepsPerSecond } from '../content/items.ts'
+import { initialBag, lookup, consume, give, amount, take, equip, merge, split } from '../bag/stacks.ts'
+import { remaining, stage, footprint, type Plant } from '../farm/crops.ts'
+import { pay, type Account, type Proposal } from '../trade/checkout.ts'
+
+export interface FarmState extends Account {
+    tick: number
+    nextPlant: number
+    crops: Record<number, Plant>
+    ponds: number[]
+}
+export type Snapshot = FarmState & { selected:number, soil:number[] }
+export interface Result { ok:boolean, message:string, terrain?:boolean, plants?:boolean }
+export const reject = (message:string):Result => ({ok:false,message})
+export const success = (message:string,terrain=false,plants=false):Result => ({ok:true,message,terrain,plants})
+
+export function fresh(): FarmState {
+    return { tick:0, cash:0, sales:0, revision:0, bag:initialBag(), nextPlant:1, crops:{}, ponds:[] }
+}
+
+// 输入按调用顺序结算，只有完整指令才产生可保存的状态。这里不读墙钟和渲染节点。
+export class Game extends Field {
+    data = fresh()
+    get plant() { return this.data.crops[this.selected] }
+    get day() { return 1+Math.floor(this.data.tick/dayLength) }
+    get seed() { return lookup(this.data.bag,this.data.bag.equipped) }
+    pondAt(id:number) { return this.data.ponds.find(origin=>footprint(origin).includes(id)) }
+    snapshot():Snapshot {
+        return structuredClone({...this.data,soil:[...this.soil],selected:this.selected})
+    }
+    load(saved:Snapshot) {
+        const {soil,selected,...data}=structuredClone(saved)
+        this.restoreGround(selected,soil)
+        this.data=data
+    }
+    till() {
+        if (this.plant || this.pondAt(this.selected)!==undefined) return reject('这里已有作物或设施')
+        this.edit()
+        return success(this.soil.has(this.selected)?'土地已开垦':'已恢复草地',true)
+    }
+    sow(stackId=this.data.bag.equipped,cell=this.selected) {
+        const s=this.data
+        const stack=lookup(s.bag,stackId)
+        if (!this.soil.has(cell)) return reject('请先开垦一格草地')
+        if (s.crops[cell] || this.pondAt(cell)!==undefined) return reject('地块已占用')
+        if (!stack || !items[stack.item].crop) return reject('请从背包选择种子')
+        if (!consume(s.bag,stack.id)) return reject('没有可用种子')
+        s.crops[cell]={id:s.nextPlant++,seed:stack.item,age:0,picked:0}
+        this.clearHistory()
+        s.revision++
+        return success(cellName(cell)+' 已播下'+itemName(stack.item),false,true)
+    }
+    harvest(cell=this.selected,plantId=this.data.crops[cell]?.id) {
+        const s=this.data, p=s.crops[cell]
+        if (!p || plantId!==p.id || remaining(p)>0) return reject('没有成熟作物')
+        const {product,growth,repeat}=items[p.seed].crop!
+        if (!give(s.bag,product)) return reject('背包已满，作物仍在田里')
+        if (repeat) {
+            p.picked++
+            p.age=growth-repeat
+        } else delete s.crops[cell]
+        s.revision++
+        return success(itemName(product)+' +1  ·  已放进背包',false,true)
+    }
+    trade(q:Proposal) {
+        if (!pay(this.data,q)) return reject('库存或价格已变，请重新选择')
+        return success((q.kind==='sell'?'售出':'买入')+itemName(q.item)+' × '+q.units)
+    }
+    stock(action:'equip'|'split'|'merge',id:number) {
+        const b=this.data.bag, stack=lookup(b,id)
+        if (!stack) return reject('这份物品已移动')
+        if (action==='equip') {
+            if (!equip(b,id)) return reject('请选择种子')
+        } else if (action==='split') {
+            if (!split(b,id,Math.floor(stack.count/2))) return reject('数量或空位不足')
+        } else {
+            const into=b.slots.find(t=>t.item===stack.item && t!==stack)
+            if (!into || !merge(b,id,into.id)) return reject('没有可合并的同类堆')
+        }
+        this.data.revision++
+        return success(({equip:'已装备',split:'已拆分',merge:'已合并'})[action]+itemName(stack.item))
+    }
+    preview(cell=this.selected) {
+        const tiles=footprint(cell)
+        const ok=tiles.length===4 && tiles.every(i=>!this.data.crops[i] && this.pondAt(i)===undefined)
+        return {tiles,ok}
+    }
+    build() {
+        if (!this.preview().ok) return reject('请在田内选择空闲的 2 × 2 区域')
+        if (!take(this.data.bag,'pond',1)) return reject('请先购买蓄水池')
+        this.data.ponds.push(this.selected)
+        this.clearHistory()
+        this.data.revision++
+        return success('蓄水池已安放',true,true)
+    }
+    reclaim() {
+        const origin=this.pondAt(this.selected)
+        if (origin===undefined || !give(this.data.bag,'pond')) return reject('没有设施或没有空位')
+        this.data.ponds=this.data.ponds.filter(i=>i!==origin)
+        this.data.revision++
+        return success('蓄水池已收回',true,true)
+    }
+    quantity(item:string) { return amount(this.data.bag,item) }
+    // 返回是否跨越了模型阶段。多个时间步可合并到一次绘制。
+    advance(steps:number) {
+        if (!Number.isSafeInteger(steps) || steps<0) throw Error('步数无效')
+        let changed=false
+        const s=this.data
+        for (let i=0; i<steps; i++) {
+            s.tick++
+            for (const plant of Object.values(s.crops)) {
+                if (!remaining(plant)) continue
+                const before=stage(plant)
+                plant.age++
+                if (stage(plant)!==before) changed=true
+            }
+        }
+        return changed
+    }
+}
+
+export class Clock {
+    private fraction=0
+    speed=1
+    pause=false
+    consume(seconds:number) {
+        if (this.pause || !Number.isFinite(seconds) || seconds<=0) return 0
+        this.fraction+=seconds*stepsPerSecond*this.speed
+        const n=Math.floor(this.fraction+1e-8)
+        this.fraction-=n
+        return n
+    }
+    reset() { this.fraction=0 }
+}

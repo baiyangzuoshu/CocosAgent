@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { center, check, choose, inspect, project, root } from './field.mjs'
+import { firstIncome,driver } from './market.mjs'
 
 const draw = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() =>
     requestAnimationFrame(() => resolve(true)))))
@@ -244,15 +245,32 @@ export async function play({ page, control, capture, mode, web }) {
     await check(control,'D4',0,false)
     let reload, filled
     if (mode==='webgl') {
-        await page.reload()
-        await web.ready(page,mode)
-        await check(page,'D4',0,false)
+        await page.reload({waitUntil:'commit',timeout:90000})
+        await web.ready(page,mode,root,90000)
+        await check(page,'B6',1,true,false)
         reload = await inventory(page,session)
-        assert.deepEqual(reload,startup)
-        await resize(page,1334,750)
-        filled = await fullField(page,ui,capture)
+        assert.deepEqual(reload.events,startup.events)
+        assert.deepEqual(reload.meshes,startup.meshes)
+        assert.equal(reload.cameras,startup.cameras)
+    }
+    await resize(page,1334,750)
+    if (mode==='offline') {
+        await click('Pockets/Save')
+        await driver(page,web).row('读取溪畔  ·  当前')
+    }
+    const economy=await firstIncome(page,web,capture)
+    if (mode==='webgl') {
+        const {row,label}=driver(page,web)
+        await page.reload({waitUntil:'commit',timeout:90000})
+        await web.ready(page,mode,root,90000)
+        assert.equal(await label('Wallet/Cash'),'2')
+        assert.equal(await label('Tools/Use/SeedStock'),'藤豆')
+        await click('Pockets/Save')
+        await row('新建南坡')
+        await check(page,'D4',0,false)
+        filled=await fullField(page,ui,capture)
         await check(control,'D4',0,false)
     }
     await session.detach()
-    return {backend,startup,picks,outside,rotated,magnified,panned,replaced,touch,reload,filled}
+    return {backend,startup,picks,outside,rotated,magnified,panned,replaced,touch,reload,filled,economy}
 }

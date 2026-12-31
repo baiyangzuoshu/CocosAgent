@@ -89,9 +89,12 @@ export class Model {
     private shape?: cc.Mesh
     constructor(parent: cc.Node, name: string, material: cc.Material, data: Geometry) {
         this.node = spatial(parent,name)
+        // 播种会在已激活的场景中新建行。材质就绪前避免 2.4.15 立即预加载空材质。
+        this.node.active = false
         this.renderer = this.node.addComponent(cc.MeshRenderer)
         this.renderer.setMaterial(0,material)
         this.replace(data)
+        this.node.active = true
     }
     replace(data: Geometry) {
         // 运行时网格由这个 Model 独占。换好引用再释放旧顶点和索引缓冲。

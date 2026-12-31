@@ -10,13 +10,17 @@ export function fitScreen() {
 export function positionHUD(root:cc.Node) {
     const { width, height }=cc.visibleRect
     const x=width/2, y=height/2
-    const narrow=width<1040
+    const narrow=width<1130
     const at=(name:string,a:number,b:number)=>root.getChildByName(name)!.setPosition(a,b)
     at('Brand',-x+142,y-66)
     at('Progress',x-209,y-63)
     at('Help',x-59,y-63)
+    at('Wallet',-29,y-(narrow?145:61))
+    at('Pockets',-x+85,y-(narrow?252:238))
+    at('Notice',0,-y+156)
     at('Tools',0,-y+78)
     at('Navigation',-x+129,-y+(narrow?203:78))
     at('Zoom',x-62,-y+(narrow?238:111))
     root.getChildByName('HelpPanel')!.getChildByName('Backdrop')!.setContentSize(width+10,height+10)
+    root.getChildByName('Sheet')!.getChildByName('Shade')!.setContentSize(width+10,height+10)
 }

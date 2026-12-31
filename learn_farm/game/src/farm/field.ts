@@ -9,6 +9,13 @@ export class Field {
     selected = 27
     readonly soil = new Set<number>()
     private history: number[] = []
+    clearHistory() { this.history.length = 0 }
+    restoreGround(selected:number, tiles:number[]) {
+        this.select(selected)
+        this.soil.clear()
+        for (const id of tiles) this.soil.add(id)
+        this.clearHistory()
+    }
     get canUndo() { return this.history.length > 0 }
     select(id: number) {
         if (Number.isInteger(id) && id >= 0 && id < side*side) this.selected = id
