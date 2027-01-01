@@ -68,6 +68,7 @@ export function FieldView() {
                     <Piece name={key+'Hint'} size={[0,0]} at={[0,-14,0]} tint={muted} parts={[label('',15,false)]}/>
                 </Piece>)}
         </Piece>
+        <Piece name="Can" size={[37,37]} parts={[sprite()]}/>
         <Piece name="WharfBar" active={false} size={[626,108]} parts={[sprite()]}>
             {['West','Enter','East','Talk'].map((key,i)=>
                 <Piece name={key} key={i} size={[145,76]} at={[-219+146*i,0,0]} parts={[sprite(),button()]}>
@@ -77,13 +78,17 @@ export function FieldView() {
         </Piece>
         <Piece name="Hint" size={[458,56]} active={false} parts={[sprite()]}>
             <Piece name="Step" size={[0,0]} at={[0,-2,0]} tint={[255,252,223]} parts={[label('',18)]}/>
+            <Piece name="Work" size={[1,5]} at={[-178,-21,0]} active={false} anchor={[0,.5]} tint={[255,214,97]}
+                parts={[{type:'Sprite',props:{sizeMode:cc.Sprite.SizeMode.CUSTOM,spriteFrame:{asset:'builtin/white'}}}]}/>
         </Piece>
         <Piece name="Inspector" size={[276,154]} active={false} parts={[sprite(),button()]}>
             <Piece name="Diagnose" size={[0,0]} at={[0,15,0]} tint={ink} parts={[label('',17)]}/>
-            <Piece name="Meter" size={[1,8]} at={[-107,-42,0]} anchor={[0,.5]} tint={[62,144,91]}
-                parts={[{type:'Sprite',props:{sizeMode:cc.Sprite.SizeMode.CUSTOM,spriteFrame:{asset:'builtin/white'}}}]}/>
+            <Piece name="Meter" size={[214,8]} at={[0,-42,0]} parts={[sprite()]}/>
         </Piece>
-        <Piece name="Pickup" size={[46,46]} active={false} parts={[sprite()]}/>
+        <Piece name="Pickup" size={[0,0]} active={false}>
+            {Array.from({length:12},(_,i)=>
+                <Piece key={i} name={'Drop'+i} size={[46,46]} active={false} parts={[sprite()]}/>)}
+        </Piece>
         <Piece name="Notice" size={[465,61]} active={false} parts={[sprite()]}>
             <Piece name="Result" size={[0,0]} at={[0,-3,0]} tint={[255,254,232]} parts={[label('',19)]}/>
         </Piece>

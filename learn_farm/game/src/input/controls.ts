@@ -9,7 +9,9 @@ interface Touch {
     moving: boolean
 }
 interface Commands {
-    stroke(id:number):void
+    stroke(id:number,watered:Set<number>):void
+    target(id:number):{key:number,tiles:number[]}
+    beginWork(active:boolean):void
     delay():number
     select(id: number): void
     move(dx: number, dz: number): void
@@ -32,20 +34,42 @@ export function controls(world: Landscape, ui: Hud, commands: Commands) {
     const { orbit, highlight } = world
     const canvas = cc.game.canvas
     const stroke=new Stroke()
+    function endStroke() {
+        stroke.cancel()
+        ui.progress(0)
+        commands.beginWork(false)
+    }
+    function point(id:number,pressed=false) {
+        const {key,tiles}=commands.target(id)
+        highlight(key,tiles)
+        ui.hover(key)
+        if (pressed) {
+            stroke.visit(key,performance.now())
+            commands.beginWork(stroke.pending)
+        }
+    }
     function work() {
-        if (ui.mode.brush==='off' || fingers.size!==1 || ui.sheet.active || ui.panel.active || ui.mode.stop>=0) {
-            stroke.cancel()
+        if (stroke.cell<0) return
+        if (ui.mode.brush==='off' || fingers.size!==1 || ui.sheet.active || ui.panel.active || ui.mode.stop>=0 ||
+            !document.hasFocus() || document.querySelector('dialog[open]')) {
+            endStroke()
             return
         }
-        const id=stroke.due(performance.now(),commands.delay())
-        if (id>=0) commands.stroke(id)
+        const now=performance.now(),delay=commands.delay()
+        ui.progress(stroke.progress(now,delay))
+        const id=stroke.due(now,delay)
+        if (id>=0) {
+            commands.beginWork(false)
+            ui.progress(0)
+            commands.stroke(id,stroke.watered)
+        }
     }
     cc.director.on(cc.Director.EVENT_BEFORE_UPDATE,work)
     const events = new AbortController(), signal = events.signal
     const fingers = new Map<number, Touch>()
-    const clearHover = () => highlight(-1)
+    const clearHover = () => { highlight(-1);ui.hover(-1) }
     function cancel() {
-        stroke.cancel()
+        endStroke()
         fingers.clear()
         clearHover()
     }
@@ -84,8 +108,8 @@ export function controls(world: Landscape, ui: Hud, commands: Commands) {
         // 只捕获从世界开始的指针。交给 Cocos Button 的按下不会在田里生成抬起动作。
         canvas.setPointerCapture(e.pointerId)
         fingers.set(e.pointerId, { start:p, point:p, pan:e.button === 2 || e.shiftKey, moving:false })
-        if (ui.mode.brush!=='off' && e.button===0 && !e.shiftKey && fingers.size===1) stroke.visit(orbit.pick(p),performance.now())
-        if (fingers.size > 1) fingers.forEach(f => f.moving = true)
+        if (ui.mode.brush!=='off' && e.button===0 && !e.shiftKey && fingers.size===1) point(orbit.pick(p),true)
+        if (fingers.size > 1) { endStroke();fingers.forEach(f => {f.moving=true;f.pan=true}) }
     }
     const distance = (a: cc.Point, b: cc.Point) => Math.hypot(a.x-b.x,a.y-b.y)
     function move(e: PointerEvent) {
@@ -93,13 +117,13 @@ export function controls(world: Landscape, ui: Hud, commands: Commands) {
         const f = fingers.get(e.pointerId)
         const p = screen(e)
         if (f && !f.pan && ui.mode.brush!=='off' && fingers.size===1) {
-            stroke.visit(ui.blocks(p)?-1:orbit.pick(p),performance.now())
+            point(ui.blocks(p)?-1:orbit.pick(p),true)
             f.moving=true
             return
         }
         if (!f) {
             if (e.pointerType === 'mouse' && !e.buttons && !fingers.size)
-                highlight(ui.blocks(p) ? -1 : orbit.pick(p))
+                point(ui.blocks(p) ? -1 : orbit.pick(p))
             return
         }
         if (!f.moving && distance(p, f.start) < 6) return
@@ -117,10 +141,10 @@ export function controls(world: Landscape, ui: Hud, commands: Commands) {
     function up(e: PointerEvent) {
         const f = fingers.get(e.pointerId)
         if (!f) return
-        stroke.cancel()
+        endStroke()
         fingers.delete(e.pointerId)
         const p = screen(e)
-        if (!f.moving && !f.pan && distance(p,f.start) < 6 && !ui.blocks(p)) {
+        if (!f.moving && !f.pan && ui.mode.brush==='off' && distance(p,f.start) < 6 && !ui.blocks(p)) {
             const id = orbit.pick(p)
             if (id >= 0) commands.select(id)
             else ui.pin(-1)
@@ -128,6 +152,7 @@ export function controls(world: Landscape, ui: Hud, commands: Commands) {
     }
     function key(e: KeyboardEvent) {
         if (e.ctrlKey || e.metaKey || e.altKey) return
+        if (fingers.size || e.code==='KeyT' || e.code==='Escape') cancel()
         if (e.code === 'Escape') {
             if (ui.sheet.active) ui.back()
             else if (ui.panel.active) help(false)
@@ -155,11 +180,12 @@ export function controls(world: Landscape, ui: Hud, commands: Commands) {
     canvas.addEventListener('pointermove', move, {signal})
     canvas.addEventListener('pointerup', up, {signal})
     canvas.addEventListener('pointercancel', cancel, {signal})
-    canvas.addEventListener('lostpointercapture', e => fingers.delete(e.pointerId), {signal})
+    canvas.addEventListener('lostpointercapture', e => { if (fingers.has(e.pointerId)) cancel() }, {signal})
     canvas.addEventListener('pointerleave', clearHover, {signal})
     canvas.addEventListener('contextmenu', e => e.preventDefault(), {signal})
     canvas.addEventListener('wheel', e => {
         e.preventDefault()
+        cancel()
         if (ui.mode.stop<0 && !ui.blocks(screen(e))) zoom(Math.exp(-Math.sign(e.deltaY)*.12))
     }, {passive:false,signal})
     // 画布获得焦点后，2.4.15 的键盘监听会阻止冒泡，在捕获阶段统一读取按键。

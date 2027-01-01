@@ -2,6 +2,7 @@
 declare namespace cc {
     type V3 = ReturnType<typeof v3>
     interface Node {
+        destroy(): boolean
         is3DNode: boolean
         groupIndex: number
         setPosition(x: number, y: number, z: number): void

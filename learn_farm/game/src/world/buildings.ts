@@ -1,17 +1,32 @@
+import { edges } from '../farm/plots'
 import { Geometry, tone, type P } from './mesh'
 import { beam, blob, oval, post, tau, tuft } from './shapes'
 
 const ground = -.125
-function fence(g:Geometry,x:number,z:number,dx:number,dz:number,n:number){
-    for(let i=0;i<=n;i++){
-        const a=x+i*dx,b=z+i*dz
-        g.face(0x7ea449,...oval(a+.11,ground+.018,b-.06,.235,.134))
-        g.box(a,ground,b,.147,.72,.147,0xb57941)
-        g.box(a,ground+.67,b,.17,.074,.17,0xfac682)
-        if(i<n)for(const h of [.16,.43]){
-            g.box(a+dx/2,ground+h,b+dz/2,Math.abs(dx)||.086,.132,Math.abs(dz)||.086,0xe6ab60)
+export function boundary(extended:boolean) {
+    const g=new Geometry(),posts=new Set<string>()
+    for(const {x,z,dx,dz,gate} of edges(extended)) {
+        if (gate) continue
+        for(const h of [.16,.43]) g.box(x+dx/2,ground+h,z+dz/2,dx||.086,.118,dz||.086,0xe6ab60)
+        for(let i=0;i<=1;i++) {
+            const a=x+i*dx,b=z+i*dz,key=a+','+b
+            if (posts.has(key)) continue
+            posts.add(key)
+            g.box(a,ground,b,.147,.72,.147,0xb57941)
+            g.box(a,ground+.67,b,.17,.074,.17,0xfac682)
         }
     }
+    return g
+}
+export function deedSign() {
+    const g=new Geometry()
+    const x=9.09,z=3.45
+    post(g,x,ground,z,.067,1.23,0x9c5831)
+    g.box(x,.54,z,1.04,.66,.11,0xad6129)
+    g.box(x,.59,z,.95,.56,.128,0xffeaad)
+    for(let i=0;i<6;i++) g.box(x-.22+(i%2)*.15,.66+Math.floor(i/2)*.14,z+.07,.125,.113,.012,0x78ab55)
+    for(const dir of [-1,1]) g.box(x+.2,.85+(dir>0?-.12:0),z+.08,dir>0?.068:.3,dir>0?.3:.067,.02,0xa35426)
+    return g
 }
 
 function cabin(g:Geometry,x:number,z:number) {
@@ -70,13 +85,6 @@ function cabin(g:Geometry,x:number,z:number) {
 export function features() {
     const g=new Geometry()
     cabin(g,-3.42,3.32)
-    fence(g,-.38,-.42,1.25,0,3)
-    fence(g,4.85,-.42,1.18,0,3)
-    fence(g,8.39,-.42,0,1.17,2)
-    fence(g,8.39,5.83,0,1.22,2)
-    fence(g,-.42,-.42,0,1.12,3)
-    fence(g,-.42,5.75,0,1.18,2)
-    fence(g,4.66,8.38,1.19,0,3)
     // 测深立柱与燕尾风旗
     const x=10.08,z=5.96
     g.face(0x7fa451,...oval(x+.23,ground+.026,z-.16,.41,.2))

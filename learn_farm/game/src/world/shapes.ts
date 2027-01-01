@@ -1,4 +1,31 @@
 import { Geometry, tone, type P } from './mesh'
+import { illuminate,projectShade } from './light'
+
+export interface Style {smooth:boolean,projected:boolean,shadow:boolean}
+
+// 用完整模型的平行投影求外轮廓。静态平面接收阴影，和接触椭圆使用同一批次。
+export function silhouette(g:Geometry,start:number,floor:number,color:number) {
+    const points:P[]=[]
+    for(let i=start;i<g.positions.length;i+=3)
+        points.push(projectShade([g.positions[i],g.positions[i+1],g.positions[i+2]],floor))
+    points.sort((a,b)=>a[0]-b[0] || a[2]-b[2])
+    function side() {
+        const edge:P[]=[]
+        for(const p of points) {
+            while(edge.length>1) {
+                const [a,b]=edge.slice(-2)
+                if ((b[0]-a[0])*(p[2]-a[2])>(b[2]-a[2])*(p[0]-a[0])) break
+                edge.pop()
+            }
+            edge.push(p)
+        }
+        edge.pop()
+        return edge
+    }
+    const lower=side()
+    points.reverse()
+    g.face(color,...lower,...side())
+}
 
 // 造景只用局部随机流，重绘一块田不会改变其它地块的草叶，也不会消耗经营层的随机数。
 export function noise(seed: number) {
@@ -31,6 +58,7 @@ export function post(g:Geometry, x:number,y:number,z:number,r:number,h:number,c:
 
 // 椭球由三圈错开的切面组成。叶冠、石块和鹅卵石共用此几何。
 export function blob(g:Geometry,x:number,y:number,z:number,w:number,h:number,d:number,c:number,n=7) {
+    const start=g.positions.length/3,first=g.indices.length
     const phase = x*31+z*5
     const a=oval(x,y-.72*h,z,w*.68,d*.68,n,phase)
     const b=oval(x,y-.03*h,z,w,d,n,phase+.21)
@@ -42,6 +70,7 @@ export function blob(g:Geometry,x:number,y:number,z:number,w:number,h:number,d:n
         const k=.5-.5*Math.cos(phase+.35+(i+.5)*tau/n)
         g.face(tone(c,1+.10*k),e[i], e[(i+1)%n],[x-.14*w,y+h,z])
     }
+    if (g.smooth) illuminate(g,start,first,[x,y,z])
 }
 
 export function beam(g:Geometry,a:P,b:P,r:number,c:number) {

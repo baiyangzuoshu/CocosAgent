@@ -3,22 +3,22 @@ import type { Game } from '../app/game.ts'
 import { give } from '../bag/stacks.ts'
 import { recordPears } from '../trade/wharf.ts'
 import { footprint } from './crops.ts'
-import { bushAt, column, row, parcel, obstruction, valid } from './plots.ts'
+import { bushAt, column, toolTarget, obstruction, valid,near } from './plots.ts'
 import { capacityOf } from './soil.ts'
 
 export type Work='water'|'fill'|'stake'|'cut'|'pull'|'clear'|'rack'|'road'|'annex'|'capacity'|'wide'|'focus'|
-    'tree'|'rake'|'chop'|'prune'|'pick'|'bush'|'berry'|'shovel'|'fast'|'upper'|'lower'|'irrigate'
+    'tree'|'rake'|'sweep'|'chop'|'prune'|'pick'|'bush'|'berry'|'shovel'|'fast'|'upper'|'lower'|'irrigate'
 
 export function water(game:Game,id:number,automatic:boolean) {
     const l=game.data.land,bed=l.beds[id]
-    if (!bed || bed.water>=3 || (automatic?!l.upper:!l.can)) return false
+    if (!bed || game.pondAt(id)!==undefined || bed.water>=3 || (automatic?!l.upper:!l.can)) return false
     if (automatic) { l.upper--; l.used++ }
     else l.can--
     bed.water++
     return true
 }
 
-export function tend(g:Game,op:Work,id=g.selected) {
+export function tend(g:Game,op:Work,id=g.selected,watered?:Set<number>) {
     const s=g.data,l=s.land,t=l.trees[id],bed=l.beds[id],p=s.crops[id],b=bushAt(g,id)
     if (!valid(id,l.extended)) return reject('田界外无法操作')
     const free=!p && !obstruction(g,id)
@@ -43,9 +43,11 @@ export function tend(g:Game,op:Work,id=g.selected) {
             }
             const auto=op==='irrigate'
             let count=0
-            for (const offset of l.wide && !l.narrow && !auto?[0,-1,1]:[0]) {
-                const target=parcel(column(id)+offset,row(id),l.extended)
-                if (water(g,target,auto)) count++
+            for (const target of auto?[id]:toolTarget(g,id,'water').tiles) {
+                if (!watered?.has(target) && water(g,target,auto)) {
+                    watered?.add(target)
+                    count++
+                }
             }
             return count?success('浇水 '+count+' 份',true):reject('需有余水和未满的耕地')
         }
@@ -110,20 +112,26 @@ export function tend(g:Game,op:Work,id=g.selected) {
         case 'tree':
             if (!empty) return blocked()
             if (!pay(3)) return reject('树苗需要 3 枚')
-            l.trees[id]={age:0,branches:0,leaves:0,fruit:0}
+            l.trees[id]={age:0,branches:0,fruit:0}
             return success('栽下一株山梨',true)
-        case 'rake':case 'chop':case 'prune':case 'pick': {
+        case 'rake':case 'sweep': {
+            const cells=op==='rake'?[id]:[id,...near(id,l.extended).filter(i=>i>=0)]
+            const n=cells.reduce((sum,i)=>sum+(l.litter[i]??0),0)
+            if (!n || !give(s.bag,'leaves',n)) return reject('范围内无落叶或背包已满')
+            for (const i of cells) delete l.litter[i]
+            return success('扫起落叶 × '+n,true)
+        }
+        case 'chop':case 'prune':case 'pick': {
             if (!t) return reject('请先选择果树')
             if (op==='prune') {
                 if (!t.branches) return reject('尚无多余枝条')
                 t.branches=0
                 return success('枝条已剪，果实保留',true)
             }
-            const n=op==='rake'?t.leaves:op==='chop'?1:t.fruit
-            if (!n || (op!=='pick' && !give(s.bag,op==='rake'?'leaves':'wood',n))) return reject('暂无可取物或背包已满')
+            const n=op==='chop'?1:t.fruit
+            if (!n || (op==='chop' && !give(s.bag,'wood',n))) return reject('暂无可取物或背包已满')
             if (op==='pick') recordPears(g,n)
             if (op==='chop') delete l.trees[id]
-            else if (op==='rake') t.leaves=0
             else t.fruit=0
             return success((op==='pick'?'已放入品评篮 × ':'已收入背包 × ')+n,true)
         }

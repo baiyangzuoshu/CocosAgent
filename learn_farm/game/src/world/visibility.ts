@@ -11,14 +11,15 @@ export function inFrame(orbit:Orbit,data:Geometry) {
             left=Math.min(left,p.x);right=Math.max(right,p.x)
             bottom=Math.min(bottom,p.y);top=Math.max(top,p.y)
         }
-    return right>=0 && left<=cc.visibleRect.width && top>=0 && bottom<=cc.visibleRect.height
+    const pad=8+cc.visibleRect.height*.07/(2*orbit.camera.orthoSize)
+    return right>=-pad && left<=cc.visibleRect.width+pad && top>=-pad && bottom<=cc.visibleRect.height+pad
 }
 
 export function distant(parent:cc.Node,material:cc.Material,orbit:Orbit,blocks:Geometry[]) {
     const root=spatial(parent,'DistantWoods')
     const models=blocks.map((g,i)=>new Model(root,'Grove'+i,material,g))
-    function update() {
-        models.forEach((m,i)=>m.node.active=inFrame(orbit,blocks[i]))
+    function update(cull:boolean) {
+        models.forEach((m,i)=>m.node.active=orbit.stop<0 && (!cull || inFrame(orbit,blocks[i])))
     }
     // 等场景激活，FarmCamera 才关联底层相机。首帧由 fit 触发更新。
     return {update,dispose:()=>models.forEach(m=>m.dispose())}

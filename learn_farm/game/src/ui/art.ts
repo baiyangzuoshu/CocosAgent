@@ -1,5 +1,7 @@
 // 工具和面板按需画入小纹理。按钮、文字、布局和命中由 TSX 与 Cocos 组件管理。
 type Pen = CanvasRenderingContext2D
+import { canIcon } from '../content/watercan'
+import { items } from '../content/items'
 const ink='#425944'
 function round(c:Pen,x:number,y:number,w:number,h:number,r:number,color:string){
     c.fillStyle=color
@@ -55,16 +57,56 @@ function hoe(c:Pen) {
 function action(c:Pen,w:number,h:number,soil:boolean) {
     round(c,5,6,w-10,h-9,20,soil?'#526b33':'#21634b')
     round(c,5,4,w-10,h-12,20,soil?'#86b649':'#55ae79')
-    round(c,5,7,w-10,h-15,19,soil?'#6c9838':'#319565')
+    round(c,5,7,w-10,h-15,19,soil?'#527627':'#247449')
 }
 function paint(c:Pen,key:string,w:number,h:number) {
     const cx=w/2,cy=h/2
+    if (key.includes('@')) {
+        const [style,name]=key.split('@')
+        c.save()
+        paint(c,style,w,h)
+        c.restore()
+        c.translate(10,10)
+        paint(c,'fruit:'+name,44,44)
+        return
+    }
+    if (key.startsWith('can:')) {
+        const id=Number(key.slice(4))
+        const rgba=canIcon(id>>1,!!(id%2),w*2)
+        const image=c.createImageData(w*2,h*2)
+        image.data.set(rgba.pixels)
+        c.putImageData(image,0,0)
+        return
+    }
+    if (key.startsWith('meter:')) {
+        // 纹理宽度不变，只画进度左侧的部分，斜纹间距始终为 10。
+        c.beginPath()
+        c.rect(0,0,w*Number(key.slice(6))/100,h)
+        c.clip()
+        round(c,0,0,w,h,4,'#28825c')
+        for(let x=-10;x<w;x+=10) path(c,'M'+x+' 8 l5 -8','','#85ca77',4)
+        return
+    }
+    if (key.startsWith('fruit:')) {
+        c.translate(cx,cy)
+        circle(c,0,0,21,'#fffae0')
+        const kind=key.slice(6)
+        if(kind==='bean') {
+            path(c,'M-8 -11 Q-3 4 11 6 Q8 14 1 12 Q-14 7 -8 -11Z','#f3c13c','#98712a',2)
+            path(c,'M-8 -11L-4 -15','','#44723f',3)
+        } else if (kind==='radish') {
+            path(c,'M-10 -4 Q0 -11 10 -4 Q11 6 0 15 Q-11 6 -10 -4',items[kind].icon!,'#883332',2)
+            path(c,'M0 -6 Q-11 -6 -8 -15 Q-2 -15 0 -9 Q5 -18 9 -14 Q7 -5 0 -6','#529e48')
+        } else if (items[kind]?.icon) {
+            path(c,'M0 12 Q-20 7 -13 -10 Q1 -9 0 4 Q2 -13 15 -14 Q18 6 0 12',items[kind].icon!,'#315f33',2)
+        } else {
+            circle(c,0,3,12,kind==='berry'?'#bb3e53':'#f39e32')
+            circle(c,-4,-2,3,'#fff2a7')
+            path(c,'M0 -7 Q-4 -16 10 -15 Q11 -8 0 -7','#448842')
+        }
+        return
+    }
     switch(key) {
-        case 'Pickup':
-            circle(c,cx,cy,21,'#fff6cc')
-            c.translate(cx,cy)
-            path(c,'M0 12 Q-20 7 -13 -10 Q1 -9 0 4 Q2 -13 15 -14 Q18 6 0 12','#65af48','#315f33',2)
-            return
         case 'Field':case 'Works':case 'Port':
             panel(c,w,h,23)
             round(c,15,20,5,32,3,key==='Field'?'#54ad75':key==='Works'?'#e49c44':'#359caa')
@@ -106,7 +148,7 @@ function paint(c:Pen,key:string,w:number,h:number) {
             return
         case 'Primary': case 'Gold': case 'Quiet':
             round(c,5,7,w-10,h-9,20,key==='Gold'?'#99511e':'#225c48')
-            round(c,5,4,w-10,h-11,20,key==='Gold'?'#cb6729':key==='Quiet'?'#70835a':'#238065')
+            round(c,5,4,w-10,h-11,20,key==='Gold'?'#ae4f13':key==='Quiet'?'#566a44':'#1c7159')
             return
         case 'Desk':
             panel(c,w,h,42)
@@ -117,7 +159,7 @@ function paint(c:Pen,key:string,w:number,h:number) {
             round(c,1,1,w-2,h-5,18,key==='Pick'?'#e2f2b6':key==='Read'?'#f3edd6':'#fffdf0')
             if (key==='Row' || key==='Pick') {
                 c.translate(w-28,h/2-1)
-                path(c,'M-3 -6 L3 0 L-3 6','','#74965d',3)
+                path(c,'M-3 -6 L3 0 L-3 6','','#395732',3.5)
             }
             return
         case 'Hint':case 'Notice':

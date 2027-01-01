@@ -38,7 +38,15 @@ export function storageMenu(game:Game,slots:Slots,ui:Hud,refresh:()=>void,trial:
             const label=locations[id]+(active?'  ·  当前':'')
             const text=r.state ? '读取'+label : '新建'+label
             const detail=r.state?r.state.cash+' 枚  ·  '+r.state.soil.length+' 格':'独立开局'
-            if (r.fallback) rows.push({text:'恢复'+label,detail:r.error?.slice(0,13)??'当前代损坏，查看备份',act:()=>recover(id)})
+            if (r.missing?.length) {
+                const missing=r.missing
+                rows.push({text:label,detail:'缺 '+missing.length+' 项 · 查看清单',act:()=>ui.show({
+                    title:locations[id]+' · 缺少内容',subtitle:'已保留原档，补齐这些物品后再读取',system:true,back:()=>menu(),
+                    rows:missing.map((key,i)=>({text:'物品 '+(i+1),detail:key.slice(0,24)}))
+                })})
+                if (r.fallback) rows.push({text:'恢复'+label,detail:'从上一代恢复',act:()=>recover(id)})
+            }
+            else if (r.fallback) rows.push({text:'恢复'+label,detail:r.error?.slice(0,13)??'当前代损坏，查看备份',act:()=>recover(id)})
             else if(r.error) rows.push({text:label,detail:r.error})
             else rows.push({text,detail,accent:active,act:r.state?()=>load(id):()=>create(id)})
         }

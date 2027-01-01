@@ -1,5 +1,5 @@
 import { migrate } from './extended.ts'
-import { preflight } from './preflight.ts'
+import { preflight,missingContent } from './preflight.ts'
 import type { Snapshot } from '../app/game.ts'
 
 export type Slot = 'a'|'b'
@@ -18,6 +18,7 @@ export interface RecordInfo {
     stamp?:number
     error?:string
     fallback?:boolean
+    missing?:string[]
 }
 
 function decode(id:Slot,raw:string|null):RecordInfo {
@@ -25,9 +26,10 @@ function decode(id:Slot,raw:string|null):RecordInfo {
     try {
         const file=JSON.parse(raw)
         if (file.schema===1 && file.content===1) file.state=migrate(file.state)
-        else if (file.schema!==2 || ![1,2].includes(file.content)) return {id,error:'存档版本不兼容'}
+        else if (file.schema!==2 || ![1,2,3].includes(file.content)) return {id,error:'存档版本不兼容'}
         if (!Number.isSafeInteger(file.stamp) || file.stamp<0) return {id,error:'存档时间损坏'}
         const error=preflight(file.state)
+        if (error.startsWith('缺少物品 ')) return {id,error,missing:missingContent(file.state)}
         return error ? {id,error} : {id,state:file.state,stamp:file.stamp}
     } catch { return {id,error:'存档损坏，原件已保留'} }
 }
@@ -46,8 +48,9 @@ export class Slots {
             const current=decode(id,this.store.getItem(generation(id,version)))
             if (current.state) return {...current,version}
             const previous=decode(id,this.store.getItem(generation(id,1-version)))
-            if (previous.state) return {...previous,version:1-version,fallback:true,error:current.error ?? '当前代缺失'}
-            return {id,error:current.error || previous.error || (pointer===null?undefined:'找不到记录')}
+            if (previous.state) return {...previous,version:1-version,fallback:true,error:current.error ?? '当前代缺失',missing:current.missing}
+            const issue=current.error?current:previous
+            return {id,error:issue.error || (pointer===null?undefined:'找不到记录'),missing:issue.missing}
         } catch { return {id,error:'本机存储不可用'} }
     }
     list() { return slotIds.map(id=>this.inspect(id)).sort((a,b)=>(b.stamp??0)-(a.stamp??0)) }
@@ -58,7 +61,7 @@ export class Slots {
         const error=preflight(snapshot)
         if (error) return error
         const next=old.version===0?1:0
-        const file=JSON.stringify({schema:2,content:2,stamp:Date.now(),state:snapshot})
+        const file=JSON.stringify({schema:2,content:3,stamp:Date.now(),state:snapshot})
         try {
             const key=generation(id,next)
             if (old.fallback) this.store.setItem(head(id),String(old.version))

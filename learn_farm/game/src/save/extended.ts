@@ -39,8 +39,11 @@ export function checkExtended(s:Snapshot,occupied:Set<number>) {
         l.well!==-1 && (column(l.well)!==0 || !claim(l.well)) || !l.roads.every(claim) ||
         new Set(l.racks).size!==l.racks.length ||
         !l.racks.every(i=>s.soil.includes(i) && !occupied.has(i) && (!s.crops[i] || s.crops[i].seed==='beanSeed'))) return '道路或支架冲突'
+    if (l.litter!==undefined && (!l.litter || typeof l.litter!=='object' || Array.isArray(l.litter) ||
+        Object.entries(l.litter).some(([id,n])=>String(+id)!==id || !cell(+id) || !count(n,4) || !n))) return '落叶记录损坏'
     for (const [id,a] of Object.entries(l.trees)) {
-        if (String(+id)!==id || !claim(+id) || !count(a.age) || !count(a.fruit,3) || !count(a.leaves,4) || !count(a.branches,4)) return '果树损坏'
+        if (String(+id)!==id || !claim(+id) || !count(a.age) || !count(a.fruit,3) ||
+            (l.litter===undefined?!count(a.leaves!,4):a.leaves!==undefined) || !count(a.branches,4)) return '果树损坏'
     }
     for (const b of l.bushes) {
         const cells=footprint(b.cell)
@@ -73,5 +76,11 @@ export function checkExtended(s:Snapshot,occupied:Set<number>) {
     const fruit=d.entry?[...d.pears,d.entry]:d.pears
     if (fruit.some(p=>!count(p.id,d.next-1) || !p.id || !count(p.grams,320) || p.grams<120) ||
         new Set(fruit.map(p=>p.id)).size!==fruit.length) return '品评篮损坏'
+    if (d.lastShow!=null) {
+        const {trip,pear}=d.lastShow
+        if (!trip || !count(trip,voyage(s.tick)) || !pear?.id || !count(pear.id,d.next-1) ||
+            !count(pear.grams,320) || pear.grams<120 || d.pears.some(p=>p.id===pear.id) ||
+            (trip===voyage(s.tick)?d.entry?.id!==pear.id || d.entry.grams!==pear.grams:!!d.entry)) return '品评榜损坏'
+    }
     return ''
 }

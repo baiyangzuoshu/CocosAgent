@@ -99,6 +99,7 @@ export async function firstIncome(page,web,capture) {
     await capture('beans-rack')
     await click('Tools/Use')
     await waitLabel('Tools/Kind','再结果')
+    assert.equal(await page.evaluate(root=>cc.find(root+'/Pickup').children.filter(n=>n.activeInHierarchy).length,root),1)
     assert.equal(await label('Tools/Use/UseName'),'还需 4 秒')
     await click('Wallet')
     await click('Pockets/Save')

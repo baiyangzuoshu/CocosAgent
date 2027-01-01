@@ -1,5 +1,5 @@
 import { workshop,irrigate,machines } from '../production/mill.ts'
-import { depart,passenger,portState } from '../trade/wharf.ts'
+import { depart,passenger,portState,voyage } from '../trade/wharf.ts'
 import { landscapeState, freshBed, daily, grow } from '../farm/soil.ts'
 import { obstruction } from '../farm/plots.ts'
 import { tend, type Work } from '../farm/care.ts'
@@ -10,6 +10,7 @@ import { dayLength, items, itemName, stepsPerSecond } from '../content/items.ts'
 import { initialBag, lookup, consume, give, amount, take, equip, merge, split } from '../bag/stacks.ts'
 import { remaining, footprint, type Plant } from '../farm/crops.ts'
 import { pay, type Account, type Proposal } from '../trade/checkout.ts'
+import type { EventKind } from './observation.ts'
 
 export interface FarmState extends Account {
     tick: number
@@ -32,12 +33,13 @@ export function fresh(): FarmState {
 
 // 输入按调用顺序结算，只有完整指令才产生可保存的状态。这里不读墙钟和渲染节点。
 export class Game extends Field {
+    onAction?:(kind:EventKind,item?:string)=>void
     data = fresh()
     get limit() { return this.data.land.extended?70:64 }
     get bed() { return this.data.land.beds[this.selected] }
     get alive() { return !!this.bed?.health }
-    work(op:Work,id=this.selected) {
-        const result=tend(this,op,id)
+    work(op:Work,id=this.selected,watered?:Set<number>) {
+        const result=tend(this,op,id,watered)
         if (result.ok) {
             this.data.revision++
             if (result.terrain) this.clearHistory()
@@ -55,6 +57,14 @@ export class Game extends Field {
         const {soil,selected,...data}=structuredClone(saved)
         this.data=data
         this.data.land.fallow??={}
+        const dock=this.data.dock
+        dock.lastShow??=dock.entry?{trip:voyage(this.data.tick),pear:{...dock.entry}}:null
+        const land=this.data.land
+        land.litter??={}
+        for (const [id,tree] of Object.entries(land.trees)) {
+            if (tree.leaves) land.litter[+id]=tree.leaves
+            delete tree.leaves
+        }
         this.restoreGround(selected,soil)
     }
     till() {
@@ -79,6 +89,7 @@ export class Game extends Field {
             }
             delete fallow[id]
         }
+        if (this.soil.has(this.selected)) this.onAction?.('开垦')
         return success(this.soil.has(this.selected)?'土地已开垦':'已恢复草地',true)
     }
     sow(stackId=this.data.bag.equipped,cell=this.selected) {
@@ -93,6 +104,7 @@ export class Game extends Field {
         s.crops[cell]={id:s.nextPlant++,seed:stack.item,age:0,picked:0}
         this.clearHistory()
         s.revision++
+        this.onAction?.('播种',stack.item)
         return success(cellName(cell)+' 已播下'+itemName(stack.item),false,true)
     }
     harvest(cell=this.selected,plantId=this.data.crops[cell]?.id) {
@@ -107,10 +119,13 @@ export class Game extends Field {
             p.age=growth-repeat+(p.seed==='beanSeed' && s.land.racks.includes(cell)?stepsPerSecond:0)
         } else delete s.crops[cell]
         s.revision++
+        this.onAction?.('采收',product)
         return success(itemName(product)+' +'+n+'  ·  已放进背包',false,true)
     }
     trade(q:Proposal) {
         if (!pay(this.data,q)) return reject('库存或价格已变，请重新选择')
+        if (q.kind==='sell' && items[q.item+'Seed']?.crop) this.onAction?.('卖菜',q.item)
+        if (q.kind==='buy' && items[q.item].crop) this.onAction?.('买种',q.item)
         return success((q.kind==='sell'?'售出':'买入')+itemName(q.item)+' × '+q.units)
     }
     stock(action:'equip'|'split'|'merge',id:number) {

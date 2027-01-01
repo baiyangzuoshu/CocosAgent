@@ -20,12 +20,12 @@ export const recipeOf=(d:Dose)=>d.recipe??(d.rich?'both':'legacy')
 export const doseName=(d:Dose)=>({
     base:'基础肥',ash:'草木灰肥',peat:'腐殖土肥',both:'灰土浓肥',legacy:'旧保湿肥'
 })[recipeOf(d)]
-export type Tree={age:number,branches:number,leaves:number,fruit:number}
+export type Tree={age:number,branches:number,leaves?:number,fruit:number}
 export function landscapeState() {
     return {
         extended:false, well:-1, roads:[] as number[], racks:[] as number[],
         beds:{} as Record<number,Bed>, fallow:{} as Record<number,Pick<Bed,'water'|'elapsed'>>,
-        trees:{} as Record<number,Tree>, bushes:[] as {cell:number,ready:number}[],
+        trees:{} as Record<number,Tree>, litter:{} as Record<number,number>, bushes:[] as {cell:number,ready:number}[],
         can:3, level:0, wide:false, narrow:false, trips:0, fast:false,
         upper:4, lower:2, used:0, quota:4,
         heap:{leaves:0,due:0}, additives:[false,false], doses:[0,1,2].map(():Dose=>({units:0,rich:false}))
@@ -105,12 +105,12 @@ export function daily(l:Land) {
 export function grow(game:Game) {
     const s=game.data,l=s.land
     let changed=false
-    for (const t of Object.values(l.trees)) {
+    for (const [id,t] of Object.entries(l.trees)) {
         t.age++
         if (t.age%120===0) {
             if (t.branches<3) t.fruit=Math.min(3,t.fruit+1)
             t.branches=Math.min(4,t.branches+1)
-            t.leaves=Math.min(4,t.leaves+1)
+            l.litter[+id]=Math.min(4,(l.litter[+id]??0)+1)
             changed=true
         }
     }

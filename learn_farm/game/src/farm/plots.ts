@@ -11,8 +11,33 @@ export const valid = (id:number,extended:boolean)=>Number.isInteger(id) && id>=0
 export function near(id:number,extended:boolean) {
     return [[1,0],[-1,0],[0,-1],[0,1]].map(([x,z])=>parcel(column(id)+x,row(id)+z,extended))
 }
+// 主田与溪湾共用一个外轮廓。井旁、农舍门前和河岸留出通道。
+export function edges(extended:boolean) {
+    const out:{x:number,z:number,dx:number,dz:number,gate:boolean}[]=[]
+    for(let id=0;id<(extended?70:64);id++) {
+        const x=column(id),z=row(id)
+        for (const [dx,dz] of [[1,0],[-1,0],[0,-1],[0,1]]) {
+            if (parcel(x+dx,z+dz,extended)>=0) continue
+            const gate=dx===1?z===3:dx===-1?z===3 || z===4:
+                dz===1?x<=3 || x===9:x===3 || x===4
+            out.push({x:x+Number(dx>0),z:z+Number(dz>0),dx:Math.abs(dz),dz:Math.abs(dx),gate})
+        }
+    }
+    return out
+}
 export function bushAt(game:Game,i:number) {
     return game.data.land.bushes.find(b=>footprint(b.cell).includes(i))
+}
+export type Brush='off'|'water'|'till'|'harvest'
+// 预览、按住计时与实际操作共用占地定义。重复经过同一果丛不会重置计时。
+export function toolTarget(game:Game,id:number,brush:Brush) {
+    const l=game.data.land
+    if (!valid(id,l.extended)) return {key:-1,tiles:[] as number[]}
+    const origin=game.pondAt(id)??bushAt(game,id)?.cell
+    if (origin!==undefined) return {key:origin,tiles:footprint(origin)}
+    const wide=brush==='water' && l.wide && !l.narrow && l.well!==id
+    const tiles=wide?[id,parcel(column(id)-1,row(id),l.extended),parcel(column(id)+1,row(id),l.extended)].filter(i=>i>=0):[id]
+    return {key:id,tiles}
 }
 export function obstruction(game:Game,i:number) {
     const land=game.data.land

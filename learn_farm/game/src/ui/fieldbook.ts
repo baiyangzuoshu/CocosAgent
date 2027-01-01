@@ -9,14 +9,16 @@ import { itemName,items } from '../content/items'
 import type { Choice,Hud } from './hud'
 import { operate,capacity,rank,points,reasons,type Job } from '../production/mill'
 
-export type Brush='water'|'till'|'off'
+import type { Brush } from '../farm/plots'
+export type { Brush } from '../farm/plots'
 type Submit=(result:Result)=>void
-export function fieldbook(g:Game,ui:Hud,submit:Submit,brush:(op:Brush)=>void,pin:()=>void,settings:()=>void,effect:(kind:'crop'|'water')=>void) {
+export function fieldbook(g:Game,ui:Hud,submit:Submit,brush:(op:Brush)=>void,pin:()=>void,settings:()=>void,effect:(kind:'crop'|'water',product?:string,count?:number)=>void) {
     const act=(text:string,detail:string,op:Work,accent=false):Choice=>({text,detail,accent,act:()=>{
+        const fruit=g.data.land.trees[g.selected]?.fruit
         const result=g.work(op)
         submit(result)
         if (!result.ok) return
-        if (op==='pick' || op==='berry') effect('crop')
+        if (op==='pick' || op==='berry') effect('crop',op==='pick'?'pear':'berry',fruit??1)
         if (op==='water' || op==='irrigate') effect('water')
     }})
     function field() {
@@ -43,7 +45,8 @@ export function fieldbook(g:Game,ui:Hud,submit:Submit,brush:(op:Brush)=>void,pin
             act(l.roads.includes(id)?'挖去步道':'铺步道','铺在空草地上','road'),
             act(l.racks.includes(id)?'拆除藤架':'搭建藤架','有架采豆，下批早 1 秒','rack'),
             act('设置取水桩','选 A 列草地','stake'),
-            act('移除枯株','保留耕地','clear')
+            act('移除枯株','保留耕地','clear'),
+            {text:'连续采收',detail:'整丛吸附，一株只采一次',act:()=>brush('harvest')}
         ]})
     }
     function tools() {
@@ -61,7 +64,8 @@ export function fieldbook(g:Game,ui:Hud,submit:Submit,brush:(op:Brush)=>void,pin
     function grove() {
         const l=g.data.land,t=l.trees[g.selected],b=bushAt(g,g.selected)
         const rows:Choice[]=[{text:'堆肥与配料',detail:'两份落叶制一份肥',act:heap,accent:true}]
-        if (t) rows.push(act('修枝',t.branches>=2?'请趁早修剪':'多余枝条 '+t.branches,'prune'),act('扫落叶',t.leaves+' 份','rake'),
+        rows.push(act('扫落叶','本格 '+(l.litter[g.selected]??0)+' 份','rake'),act('扫周围','本格与上下左右四格','sweep'))
+        if (t) rows.push(act('修枝',t.branches>=2?'请趁早修剪':'多余枝条 '+t.branches,'prune'),
             act('摘山梨',t.fruit+' 份 · 渡口品评','pick'),act('砍树','释放土地，得到木柴','chop'))
         else if (b) rows.push(act('收浆果',b.ready?'还有 '+Math.ceil(b.ready/10)+' 秒':'可以摘了','berry'),act('挖除浆果丛','腾出四格','shovel'))
         else rows.push(act('种山梨树','一格草地 · 3 枚','tree'),act('栽浆果丛','四格草地 · 4 枚','bush'))

@@ -1,4 +1,4 @@
-import { items } from '../content/items.ts'
+import { items,type Item } from '../content/items.ts'
 import { capacity, quickSize, stackSize } from '../bag/stacks.ts'
 import { footprint } from '../farm/crops.ts'
 import { checkExtended } from './extended.ts'
@@ -8,6 +8,31 @@ import type { Snapshot } from '../app/game.ts'
 const natural = (n:number) => Number.isSafeInteger(n) && n>=0
 
 const unique = (values:number[]) => new Set(values).size===values.length
+
+// 兼容没有清单的早期存档。从引用点重新收集依赖，去重后统一显示。
+export function missingContent(s:Snapshot,table:Record<string,Item>=items) {
+    const missing=new Set<string>()
+    function item(id:string) {
+        if (typeof id!=='string' || !id) throw Error('物品编号损坏')
+        if (!Object.hasOwn(table,id)) missing.add(id)
+        else if (table[id].crop && !Object.hasOwn(table,table[id].crop!.product))
+            missing.add(table[id].crop!.product)
+    }
+    for (const t of s.bag.slots) item(t.item)
+    for (const plant of Object.values(s.crops)) item(plant.seed)
+    if (s.ponds.length) item('pond')
+    if (s.land.bushes.length) item('berry')
+    if (Object.keys(s.land.trees).length) item('wood')
+    if (Object.keys(s.land.litter??{}).length || Object.keys(s.land.trees).length || s.land.heap.leaves) item('leaves')
+    if (s.land.heap.due) item('compost')
+    if (s.works.track.seed) item('greensSeed')
+    if (s.works.track.stock) item('greens')
+    if (s.works.mill.grain) item('oilseed')
+    if (s.works.mill.oil || s.works.mill.reserved) item('oil')
+    if (s.works.hive.bottles) item('honey')
+    for (const c of [...s.dock.cargo,...s.dock.deals,...s.dock.receipts.flatMap(r=>r.rest)]) item(c.item)
+    return [...missing].sort()
+}
 
 // 先在独立副本检查结构、引用和占用，再允许切换当前农场。
 export function preflight(s: Snapshot):string {
@@ -22,9 +47,10 @@ export function preflight(s: Snapshot):string {
         for (const t of b.slots) {
             if (!natural(t.id) || !t.id || t.id>=b.next || ids.has(t.id) || !natural(t.count) ||
                 !t.count || t.count>stackSize) return '物品数量或编号损坏'
-            if (typeof t.item!=='string' || !Object.hasOwn(items,t.item)) return '缺少物品 '+String(t.item).slice(0,24)
             ids.add(t.id)
         }
+        const missing=missingContent(s)
+        if (missing.length) return '缺少物品 '+missing.map(i=>i.slice(0,32)).join('、')
         if (!b.quick.every(id=>ids.has(id)) || (b.equipped!==null && (!b.quick.includes(b.equipped) ||
             !items[b.slots.find(t=>t.id===b.equipped)!.item].crop))) return '快捷栏引用损坏'
         if (!Array.isArray(s.ponds) || !s.crops || typeof s.crops!=='object' || Array.isArray(s.crops)) return '田地记录损坏'

@@ -1,6 +1,7 @@
 import { Game, Clock, type Result, type Snapshot } from './game'
 import { showcase } from './demo'
-import { column,row,parcel,obstruction } from '../farm/plots'
+import { column,row,parcel,obstruction,bushAt,toolTarget } from '../farm/plots'
+import { items } from '../content/items'
 import { remaining } from '../farm/crops'
 import { controls } from '../input/controls'
 import { browserSlots } from '../save/slots'
@@ -11,11 +12,14 @@ import { port } from '../ui/port'
 import { storageMenu } from '../ui/storage'
 import { landscape } from '../world/scene'
 import { feedback } from '../world/feedback'
+import { observation } from './observation'
 
 export function session(view:cc.Node) {
     const game=new Game(), clock=new Clock()
     const slots=browserSlots()
-    const initial=slots.inspect()
+    const study=observation(game,()=>ui.sheet.active?ui.node('Sheet/Desk/Heading').getComponent(cc.Label)!.string:
+        ui.panel.active?'帮助':mode.stop>=0?'渡口':'农场')
+    const initial=study?{id:slots.id,state:undefined,error:undefined,missing:undefined}:slots.inspect()
     if (initial.state) game.load(initial.state)
     const world=landscape(view.parent!,game)
     const ui=hud(view,game,clock),mode=ui.mode
@@ -25,7 +29,7 @@ export function session(view:cc.Node) {
     let lastWrite=game.data.tick
     let saveError=initial.error
     function save() {
-        if (!dirty || mode.demo) return
+        if (!dirty || mode.demo || study) return
         lastWrite=game.data.tick
         const error=slots.save(game.snapshot())
         if (error && error!==saveError) ui.note(error)
@@ -50,7 +54,9 @@ export function session(view:cc.Node) {
     }
     function pin() { ui.pin(game.selected);ui.close();ui.refresh(preview) }
     function brush(op:Brush) {
+        fx.working(false)
         mode.brush=op
+        ui.hover(-1)
         ui.close()
         preview=false
         redraw()
@@ -82,6 +88,7 @@ export function session(view:cc.Node) {
     }
     const storage=storageMenu(game,slots,ui,()=>{saveError=undefined;restart()},trial)
     function saveMenu() {
+        if (study) {study.show();return}
         if (!mode.demo) {save();storage(saveError);return}
         ui.show({title:'独立试玩',subtitle:'试玩期间暂停写入个人档',system:true,rows:[
             {text:'重置试玩',detail:'恢复收成、货物和船期',act:trial},
@@ -93,7 +100,6 @@ export function session(view:cc.Node) {
             }}
         ]})
     }
-    let projected=false
     function settings() {
         const names={audio:'动作音效',particles:'粒子和飞入背包',wind:'叶片摆动',shadow:'作物接触阴影'}
         ui.show({title:'画面与声音',subtitle:'偏好只对本次打开有效，不改变收成',rows:[
@@ -102,18 +108,24 @@ export function session(view:cc.Node) {
                 return {text,detail:fx.prefs[key]?'开启':'关闭',act:()=>{
                     fx.prefs[key]=!fx.prefs[key]
                     fx.clear()
-                    world.plants.style(fx.prefs.shadow,projected)
-                    redraw()
+                    world.style.shadow=fx.prefs.shadow
+                    redraw(key==='shadow')
                     settings()
                 }}
             }),
-            {text:'阴影对照',detail:projected?'固定斜投影':'接触阴影',act:()=>{
-                projected=!projected
+            {text:'阴影对照',detail:world.style.projected?'固定斜投影':'接触阴影',act:()=>{
+                world.style.projected=!world.style.projected
                 fx.prefs.shadow=true
-                world.plants.style(true,projected)
-                redraw()
+                world.style.shadow=true
+                redraw(true)
                 settings()
-            }}
+            }},
+            {text:'叶面光照',detail:world.style.smooth?'平滑法线':'分面着色',act:()=>{
+                world.style.smooth=!world.style.smooth
+                redraw(true)
+                settings()
+            }},
+            {text:'视野剔除',detail:world.culling?'开启':'关闭',act:()=>{world.toggleCulling();settings()}}
         ]})
     }
     const counter=market(game,ui,finish,()=>{
@@ -122,8 +134,8 @@ export function session(view:cc.Node) {
         redraw()
         ui.note('点选左上角，四格蓝框可建造')
     },()=>mode.stop<0,pin)
-    const book=fieldbook(game,ui,finish,brush,pin,settings,(kind)=>{
-        fx.play(game.selected,kind,1.18)
+    const book=fieldbook(game,ui,finish,brush,()=>pin(),settings,(kind,product,count)=>{
+        fx.play(bushAt(game,game.selected)?.cell??game.selected,kind,product==='berry'?.78:1.36,product,count)
     })
     const dock=port(game,ui,finish,()=>counter.shop(),book.works)
     const next=(d:number)=>travel((mode.stop+d+3)%3)
@@ -134,8 +146,8 @@ export function session(view:cc.Node) {
         ui.refresh(preview)
         ui.note(clock.pause?'时间暂停，点钱袋继续':'时间流速 × '+clock.speed)
     }
-    function water() {
-        const r=game.work('water')
+    function water(watered?:Set<number>) {
+        const r=game.work('water',game.selected,watered)
         finish(r)
         if (r.ok) fx.play(game.selected,'water')
     }
@@ -149,11 +161,16 @@ export function session(view:cc.Node) {
         move(dx:number,dz:number) {
             this.select(parcel(column(game.selected)+dx,row(game.selected)+dz,game.data.land.extended))
         },
-        delay:()=>game.data.land.fast?190:380,
-        stroke(id:number) {
+        target:(id:number)=>toolTarget(game,id,mode.brush),
+        beginWork:(active:boolean)=>fx.working(active,mode.brush==='till' && game.data.land.fast),
+        delay:()=>mode.brush==='till' && game.data.land.fast?190:380,
+        stroke(id:number,watered:Set<number>) {
             if (mode.stop>=0 || preview || mode.brush==='off') return
             this.select(id)
-            if (mode.brush==='water') water()
+            if (mode.brush==='water') water(watered)
+            else if (mode.brush==='harvest') {
+                if (game.plant && game.alive && !remaining(game.plant) || game.data.land.trees[id] || bushAt(game,id)) this.use()
+            }
             else if (!game.bed && !obstruction(game,id)) this.edit()
         },
         edit() {
@@ -179,12 +196,20 @@ export function session(view:cc.Node) {
         use() {
             if (mode.stop>=0) return
             if (preview) {finish(game.build());return}
+            const bush=bushAt(game,game.selected),tree=game.data.land.trees[game.selected]
+            if (bush || tree) {
+                const n=tree?.fruit??1
+                const result=game.work(bush?'berry':'pick')
+                finish(result)
+                if (result.ok) fx.play(bush?.cell??game.selected,'crop',tree?1.36:.78,tree?'pear':'berry',n)
+                return
+            }
             const p=game.plant
             if (p && !game.alive) {finish(game.work('clear'));return}
             if (p && !remaining(p)) {
                 const r=game.harvest()
                 finish(r)
-                if (r.ok) fx.play(game.selected,'crop',p.seed==='greensSeed'?.43:.94)
+                if (r.ok) fx.play(game.selected,'crop',p.seed==='greensSeed'?.43:.94,items[p.seed].crop!.product,game.data.bonusUntil>game.data.tick?2:1)
                 return
             }
             if (p && !game.bed.water) {water();return}
@@ -207,7 +232,11 @@ export function session(view:cc.Node) {
             }
             if (code==='Escape') {ui.pin(-1);brush('off')}
             if (code==='KeyW') water()
-            if (code==='KeyI') pin()
+            if (code==='KeyI') {
+                const hovered=ui.pointed
+                ui.pin(hovered>=0 && ui.node('Inspector').active && ui.pinned<0?hovered:game.selected)
+                ui.refresh(preview)
+            }
             if (/^Digit[1-4]$/.test(code)) {
                 const id=game.data.bag.quick[Number(code.slice(-1))-1]
                 if (id) counter.stack(id)
@@ -215,10 +244,11 @@ export function session(view:cc.Node) {
         }
     }
     function tick(dt:number) {
-        if (document.hidden || !document.hasFocus()) return
+        if (document.hidden || !document.hasFocus() || study?.editing) return
         fx.frame(dt)
         world.mill.update(clock.pause||ui.suspended?0:dt*clock.speed,mode.stop<0)
-        if (mode.stop>=0) world.dock()?.frame(dt,game.data.tick,ui.sheet.active || ui.suspended || clock.pause,mode.stop)
+        if (mode.stop>=0) world.dock()?.frame(dt,game.data.tick,ui.sheet.active || ui.suspended || clock.pause,mode.stop,
+            ui.talking)
         if (ui.suspended) return
         if (mode.stop<0) world.plants.frame(dt,fx.prefs.wind)
         // 失去连续帧（系统休眠、断点、长时间阻塞）时按暂停处理，避免画面冻结期间作物枯死。
@@ -229,7 +259,7 @@ export function session(view:cc.Node) {
         const changes=game.advance(steps)
         dirty=true
         if (changes) redraw(true)
-        else if (Math.floor(game.data.tick/10)!==Math.floor(before/10)) ui.refresh(preview)
+        else if (ui.node('Inspector').active || Math.floor(game.data.tick/10)!==Math.floor(before/10)) ui.refresh(preview)
         if (game.data.tick-lastWrite>=50 || changes) save()
     }
     function hide() { if (document.hidden) save() }
@@ -254,11 +284,12 @@ export function session(view:cc.Node) {
         window.addEventListener('blur',frameRate)
         frameRate()
         cc.Camera.main=world.ui
+        study?.start()
         const detach=controls(world,ui,commands)
         cc.director.on(cc.Director.EVENT_BEFORE_UPDATE,tick)
         window.addEventListener('pagehide',save)
         document.addEventListener('visibilitychange',hide)
-        if (initial.error) ui.note(initial.error+'，请查看存档')
+        if (initial.error) ui.note((initial.missing?'缺 '+initial.missing.length+' 项内容':initial.error)+'，请查看存档')
         return ()=>{
             save()
             window.removeEventListener('focus',frameRate)
@@ -267,6 +298,7 @@ export function session(view:cc.Node) {
             document.removeEventListener('visibilitychange',hide)
             cc.director.off(cc.Director.EVENT_BEFORE_UPDATE,tick)
             detach()
+            study?.dispose()
             fx.dispose()
             ui.dispose()
             world.release()

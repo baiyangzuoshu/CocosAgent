@@ -12,7 +12,7 @@ export function market(game:Game,ui:Hud,finish:(r:Result)=>void,preview:()=>void
         const b=game.data.bag
         const rows:Choice[]=b.slots.map(s=>{
             const quick=b.quick.indexOf(s.id)
-            return {text:itemName(s.item)+' × '+s.count,detail:(quick>=0?'快捷 '+(quick+1)+'  ':'')+
+            return {text:itemName(s.item)+' × '+s.count,icon:items[s.item].crop?.product??(items[s.item].icon?s.item:undefined),detail:(quick>=0?'快捷 '+(quick+1)+'  ':'')+
                 (b.equipped===s.id?'正在装备':items[s.item].crop?'选择种子':'查看'),
                 accent:s.id===b.equipped,act:()=>stack(s.id)}
         })
@@ -38,7 +38,7 @@ export function market(game:Game,ui:Hud,finish:(r:Result)=>void,preview:()=>void
         const rows:Choice[]=[]
         for (const key of Object.keys(items)) {
             const n=amount(s.bag,key)
-            if (items[key].sell && n) rows.push({text:'出售'+itemName(key),detail:n+' 份  ·  每份 '+items[key].sell+' 枚',
+            if (items[key].sell && n) rows.push({text:'出售'+itemName(key),icon:items[key].icon?key:undefined,detail:n+' 份  ·  每份 '+items[key].sell+' 枚',
                 accent:true,act:()=>checkout('sell',key,1)})
         }
         for (const key of soldHere()) {
@@ -47,7 +47,7 @@ export function market(game:Game,ui:Hud,finish:(r:Result)=>void,preview:()=>void
                 continue
             }
             const price=items[key].buy!
-            rows.push({text:'购买'+itemName(key),detail:price+' 枚  ·  持有 '+amount(s.bag,key),
+            rows.push({text:'购买'+itemName(key),icon:items[key].crop?.product,detail:price+' 枚  ·  持有 '+amount(s.bag,key),
                 act:()=>checkout('buy',key,1)})
         }
         rows.push({text:'打开背包',detail:'选择种子和设施',act:bag})

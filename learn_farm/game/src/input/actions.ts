@@ -3,6 +3,11 @@ export class Stroke {
     cell=-1
     private started=0
     private done=new Set<number>()
+    readonly watered=new Set<number>()
+    get pending() { return this.cell>=0 && !this.done.has(this.cell) }
+    progress(now:number,delay:number) {
+        return this.cell<0 || this.done.has(this.cell)?0:Math.max(0,Math.min(1,(now-this.started)/delay))
+    }
     visit(id:number,now:number) {
         if (this.cell!==id) { this.cell=id;this.started=now }
     }
@@ -11,5 +16,5 @@ export class Stroke {
         this.done.add(this.cell)
         return this.cell
     }
-    cancel() { this.cell=-1;this.done.clear() }
+    cancel() { this.cell=-1;this.done.clear();this.watered.clear() }
 }

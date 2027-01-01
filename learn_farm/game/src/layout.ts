@@ -18,6 +18,7 @@ export function positionHUD(root:cc.Node) {
     at('Wallet',-29,y-(narrow?145:61))
     at('Pockets',-x+85,y-(narrow?252:238))
     at('Actions',x-97,y-(narrow?302:238))
+    at('Can',x-145,y-(narrow?215:151))
     at('WharfBar',0,-y+78)
     const tight=width<810
     root.getChildByName('Hint')!.scale=tight?.78:1

@@ -1,4 +1,4 @@
-// 由 tools/crops.mjs 生成，修改 tools/amaranth.json 后重新运行。
+// 由 tools/crops.mjs 从同目录作物 JSON 生成。
 export const extra = {
     "amaranthSeed": {
         "name": "紫梗苋种",
@@ -13,5 +13,19 @@ export const extra = {
         "name": "紫梗苋",
         "sell": 7,
         "icon": "#ad3865"
+    },
+    "radishSeed": {
+        "name": "樱桃萝卜种",
+        "buy": 4,
+        "crop": {
+            "product": "radish",
+            "growth": 70,
+            "model": "root"
+        }
+    },
+    "radish": {
+        "name": "樱桃萝卜",
+        "sell": 8,
+        "icon": "#e44154"
     }
 }

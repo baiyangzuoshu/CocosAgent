@@ -1,4 +1,5 @@
 // 每个面使用独立颜色，颜色由建模代码给出，GPU 负责世界变换与深度测试。
+import { swayVertices } from './light'
 export type P = [number, number, number]
 export function tone(color: number, k: number) {
     const c = (v: number) => Math.min(255, Math.round((v & 255) * k))
@@ -6,6 +7,7 @@ export function tone(color: number, k: number) {
 }
 
 export class Geometry {
+    smooth=false
     positions: number[] = []
     colors: number[] = []
     indices: number[] = []
@@ -113,13 +115,8 @@ export class Model {
         this.shape = mesh
     }
     // 只移动叶片上部的顶点，着根点、支架与地块坐标保持原值。
-    sway(data:Geometry,phase:number) {
-        const v=data.positions.slice()
-        for(let i=0;i<v.length;i+=3) {
-            const weight=Math.max(0,v[i+1]-.12)
-            v[i]+=Math.sin(phase+v[i+2]*.87+v[i]*.43)*weight*.056
-        }
-        this.shape?.setVertices(gfx.ATTR_POSITION,v)
+    sway(data:Geometry,phase?:number) {
+        this.shape?.setVertices(gfx.ATTR_POSITION,swayVertices(data.positions,phase))
     }
     dispose() {
         if (cc.isValid(this.renderer)) this.renderer.mesh = null

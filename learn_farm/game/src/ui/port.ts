@@ -3,6 +3,7 @@ import { success,type Result } from '../app/result'
 import { balance,bonus,boundary,claim,consign,contracts,open,order,present,promote,promotion,vegetables,voyage } from '../trade/wharf'
 import { itemName } from '../content/items'
 import type { Hud,Choice } from './hud'
+import { ranking,type Fair } from '../trade/wharf'
 
 export function port(g:Game,ui:Hud,finish:(r:Result)=>void,shop:()=>void,works:()=>void) {
     function trade() {
@@ -39,18 +40,32 @@ export function port(g:Game,ui:Hud,finish:(r:Result)=>void,shop:()=>void,works:(
         rows.push({text:'山梨品评',detail:'纪念章 '+d.medals+' 枚',act:show})
         ui.show({title:'茶棚订单',subtitle:'第 '+trip+' 班  ·  交齐另得 4 枚，离港后换单',rows})
     }
+    function reveal(fair:Fair,n=1) {
+        const list=ranking(fair),count=list.length
+        const rows:Choice[]=list.slice(-n).map(p=>({text:'第 '+p.rank+' 名 · '+p.name,detail:p.grams+' 克'+(p.id===3?' · 本场':'')}))
+        if(n<count) rows.push(
+            {text:'揭晓下一位',detail:'还有 '+(count-n)+' 位',act:()=>reveal(fair,n+1),accent:true},
+            {text:'跳过揭晓',detail:'查看完整榜单',act:()=>reveal(fair,count)})
+        else rows.push({text:'再看一遍',detail:'仅回放，不再发章',act:()=>reveal(fair)})
+        ui.show({title:'第 '+fair.trip+' 班 · 山梨榜',subtitle:'同重并列 · 达 200 克得章 · 已有 '+g.data.dock.medals+' 枚',rows,back:show})
+    }
     function show() {
         const d=g.data.dock,trip=voyage(g.data.tick)
         const rows:Choice[]=d.pears.map(p=>({text:'山梨 '+p.id+' 号',detail:p.grams+' 克',act:()=>ui.show({
             title:p.grams+' 克山梨',subtitle:'每班参评一次，达到 200 克获得纪念章',back:show,rows:[
-                {text:'送评',detail:d.entry?'本班已评':'确认送出',act:d.entry?undefined:()=>finish(present(g,p.id,true,trip))},
+                {text:'送评',detail:d.entry?'本班已评':'确认送出',act:d.entry?undefined:()=>{
+                    const result=present(g,p.id,true,trip)
+                    finish(result)
+                    if (result.ok && d.lastShow) reveal(d.lastShow)
+                }},
                 {text:'售出',detail:'4 枚',act:()=>finish(present(g,p.id,false,trip))}
             ]})}))
         if(!rows.length) rows.push({text:'品评篮为空',detail:'去田间栽树摘梨'})
+        if(d.lastShow) rows.unshift({text:'回看山梨榜',detail:'第 '+d.lastShow.trip+' 班',act:()=>reveal(d.lastShow!,4)})
         ui.show({title:'渡口品评',subtitle:'纪念章 '+d.medals+' 枚  ·  '+(d.entry?'本班 '+d.entry.grams+' 克':'本班未参评'),back:tea,rows})
     }
     function visitor() {
-        ui.show({title:'赶船的挑担客',subtitle:'“船来之前，我要去茶棚喝口热茶。”',rows:[
+        ui.show({title:'赶船的挑担客',talking:true,subtitle:'“船来之前，我要去茶棚喝口热茶。”',rows:[
             {text:'问船期',detail:'每三天一班，第三天开市'},
             {text:'问行情',detail:'三种菜一起卖有加价'},
             {text:'查看茶棚',detail:'交单与品评',act:tea}

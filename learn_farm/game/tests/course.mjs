@@ -33,6 +33,8 @@ const review=read(join(base,'逐集复核.md'))
 const rows=review.split('\n').filter(l=>l.startsWith('| <a id="review-'))
 const statuses=new Map(['已验','部分','待做','待观察'].map(k=>[k,0]))
 const videos=new Set()
+const followups=new Map([[8,[9,13,18,24,25,34,40]],[9,[10,11,12,14,15,21,22,39]],
+    [10,[16,28,32,33,47,48,50]],[11,[42]]])
 assert.equal(rows.length,50)
 for(let i=1;i<=50;i++) {
     const id=String(i).padStart(2,'0')
@@ -49,6 +51,9 @@ for(let i=1;i<=50;i++) {
     assert.ok(statuses.has(status))
     statuses.set(status,statuses.get(status)+1)
     const lesson=outline.split('\n').find(l=>l.includes('id="lesson-'+id+'"'))
+    for (const [n,ids] of followups) if (ids.includes(i)) {
+        assert.ok(lesson.includes('](#m'+n+')') && row.includes('[M'+n+' '),id+' 缺少深化阶段')
+    }
     assert.ok(lesson.includes('['+status+'](逐集复核.md#review-'+id+')'))
     const source=row.match(/\((game\/(?:src|tools)\/[^)]+)\)/)?.[1]
     assert.ok(source && lesson.includes('('+source+')'),id+' 大纲应指向当前源码')
@@ -56,5 +61,8 @@ for(let i=1;i<=50;i++) {
 assert.equal(videos.size,50)
 for (const [status,n] of statuses) assert.ok(review.includes('| '+status+' | '+n+' |'),status+' 讲数应为 '+n)
 console.log('原片时间点与工程入口通过',Object.fromEntries(statuses))
-for(let i=0;i<=7;i++) assert.ok(existsSync(join(base,'game','guide','M'+i+'.md')))
-console.log('课程导航通过 · '+files.length+' 篇 Markdown、'+count+' 个本地链接、50 集、M0–M7')
+for(let i=0;i<=11;i++) {
+    assert.ok(existsSync(join(base,'game','guide','M'+i+'.md')))
+    assert.ok(outline.includes('id="m'+i+'"'))
+}
+console.log('课程导航通过 · '+files.length+' 篇 Markdown、'+count+' 个本地链接、50 集、M0–M11')

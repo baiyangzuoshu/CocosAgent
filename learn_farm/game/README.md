@@ -14,6 +14,10 @@
 | [M5 河湾渡口](guide/M5.md) | 选择渡口，换站，交单或寄售 | 34 枚货款与 5 份余货仅领一次 |
 | [M6 灌溉与水磨](guide/M6.md) | 研究制油，接进料筐和油罐 | 两份油籽、两份水换一份油 |
 | [M7 首次试玩与回归](guide/M7.md) | 分别打开全新档和试玩档 | 重置后原个人档无变化 |
+| [M8 操作与反馈](guide/M8.md) | 田间 → 田间作业 → 连续采收 | 双收两株后共有 14 份青菜，途中切区不丢货 |
+| [M9 三维画面](guide/M9.md) | 修造铺 → 画面与声音，翻到下一页可切换剔除 | 只换显示选项，比较树影、绘制次数和帧间隔 |
+| [M10 经营与内容](guide/M10.md) | 购入溪湾、栽山梨树、改水壶、卖樱桃萝卜 | 扫叶和榜单回放不重复发放物品 |
+| [M11 真人体验](guide/M11.md) | 构建后打开[本地观察台](tools/observe.html) | 两次真人观察待记录，可先演练本地导出 |
 
 ![进入独立试玩后锁定成熟青菜，选框可以移到别处](guide/diagnosis.png)
 
@@ -92,8 +96,8 @@ Get-Item -LiteralPath "$game\dist\web\standalone.html"
 [地形](src/world/terrain.ts)用固定的局部随机数生成草叶、土粒和每格颜色。同一格恢复草地后纹理细节一致。[网格与材质](src/world/mesh.ts)把坐标和顶点色交给 cc.MeshRenderer，以深度测试决定前后遮挡。
 
 - 选中操作只把 Selection 移到格中心。悬停提示由另一个节点负责。
-- 编辑改变一个逻辑格，首版将 64 格合在一张 Plots 网格里重建。替换后释放旧顶点和索引缓冲。溪岸、树林、农舍和工具栏可继续使用原有资源。
-- [翻土反馈](src/world/soil-burst.ts)重复利用六个小土粒，按抛物线更新位置。系统偏好减少动态效果时跳过反馈，地块状态照常改变。
+- 编辑改变一个逻辑格，首版将 64 格合在一张 Plots 网格里重建。[M9](guide/M9.md) 把 Plots 改为分区组，只有属性或交点变化的区块才重建。替换后释放旧缓冲。溪岸、树林、农舍和工具栏继续使用原有资源。
+- [翻土反馈](src/world/soil-burst.ts)复用三束各六个小粒子，按抛物线更新位置。系统偏好减少动态效果时跳过反馈，地块状态照常改变。
 - 造景代码可从[河岸和树木](src/world/valley.ts)、[建筑和旗杆](src/world/buildings.ts)、[几何函数](src/world/shapes.ts)读起。图标和面板见 [art.ts](src/ui/art.ts)。双叶苗[矢量源稿](tools/sprout.svg)以 128 × 128 透明 PNG [导出](assets/sprout.png)，在[资源目录](public/catalog.json)中以 sprout 引用。
 
 ### 4　自己设计一个反例
@@ -111,9 +115,12 @@ node --experimental-strip-types "$game\tests\rules.mjs"
 node --experimental-strip-types "$game\tests\economy.mjs"
 node --experimental-strip-types "$game\tests\valley.mjs"
 node --experimental-strip-types "$game\tests\comparison.mjs"
+node --experimental-strip-types "$game\tests\strokes.mjs"
+node --experimental-strip-types "$game\tests\geometry.mjs"
+node --experimental-strip-types "$game\tests\expansion.mjs"
 node "$game\tests\course.mjs"
 node --experimental-strip-types "$game\tools\crops.mjs" --check
-node "$game\tools\icons.mjs" --check
+node --experimental-strip-types "$game\tools\icons.mjs" --check
 & $cli scene validate --project $game
 & $cli asset analyze --project $game
 & $cli runtime inspect --project $game --renderer webgl --id Edit
@@ -123,3 +130,16 @@ node "$game\tools\icons.mjs" --check
 ```
 
 [纯规则](tests/rules.mjs)独立于渲染运行。[开发用例](tests/play.json)检查按钮、文字与像素变化。`web` 会构建并运行 [play.mjs](tests/play.mjs)，也可直接执行 `& $cli test --project $game`。[旅程](tests/journey.mjs)检查独立试玩、锁定、购地、加工与渡口。[连续用例](tests/rounds.mjs)在同一页经营三轮，每轮种一粒、收卖一份并补买一粒。浏览器报告、截图和验收回执写入本机 `.cocos/`，目录名由每次执行生成。课程插图保存在 [guide](guide/) 下。
+
+## M8–M11 复验记录
+
+Windows、Creator 2.4.15 Web、cocos-cli-2.0 0.12.0、Chromium 159.0.8154.6、SwiftShader。开发用例、WebGL 发布页、Canvas 降级提示、离线单文件和连续三轮通过。三轮依次结余 3、6、9 枚。Web 与连续经营报告的构建标识均为 `ebebe1d055a2eac9daba1950b4e39850c6c59d3302114e31d3fccde8fdd2d732`。
+
+| 发布用例 | 这次实际检查了什么 |
+| --- | --- |
+| [操作](tests/depth.mjs) | 连续跨格、失焦事件、锁定、双收、旅客中断、动画中换视口 |
+| [画面与声音](tests/render.mjs) | 四向步道、法线、树影像素、视野剔除、在场粒子和音源结束事件 |
+| [内容](tests/content.mjs) | 购地前后、改壶、樱桃萝卜交易、砍后扫叶、品评榜跳过和回看 |
+| [观察工具](tests/observation.mjs) | 独立演练页、八条事件的本地导出、个人档不变 |
+
+上述深化用例在 WebGL 发布页运行。离线页另测基础农事、触摸模拟与购销。Creator 编辑器、手机真机、独立显卡、实际听感和新玩家体验均未验收。真人记录状态见 [M11](guide/M11.md)。

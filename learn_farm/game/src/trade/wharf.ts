@@ -12,12 +12,22 @@ export const promotion=(tick:number)=>1+voyage(tick)%2
 type Manifest={item:string,units:number}
 type Receipt={trip:number,cash:number,rest:Manifest[]}
 type Pear={id:number,grams:number}
+export type Fair={trip:number,pear:Pear}
+// 对手重量只由班次决定。先按重量，再按稳定编号排序，同重共享名次。
+export function ranking({trip,pear}:Fair) {
+    const entries=['岭上果园','乌篷船家','河口花圃'].map((name,i)=>({
+        name,id:i,grams:150+(trip*31+i*53)%151
+    }))
+    entries.push({name:'我的山梨 '+pear.id+' 号',id:3,grams:pear.grams})
+    entries.sort((a,b)=>b.grams-a.grams || a.id-b.id)
+    return entries.map(p=>({...p,rank:1+entries.findIndex(q=>q.grams===p.grams)}))
+}
 export function portState() {
     return {
         price:6, cargo:[] as Manifest[], due:0,
         deals:[] as {item:string,price:number,tick:number}[],
         receipts:[] as Receipt[], orders:[false,false], combo:false, relief:0,
-        next:1,pears:[] as Pear[],entry:null as Pear|null,medals:0
+        next:1,pears:[] as Pear[],entry:null as Pear|null,medals:0,lastShow:null as Fair|null
     }
 }
 export function bonus(g:Game) {
@@ -109,6 +119,7 @@ export function present(g:Game,id:number,show:boolean,trip:number) {
         return success('卖出 '+p.grams+' 克山梨')
     }
     d.entry=p
+    d.lastShow={trip,pear:{...p}}
     if (p.grams>=200) d.medals++
     return success(p.grams+' 克山梨'+(p.grams>=200?'获纪念章':'已参评'))
 }

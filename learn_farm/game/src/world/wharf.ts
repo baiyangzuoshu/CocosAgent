@@ -62,12 +62,14 @@ export function wharf(root:cc.Node,material:cc.Material) {
     v.face(0x926446,...oval(0,.01,0,.25,.15))
     post(v,0,.08,0,.17,.5,0x35767e,.12)
     blob(v,0,.68,0,.17,.2,.17,0xffb480)
+    for(const side of [-1,1]) blob(v,side*.059,.69,.154,.021,.028,.016,0x392c23)
+    v.box(0,.43,.126,.22,.052,.041,0xf69247)
     post(v,0,.79,0,.32,.2,0xf7cb6f,.045)
     beam(v,[-.59,.55,0],[.59,.55,0],.024,0x965726)
     for (const a of [-1,1]) post(v,.5*a,.13,0,.14,.27,0xd78c35,.2)
     const walker=new Model(group,'Visitor',material,v)
     group.active=false
-    let progress=0
+    let progress=0,facing=0,attention=false
     function hit(p:cc.Point,camera:cc.Camera) {
         const {x,z}=visitorAt(progress)
         // scene.travel 只沿 X 把渡口移到田间之外。
@@ -75,13 +77,21 @@ export function wharf(root:cc.Node,material:cc.Material) {
         const scale=cc.visibleRect.height/(2*camera.orthoSize)
         return Math.hypot(p.x-center.x,p.y-center.y)<=Math.max(24,.68*scale)
     }
-    function frame(dt:number,tick:number,pause:boolean,stop:number) {
+    function frame(dt:number,tick:number,pause:boolean,stop:number,talking=false) {
         if (!group.active) return
-        if (!pause && dt<=1) progress+=dt
+        const direction=progress%28<14?1:-1
+        const target=talking?12:progress%7<1.55?0:direction*78
+        const delta=target-facing
+        const turn=Math.min(1,Math.min(dt,.12)*9)
+        facing+=delta*turn
+        walker.node.eulerAngles=cc.v3(0,facing,0)
+        if (talking) attention=true
+        if (!talking && Math.abs(delta)<3) attention=false
+        if (!pause && !attention && dt<=1) progress+=dt
         const {x,z}=visitorAt(progress)
         walker.node.setPosition(x,-.065,z)
         boat.node.active=open(tick)
         boat.node.setPosition(5*stop-.8,.04*Math.sin(progress*3),6.33)
     }
-    return {group,frame,hit,reset:()=>{progress=0},dispose(){[walker,boat,stalls].forEach(m=>m.dispose())}}
+    return {group,frame,hit,reset:()=>{progress=facing=0;attention=false},dispose(){[walker,boat,stalls].forEach(m=>m.dispose())}}
 }

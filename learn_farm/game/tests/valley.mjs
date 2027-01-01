@@ -9,7 +9,7 @@ import { visitorAt } from '../src/world/visitor.ts'
 import { give, take } from '../src/bag/stacks.ts'
 import { audit } from '../src/content/audit.ts'
 import { items } from '../src/content/items.ts'
-import { generate } from '../tools/crops.mjs'
+import { generate,sources } from '../tools/crops.mjs'
 import { preflight } from '../src/save/preflight.ts'
 import { Slots } from '../src/save/slots.ts'
 import { quote } from '../src/trade/checkout.ts'
@@ -267,7 +267,7 @@ function reload(g) {
     const source=JSON.parse(readFileSync(new URL('../tools/amaranth.json',import.meta.url),'utf8'))
     assert.throws(()=>generate({...source,model:'missing'}))
     assert.throws(()=>generate(source,['amaranth']))
-    assert.equal(generate(source),readFileSync(new URL('../src/content/extra.ts',import.meta.url),'utf8'))
+    assert.equal(generate(sources()),readFileSync(new URL('../src/content/extra.ts',import.meta.url),'utf8').replaceAll('\r\n','\n'))
 }
 {
     const runs=[24,30,60,144].map(fps=>{

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>溪谷农场 · 首玩观察台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f6eb;color:#203d33;font:16px/1.65 'Microsoft YaHei',sans-serif}
+main{max-width:990px;margin:auto;padding:42px 24px}header{color:#436a59;font-weight:bold;letter-spacing:.15em}
+h1{font-size:clamp(30px,5vw,46px);letter-spacing:.02em;margin:3px 0 22px}
+h2{font-size:21px;margin:0 0 12px}blockquote{margin:0;font-size:22px;font-weight:bold}
+section{background:#fffef7;border:1px solid #d4ddce;border-radius:20px;padding:24px;margin-bottom:20px}
+.intro{background:#174d3e;color:#fffbe5;border:none}.intro p{color:#e5efda}
+a{display:inline-block;font-weight:bold;background:#f3c96d;color:#244833;text-decoration:none;padding:10px 18px;border-radius:9px;margin:5px 6px 0 0}
+a:last-child{background:transparent;color:#fffbe5;border:1px solid #8db6a5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px}
+input{width:100%;padding:12px 0}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;color:#305341}
+small{color:#536755}kbd{padding:2px 7px;border-radius:6px;background:#e9efe1;font-weight:bold}
+</style>
+<main>
+<header>溪谷农场　/　M11　·　观察员用</header>
+<h1>第一次卖菜</h1>
+<section class="intro">
+<blockquote>请在五分钟里卖掉自己种的第一份菜，再补买一粒种子。</blockquote>
+<p>征得同意后，只读上面一句。先让玩家看到游戏窗口。首次和复测各邀请一位没有玩过的人，复测前记下改了哪一句引导。</p>
+<a target="_blank" rel="noopener" href="../dist/web/standalone.html?observe=first">开始首次观察 ↗</a>
+<a target="_blank" rel="noopener" href="../dist/web/standalone.html?observe=retest">开始复测 ↗</a>
+<a target="_blank" rel="noopener" href="../dist/web/standalone.html?observe=practice">演练记录工具</a>
+</section>
+<section>
+<h2>观察时按键打点，结束后补原话</h2>
+<kbd>F7</kbd> 停顿　 <kbd>F8</kbd> 求助　 <kbd>F9</kbd> 人工提示　 <kbd>F10</kbd> 核对与导出
+<p>系统自动记录成功的农事和买卖。请在五分钟或首次补买后结束，点存档或按 F10，补写匿名记录并导出 JSON。关闭游戏前务必保存。此页只读取你选择的本机文件。</p>
+<small>从源码使用时先构建 Web 单文件。普通游戏和观察局的存档彼此隔离。不要上传录音、姓名或联系方式。</small>
+</section>
+<div class="grid">
+<section><h2>首次观察</h2><label>读取首次记录<input type="file" accept=".json"></label><pre>待观察</pre></section>
+<section><h2>修正后复测</h2><label>读取复测记录<input type="file" accept=".json"></label><pre>待观察</pre></section>
+</div>
+<small>复核是否独立完成时，请同时阅读求助与提示原话。两名玩家的结果只描述这两次体验。</small>
+</main>
+<script>
+for(const section of document.querySelectorAll('.grid section')) {
+  const output=section.querySelector('pre')
+  section.querySelector('input').onchange=async e=>{
+    const file=e.target.files[0]
+    if (!file) return
+    try {
+      const r=JSON.parse(await file.text())
+      if (r.phase==='记录工具演练') {output.textContent='这是演练文件，真人记录仍待观察。';return}
+      if (r.phase!==section.querySelector('h2').textContent) throw Error()
+      const list=r.events.map(v=>v.seconds+' 秒　'+v.kind+' · '+v.cell+' · '+v.view+(v.words?'\n　'+v.words:''))
+      output.textContent=[r.version||'版本与输入待补',r.viewport.join(' × '),
+        (r.completionSeconds?r.completionSeconds+' 秒达成目标':'未记录完整经营')+' · 人工提示 '+r.prompts+' 次','',
+        ...list,'','引导修正与复测依据',r.correction||'待记录'].join('\n')
+    } catch {output.textContent='请核对 JSON 是否完整，以及观察阶段是否相符。'}
+  }
+}
+</script>
+</html>

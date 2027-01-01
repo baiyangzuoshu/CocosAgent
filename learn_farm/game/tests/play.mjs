@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { center, check, choose, inspect, project, root } from './field.mjs'
 import { journey } from './journey.mjs'
+import { depth } from './depth.mjs'
+import { render } from './render.mjs'
+import { content } from './content.mjs'
+import { observation } from './observation.mjs'
 import { firstIncome,driver } from './market.mjs'
 
 const draw = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() =>
@@ -34,7 +38,7 @@ async function inventory(page, session) {
             roots:cc.director.getScene().children.map(n=>n.name),
             cameras:cc.director.getScene().getComponentsInChildren(cc.Camera).length,
             meshes:land.children.filter(n=>n.getComponent(cc.MeshRenderer)?.mesh).map(n=>n.name),
-            clods:cc.find('ValleyLand/SoilBurst').children.filter(n=>n.getComponent(cc.MeshRenderer)?.mesh).length,
+            clods:cc.find('ValleyLand/SoilBurst').children.map(s=>s.children.filter(n=>n.getComponent(cc.MeshRenderer)?.mesh).length),
             textures:new Set(sprites.map(n=>n.spriteFrame?.getTexture()).filter(Boolean)).size,
             renderer:cc.game.renderType, engine:cc.ENGINE_VERSION
         }
@@ -46,8 +50,8 @@ async function inventory(page, session) {
     assert.deepEqual(events,['pointercancel','pointerdown','pointerleave','pointermove','pointerup','wheel'])
     assert.deepEqual(scene.roots,['Canvas','FarmCamera','ValleyLand'])
     assert.equal(scene.cameras,2)
-    assert.equal(scene.clods,6)
-    assert.deepEqual(scene.meshes,['Banks','Woodland','Meadow','Buildings','Plots','Selection','Hover'])
+    assert.deepEqual(scene.clods,[6,6,6])
+    assert.deepEqual(scene.meshes,['Banks','Woodland','Meadow','Buildings','Selection','Hover'])
     return {...scene,events}
 }
 
@@ -195,17 +199,18 @@ export async function play({ page, control, capture, mode, web }) {
     await click('Navigation/Home')
 
     // 读网格对象身份，区分移动选框与重建地表。
-    const meshes = await page.evaluateHandle(() => Object.fromEntries(cc.find('ValleyLand').children
+    const meshes = await page.evaluateHandle(() => Object.fromEntries([...cc.find('ValleyLand').children,...cc.find('ValleyLand/Plots').children]
         .map(n=>[n.name,n.getComponent(cc.MeshRenderer)?.mesh])))
-    const changed = () => page.evaluate(before => cc.find('ValleyLand').children
+    const changed = () => page.evaluate(before => [...cc.find('ValleyLand').children,...cc.find('ValleyLand/Plots').children]
         .filter(n=>n.getComponent(cc.MeshRenderer)?.mesh !== before[n.name]).map(n=>n.name),meshes)
     await choose(page,'D4')
     assert.deepEqual(await changed(),[])
     await click('Tools/Edit')
     await check(page,'D4',1,true)
     const replaced = await changed()
-    assert.deepEqual(replaced,['Plots'])
-    assert.equal(await page.evaluate(before => before.Plots.subMeshes.length,meshes),0)
+    // D4 的四个角刚好跨过四个分区。四个旧缓冲都应释放，河岸与建筑保持原网格。
+    assert.deepEqual(replaced,['Block0','Block1','Block2','Block3'])
+    assert.ok(await page.evaluate(before => [0,1,2,3].every(i=>before['Block'+i].subMeshes.length===0),meshes))
     await meshes.dispose()
     await page.waitForFunction(() => !cc.find('ValleyLand/SoilBurst').active)
     await capture('first-plot')
@@ -272,7 +277,11 @@ export async function play({ page, control, capture, mode, web }) {
         await row('新建南坡')
         await check(page,'D4',0,false)
         trip=await journey(page,web,capture)
+        trip.depth=await depth(page,web,capture,control)
+        trip.graphics=await render(page,web,capture)
+        trip.content=await content(page,web,capture)
         filled=await fullField(page,ui,capture)
+        trip.practice=await observation(page,web,capture)
         await check(control,'D4',0,false)
     }
     await session.detach()

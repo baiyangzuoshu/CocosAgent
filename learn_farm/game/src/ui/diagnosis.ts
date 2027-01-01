@@ -1,18 +1,21 @@
 import type { Game } from '../app/game'
 import { symptoms } from '../farm/soil'
-import { obstruction } from '../farm/plots'
+import { bushAt,obstruction, type Brush } from '../farm/plots'
 import { balance,boundary,open } from '../trade/wharf'
 import { cellName } from '../farm/field'
 import { items } from '../content/items'
 import { remaining } from '../farm/crops'
 
-export interface Mode { stop:number,brush:string,demo:boolean }
-export function diagnosis(game:Game,node:(key:string)=>cc.Node,mode:Mode,locked:number) {
+export interface Mode { stop:number,brush:Brush,demo:boolean }
+export function diagnosis(game:Game,node:(key:string)=>cc.Node,mode:Mode,pin:number,hover:number,paint:(n:cc.Node,key:string)=>void) {
     const {stop,brush,demo}=mode
     const s=game.data,l=s.land,port=stop>=0,plant=game.plant
     const label=(key:string)=>node(key).getComponent(cc.Label)!
     node('Tools').active=node('Zoom').active=node('Navigation').active=!port
     node('WharfBar').active=port
+    const can=node('Can')
+    can.active=!port && brush==='off'
+    if (can.active) paint(can,'can:'+(l.level*2+Number(l.wide && !l.narrow)))
     label('Brand/PlotSize').string=demo?'试玩 · 不写档':port?'河湾渡口':l.extended?'溪湾  ·  70 格':'试验田  ·  8 × 8'
     label('WharfBar/Enter/EnterName').string=['菜社','茶棚','修造铺'][stop]??''
     const ferry=(open(s.tick)?'离港 ':'开市 ')+Math.ceil(boundary(s.tick)/10)+' 秒'
@@ -24,17 +27,21 @@ export function diagnosis(game:Game,node:(key:string)=>cc.Node,mode:Mode,locked:
         s.works.mill.remaining?'压榨 '+Math.ceil(s.works.mill.remaining/10)+' 秒':'水磨 · 蜂场'
     label('Actions/Port/PortTitle').string=port?'回到田间':'河湾渡口'
     label('Actions/Port/PortHint').string=port?'返回农场':s.dock.receipts.length?'有货待领':ferry
-    node('Inspector').active=locked>=0 && !port
+    const locked=pin>=0?pin:hover
+    node('Inspector').active=locked>=0 && !port && (pin>=0 || !!l.beds[locked] || !!l.litter[locked] || !!obstruction(game,locked))
     if (node('Inspector').active) {
         const b=l.beds[locked],p=s.crops[locked],t=l.trees[locked]
-        const progress=p?p.age/items[p.seed].crop!.growth:b?b.health/100:0
-        label('Inspector/Diagnose').string=cellName(locked)+' 已锁定 · 点击关闭\n'+(b?'水 '+b.water+'/3 · 肥 '+b.feed+' · 健康 '+b.health+
+        const bush=bushAt(game,locked)
+        const progress=p?p.age/items[p.seed].crop!.growth:b?b.health/100:bush?1-bush.ready/100:t?t.fruit/3:0
+        label('Inspector/Diagnose').string=cellName(locked)+(pin>=0?' 已锁定 · 点击关闭':' 悬停 · 按 I 锁定')+'\n'+(b?'水 '+b.water+'/3 · 肥 '+b.feed+' · 健康 '+b.health+
             '\n'+(symptoms(b).join('、')||'状态良好')+(p?' · 生长 '+Math.floor(progress*100)+'%':''):
-            t?'果实 '+t.fruit+' · 落叶 '+t.leaves+'\n'+(t.branches>=2?'请修剪多余枝条':'枝条正常'):obstruction(game,locked)||'草地')
-        node('Inspector/Meter').width=Math.max(1,214*progress)
+            bush?'浆果丛 · 四格共用一株\n'+(bush.ready?'再等 '+Math.ceil(bush.ready/10)+' 秒':'可采一份浆果'):
+            t?'果实 '+t.fruit+' · 落叶 '+(l.litter[locked]??0)+'\n'+(t.branches>=2?'请修剪多余枝条':'枝条正常'):
+            l.litter[locked]?'落叶 '+l.litter[locked]+' 份 · 可扫起':obstruction(game,locked)||'草地')
+        paint(node('Inspector/Meter'),'meter:'+Math.floor(100*progress))
     }
     const guide=port?'河湾渡口  /  '+['溪谷菜社','河边茶棚','修造铺'][stop]+'  ·  方向键换站，回车进入':
-        brush!=='off'?'按住'+(brush==='water'?'浇水':'开垦')+'，移到下一格继续 · Esc 结束':
+        brush!=='off'?'按住'+({water:'浇水',till:'开垦',harvest:'采收'})[brush]+'，移到下一格继续 · Esc 结束':
         demo?'试玩 · 果露 '+s.juice+'/10 · '+(s.tick<s.bonusUntil?'双收剩 '+Math.ceil((s.bonusUntil-s.tick)/10)+' 秒':'双收已结束'):
         s.works.channels.some(i=>i>=0) && !l.upper?'上渠已用完 · W 可手动浇水':
         l.trees[game.selected]?.branches>=2?'枝条过长 · 田间 → 果木与堆肥 → 修枝':
