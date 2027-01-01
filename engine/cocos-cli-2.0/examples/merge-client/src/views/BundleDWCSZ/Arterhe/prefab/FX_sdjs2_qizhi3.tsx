@@ -1,0 +1,12 @@
+import { Piece } from "@cocos/runtime/web"
+
+export default function View() {
+    return (
+        <Piece slot={1} name={"FX_sdjs2_qizhi3"} size={[0,0]} parts={[{"type":"Animation","slot":11,"props":{"_defaultClip":{"asset":"BundleDWCSZ/Arterhe/Animation/qizhi.anim"},"_clips":[{"asset":"BundleDWCSZ/Arterhe/Animation/qizhi.anim"}],"playOnLoad":true}}]}>
+            <Piece slot={2} name={"sdjs_icon_rk_n01"} size={[102,88]} parts={[{"type":"Sprite","slot":3,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/Texture/qizhi/sdjs_icon_rk_n03.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+            <Piece slot={5} name={"mask"} size={[103,90]} at={[2.073,0,0]} scale={[1.184,1.184]} parts={[{"type":"Mask","slot":9,"props":{"_spriteFrame":{"asset":"ResDWCSZ/Texture/qizhi/sdjs_icon_rk_n01.png"},"_type":2,"_segments":64,"_customRect":null,"_N$alphaThreshold":0.1,"_N$inverted":false}}]}>
+                <Piece slot={6} name={"saoguangbai"} size={[32,32]} at={[-57.212,11.267,0]} scale={[0.68,3.263]} opacity={40} parts={[{"type":"Sprite","slot":7,"props":{"_srcBlendFactor":770,"_dstBlendFactor":1,"_spriteFrame":{"asset":"ResDWCSZ/Texture/auto3/saoguangbai.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+            </Piece>
+        </Piece>
+    )
+}

@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "start": ["route"],
+  "before": ["check-project"],
+  "after": ["check-report"],
+  "delivery": ["verify-build"],
+  "tasks": {
+    "merge": {
+      "knowledge": "knowledge/merge.md", "rule": "rules/game.md", "skill": "skills/star-merge/SKILL.md",
+      "simulation": "tests/merge.json", "case": "tests/board.json"
+    },
+    "wallet": {
+      "knowledge": "knowledge/wallet.md", "rule": "rules/game.md", "skill": "skills/star-wallet/SKILL.md",
+      "case": "tests/claim.json"
+    }
+  }
+}

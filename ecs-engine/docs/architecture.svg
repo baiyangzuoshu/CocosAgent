@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1310" width="1440" height="1310" role="img" aria-labelledby="title description" lang="zh-CN">
+  <title id="title">ECS 2D 引擎架构 · 0.9.1</title>
+  <desc id="description">Creator 2.4.15 工程经扫描与构建成为独立 Web 包。播放器注册脚本和资源，场景管理器将场景与预制体导入 World。Node 通过实体句柄访问组件，结构命令在 Commit 生效。时钟和调度器驱动 11 个模拟系统和 6 个渲染系统，输出到音频、WebGL 或无窗口设备。</desc>
+  <defs>
+    <style>
+      svg{--paper:#ffffff;--surface:#f4f7fa;--ink:#122b41;--sub:#415e73;--line:#c5d4df;--wire:#49677b;--blue:#195da5;--blue-bg:#eaf3ff;--blue-line:#86b4e1;--jade:#086e63;--jade-bg:#e3f6f0;--jade-line:#73b9ad;--shadow:#dce9f1}
+      @media(prefers-color-scheme:dark){svg{--paper:#111c27;--surface:#182838;--ink:#e5f0fa;--sub:#b0c5d5;--line:#3e5a70;--wire:#8eafc5;--blue:#92c5ff;--blue-bg:#183753;--blue-line:#477cab;--jade:#71ddc1;--jade-bg:#123b3a;--jade-line:#458e82;--shadow:#0c1620}}
+      text{font:22px "Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:var(--ink)}
+      .title{font-size:38px;font-weight:700;letter-spacing:1px}
+      .h{font-size:26px;font-weight:650}
+      .sub{fill:var(--sub);font-size:21px}
+      .small{fill:var(--sub);font-size:19px}
+      .mono{font-family:Consolas,"DejaVu Sans Mono","Microsoft YaHei",monospace;font-size:21px}
+      .meta{font-size:19px;letter-spacing:1px;font-weight:600}
+      .blue{fill:var(--blue)} .jade{fill:var(--jade)}
+      .surface{fill:var(--surface);stroke:var(--line);stroke-width:1.6}
+      .face{fill:var(--paper);stroke:var(--line);stroke-width:1.7}
+      .bface{fill:var(--blue-bg);stroke:var(--blue-line);stroke-width:1.7}
+      .gface{fill:var(--jade-bg);stroke:var(--jade-line);stroke-width:1.7}
+      .icon,.rule,.link,.data,.flow{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+      .rule{stroke:var(--line);stroke-width:1.5}
+      .icon{stroke:currentColor}
+      .link{stroke:var(--wire);marker-end:url(#arrow)}
+      .data{stroke:var(--blue);marker-end:url(#bArrow)}
+      .flow{stroke:var(--jade);marker-end:url(#gArrow)}
+      .both{marker-start:url(#bArrow)}
+    </style>
+    <marker id="arrow" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M2 2 11 7 2 12" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </marker>
+    <marker id="bArrow" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M2 2 11 7 2 12" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </marker>
+    <marker id="gArrow" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M2 2 11 7 2 12" fill="none" stroke="var(--jade)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </marker>
+  </defs>
+  <rect width="1440" height="1310" fill="var(--paper)"/>
+  <g transform="translate(44 25)">
+    <path d="m0 29 25 12 25-12v8L25 50 0 37Z" fill="var(--jade)"/>
+    <path d="m0 16 25 12 25-12v8L25 37 0 24Z" fill="var(--blue-line)"/>
+    <path d="M0 12 25 0 50 12 25 24Z" fill="var(--blue)"/>
+  </g>
+  <text class="title" x="115" y="64">ECS 2D 引擎架构</text>
+  <text x="1394" y="59" text-anchor="end" class="mono sub">v0.9.1   /   JavaScript   /   WebGL 1</text>
+  <path class="rule" d="M44 97H1396"/>
+
+  <!-- Engineering input and build outputs. -->
+  <g transform="translate(48 156)" color="var(--blue)">
+    <path d="M0 9H45V68H0Z" class="surface"/>
+    <path d="M10 0H41L56 15V58H10Z" class="bface"/>
+    <path class="icon" d="M41 1V15H55M19 25H43M19 34H43M19 43H34"/>
+  </g>
+  <text x="125" y="160" class="h">Creator 工程</text>
+  <text x="125" y="195" class="sub">2.4.15 资源与脚本</text>
+  <text x="125" y="226" class="mono small">.fire  .prefab  .meta</text>
+  <path class="link" d="M346 186H392"/>
+  <g transform="translate(410 155)" color="var(--blue)">
+    <path class="icon" d="M25 12V29H6V47M25 29H44V47"/>
+    <rect x="14" width="22" height="15" rx="3" class="bface"/>
+    <rect x="-4" y="47" width="21" height="15" rx="3" class="bface"/>
+    <rect x="34" y="47" width="21" height="15" rx="3" class="bface"/>
+  </g>
+  <text x="487" y="160" class="h">扫描依赖</text>
+  <text x="487" y="195" class="sub">UUID · 组件 · 脚本</text>
+  <text x="487" y="226" class="mono small">scan-project.js</text>
+  <path class="link" d="M686 186H732"/>
+  <g transform="translate(750 152)" color="var(--blue)">
+    <path d="M0 16 32 0 64 16 32 32Z" class="bface"/>
+    <path d="M0 16 32 32V67L0 51Z" class="face"/>
+    <path d="M64 16 32 32V67L64 51Z" class="surface"/>
+    <path class="icon" d="M17 8 48 24V38M8 38 21 45"/>
+  </g>
+  <text x="836" y="160" class="h">Web 构建</text>
+  <text x="836" y="195" class="sub">清单 · 注册表 · 资源</text>
+  <text x="836" y="226" class="mono small">build-web.js</text>
+  <path class="link" d="M1044 186H1090"/>
+  <g transform="translate(1107 155)" color="var(--blue)">
+    <rect width="67" height="56" rx="6" class="bface"/>
+    <path class="icon" d="M1 14H66M8 7H10M17 7H19"/>
+    <path d="M28 24 45 34 28 44Z" fill="var(--blue)"/>
+  </g>
+  <text x="1193" y="160" class="h">Web Player</text>
+  <text x="1193" y="195" class="sub">注册脚本与资源</text>
+  <text x="1193" y="226" class="mono small">player.js</text>
+
+  <!-- Runtime boundary. -->
+  <rect x="32" y="282" width="1376" height="821" rx="25" class="surface"/>
+  <text x="65" y="332" class="h">Engine · 单线程运行时</text>
+  <text x="371" y="331" class="mono sub">src/index.js</text>
+  <path class="data both" d="M715 323H756"/>
+  <text x="770" y="330" class="small blue">组件读写</text>
+  <path class="flow" d="M902 323H943"/>
+  <text x="957" y="330" class="small jade">执行与提交</text>
+  <path class="link" d="M1249 242V355"/>
+  <text x="1263" y="311" class="small">加载场景</text>
+
+  <!-- Node is a handle. Structural commands use the world's buffer. -->
+  <g text-anchor="middle">
+    <rect x="64" y="370" width="254" height="151" rx="15" class="face"/>
+    <text x="191" y="414" class="h">Node 接口</text>
+    <text x="191" y="452" class="mono blue">engine + id</text>
+    <text x="191" y="490" class="sub">脚本通过句柄访问</text>
+    <path class="link" d="M191 531V575"/>
+    <text x="207" text-anchor="start" y="559" class="small">结构命令</text>
+    <rect x="64" y="586" width="254" height="136" rx="15" class="face"/>
+    <text x="191" y="629" class="h">CommandBuffer</text>
+    <text x="191" y="664" class="sub">组件增删 · 换父</text>
+    <text x="191" y="696" class="sub">创建与销毁排队</text>
+    <path class="data both" d="M328 450H417"/>
+    <text x="373" y="434" class="small blue">读写字段</text>
+    <path class="data" d="M328 663H417"/>
+    <text x="373" y="647" class="mono blue">Commit</text>
+  </g>
+
+  <!-- World: the fields shown are examples, not a shared row index. -->
+  <rect x="428" y="366" width="584" height="356" rx="17" class="bface"/>
+  <text x="453" y="412" class="h blue">World · ECS 数据核心</text>
+  <text x="988" y="410" text-anchor="end" class="sub">23 种内置组件</text>
+  <path class="rule" d="M453 432H987"/>
+  <text x="454" y="466" class="sub">实体句柄</text>
+  <text x="986" y="466" text-anchor="end">槽位与代际校验 · 持久 ID</text>
+  <g transform="translate(461 506)">
+    <g transform="matrix(1 .23 -.48 .68 22 21)"><rect width="112" height="66" class="face" rx="3"/></g>
+    <g transform="matrix(1 .23 -.48 .68 22 10)"><rect width="112" height="66" class="face" rx="3"/></g>
+    <g transform="matrix(1 .23 -.48 .68 22 -1)">
+      <rect width="112" height="66" class="face" rx="3"/>
+      <path d="M7 7H35V59H7Z" fill="var(--blue-line)"/>
+      <path d="M42 7H104V59H42Z" fill="var(--blue-bg)"/>
+      <path d="M7 24H104M7 41H104M72 7V59" class="rule"/>
+    </g>
+  </g>
+  <text x="622" y="505" class="mono blue">Pool&lt;Local&gt;</text>
+  <text x="984" y="505" text-anchor="end" class="mono">x · y · angle</text>
+  <text x="622" y="543" class="mono blue">Pool&lt;Transform&gt;</text>
+  <text x="984" y="543" text-anchor="end" class="mono">a · b · tx · ty</text>
+  <text x="622" y="581" class="mono blue">Pool&lt;Sprite&gt;</text>
+  <text x="984" y="581" text-anchor="end" class="mono">texture · color</text>
+  <text x="454" y="622" class="sub">Sparse Set · 按组件类型分池，数值字段按列存储</text>
+  <path class="rule" d="M453 640H987"/>
+  <text x="454" y="672" class="mono">QueryCache</text>
+  <text x="454" y="700" class="small">缓存查询</text>
+  <text x="655" y="672" class="mono">ChangeReader</text>
+  <text x="655" y="700" class="small">追踪变更</text>
+  <text x="987" y="672" class="mono" text-anchor="end">resources</text>
+  <text x="987" y="700" class="small" text-anchor="end">13 项共享资源</text>
+
+  <g text-anchor="middle">
+    <rect x="1122" y="366" width="254" height="155" rx="15" class="face"/>
+    <text x="1249" y="410" class="h">SceneManager</text>
+    <text x="1249" y="447" class="mono blue">AssetGraph</text>
+    <text x="1249" y="482" class="sub">预加载 · 引用管理</text>
+    <path class="link" d="M1249 531V575"/>
+    <text x="1265" y="559" text-anchor="start" class="small">资源就绪</text>
+    <rect x="1122" y="586" width="254" height="136" rx="15" class="face"/>
+    <text x="1249" y="629" class="h">importCreator</text>
+    <text x="1249" y="664" class="sub">节点与预制体</text>
+    <text x="1249" y="696" class="sub">引用解析 · 脚本激活</text>
+    <path class="data" d="M1112 663H1023"/>
+    <text x="1067" y="647" class="small blue">实例化</text>
+  </g>
+
+  <!-- Shared state is accessed in both phases. -->
+  <path class="data both" d="M643 733V816"/>
+  <text x="660" y="782" class="blue">查询与回写</text>
+  <path class="data both" d="M933 733V753Q933 766 946 766H1144Q1157 766 1157 779V816"/>
+  <text x="1176" y="784" class="blue">几何与可见性</text>
+  <text x="67" y="785" class="sub">每个显示帧</text>
+  <path class="rule" d="M211 777H515"/>
+
+  <rect x="64" y="828" width="296" height="233" rx="15" class="face"/>
+  <g transform="translate(89 852)" color="var(--jade)">
+    <circle cx="15" cy="15" r="15" class="icon"/>
+    <path class="icon" d="M15 5V16L22 21"/>
+  </g>
+  <text x="137" y="877" class="h">FrameClock</text>
+  <text x="88" y="915" class="sub">固定步长 1/60 秒</text>
+  <path class="rule" d="M88 935H336"/>
+  <text x="88" y="978" class="h">Schedule</text>
+  <text x="88" y="1020" class="sub">依赖排序 · 读写检查</text>
+  <path class="flow" d="M371 945H417"/>
+  <rect x="428" y="828" width="425" height="233" rx="15" class="gface"/>
+  <text x="455" y="876" class="h jade">模拟 · 11 个系统</text>
+  <text x="827" y="875" class="mono jade" text-anchor="end">step</text>
+  <text x="455" y="919">输入与脚本 · 命令提交 · 动画</text>
+  <text x="455" y="957">层级与布局 · 纹理 · 变换 · 碰撞</text>
+  <path class="rule" d="M455 980H827"/>
+  <text x="455" y="1022" class="sub">默认 0–5 步，零步时仅做准备</text>
+  <path class="flow" d="M865 945H932"/>
+  <text x="898" y="928" text-anchor="middle" class="small jade">完成后</text>
+  <rect x="944" y="828" width="432" height="233" rx="15" class="gface"/>
+  <text x="970" y="876" class="h jade">渲染 · 6 个系统</text>
+  <text x="1350" y="875" class="mono jade" text-anchor="end">render</text>
+  <text x="970" y="919">几何 · 相机 · 裁剪 · 合批</text>
+  <text x="970" y="957">RenderFrame · 顶点上传与提交</text>
+  <path class="rule" d="M970 980H1350"/>
+  <text x="970" y="1022" class="sub">每帧提交一次，可含多次绘制</text>
+
+  <!-- Audio is driven from Animation, not from the draw device. -->
+  <path class="flow" d="M547 1072V1111Q547 1123 535 1123H218Q206 1123 206 1135V1171"/>
+  <text x="222" y="1154" class="small jade">Animation 驱动</text>
+  <path class="flow" d="M1160 1072V1123H760Q748 1123 748 1135V1171"/>
+  <path class="flow" d="M1160 1123H1200Q1212 1123 1212 1135V1171"/>
+  <circle cx="1160" cy="1123" r="4.5" fill="var(--jade)"/>
+  <text x="765" y="1154" class="small jade">传入 Canvas</text>
+  <text x="1227" y="1154" class="small jade">无 Canvas</text>
+  <g transform="translate(65 1192)" color="var(--jade)">
+    <path class="icon" d="M0 33V44M10 22V55M20 9V68M30 17V60M40 29V48M50 21V56M60 33V44" style="stroke-width:4"/>
+  </g>
+  <text x="149" y="1221" class="h">AudioMixer</text>
+  <text x="149" y="1259" class="sub">Voice 实体 · Web Audio</text>
+  <g transform="translate(549 1197)" color="var(--blue)">
+    <rect width="79" height="54" rx="5" class="bface"/>
+    <path class="icon" d="M40 54V65M21 65H59M13 42 35 13 59 42Z M45 28 55 20 68 42H59"/>
+  </g>
+  <text x="653" y="1221" class="h">WebGLDevice</text>
+  <text x="653" y="1259" class="sub">顶点缓冲 · drawElements</text>
+  <g transform="translate(1016 1197)" color="var(--wire)">
+    <rect width="73" height="58" rx="6" class="surface"/>
+    <path class="icon" d="M13 17 25 29 13 41M34 41H57"/>
+  </g>
+  <text x="1110" y="1221" class="h">HeadlessDevice</text>
+  <text x="1110" y="1259" class="sub">无窗口 · 统计预计批次</text>
+</svg>

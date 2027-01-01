@@ -1,0 +1,24 @@
+import { Piece } from "@cocos/runtime/web"
+
+export default function View() {
+    return (
+        <Piece slot={1} name={"UIRealPersonPkDesc"} size={[0,0]}>
+            <Piece slot={2} name={"mask"} size={[10000,10000]} opacity={230} tint={[0,0,0]} parts={[{"type":"Sprite","slot":3,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"Creator/image/default_sprite_splash.png"},"_type":0,"_sizeMode":0,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}},{"type":"BlockInputEvents","slot":4,"props":{}}]} />
+            <Piece slot={6} name={"root"} size={[0,0]}>
+                <Piece slot={7} name={"closeNode"} size={[1000,2000]} />
+                <Piece slot={9} name={"aniNode"} size={[0,0]}>
+                    <Piece slot={10} name={"title_1"} size={[0,0]} at={[3,555,0]}>
+                        <Piece slot={11} name={"bg"} size={[460,184]} parts={[{"type":"Sprite","slot":12,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/ui/commonTips/title_bg02.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+                        <Piece slot={14} name={"title"} size={[161.82,60]} at={[0,2,0]} parts={[{"type":"LabelSDF","slot":15,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_string":"活动规则","_N$string":"活动规则","_fontSize":40,"_lineHeight":0,"_enableWrapText":true,"_N$file":{"asset":"BundleCP/Fonts/3500Chinese-cp-bold.fnt"},"_isSystemFontUsed":false,"_spacingX":0,"_batchAsBitmap":false,"_styleFlags":0,"_underlineHeight":0,"_N$horizontalAlign":0,"_N$verticalAlign":0,"_N$fontFamily":"Arial","_N$overflow":0,"_N$cacheMode":0,"_N$enableOutline":false,"_N$outlineColor":{"rgba":[255,255,255,255]},"_N$enableShadow":true,"_N$shadowOffset":{"xy":[0,0.5]},"_N$shadowSmoothing":0.2,"_N$shadowColor":{"rgba":[49,58,136,255]},"_N$thickness":0.4,"_N$softness":0.0625}}]} />
+                    </Piece>
+                    <Piece slot={18} name={"desc_1"} size={[505,247]} at={[13.5,289.5,0]} parts={[{"type":"Sprite","slot":19,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/ui/RealPersonPk/Desc/sdjs_gz_pic_zt01.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+                    <Piece slot={21} name={"arrow_l"} size={[87,145]} at={[-262.5,109.5,0]} parts={[{"type":"Sprite","slot":22,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/ui/common/common_arrow01.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+                    <Piece slot={24} name={"desc_2"} size={[293,289]} at={[12.5,-52.5,0]} parts={[{"type":"Sprite","slot":25,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/ui/RealPersonPk/Desc/sdjs_gz_pic_zt02.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+                    <Piece slot={27} name={"arrow_r"} size={[87,145]} at={[267.5,-255.5,0]} scale={[-1,1]} parts={[{"type":"Sprite","slot":28,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/ui/common/common_arrow01.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+                    <Piece slot={30} name={"desc_3"} size={[598,274]} at={[3,-406.5,0]} parts={[{"type":"Sprite","slot":31,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/ui/RealPersonPk/Desc/sdjs_gz_pic_zt03.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+                </Piece>
+                <Piece slot={34} name={"clickTip"} size={[324.09,69]} at={[0,-634.5,0]} parts={[{"type":"LabelSDF","slot":35,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_string":"点击空白处关闭","_N$string":"点击空白处关闭","_fontSize":46,"_lineHeight":0,"_enableWrapText":true,"_N$file":{"asset":"BundleCP/Fonts/3500Chinese-cp-bold.fnt"},"_isSystemFontUsed":false,"_spacingX":0,"_batchAsBitmap":false,"_styleFlags":0,"_underlineHeight":0,"_N$horizontalAlign":1,"_N$verticalAlign":1,"_N$fontFamily":"Arial","_N$overflow":0,"_N$cacheMode":0,"_N$enableOutline":false,"_N$outlineColor":{"rgba":[255,255,255,255]},"_N$enableShadow":false,"_N$shadowOffset":{"xy":[1,0.5]},"_N$shadowSmoothing":0.2,"_N$shadowColor":{"rgba":[185,41,6,255]},"_N$thickness":0.4,"_N$softness":0.0625}}]} />
+            </Piece>
+        </Piece>
+    )
+}

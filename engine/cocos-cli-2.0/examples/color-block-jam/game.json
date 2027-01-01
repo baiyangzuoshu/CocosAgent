@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "color-block-jam",
+  "name": "华容道",
+  "version": "1.0.1",
+  "orientation": "portrait",
+  "resolution": [
+    750,
+    1334
+  ],
+  "category": "puzzle",
+  "checkpoint": true,
+  "dataProvider": "local",
+  "autoLogin": true
+}

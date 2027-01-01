@@ -1,0 +1,860 @@
+{
+  "coverage": [
+    {
+      "id": 0,
+      "name": "颍川之战",
+      "units": 26,
+      "missing": [],
+      "goals": "一、击毙张宝和张梁。"
+    },
+    {
+      "id": 1,
+      "name": "汜水关之战",
+      "units": 35,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 2,
+      "name": "虎牢关之战",
+      "units": 39,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 3,
+      "name": "董卓追击战",
+      "units": 34,
+      "missing": [],
+      "goals": "一、击退李儒。"
+    },
+    {
+      "id": 4,
+      "name": "青州黄巾讨伐战",
+      "units": 37,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 5,
+      "name": "徐州复仇战",
+      "units": 45,
+      "missing": [],
+      "goals": "一、击退陶谦。"
+    },
+    {
+      "id": 6,
+      "name": "濮阳之战",
+      "units": 50,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 7,
+      "name": "濮阳之战  贰",
+      "units": 45,
+      "missing": [],
+      "goals": "一、曹操撤退。\n二、歼灭所有敌军。"
+    },
+    {
+      "id": 8,
+      "name": "濮阳之战  叁",
+      "units": 45,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 9,
+      "name": "献帝救出战",
+      "units": 33,
+      "missing": [],
+      "goals": "一、献帝到达东北端。\n二、歼灭所有敌军。"
+    },
+    {
+      "id": 10,
+      "name": "张绣讨伐战",
+      "units": 28,
+      "missing": [],
+      "goals": "一、曹操到达西端。\n二、歼灭所有敌军。"
+    },
+    {
+      "id": 11,
+      "name": "袁术讨伐战",
+      "units": 51,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 12,
+      "name": "张绣讨伐战  贰",
+      "units": 49,
+      "missing": [],
+      "goals": "一、歼灭城内所有敌军。"
+    },
+    {
+      "id": 13,
+      "name": "徐州救援战",
+      "units": 41,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 14,
+      "name": "吕布包围战",
+      "units": 47,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 15,
+      "name": "徐州入侵战",
+      "units": 38,
+      "missing": [],
+      "goals": "一、占领下邳。"
+    },
+    {
+      "id": 16,
+      "name": "白马之战",
+      "units": 33,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 17,
+      "name": "延津之战",
+      "units": 42,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 18,
+      "name": "官渡之战",
+      "units": 56,
+      "missing": [],
+      "goals": "一、击退袁绍。"
+    },
+    {
+      "id": 19,
+      "name": "仓亭之战",
+      "units": 37,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 20,
+      "name": "穰山之战",
+      "units": 42,
+      "missing": [],
+      "goals": "一、击退刘备。"
+    },
+    {
+      "id": 21,
+      "name": "黎阳之战",
+      "units": 81,
+      "missing": [],
+      "goals": "一、击退袁谭和袁熙。"
+    },
+    {
+      "id": 22,
+      "name": "邺城之战",
+      "units": 54,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 23,
+      "name": "南皮攻略战",
+      "units": 50,
+      "missing": [],
+      "goals": "一、击退袁谭。"
+    },
+    {
+      "id": 24,
+      "name": "柳城平定战",
+      "units": 41,
+      "missing": [],
+      "goals": "一、击退袁尚。"
+    },
+    {
+      "id": 25,
+      "name": "博望坡之战",
+      "units": 35,
+      "missing": [],
+      "goals": "一、夏侯惇到达北端。\n二、击退诸葛亮。"
+    },
+    {
+      "id": 26,
+      "name": "长阪坡之战",
+      "units": 49,
+      "missing": [],
+      "goals": "一、击退刘备。"
+    },
+    {
+      "id": 27,
+      "name": "赤壁之战",
+      "units": 54,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 28,
+      "name": "赤壁之战",
+      "units": 59,
+      "missing": [],
+      "goals": "一、曹操到达西北端。\n二、歼灭所有敌军。"
+    },
+    {
+      "id": 29,
+      "name": "赤壁突围战",
+      "units": 41,
+      "missing": [],
+      "goals": "一、曹操到达西北端。"
+    },
+    {
+      "id": 30,
+      "name": "合淝之战",
+      "units": 29,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 31,
+      "name": "马超迎击战",
+      "units": 40,
+      "missing": [],
+      "goals": "一、击退韩遂。"
+    },
+    {
+      "id": 32,
+      "name": "张鲁讨伐战",
+      "units": 51,
+      "missing": [],
+      "goals": "一、俘获张鲁。"
+    },
+    {
+      "id": 33,
+      "name": "逍遥津之战",
+      "units": 34,
+      "missing": [],
+      "goals": "一、击退孙权。"
+    },
+    {
+      "id": 34,
+      "name": "濡须口之战",
+      "units": 59,
+      "missing": [],
+      "goals": "一、击退孙权。"
+    },
+    {
+      "id": 35,
+      "name": "定军山之战",
+      "units": 71,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。\n二、至少坚持20回合。"
+    },
+    {
+      "id": 36,
+      "name": "汉水之战",
+      "units": 53,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 37,
+      "name": "斜谷之战",
+      "units": 44,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 38,
+      "name": "樊城救援战",
+      "units": 56,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 39,
+      "name": "阳平关之战",
+      "units": 63,
+      "missing": [],
+      "goals": "一、曹操攻破阳平关。"
+    },
+    {
+      "id": 40,
+      "name": "剑阁之战",
+      "units": 81,
+      "missing": [],
+      "goals": "一、曹操突破西关。"
+    },
+    {
+      "id": 41,
+      "name": "成都入侵战",
+      "units": 95,
+      "missing": [],
+      "goals": "一、打败刘禅。\n二、曹操与刘禅相邻。"
+    },
+    {
+      "id": 42,
+      "name": "白帝城之战",
+      "units": 56,
+      "missing": [],
+      "goals": "一、消灭全部敌人。"
+    },
+    {
+      "id": 43,
+      "name": "赤壁之战  贰",
+      "units": 63,
+      "missing": [],
+      "goals": "一、打败诸葛亮。"
+    },
+    {
+      "id": 44,
+      "name": "濡须口之战",
+      "units": 57,
+      "missing": [],
+      "goals": "一、打败诸葛亮。"
+    },
+    {
+      "id": 45,
+      "name": "建业入侵战",
+      "units": 85,
+      "missing": [],
+      "goals": "一、打败诸葛亮和孙权。"
+    },
+    {
+      "id": 46,
+      "name": "定军山之战",
+      "units": 74,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。\n二、回合数超过25。"
+    },
+    {
+      "id": 47,
+      "name": "麦城救援战",
+      "units": 55,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 48,
+      "name": "江陵之战",
+      "units": 42,
+      "missing": [],
+      "goals": "一、孙权撤退。"
+    },
+    {
+      "id": 49,
+      "name": "赤壁之战  贰",
+      "units": 82,
+      "missing": [],
+      "goals": "一、打败孙权。"
+    },
+    {
+      "id": 50,
+      "name": "濡须口之战",
+      "units": 77,
+      "missing": [],
+      "goals": "一、击败孙权。"
+    },
+    {
+      "id": 51,
+      "name": "建业入侵战",
+      "units": 89,
+      "missing": [],
+      "goals": "一、击败孙权。"
+    },
+    {
+      "id": 52,
+      "name": "鱼腹浦之战",
+      "units": 33,
+      "missing": [],
+      "goals": "一、曹操突破鱼腹浦。"
+    },
+    {
+      "id": 53,
+      "name": "白帝城之战",
+      "units": 51,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 54,
+      "name": "剑阁之战",
+      "units": 75,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 55,
+      "name": "阳平关之战",
+      "units": 77,
+      "missing": [],
+      "goals": "一、歼灭所有敌军。"
+    },
+    {
+      "id": 56,
+      "name": "五丈原之战",
+      "units": 93,
+      "missing": [],
+      "goals": "一、击败姜维。"
+    },
+    {
+      "id": 57,
+      "name": "五丈原之战  贰",
+      "units": 48,
+      "missing": [],
+      "goals": "一、杀死诸葛亮。"
+    }
+  ],
+  "cleared": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45
+  ],
+  "phase": "end",
+  "story": 58,
+  "ambition": 100,
+  "alternate": {
+    "cleared": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      28,
+      29,
+      30,
+      31,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57
+    ],
+    "phase": "end",
+    "story": 58,
+    "ambition": 0
+  },
+  "practice": [
+    {
+      "stage": 0,
+      "name": "颍川之战",
+      "phase": "victory",
+      "round": 4
+    },
+    {
+      "stage": 1,
+      "name": "汜水关之战",
+      "phase": "victory",
+      "round": 9
+    },
+    {
+      "stage": 2,
+      "name": "虎牢关之战",
+      "phase": "victory",
+      "round": 7
+    },
+    {
+      "stage": 3,
+      "name": "董卓追击战",
+      "phase": "victory",
+      "round": 6
+    },
+    {
+      "stage": 4,
+      "name": "青州黄巾讨伐战",
+      "phase": "victory",
+      "round": 12
+    },
+    {
+      "stage": 5,
+      "name": "徐州复仇战",
+      "phase": "victory",
+      "round": 8
+    },
+    {
+      "stage": 6,
+      "name": "濮阳之战",
+      "phase": "victory",
+      "round": 8
+    },
+    {
+      "stage": 7,
+      "name": "濮阳之战  贰",
+      "phase": "victory",
+      "round": 20
+    },
+    {
+      "stage": 8,
+      "name": "濮阳之战  叁",
+      "phase": "victory",
+      "round": 20
+    },
+    {
+      "stage": 9,
+      "name": "献帝救出战",
+      "phase": "victory",
+      "round": 8
+    },
+    {
+      "stage": 10,
+      "name": "张绣讨伐战",
+      "phase": "victory",
+      "round": 3
+    },
+    {
+      "stage": 11,
+      "name": "袁术讨伐战",
+      "phase": "victory",
+      "round": 14
+    },
+    {
+      "stage": 12,
+      "name": "张绣讨伐战  贰",
+      "phase": "victory",
+      "round": 8
+    },
+    {
+      "stage": 13,
+      "name": "徐州救援战",
+      "phase": "defeat",
+      "round": 11
+    },
+    {
+      "stage": 14,
+      "name": "吕布包围战",
+      "phase": "victory",
+      "round": 15
+    },
+    {
+      "stage": 15,
+      "name": "徐州入侵战",
+      "phase": "defeat",
+      "round": 12
+    },
+    {
+      "stage": 16,
+      "name": "白马之战",
+      "phase": "defeat",
+      "round": 26
+    },
+    {
+      "stage": 17,
+      "name": "延津之战",
+      "phase": "victory",
+      "round": 21
+    },
+    {
+      "stage": 18,
+      "name": "官渡之战",
+      "phase": "defeat",
+      "round": 24
+    },
+    {
+      "stage": 19,
+      "name": "仓亭之战",
+      "phase": "defeat",
+      "round": 10
+    },
+    {
+      "stage": 20,
+      "name": "穰山之战",
+      "phase": "defeat",
+      "round": 11
+    },
+    {
+      "stage": 21,
+      "name": "黎阳之战",
+      "phase": "victory",
+      "round": 10
+    },
+    {
+      "stage": 22,
+      "name": "邺城之战",
+      "phase": "defeat",
+      "round": 9
+    },
+    {
+      "stage": 23,
+      "name": "南皮攻略战",
+      "phase": "defeat",
+      "round": 11
+    },
+    {
+      "stage": 24,
+      "name": "柳城平定战",
+      "phase": "defeat",
+      "round": 19
+    },
+    {
+      "stage": 25,
+      "name": "博望坡之战",
+      "phase": "defeat",
+      "round": 26
+    },
+    {
+      "stage": 26,
+      "name": "长阪坡之战",
+      "phase": "victory",
+      "round": 16
+    },
+    {
+      "stage": 27,
+      "name": "赤壁之战",
+      "phase": "victory",
+      "round": 7
+    },
+    {
+      "stage": 28,
+      "name": "赤壁之战",
+      "phase": "defeat",
+      "round": 4
+    },
+    {
+      "stage": 29,
+      "name": "赤壁突围战",
+      "phase": "defeat",
+      "round": 6
+    },
+    {
+      "stage": 30,
+      "name": "合淝之战",
+      "phase": "defeat",
+      "round": 26
+    },
+    {
+      "stage": 31,
+      "name": "马超迎击战",
+      "phase": "defeat",
+      "round": 2
+    },
+    {
+      "stage": 32,
+      "name": "张鲁讨伐战",
+      "phase": "victory",
+      "round": 20
+    },
+    {
+      "stage": 33,
+      "name": "逍遥津之战",
+      "phase": "victory",
+      "round": 4
+    },
+    {
+      "stage": 34,
+      "name": "濡须口之战",
+      "phase": "defeat",
+      "round": 8
+    },
+    {
+      "stage": 35,
+      "name": "定军山之战",
+      "phase": "victory",
+      "round": 7
+    },
+    {
+      "stage": 36,
+      "name": "汉水之战",
+      "phase": "victory",
+      "round": 5
+    },
+    {
+      "stage": 37,
+      "name": "斜谷之战",
+      "phase": "defeat",
+      "round": 5
+    },
+    {
+      "stage": 38,
+      "name": "樊城救援战",
+      "phase": "defeat",
+      "round": 5
+    },
+    {
+      "stage": 39,
+      "name": "阳平关之战",
+      "phase": "defeat",
+      "round": 4
+    },
+    {
+      "stage": 40,
+      "name": "剑阁之战",
+      "phase": "defeat",
+      "round": 9
+    },
+    {
+      "stage": 41,
+      "name": "成都入侵战",
+      "phase": "defeat",
+      "round": 13
+    },
+    {
+      "stage": 42,
+      "name": "白帝城之战",
+      "phase": "defeat",
+      "round": 29
+    },
+    {
+      "stage": 43,
+      "name": "赤壁之战  贰",
+      "phase": "defeat",
+      "round": 2
+    },
+    {
+      "stage": 44,
+      "name": "濡须口之战",
+      "phase": "defeat",
+      "round": 5
+    },
+    {
+      "stage": 45,
+      "name": "建业入侵战",
+      "phase": "defeat",
+      "round": 5
+    },
+    {
+      "stage": 46,
+      "name": "定军山之战",
+      "phase": "victory",
+      "round": 8
+    },
+    {
+      "stage": 47,
+      "name": "麦城救援战",
+      "phase": "defeat",
+      "round": 1
+    },
+    {
+      "stage": 48,
+      "name": "江陵之战",
+      "phase": "defeat",
+      "round": 6
+    },
+    {
+      "stage": 49,
+      "name": "赤壁之战  贰",
+      "phase": "defeat",
+      "round": 6
+    },
+    {
+      "stage": 50,
+      "name": "濡须口之战",
+      "phase": "defeat",
+      "round": 9
+    },
+    {
+      "stage": 51,
+      "name": "建业入侵战",
+      "phase": "defeat",
+      "round": 10
+    },
+    {
+      "stage": 52,
+      "name": "鱼腹浦之战",
+      "phase": "victory",
+      "round": 8
+    },
+    {
+      "stage": 53,
+      "name": "白帝城之战",
+      "phase": "defeat",
+      "round": 24
+    },
+    {
+      "stage": 54,
+      "name": "剑阁之战",
+      "phase": "defeat",
+      "round": 11
+    },
+    {
+      "stage": 55,
+      "name": "阳平关之战",
+      "phase": "defeat",
+      "round": 11
+    },
+    {
+      "stage": 56,
+      "name": "五丈原之战",
+      "phase": "defeat",
+      "round": 7
+    },
+    {
+      "stage": 57,
+      "name": "五丈原之战  贰",
+      "phase": "defeat",
+      "round": 8
+    }
+  ]
+}

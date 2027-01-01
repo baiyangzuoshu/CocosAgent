@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "manifest": "00815aa3169c94b89d4c1f0802da38e26cf5d6586e26785d0bd52016d2d714f0",
+  "environment": {
+    "node": "v24.15.0",
+    "os": "win32",
+    "arch": "x64",
+    "chromium": "159.0.8154.6",
+    "backend": "WebGL 1 / SwiftShader"
+  },
+  "versions": {
+    "creator": "2.4.15",
+    "ecs": "0.1.0"
+  },
+  "first": {
+    "case": "hello",
+    "frame": 1,
+    "system": "Lifecycle",
+    "object": "/Canvas",
+    "field": "callbacks[0]",
+    "expected": "/Canvas#HelloWorld.onLoad",
+    "actual": null
+  },
+  "cases": [
+    {
+      "id": "hello",
+      "frames": 4,
+      "first": {
+        "case": "hello",
+        "frame": 1,
+        "system": "Lifecycle",
+        "object": "/Canvas",
+        "field": "callbacks[0]",
+        "expected": "/Canvas#HelloWorld.onLoad",
+        "actual": null
+      },
+      "differences": [
+        {
+          "case": "hello",
+          "frame": 1,
+          "system": "Lifecycle",
+          "object": "/Canvas",
+          "field": "callbacks[0]",
+          "expected": "/Canvas#HelloWorld.onLoad",
+          "actual": null
+        },
+        {
+          "case": "hello",
+          "frame": 1,
+          "system": "Lifecycle",
+          "object": "/Canvas",
+          "field": "callbacks[1]",
+          "expected": "/Canvas#HelloWorld.update",
+          "actual": null
+        },
+        {
+          "case": "hello",
+          "frame": 1,
+          "system": "Labels",
+          "object": "/Canvas/label",
+          "field": "text",
+          "expected": "Hello, World!",
+          "actual": "Label"
+        },
+        {
+          "case": "hello",
+          "frame": 1,
+          "system": "Submit",
+          "object": "/Canvas/Main Camera",
+          "field": "indices",
+          "expected": [
+            54,
+            6,
+            6
+          ],
+          "actual": [
+            6,
+            6,
+            6
+          ]
+        },
+        {
+          "case": "hello",
+          "frame": 1,
+          "system": "Submit",
+          "object": "(393,140)",
+          "field": "pixels.text",
+          "expected": [
+            253,
+            253,
+            253,
+            255
+          ],
+          "actual": [
+            27,
+            38,
+            46,
+            255
+          ]
+        },
+        {
+          "case": "hello",
+          "frame": 2,
+          "system": "Lifecycle",
+          "object": "/Canvas",
+          "field": "callbacks[0]",
+          "expected": "/Canvas#HelloWorld.update",
+          "actual": null
+        },
+        {
+          "case": "hello",
+          "frame": 2,
+          "system": "Labels",
+          "object": "/Canvas/label",
+          "field": "text",
+          "expected": "Hello, World!",
+          "actual": "Label"
+        },
+        {
+          "case": "hello",
+          "frame": 2,
+          "system": "Submit",
+          "object": "/Canvas/Main Camera",
+          "field": "indices",
+          "expected": [
+            54,
+            6,
+            6
+          ],
+          "actual": [
+            6,
+            6,
+            6
+          ]
+        },
+        {
+          "case": "hello",
+          "frame": 2,
+          "system": "Submit",
+          "object": "(393,140)",
+          "field": "pixels.text",
+          "expected": [
+            253,
+            253,
+            253,
+            255
+          ],
+          "actual": [
+            27,
+            38,
+            46,
+            255
+          ]
+        },
+        {
+          "case": "hello",
+          "frame": 3,
+          "system": "Lifecycle",
+          "object": "/Canvas",
+          "field": "callbacks[0]",
+          "expected": "/Canvas#HelloWorld.update",
+          "actual": null
+        },
+        {
+          "case": "hello",
+          "frame": 3,
+          "system": "Labels",
+          "object": "/Canvas/label",
+          "field": "text",
+          "expected": "Hello, World!",
+          "actual": "Label"
+        },
+        {
+          "case": "hello",
+          "frame": 3,
+          "system": "Batch",
+          "object": "/Canvas/Main Camera",
+          "field": "batches",
+          "expected": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "actual": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "case": "hello",
+          "frame": 3,
+          "system": "Submit",
+          "object": "/Canvas/Main Camera",
+          "field": "indices",
+          "expected": [
+            54,
+            6,
+            6,
+            6
+          ],
+          "actual": [
+            6,
+            6,
+            12
+          ]
+        },
+        {
+          "case": "hello",
+          "frame": 3,
+          "system": "Submit",
+          "object": "(393,140)",
+          "field": "pixels.text",
+          "expected": [
+            253,
+            253,
+            253,
+            255
+          ],
+          "actual": [
+            27,
+            38,
+            46,
+            255
+          ]
+        },
+        {
+          "case": "hello",
+          "frame": 3,
+          "system": "Submit",
+          "object": "(214,190)",
+          "field": "pixels.copy",
+          "expected": [
+            27,
+            38,
+            46,
+            255
+          ],
+          "actual": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "case": "hello",
+          "frame": 4,
+          "system": "Lifecycle",
+          "object": "/Canvas",
+          "field": "callbacks[0]",
+          "expected": "/Canvas#HelloWorld.update",
+          "actual": null
+        },
+        {
+          "case": "hello",
+          "frame": 4,
+          "system": "Labels",
+          "object": "/Canvas/label",
+          "field": "text",
+          "expected": "Hello, World!",
+          "actual": "Label"
+        },
+        {
+          "case": "hello",
+          "frame": 4,
+          "system": "Submit",
+          "object": "/Canvas/Main Camera",
+          "field": "indices",
+          "expected": [
+            54,
+            6,
+            6
+          ],
+          "actual": [
+            6,
+            6,
+            6
+          ]
+        },
+        {
+          "case": "hello",
+          "frame": 4,
+          "system": "Submit",
+          "object": "(393,140)",
+          "field": "pixels.text",
+          "expected": [
+            253,
+            253,
+            253,
+            255
+          ],
+          "actual": [
+            27,
+            38,
+            46,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "frames": 3,
+      "first": null,
+      "differences": []
+    },
+    {
+      "id": "lifetime",
+      "frames": 4,
+      "first": null,
+      "differences": []
+    }
+  ],
+  "changesFromBaseline": []
+}

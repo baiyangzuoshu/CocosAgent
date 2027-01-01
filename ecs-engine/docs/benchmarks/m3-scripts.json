@@ -1,0 +1,74 @@
+{
+  "version": "0.4.0",
+  "chromium": "159.0.8154.6",
+  "backend": "WebGL 1 / SwiftShader",
+  "resolution": [
+    960,
+    640
+  ],
+  "script": "assets/Script/HelloWorld.js",
+  "cases": [
+    {
+      "mode": "registered",
+      "text": "Hello, World!",
+      "linked": true,
+      "log": [
+        "onLoad",
+        "update",
+        "update",
+        "update"
+      ],
+      "firstCalls": 3,
+      "inkPixels": 6353,
+      "differentBytes": 0,
+      "width": 343,
+      "requiredWidth": 342.333984375,
+      "diagnostics": []
+    },
+    {
+      "mode": "changed",
+      "text": "ECS 2.4.15",
+      "linked": true,
+      "log": [
+        "onLoad",
+        "update",
+        "update",
+        "update"
+      ],
+      "firstCalls": 3,
+      "inkPixels": 4825,
+      "differentBytes": 0,
+      "width": 307,
+      "requiredWidth": 306.85546875,
+      "diagnostics": []
+    },
+    {
+      "mode": "unregistered",
+      "text": "Label",
+      "linked": false,
+      "log": [],
+      "firstCalls": 3,
+      "inkPixels": 2728,
+      "differentBytes": 0,
+      "width": 146.81,
+      "requiredWidth": 146.806640625,
+      "diagnostics": [
+        {
+          "path": "assets/Scene/helloworld.fire",
+          "index": 14,
+          "field": "__type__",
+          "message": "skipped 280c3rsZJJKnZ9RqbALVwtK"
+        }
+      ]
+    },
+    {
+      "mode": "broken",
+      "path": "assets/Scene/helloworld.fire",
+      "index": 14,
+      "field": "label",
+      "log": [],
+      "nodes": 0,
+      "textures": 0
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "project": "../../../2.4NewProject",
+  "scripts": ["Script/HelloWorld.js"],
+  "adapter": "game.js",
+  "scenes": [
+    { "path": "Scene/helloworld.fire", "instances": [{ "parent": 2, "prefab": "BundleMain/label.prefab" }] },
+    { "path": "gallery.scene.json", "instances": [{ "parent": 2, "prefab": "BundleMain/label.prefab" }] }
+  ]
+}

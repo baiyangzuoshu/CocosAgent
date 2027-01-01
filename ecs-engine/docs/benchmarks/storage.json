@@ -1,0 +1,846 @@
+{
+  "config": {
+    "seed": 37838533,
+    "sizes": [
+      1000,
+      10000,
+      50000
+    ],
+    "warmups": 3,
+    "rounds": 11,
+    "samplingInterval": 1024
+  },
+  "sources": {
+    "src/ecs.js": "ffcdc67a4e7f16fad70a252e90dd73f4da69347055c116d52890c5e7a4cc500e",
+    "src/storage.js": "f97464f6b83e2361a289c58d18ba1602b1575a48b75519baa406438e477d7647",
+    "tools/bench-storage.js": "e6a4ae25aabffa935d4f9b128f0351314b4094fd543260ee01fc9eb48fb8e91d"
+  },
+  "environment": {
+    "node": "v24.15.0",
+    "v8": "13.6.233.17-node.48",
+    "os": "win32",
+    "arch": "x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12700KF"
+  },
+  "results": [
+    {
+      "kind": "dense",
+      "entities": 1000,
+      "matches": 1000,
+      "mutationsPerStep": 0,
+      "iterations": 100,
+      "allocationSteps": 250,
+      "poolBytes": 90112,
+      "cacheBytes": 8192,
+      "cacheAllocatedBytes": 16256,
+      "cacheAllocations": 7,
+      "cacheTimedAllocations": 0,
+      "cacheHits": 1100,
+      "cacheBuilds": 0,
+      "uncached": {
+        "queryUsP50": 29.964,
+        "queryUsP95": 55.522,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 41924.288,
+        "queryBlockUs": [
+          34.547,
+          30.054,
+          40.236,
+          27.885,
+          29.795,
+          26.462,
+          27.094,
+          26.294,
+          36.761,
+          55.522,
+          29.964
+        ]
+      },
+      "cached": {
+        "queryUsP50": 24.971,
+        "queryUsP95": 45.628,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 41932.128,
+        "queryBlockUs": [
+          24.865,
+          28.574,
+          35.415,
+          20.35,
+          42.441,
+          21.315,
+          23.432,
+          20.11,
+          32.521,
+          45.628,
+          24.971
+        ]
+      },
+      "uncachedBulk": {
+        "queryUsP50": 21.93,
+        "queryUsP95": 35.848,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 1035.616,
+        "queryBlockUs": [
+          27.369,
+          26.301,
+          17.567,
+          19.07,
+          17.921,
+          18.149,
+          21.93,
+          16.946,
+          23.064,
+          35.848,
+          35.217
+        ]
+      },
+      "cachedBulk": {
+        "queryUsP50": 13.005,
+        "queryUsP95": 24.378,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 1337.984,
+        "queryBlockUs": [
+          12.51,
+          11.408,
+          10.716,
+          13.006,
+          13.005,
+          10.664,
+          13.321,
+          12.455,
+          21.104,
+          22.035,
+          24.378
+        ]
+      }
+    },
+    {
+      "kind": "sparse",
+      "entities": 1000,
+      "matches": 63,
+      "mutationsPerStep": 0,
+      "iterations": 1588,
+      "allocationSteps": 3969,
+      "poolBytes": 76800,
+      "cacheBytes": 512,
+      "cacheAllocatedBytes": 896,
+      "cacheAllocations": 3,
+      "cacheTimedAllocations": 0,
+      "cacheHits": 17468,
+      "cacheBuilds": 0,
+      "uncached": {
+        "queryUsP50": 4.622,
+        "queryUsP95": 5.501,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 3912.931,
+        "queryBlockUs": [
+          5.501,
+          3.963,
+          3.963,
+          4.854,
+          3.758,
+          5.381,
+          4.622,
+          4.709,
+          4.491,
+          4.544,
+          4.651
+        ]
+      },
+      "cached": {
+        "queryUsP50": 3.091,
+        "queryUsP95": 3.298,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 4189.275,
+        "queryBlockUs": [
+          3.204,
+          3.008,
+          3.298,
+          2.512,
+          2.685,
+          3.091,
+          3.122,
+          3.279,
+          2.363,
+          2.588,
+          3.112
+        ]
+      },
+      "uncachedBulk": {
+        "queryUsP50": 3.151,
+        "queryUsP95": 3.811,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 1156.106,
+        "queryBlockUs": [
+          2.343,
+          3.151,
+          3.811,
+          3.192,
+          3.419,
+          2.415,
+          2.467,
+          3.309,
+          2.421,
+          2.715,
+          3.192
+        ]
+      },
+      "cachedBulk": {
+        "queryUsP50": 1.546,
+        "queryUsP95": 2.013,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 1401.911,
+        "queryBlockUs": [
+          1.438,
+          1.655,
+          1.283,
+          1.709,
+          1.546,
+          1.849,
+          1.063,
+          1.371,
+          1.006,
+          1.902,
+          2.013
+        ]
+      }
+    },
+    {
+      "kind": "churn",
+      "entities": 1000,
+      "matches": 500,
+      "mutationsPerStep": 100,
+      "iterations": 200,
+      "allocationSteps": 500,
+      "poolBytes": 69632,
+      "cacheBytes": 4096,
+      "cacheAllocatedBytes": 8064,
+      "cacheAllocations": 6,
+      "cacheTimedAllocations": 0,
+      "cacheHits": 0,
+      "cacheBuilds": 2200,
+      "uncached": {
+        "queryUsP50": 14.964,
+        "queryUsP95": 21.283,
+        "changeNsP50": 43.68,
+        "estimatedHeapBytesPerStep": 25581.264,
+        "queryBlockUs": [
+          18.495,
+          13.784,
+          16.716,
+          18.695,
+          13.257,
+          14.964,
+          21.283,
+          13.61,
+          14.368,
+          17.969,
+          14.067
+        ]
+      },
+      "cached": {
+        "queryUsP50": 16.903,
+        "queryUsP95": 22.442,
+        "changeNsP50": 42.125,
+        "estimatedHeapBytesPerStep": 27442.128,
+        "queryBlockUs": [
+          15.911,
+          19.662,
+          14.663,
+          16.903,
+          22.442,
+          15.832,
+          19.572,
+          21.904,
+          14.913,
+          17.733,
+          13.841
+        ]
+      },
+      "uncachedBulk": {
+        "queryUsP50": 9.773,
+        "queryUsP95": 14.522,
+        "changeNsP50": 44.105,
+        "estimatedHeapBytesPerStep": 5536.272,
+        "queryBlockUs": [
+          8.553,
+          12.078,
+          14.522,
+          8.349,
+          11.005,
+          11.907,
+          9.031,
+          9.773,
+          8.826,
+          8.699,
+          10.895
+        ]
+      },
+      "cachedBulk": {
+        "queryUsP50": 10.512,
+        "queryUsP95": 15.68,
+        "changeNsP50": 40.575,
+        "estimatedHeapBytesPerStep": 6455.216,
+        "queryBlockUs": [
+          11.947,
+          10.512,
+          10.934,
+          12.628,
+          9.764,
+          14.351,
+          9.771,
+          10.493,
+          15.68,
+          9.732,
+          9.722
+        ]
+      }
+    },
+    {
+      "kind": "dense",
+      "entities": 10000,
+      "matches": 10000,
+      "mutationsPerStep": 0,
+      "iterations": 10,
+      "allocationSteps": 32,
+      "poolBytes": 1441792,
+      "cacheBytes": 131072,
+      "cacheAllocatedBytes": 262016,
+      "cacheAllocations": 11,
+      "cacheTimedAllocations": 0,
+      "cacheHits": 110,
+      "cacheBuilds": 0,
+      "uncached": {
+        "queryUsP50": 441.77,
+        "queryUsP95": 501.2,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 403304.25,
+        "queryBlockUs": [
+          441.77,
+          350.19,
+          320.53,
+          434.72,
+          484.7,
+          463.08,
+          501.2,
+          349.79,
+          465.2,
+          464.53,
+          340.54
+        ]
+      },
+      "cached": {
+        "queryUsP50": 267.89,
+        "queryUsP95": 373.59,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 405993.75,
+        "queryBlockUs": [
+          267.89,
+          246.41,
+          371.03,
+          351.8,
+          262.21,
+          359.95,
+          373.59,
+          227.43,
+          368.46,
+          201.72,
+          196.25
+        ]
+      },
+      "uncachedBulk": {
+        "queryUsP50": 261.15,
+        "queryUsP95": 323.54,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 1032.5,
+        "queryBlockUs": [
+          175.22,
+          287.73,
+          275.18,
+          288.15,
+          203.36,
+          270.02,
+          323.54,
+          232.75,
+          252.14,
+          246.86,
+          261.15
+        ]
+      },
+      "cachedBulk": {
+        "queryUsP50": 160.81,
+        "queryUsP95": 182.37,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 1421.75,
+        "queryBlockUs": [
+          158.7,
+          171.78,
+          135.8,
+          162.06,
+          149.43,
+          165.34,
+          182.37,
+          160.81,
+          142.47,
+          170.57,
+          102.31
+        ]
+      }
+    },
+    {
+      "kind": "sparse",
+      "entities": 10000,
+      "matches": 625,
+      "mutationsPerStep": 0,
+      "iterations": 160,
+      "allocationSteps": 400,
+      "poolBytes": 1228800,
+      "cacheBytes": 8192,
+      "cacheAllocatedBytes": 16256,
+      "cacheAllocations": 7,
+      "cacheTimedAllocations": 0,
+      "cacheHits": 1760,
+      "cacheBuilds": 0,
+      "uncached": {
+        "queryUsP50": 30.856,
+        "queryUsP95": 39.296,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 27055.86,
+        "queryBlockUs": [
+          39.296,
+          27.314,
+          35.033,
+          28.792,
+          34.07,
+          30.856,
+          35.3,
+          31.797,
+          30.549,
+          29.344,
+          30.147
+        ]
+      },
+      "cached": {
+        "queryUsP50": 16.289,
+        "queryUsP95": 24.339,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 27007.6,
+        "queryBlockUs": [
+          18.146,
+          13.996,
+          17.846,
+          16.947,
+          15.57,
+          13.499,
+          16.289,
+          24.339,
+          13.728,
+          22.726,
+          14.188
+        ]
+      },
+      "uncachedBulk": {
+        "queryUsP50": 22.89,
+        "queryUsP95": 29.661,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 1159.02,
+        "queryBlockUs": [
+          19.721,
+          28.784,
+          19.063,
+          22.89,
+          19.953,
+          29.661,
+          20.369,
+          28.476,
+          19.73,
+          23.766,
+          23.929
+        ]
+      },
+      "cachedBulk": {
+        "queryUsP50": 7.831,
+        "queryUsP95": 14.811,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 1365.6,
+        "queryBlockUs": [
+          7.507,
+          9.356,
+          7.42,
+          8.339,
+          7.454,
+          7.926,
+          7.498,
+          7.831,
+          7.607,
+          13.536,
+          14.811
+        ]
+      }
+    },
+    {
+      "kind": "churn",
+      "entities": 10000,
+      "matches": 5000,
+      "mutationsPerStep": 1000,
+      "iterations": 20,
+      "allocationSteps": 50,
+      "poolBytes": 1114112,
+      "cacheBytes": 65536,
+      "cacheAllocatedBytes": 130944,
+      "cacheAllocations": 10,
+      "cacheTimedAllocations": 0,
+      "cacheHits": 0,
+      "cacheBuilds": 220,
+      "uncached": {
+        "queryUsP50": 163.595,
+        "queryUsP95": 245.035,
+        "changeNsP50": 44.79,
+        "estimatedHeapBytesPerStep": 247009.6,
+        "queryBlockUs": [
+          152.84,
+          163.595,
+          221.685,
+          240.46,
+          245.035,
+          185.95,
+          145.29,
+          159.44,
+          219.765,
+          156.79,
+          146.095
+        ]
+      },
+      "cached": {
+        "queryUsP50": 208.23,
+        "queryUsP95": 270.77,
+        "changeNsP50": 50.75,
+        "estimatedHeapBytesPerStep": 246435.84,
+        "queryBlockUs": [
+          206.285,
+          150.905,
+          223.595,
+          242.315,
+          246.7,
+          198.51,
+          183.375,
+          161.19,
+          214.155,
+          270.77,
+          208.23
+        ]
+      },
+      "uncachedBulk": {
+        "queryUsP50": 102.635,
+        "queryUsP95": 156.28,
+        "changeNsP50": 41.99,
+        "estimatedHeapBytesPerStep": 45209.44,
+        "queryBlockUs": [
+          97.23,
+          121.725,
+          137.32,
+          156.28,
+          93.375,
+          94.825,
+          140.62,
+          102.635,
+          100.245,
+          93.95,
+          142.985
+        ]
+      },
+      "cachedBulk": {
+        "queryUsP50": 135.845,
+        "queryUsP95": 173.355,
+        "changeNsP50": 53.985,
+        "estimatedHeapBytesPerStep": 46397.44,
+        "queryBlockUs": [
+          133.865,
+          135.845,
+          169.555,
+          138.69,
+          173.355,
+          108.515,
+          119.645,
+          151.09,
+          118.935,
+          103.505,
+          170.98
+        ]
+      }
+    },
+    {
+      "kind": "dense",
+      "entities": 50000,
+      "matches": 50000,
+      "mutationsPerStep": 0,
+      "iterations": 4,
+      "allocationSteps": 32,
+      "poolBytes": 5767168,
+      "cacheBytes": 524288,
+      "cacheAllocatedBytes": 1048448,
+      "cacheAllocations": 13,
+      "cacheTimedAllocations": 0,
+      "cacheHits": 44,
+      "cacheBuilds": 0,
+      "uncached": {
+        "queryUsP50": 1798,
+        "queryUsP95": 2040.4,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 2008280,
+        "queryBlockUs": [
+          1798,
+          1466.375,
+          1657.675,
+          2040.4,
+          1805.425,
+          2035.3,
+          1958.225,
+          1476.3,
+          1961.55,
+          1689.725,
+          1642.8
+        ]
+      },
+      "cached": {
+        "queryUsP50": 1175.575,
+        "queryUsP95": 1713.35,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 2005261,
+        "queryBlockUs": [
+          1236.6,
+          1175.575,
+          907.2,
+          947.375,
+          943.375,
+          1106.05,
+          996.05,
+          1570.775,
+          1713.35,
+          1562.375,
+          1573.775
+        ]
+      },
+      "uncachedBulk": {
+        "queryUsP50": 1176.3,
+        "queryUsP95": 1339.675,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 1264.25,
+        "queryBlockUs": [
+          1181.975,
+          1176.3,
+          1150.775,
+          1339.675,
+          1309.85,
+          892.625,
+          1093.475,
+          1103,
+          1286.1,
+          1027.975,
+          1254.075
+        ]
+      },
+      "cachedBulk": {
+        "queryUsP50": 565.15,
+        "queryUsP95": 838.225,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 1481.5,
+        "queryBlockUs": [
+          518.55,
+          565.15,
+          830.225,
+          838.225,
+          624.65,
+          508.825,
+          577.525,
+          514.65,
+          526.4,
+          504.2,
+          616.175
+        ]
+      }
+    },
+    {
+      "kind": "sparse",
+      "entities": 50000,
+      "matches": 3125,
+      "mutationsPerStep": 0,
+      "iterations": 32,
+      "allocationSteps": 80,
+      "poolBytes": 4915200,
+      "cacheBytes": 32768,
+      "cacheAllocatedBytes": 65408,
+      "cacheAllocations": 9,
+      "cacheTimedAllocations": 0,
+      "cacheHits": 352,
+      "cacheBuilds": 0,
+      "uncached": {
+        "queryUsP50": 222.934,
+        "queryUsP95": 279.156,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 127046.8,
+        "queryBlockUs": [
+          279.156,
+          222.934,
+          274.669,
+          177.816,
+          206.872,
+          235.8,
+          269.75,
+          151.563,
+          175.197,
+          190.053,
+          231.503
+        ]
+      },
+      "cached": {
+        "queryUsP50": 117.881,
+        "queryUsP95": 192.2,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 126848.2,
+        "queryBlockUs": [
+          165.791,
+          156.428,
+          180.153,
+          99.622,
+          103.253,
+          103.181,
+          107.272,
+          117.881,
+          141.222,
+          192.2,
+          114.916
+        ]
+      },
+      "uncachedBulk": {
+        "queryUsP50": 179.691,
+        "queryUsP95": 208.072,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 1147,
+        "queryBlockUs": [
+          166.941,
+          208.072,
+          203.619,
+          195.216,
+          206.994,
+          119.925,
+          174.859,
+          195.606,
+          154.494,
+          179.691,
+          143.481
+        ]
+      },
+      "cachedBulk": {
+        "queryUsP50": 51.813,
+        "queryUsP95": 93.6,
+        "changeNsP50": null,
+        "estimatedHeapBytesPerStep": 1466.8,
+        "queryBlockUs": [
+          47.809,
+          66.863,
+          51.813,
+          82.422,
+          44.591,
+          43.288,
+          93.6,
+          48.812,
+          57.613,
+          45.791,
+          88.809
+        ]
+      }
+    },
+    {
+      "kind": "churn",
+      "entities": 50000,
+      "matches": 25000,
+      "mutationsPerStep": 5000,
+      "iterations": 4,
+      "allocationSteps": 32,
+      "poolBytes": 4456448,
+      "cacheBytes": 262144,
+      "cacheAllocatedBytes": 524160,
+      "cacheAllocations": 12,
+      "cacheTimedAllocations": 0,
+      "cacheHits": 0,
+      "cacheBuilds": 44,
+      "uncached": {
+        "queryUsP50": 1319.75,
+        "queryUsP95": 1643.1,
+        "changeNsP50": 75.45,
+        "estimatedHeapBytesPerStep": 1218846.5,
+        "queryBlockUs": [
+          1440.6,
+          1098.525,
+          1249.95,
+          1025.825,
+          1080.65,
+          1643.1,
+          1376.725,
+          1594.6,
+          1319.75,
+          1199.9,
+          1590.55
+        ]
+      },
+      "cached": {
+        "queryUsP50": 1398.75,
+        "queryUsP95": 1626.1,
+        "changeNsP50": 79.06,
+        "estimatedHeapBytesPerStep": 1229417.5,
+        "queryBlockUs": [
+          1381.05,
+          1223.975,
+          1586.825,
+          1535.325,
+          1567.175,
+          1626.1,
+          1174.875,
+          1071.425,
+          1139.2,
+          1404.25,
+          1398.75
+        ]
+      },
+      "uncachedBulk": {
+        "queryUsP50": 918.325,
+        "queryUsP95": 1239.45,
+        "changeNsP50": 71.425,
+        "estimatedHeapBytesPerStep": 219525.75,
+        "queryBlockUs": [
+          1235.2,
+          918.325,
+          867.025,
+          751.575,
+          735,
+          661.475,
+          743.075,
+          1009.75,
+          1239.45,
+          950.75,
+          1184.9
+        ]
+      },
+      "cachedBulk": {
+        "queryUsP50": 959.5,
+        "queryUsP95": 1151.175,
+        "changeNsP50": 71.125,
+        "estimatedHeapBytesPerStep": 221924.25,
+        "queryBlockUs": [
+          1035.6,
+          953.75,
+          1024.525,
+          959.5,
+          774.95,
+          774.125,
+          754.65,
+          914.1,
+          1100.2,
+          1034.1,
+          1151.175
+        ]
+      }
+    }
+  ]
+}

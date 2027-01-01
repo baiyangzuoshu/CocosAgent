@@ -1,0 +1,1364 @@
+{
+  "id": 3493,
+  "type": 0,
+  "time": 120,
+  "rows": 21,
+  "cols": 15,
+  "gridData": [],
+  "blockData": [
+    {
+      "id": 1,
+      "name": "box1",
+      "pos": {
+        "x": -200,
+        "y": -200
+      },
+      "color": 2,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 2,
+      "name": "box1",
+      "pos": {
+        "x": -100,
+        "y": -200
+      },
+      "color": 2,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 3,
+      "name": "box1",
+      "pos": {
+        "x": -300,
+        "y": -100
+      },
+      "color": 3,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 4,
+      "name": "box1",
+      "pos": {
+        "x": -100,
+        "y": -100
+      },
+      "color": 3,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 5,
+      "name": "box1",
+      "pos": {
+        "x": -300,
+        "y": -300
+      },
+      "color": 3,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 6,
+      "name": "box1",
+      "pos": {
+        "x": -100,
+        "y": -300
+      },
+      "color": 3,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 7,
+      "name": "box1",
+      "pos": {
+        "x": 200,
+        "y": -100
+      },
+      "color": 5,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 8,
+      "name": "box1",
+      "pos": {
+        "x": 100,
+        "y": -200
+      },
+      "color": 5,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 9,
+      "name": "box1",
+      "pos": {
+        "x": 200,
+        "y": -200
+      },
+      "color": 5,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 10,
+      "name": "box1",
+      "pos": {
+        "x": 100,
+        "y": -100
+      },
+      "color": 8,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 11,
+      "name": "box1",
+      "pos": {
+        "x": 300,
+        "y": -100
+      },
+      "color": 8,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 12,
+      "name": "box1",
+      "pos": {
+        "x": 300,
+        "y": -200
+      },
+      "color": 5,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 13,
+      "name": "box1",
+      "pos": {
+        "x": 100,
+        "y": -300
+      },
+      "color": 8,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 14,
+      "name": "box1",
+      "pos": {
+        "x": 300,
+        "y": -300
+      },
+      "color": 8,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 15,
+      "name": "box1",
+      "pos": {
+        "x": -300,
+        "y": -200
+      },
+      "color": 2,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 16,
+      "name": "box1",
+      "pos": {
+        "x": -200,
+        "y": -100
+      },
+      "color": 2,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 17,
+      "name": "box10",
+      "pos": {
+        "x": 250,
+        "y": 250
+      },
+      "color": 10,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 18,
+      "name": "box8",
+      "pos": {
+        "x": -250,
+        "y": 150
+      },
+      "color": 5,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 19,
+      "name": "box2",
+      "pos": {
+        "x": 250,
+        "y": 100
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 20,
+      "name": "box2",
+      "pos": {
+        "x": -250,
+        "y": 300
+      },
+      "color": 3,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 21,
+      "name": "box12",
+      "pos": {
+        "x": 0,
+        "y": 200
+      },
+      "color": 4,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 22,
+      "name": "box2",
+      "pos": {
+        "x": 50,
+        "y": 300
+      },
+      "color": 2,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 23,
+      "name": "box2",
+      "pos": {
+        "x": -50,
+        "y": 100
+      },
+      "color": 6,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 24,
+      "name": "box1",
+      "pos": {
+        "x": 100,
+        "y": 100
+      },
+      "color": 4,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 25,
+      "name": "box1",
+      "pos": {
+        "x": -100,
+        "y": 300
+      },
+      "color": 4,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 33,
+      "name": "wall1001",
+      "pos": {
+        "x": -400,
+        "y": -400
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 34,
+      "name": "wall1001",
+      "pos": {
+        "x": -400,
+        "y": -300
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 35,
+      "name": "wall1001",
+      "pos": {
+        "x": -400,
+        "y": -200
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 36,
+      "name": "wall1001",
+      "pos": {
+        "x": -400,
+        "y": -100
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 37,
+      "name": "wall1001",
+      "pos": {
+        "x": -400,
+        "y": 0
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 38,
+      "name": "wall1001",
+      "pos": {
+        "x": -400,
+        "y": 200
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 39,
+      "name": "wall1001",
+      "pos": {
+        "x": -400,
+        "y": 300
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 40,
+      "name": "wall1001",
+      "pos": {
+        "x": -400,
+        "y": 400
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 41,
+      "name": "wall1001",
+      "pos": {
+        "x": -300,
+        "y": -400
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 42,
+      "name": "wall18",
+      "pos": {
+        "x": -300,
+        "y": 0
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "bk-big2-3-x"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 43,
+      "name": "wall18",
+      "pos": {
+        "x": -200,
+        "y": 0
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "bk-big2-2"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 44,
+      "name": "wall1001",
+      "pos": {
+        "x": -100,
+        "y": -400
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 45,
+      "name": "wall18",
+      "pos": {
+        "x": -100,
+        "y": 0
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "bk-big2-2"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 46,
+      "name": "wall1001",
+      "pos": {
+        "x": 0,
+        "y": -400
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 47,
+      "name": "wall18",
+      "pos": {
+        "x": 0,
+        "y": -300
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "bk-big2-4"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 48,
+      "name": "wall18",
+      "pos": {
+        "x": 0,
+        "y": -200
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "bk-big2-6"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 49,
+      "name": "wall18",
+      "pos": {
+        "x": 0,
+        "y": -100
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "bk-big2-6"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 50,
+      "name": "wall18",
+      "pos": {
+        "x": 0,
+        "y": 0
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "bk-big4-3"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 51,
+      "name": "wall1001",
+      "pos": {
+        "x": 100,
+        "y": -400
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 52,
+      "name": "wall18",
+      "pos": {
+        "x": 100,
+        "y": 0
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "bk-big2-2"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 53,
+      "name": "wall18",
+      "pos": {
+        "x": 200,
+        "y": 0
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "bk-big2-2"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 54,
+      "name": "wall1001",
+      "pos": {
+        "x": 200,
+        "y": 400
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 55,
+      "name": "wall1001",
+      "pos": {
+        "x": 300,
+        "y": -400
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 56,
+      "name": "wall18",
+      "pos": {
+        "x": 300,
+        "y": 0
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "bk-big2-3"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 57,
+      "name": "wall1001",
+      "pos": {
+        "x": 300,
+        "y": 400
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 58,
+      "name": "wall1001",
+      "pos": {
+        "x": 400,
+        "y": -400
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 59,
+      "name": "wall1001",
+      "pos": {
+        "x": 400,
+        "y": -300
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 60,
+      "name": "wall1001",
+      "pos": {
+        "x": 400,
+        "y": -200
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 61,
+      "name": "wall1001",
+      "pos": {
+        "x": 400,
+        "y": -100
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 62,
+      "name": "wall1001",
+      "pos": {
+        "x": 400,
+        "y": 0
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 63,
+      "name": "wall1001",
+      "pos": {
+        "x": 400,
+        "y": 400
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": []
+    },
+    {
+      "id": 142,
+      "name": "wall1002",
+      "pos": {
+        "x": -375,
+        "y": -375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk7-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 143,
+      "name": "wall1002",
+      "pos": {
+        "x": -375,
+        "y": -325
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 144,
+      "name": "wall1002",
+      "pos": {
+        "x": -375,
+        "y": -275
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 145,
+      "name": "wall1002",
+      "pos": {
+        "x": -375,
+        "y": -225
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 146,
+      "name": "wall1002",
+      "pos": {
+        "x": -375,
+        "y": -175
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 147,
+      "name": "wall1002",
+      "pos": {
+        "x": -375,
+        "y": -125
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 148,
+      "name": "wall1002",
+      "pos": {
+        "x": -375,
+        "y": -75
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 149,
+      "name": "wall1002",
+      "pos": {
+        "x": -375,
+        "y": -25
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 150,
+      "name": "wall1002",
+      "pos": {
+        "x": -375,
+        "y": 25
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk6-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 151,
+      "name": "wall1002",
+      "pos": {
+        "x": -375,
+        "y": 175
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk5-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 152,
+      "name": "wall1002",
+      "pos": {
+        "x": -375,
+        "y": 225
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 153,
+      "name": "wall1002",
+      "pos": {
+        "x": -375,
+        "y": 275
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 154,
+      "name": "wall1002",
+      "pos": {
+        "x": -375,
+        "y": 325
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 155,
+      "name": "wall1002",
+      "pos": {
+        "x": -375,
+        "y": 375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk8-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 156,
+      "name": "wall1002",
+      "pos": {
+        "x": -325,
+        "y": -375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk2-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 157,
+      "name": "wall1002",
+      "pos": {
+        "x": -275,
+        "y": -375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk3-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 158,
+      "name": "wall1002",
+      "pos": {
+        "x": -125,
+        "y": -375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk3-1"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 159,
+      "name": "wall1002",
+      "pos": {
+        "x": -75,
+        "y": -375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk2-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 160,
+      "name": "wall1002",
+      "pos": {
+        "x": -25,
+        "y": -375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk2-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 161,
+      "name": "wall1002",
+      "pos": {
+        "x": 25,
+        "y": -375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk2-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 162,
+      "name": "wall1002",
+      "pos": {
+        "x": 75,
+        "y": -375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk2-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 163,
+      "name": "wall1002",
+      "pos": {
+        "x": 125,
+        "y": -375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk3-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 164,
+      "name": "wall1002",
+      "pos": {
+        "x": 175,
+        "y": 375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk3-1"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 165,
+      "name": "wall1002",
+      "pos": {
+        "x": 225,
+        "y": 375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk2-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 166,
+      "name": "wall1002",
+      "pos": {
+        "x": 275,
+        "y": -375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk3-1"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 167,
+      "name": "wall1002",
+      "pos": {
+        "x": 275,
+        "y": 375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk2-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 168,
+      "name": "wall1002",
+      "pos": {
+        "x": 325,
+        "y": -375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk2-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 169,
+      "name": "wall1002",
+      "pos": {
+        "x": 325,
+        "y": 375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk2-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 170,
+      "name": "wall1002",
+      "pos": {
+        "x": 375,
+        "y": -375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk7-1"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 171,
+      "name": "wall1002",
+      "pos": {
+        "x": 375,
+        "y": -325
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 172,
+      "name": "wall1002",
+      "pos": {
+        "x": 375,
+        "y": -275
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 173,
+      "name": "wall1002",
+      "pos": {
+        "x": 375,
+        "y": -225
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 174,
+      "name": "wall1002",
+      "pos": {
+        "x": 375,
+        "y": -175
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 175,
+      "name": "wall1002",
+      "pos": {
+        "x": 375,
+        "y": -125
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 176,
+      "name": "wall1002",
+      "pos": {
+        "x": 375,
+        "y": -75
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 177,
+      "name": "wall1002",
+      "pos": {
+        "x": 375,
+        "y": -25
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk4-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 178,
+      "name": "wall1002",
+      "pos": {
+        "x": 375,
+        "y": 25
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk6-0"
+      ],
+      "doorCoors": []
+    },
+    {
+      "id": 179,
+      "name": "wall1002",
+      "pos": {
+        "x": 375,
+        "y": 375
+      },
+      "color": 1,
+      "tangleColors": [],
+      "path": [
+        "wall/bk9-0"
+      ],
+      "doorCoors": []
+    }
+  ],
+  "doorData": [
+    {
+      "id": 26,
+      "name": "door2",
+      "pos": {
+        "x": -250,
+        "y": 400
+      },
+      "color": 10,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": [],
+      "oppositeGirdIndex": 0,
+      "invertGirdIndex": 0,
+      "swapColor": 1
+    },
+    {
+      "id": 27,
+      "name": "door3",
+      "pos": {
+        "x": 0,
+        "y": 400
+      },
+      "color": 4,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": [],
+      "oppositeGirdIndex": 0,
+      "invertGirdIndex": 0,
+      "iceLevel": 20
+    },
+    {
+      "id": 28,
+      "name": "door7",
+      "pos": {
+        "x": -200,
+        "y": -400
+      },
+      "color": 2,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": [],
+      "oppositeGirdIndex": 0,
+      "invertGirdIndex": 0,
+      "swapColor": 3
+    },
+    {
+      "id": 29,
+      "name": "door7",
+      "pos": {
+        "x": 200,
+        "y": -400
+      },
+      "color": 5,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": [],
+      "oppositeGirdIndex": 0,
+      "invertGirdIndex": 0,
+      "swapColor": 8
+    },
+    {
+      "id": 30,
+      "name": "door10",
+      "pos": {
+        "x": 400,
+        "y": 150
+      },
+      "color": 5,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": [],
+      "oppositeGirdIndex": 0,
+      "invertGirdIndex": 0,
+      "swapColor": 3
+    },
+    {
+      "id": 31,
+      "name": "door6",
+      "pos": {
+        "x": -400,
+        "y": 100
+      },
+      "color": 6,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": [],
+      "oppositeGirdIndex": 0,
+      "invertGirdIndex": 0
+    },
+    {
+      "id": 32,
+      "name": "door12",
+      "pos": {
+        "x": 400,
+        "y": 300
+      },
+      "color": 2,
+      "tangleColors": [],
+      "path": [],
+      "doorCoors": [],
+      "oppositeGirdIndex": 0,
+      "invertGirdIndex": 0
+    }
+  ],
+  "woodData": [],
+  "breadData": [],
+  "barrierData": [],
+  "doorIDs": [],
+  "doorIDsGrid": [],
+  "unionLinks": [],
+  "jumpDoorIDs": {
+    "colors": [],
+    "doorIDs": []
+  },
+  "competitorSource": {
+    "assetName": "Level tutorial28.asset",
+    "sourceSha256": "865e9f0766dd14ccfc662679688a5a172b1f456c1ff2a1bc165d25156cafca37",
+    "contentId": "96e69b72-e1f1-41be-9b86-30ab3d3c62a9",
+    "references": [],
+    "rotationDegrees": 180
+  },
+  "conversionInfo": {
+    "status": "ready_for_solver",
+    "sourceDataCoordinates": "original_unrotated_unity_coordinates",
+    "runtimeTested": false,
+    "clearTested": false,
+    "published": false,
+    "pending": []
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "inputs": {
+    "some_tool.h": "a7b0cd2961503c62b76a0b84fc19f83e3d245dac9fcbea1676935814e51d0bcc",
+    "FindRoad.cpp": "d05272a3d290bc6f61befe4730e2c76a636fdeba85dfae3639c73205a54d63b6",
+    "NavGraph.cpp": "f161acf7bd0db5f66e742abd35e81a01d5ff53bb1585f431ea54956bc14cd9f9",
+    "Until.h": "43ca0105fc647af0767cafa5c826b21f4457bf6e49a5000825b67c27d43b9c33",
+    "Unit.cpp": "24cc86cc5a5ad3dad38c51910dbd7a98f850a806e97aa8481e1dd408e47d793f",
+    "GameData.h": "5e2b6a69d4ec8a4c0df38b1daecd2e85e636d9a0f7c33b5b56cfcdf75ddcd493",
+    "Unit.h": "98fb84efd2c423a948d2a4d01cd9a5753acbe0a4e3056dc66cfe06197e3e885a",
+    "UnitWorld.cpp": "d7cf789b2862aace20ec1241e277fb7db9dc782923f1b00712200a09ee52e8c4",
+    "CentralLogic.cpp": "cbf500ce552c3f2f700603721ab28f1d87fb3162a0621488464aa6701773198d",
+    "iVec2.h": "8371a2e730d6f79d47d1006d0deb986b5a4a1e1d091ca72920a72ed2ee2dc929",
+    "IndexedPriority.h": "71f21d0e2d35e9554333b5fe88555ad70a3dca5954c34a3ab398e787f89d2c45",
+    "NavGraph.h": "2f618015aac5961e9391f4232c9f54220e1f313811b0fba6ddd6e8d3dc95f847",
+    "FindRoad.h": "4eac8745e33ced55bc7b77c88f6157b20c636b55c89d55acfd87020ffb9301a8",
+    "CentralShopUILayer.cpp": "ad2483f480b1e20518a1bdb6d842ab4c78e93b42ef81d885989a5478503872f4"
+  },
+  "rules": 4,
+  "cases": {
+    "price": 13,
+    "ellipse": 6500,
+    "health": 55,
+    "path": 406,
+    "target": 406
+  },
+  "mismatch": []
+}

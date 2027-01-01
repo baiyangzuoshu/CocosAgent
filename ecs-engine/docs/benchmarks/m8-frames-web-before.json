@@ -1,0 +1,708 @@
+{
+  "version": "0.9.0",
+  "chromium": "159.0.8154.6",
+  "backend": "WebGL 1 / SwiftShader",
+  "os": "win32",
+  "arch": "x64",
+  "resolution": [
+    256,
+    256
+  ],
+  "results": [
+    {
+      "kind": "static",
+      "counters": {
+        "levelCount": 3,
+        "maxWidth": 1000,
+        "matches": 0,
+        "replaced": 0,
+        "cacheHits": 48,
+        "cacheBuilds": 0,
+        "transforms": 0,
+        "quads": 0,
+        "inherited": 0,
+        "uploaded": 0,
+        "ranges": 0,
+        "draws": 24,
+        "nodes": 1012,
+        "textures": 1,
+        "refs": 1000,
+        "handles": 4,
+        "typedBytes": 800064,
+        "vertexCapacity": 131072
+      },
+      "runs": [
+        {
+          "p50": 0.1,
+          "p95": 2.7,
+          "peakHeap": null
+        },
+        {
+          "p50": 0.1,
+          "p95": 0.2,
+          "peakHeap": null
+        },
+        {
+          "p50": 0,
+          "p95": 0.2,
+          "peakHeap": null
+        }
+      ],
+      "cpuMs": {
+        "frame": {
+          "p50": 0.1,
+          "p95": 0.3
+        },
+        "Update": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Commit": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Animation": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Hierarchy": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Layout": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Labels": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Load": {
+          "p50": 0,
+          "p95": 0
+        },
+        "TextureUpload": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Transform": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Inheritance": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Collision": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Geometry": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Views": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Cull": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Batch": {
+          "p50": 0,
+          "p95": 0
+        },
+        "VertexUpload": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Submit": {
+          "p50": 0,
+          "p95": 0.1
+        }
+      }
+    },
+    {
+      "kind": "sparse",
+      "counters": {
+        "levelCount": 3,
+        "maxWidth": 1000,
+        "matches": 10,
+        "replaced": 0,
+        "cacheHits": 72,
+        "cacheBuilds": 0,
+        "transforms": 240,
+        "quads": 240,
+        "inherited": 0,
+        "uploaded": 30720,
+        "ranges": 240,
+        "draws": 24,
+        "nodes": 1012,
+        "textures": 1,
+        "refs": 1000,
+        "handles": 4,
+        "typedBytes": 804224,
+        "vertexCapacity": 131072
+      },
+      "runs": [
+        {
+          "p50": 11.9,
+          "p95": 13.9,
+          "peakHeap": null
+        },
+        {
+          "p50": 4.4,
+          "p95": 12.6,
+          "peakHeap": null
+        },
+        {
+          "p50": 4.4,
+          "p95": 12.3,
+          "peakHeap": null
+        }
+      ],
+      "cpuMs": {
+        "frame": {
+          "p50": 4.7,
+          "p95": 13.6
+        },
+        "Update": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Commit": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Animation": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Hierarchy": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Layout": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Labels": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Load": {
+          "p50": 0,
+          "p95": 0
+        },
+        "TextureUpload": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Transform": {
+          "p50": 0.1,
+          "p95": 0.2
+        },
+        "Inheritance": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Collision": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Geometry": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Views": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Cull": {
+          "p50": 0.1,
+          "p95": 0.2
+        },
+        "Batch": {
+          "p50": 4.4,
+          "p95": 12.7
+        },
+        "VertexUpload": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Submit": {
+          "p50": 0,
+          "p95": 0.1
+        }
+      }
+    },
+    {
+      "kind": "dense",
+      "counters": {
+        "levelCount": 3,
+        "maxWidth": 1000,
+        "matches": 1000,
+        "replaced": 0,
+        "cacheHits": 72,
+        "cacheBuilds": 0,
+        "transforms": 24000,
+        "quads": 24000,
+        "inherited": 0,
+        "uploaded": 3072000,
+        "ranges": 24,
+        "draws": 24,
+        "nodes": 1012,
+        "textures": 1,
+        "refs": 1000,
+        "handles": 4,
+        "typedBytes": 900992,
+        "vertexCapacity": 131072
+      },
+      "runs": [
+        {
+          "p50": 10.1,
+          "p95": 22.9,
+          "peakHeap": null
+        },
+        {
+          "p50": 11,
+          "p95": 15.1,
+          "peakHeap": null
+        },
+        {
+          "p50": 12,
+          "p95": 13.2,
+          "peakHeap": null
+        }
+      ],
+      "cpuMs": {
+        "frame": {
+          "p50": 11.5,
+          "p95": 17.4
+        },
+        "Update": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Commit": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Animation": {
+          "p50": 0.1,
+          "p95": 0.5
+        },
+        "Hierarchy": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Layout": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Labels": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Load": {
+          "p50": 0,
+          "p95": 0
+        },
+        "TextureUpload": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Transform": {
+          "p50": 0.2,
+          "p95": 2.8
+        },
+        "Inheritance": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Collision": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Geometry": {
+          "p50": 0.1,
+          "p95": 0.2
+        },
+        "Views": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Cull": {
+          "p50": 0.1,
+          "p95": 0.2
+        },
+        "Batch": {
+          "p50": 5,
+          "p95": 15.3
+        },
+        "VertexUpload": {
+          "p50": 0,
+          "p95": 0.2
+        },
+        "Submit": {
+          "p50": 0,
+          "p95": 0.3
+        }
+      }
+    },
+    {
+      "kind": "churn",
+      "counters": {
+        "levelCount": 3,
+        "maxWidth": 1000,
+        "matches": 0,
+        "replaced": 50,
+        "cacheHits": 0,
+        "cacheBuilds": 72,
+        "transforms": 1200,
+        "quads": 1200,
+        "inherited": 1200,
+        "uploaded": 2991104,
+        "ranges": 100,
+        "draws": 24,
+        "nodes": 1012,
+        "textures": 1,
+        "refs": 1000,
+        "handles": 4,
+        "typedBytes": 1586496,
+        "vertexCapacity": 131072
+      },
+      "runs": [
+        {
+          "p50": 14.6,
+          "p95": 17.6,
+          "peakHeap": null
+        },
+        {
+          "p50": 13.8,
+          "p95": 27.9,
+          "peakHeap": null
+        },
+        {
+          "p50": 13.6,
+          "p95": 16.1,
+          "peakHeap": null
+        }
+      ],
+      "cpuMs": {
+        "frame": {
+          "p50": 14.1,
+          "p95": 24.5
+        },
+        "Update": {
+          "p50": 0.2,
+          "p95": 0.5
+        },
+        "Commit": {
+          "p50": 1.4,
+          "p95": 9.8
+        },
+        "Animation": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Hierarchy": {
+          "p50": 0.3,
+          "p95": 1.5
+        },
+        "Layout": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Labels": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Load": {
+          "p50": 0,
+          "p95": 0
+        },
+        "TextureUpload": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Transform": {
+          "p50": 0.1,
+          "p95": 0.2
+        },
+        "Inheritance": {
+          "p50": 0.1,
+          "p95": 0.2
+        },
+        "Collision": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Geometry": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Views": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Cull": {
+          "p50": 0.1,
+          "p95": 0.2
+        },
+        "Batch": {
+          "p50": 9.6,
+          "p95": 15.1
+        },
+        "VertexUpload": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Submit": {
+          "p50": 0,
+          "p95": 0.1
+        }
+      }
+    },
+    {
+      "kind": "deep",
+      "counters": {
+        "levelCount": 1001,
+        "maxWidth": 2,
+        "matches": 1,
+        "replaced": 0,
+        "cacheHits": 72,
+        "cacheBuilds": 0,
+        "transforms": 24024,
+        "quads": 24000,
+        "inherited": 0,
+        "uploaded": 3072000,
+        "ranges": 24,
+        "draws": 24,
+        "nodes": 1002,
+        "textures": 1,
+        "refs": 1000,
+        "handles": 4,
+        "typedBytes": 800192,
+        "vertexCapacity": 131072
+      },
+      "runs": [
+        {
+          "p50": 12.7,
+          "p95": 14.9,
+          "peakHeap": null
+        },
+        {
+          "p50": 9.6,
+          "p95": 15.4,
+          "peakHeap": null
+        },
+        {
+          "p50": 6.6,
+          "p95": 15.6,
+          "peakHeap": null
+        }
+      ],
+      "cpuMs": {
+        "frame": {
+          "p50": 11.8,
+          "p95": 15.6
+        },
+        "Update": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Commit": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Animation": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Hierarchy": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Layout": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Labels": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Load": {
+          "p50": 0,
+          "p95": 0
+        },
+        "TextureUpload": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Transform": {
+          "p50": 0.2,
+          "p95": 2.3
+        },
+        "Inheritance": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Collision": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Geometry": {
+          "p50": 0.1,
+          "p95": 0.2
+        },
+        "Views": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Cull": {
+          "p50": 0.1,
+          "p95": 0.2
+        },
+        "Batch": {
+          "p50": 4.3,
+          "p95": 15
+        },
+        "VertexUpload": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Submit": {
+          "p50": 0,
+          "p95": 0.1
+        }
+      }
+    },
+    {
+      "kind": "wide",
+      "counters": {
+        "levelCount": 2,
+        "maxWidth": 1000,
+        "matches": 1,
+        "replaced": 0,
+        "cacheHits": 72,
+        "cacheBuilds": 0,
+        "transforms": 24024,
+        "quads": 24000,
+        "inherited": 0,
+        "uploaded": 3072000,
+        "ranges": 24,
+        "draws": 24,
+        "nodes": 1002,
+        "textures": 1,
+        "refs": 1000,
+        "handles": 4,
+        "typedBytes": 800192,
+        "vertexCapacity": 131072
+      },
+      "runs": [
+        {
+          "p50": 6.8,
+          "p95": 13.3,
+          "peakHeap": null
+        },
+        {
+          "p50": 9.5,
+          "p95": 14.9,
+          "peakHeap": null
+        },
+        {
+          "p50": 12.1,
+          "p95": 29.1,
+          "peakHeap": null
+        }
+      ],
+      "cpuMs": {
+        "frame": {
+          "p50": 11.5,
+          "p95": 17.8
+        },
+        "Update": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Commit": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Animation": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Hierarchy": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Layout": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Labels": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Load": {
+          "p50": 0,
+          "p95": 0
+        },
+        "TextureUpload": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Transform": {
+          "p50": 0.2,
+          "p95": 2.1
+        },
+        "Inheritance": {
+          "p50": 0,
+          "p95": 0
+        },
+        "Collision": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Geometry": {
+          "p50": 0.1,
+          "p95": 0.2
+        },
+        "Views": {
+          "p50": 0,
+          "p95": 0.1
+        },
+        "Cull": {
+          "p50": 0.1,
+          "p95": 0.2
+        },
+        "Batch": {
+          "p50": 9.6,
+          "p95": 15.5
+        },
+        "VertexUpload": {
+          "p50": 0,
+          "p95": 0.2
+        },
+        "Submit": {
+          "p50": 0,
+          "p95": 0.2
+        }
+      }
+    }
+  ],
+  "config": {
+    "count": 1000,
+    "seed": 37838533,
+    "warmup": 8,
+    "frames": 24,
+    "rounds": 3
+  },
+  "revision": "r-979e2bd8bc72088b",
+  "fixtureSHA256": "e56ecfbd59edcc16fb10134709db28238498d33ec94deb9f61749182de2cdddf",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12700KF",
+  "node": "v24.15.0"
+}

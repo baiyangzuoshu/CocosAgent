@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "start": [
+    "route"
+  ],
+  "before": [
+    "check-project"
+  ],
+  "after": [
+    "check-report"
+  ],
+  "delivery": [
+    "verify-build"
+  ],
+  "tasks": {
+    "migrate": {
+      "title": "迁移检查与首屏",
+      "knowledge": "knowledge/creator2.md",
+      "rule": "rules/local-web.md",
+      "skill": "skills/creator2-migrate/SKILL.md",
+      "suite": "play"
+    },
+    "web": {
+      "title": "玩法开发与三模式运行",
+      "knowledge": "knowledge/web.md",
+      "rule": "rules/local-web.md",
+      "skill": "skills/cocos2-web/SKILL.md",
+      "suite": "play"
+    },
+    "rounds": {
+      "title": "连续回合",
+      "knowledge": "knowledge/rounds.md",
+      "rule": "rules/local-web.md",
+      "skill": "skills/cocos2-rounds/SKILL.md",
+      "suite": "rounds",
+      "rounds": 21
+    },
+    "saves": {
+      "title": "主房 16 级经营与读档",
+      "knowledge": "knowledge/saves.md",
+      "rule": "rules/local-web.md",
+      "skill": "skills/cocos2-saves/SKILL.md",
+      "suite": "rounds",
+      "rounds": 16
+    },
+    "market": {
+      "title": "外出买卖及自动返程",
+      "knowledge": "knowledge/saves.md",
+      "rule": "rules/local-web.md",
+      "skill": "skills/cocos2-saves/SKILL.md",
+      "suite": "rounds",
+      "rounds": 8,
+      "scenario": "market"
+    },
+    "soak": {
+      "title": "主房 21 级后连续经营 30 分钟",
+      "knowledge": "knowledge/saves.md",
+      "rule": "rules/local-web.md",
+      "skill": "skills/cocos2-saves/SKILL.md",
+      "suite": "rounds",
+      "rounds": 21,
+      "soak": 30
+    }
+  }
+}

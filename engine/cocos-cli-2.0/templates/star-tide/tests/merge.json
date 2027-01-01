@@ -1,0 +1,9 @@
+{
+  "rules": 1, "config": 1, "seed": 24, "clock": 0,
+  "initial": [1, 1, 2, 2], "responses": [],
+  "commands": [
+    { "type": "merge", "from": 0, "to": 2 },
+    { "type": "merge", "from": 0, "to": 1 },
+    { "type": "merge", "from": 2, "to": 3 }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "build": "763b78743dbfed4f",
+  "health": {
+    "engine": "skynet",
+    "version": 2,
+    "rules": 4
+  },
+  "assets": 57,
+  "httpsHeaders": true,
+  "privateRoutesRejected": true,
+  "tlsTested": false,
+  "platform": "win32"
+}

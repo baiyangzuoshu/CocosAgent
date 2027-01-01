@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1532" width="1440" height="1532" role="img" aria-labelledby="title description" lang="zh-CN">
+  <title id="title">ECS 2D · 一帧中的 17 个系统</title>
+  <desc id="description">编号按默认单线程调度器的执行顺序排列。Update 和 Commit 之后，Animation 和 Hierarchy 的产物共同供给 Layout 和 Inheritance。所有模拟步完成后，Geometry、Views、Cull、Batch、VertexUpload、Submit 各运行一次。浅蓝色节点在零步帧也会执行。</desc>
+  <defs>
+    <style>
+      svg{--paper:#ffffff;--surface:#f4f7fa;--ink:#122b41;--sub:#415e73;--line:#c5d4df;--wire:#49677b;--blue:#195da5;--blue-bg:#eaf3ff;--blue-line:#86b4e1;--jade:#086e63;--jade-bg:#e3f6f0;--jade-line:#73b9ad;--shadow:#dce9f1}
+      @media(prefers-color-scheme:dark){svg{--paper:#111c27;--surface:#182838;--ink:#e5f0fa;--sub:#b0c5d5;--line:#3e5a70;--wire:#8eafc5;--blue:#92c5ff;--blue-bg:#183753;--blue-line:#477cab;--jade:#71ddc1;--jade-bg:#123b3a;--jade-line:#458e82;--shadow:#0c1620}}
+      text{font:22px "Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:var(--ink)}
+      .title{font-size:38px;font-weight:700;letter-spacing:1px}
+      .h{font-size:26px;font-weight:650}
+      .sub{fill:var(--sub);font-size:21px}
+      .small{fill:var(--sub);font-size:19px}
+      .mono{font-family:Consolas,"DejaVu Sans Mono","Microsoft YaHei",monospace;font-size:21px}
+      .meta{font-size:19px;letter-spacing:1px;font-weight:600}
+      .blue{fill:var(--blue)} .jade{fill:var(--jade)}
+      .surface{fill:var(--surface);stroke:var(--line);stroke-width:1.6}
+      .face{fill:var(--paper);stroke:var(--line);stroke-width:1.7}
+      .bface{fill:var(--blue-bg);stroke:var(--blue-line);stroke-width:1.7}
+      .gface{fill:var(--jade-bg);stroke:var(--jade-line);stroke-width:1.7}
+      .icon,.rule,.link,.data,.flow{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+      .rule{stroke:var(--line);stroke-width:1.5}
+      .icon{stroke:currentColor}
+      .link{stroke:var(--wire);marker-end:url(#arrow)}
+      .data{stroke:var(--blue);marker-end:url(#bArrow)}
+      .flow{stroke:var(--jade);marker-end:url(#gArrow)}
+      .both{marker-start:url(#bArrow)}
+    </style>
+    <marker id="arrow" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M2 2 11 7 2 12" fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </marker>
+    <marker id="bArrow" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M2 2 11 7 2 12" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </marker>
+    <marker id="gArrow" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M2 2 11 7 2 12" fill="none" stroke="var(--jade)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </marker>
+  </defs>
+  <rect width="1440" height="1532" fill="var(--paper)"/>
+  <g transform="translate(44 25)">
+    <path d="m0 29 25 12 25-12v8L25 50 0 37Z" fill="var(--jade)"/>
+    <path d="m0 16 25 12 25-12v8L25 37 0 24Z" fill="var(--blue-line)"/>
+    <path d="M0 12 25 0 50 12 25 24Z" fill="var(--blue)"/>
+  </g>
+  <text class="title" x="115" y="64">一帧中的 17 个系统</text>
+  <text x="1396" y="60" text-anchor="end" class="mono sub">ECS 2D   /   v0.9.1   /   systems.js</text>
+  <text class="sub" x="47" y="114">编号表示默认执行顺序</text>
+  <path class="data" d="M333 106H384"/>
+  <text class="sub" x="400" y="114">箭头表示阶段产物依赖</text>
+  <rect class="bface" x="734" y="94" width="32" height="23" rx="4"/>
+  <text class="sub" x="780" y="114">零步帧也执行</text>
+  <text class="sub" x="1395" y="114" text-anchor="end">单线程 · 默认固定步长 1/60 秒</text>
+  <rect class="surface" x="32" y="146" width="1376" height="924" rx="25"/>
+  <rect class="surface" x="32" y="1122" width="1376" height="384" rx="25"/>
+  <text class="h blue" x="62" y="205">模拟阶段</text>
+  <text class="mono blue" x="62" y="242">step</text>
+  <text class="h blue" x="951" y="202">默认每帧 0–5 步</text>
+  <text class="sub" x="951" y="240">有模拟步时，每步运行 11 个系统。</text>
+  <text class="sub" x="951" y="275">零步时仅刷新 6 项，不消费新输入。</text>
+
+  <!-- Tokens shared by several stages branch before the arrowheads. -->
+  <path class="data" d="M489 228H576"/>
+  <text class="mono blue" x="533" y="212" text-anchor="middle">input</text>
+  <path class="data" d="M720 281V299H468Q456 299 456 311V323"/>
+  <path class="data" d="M720 299H978Q990 299 990 311V323"/>
+  <circle cx="720" cy="299" r="4.5" fill="var(--blue)"/>
+  <text class="mono blue" x="720" y="330" text-anchor="middle">structure</text>
+  <path class="icon" color="var(--blue)" d="M456 429V474H990V429"/>
+  <text class="mono blue" x="433" y="456" text-anchor="end">local</text>
+  <text class="mono blue" x="1013" y="456">indices</text>
+  <path class="data" d="M456 474V521"/>
+  <path class="data" d="M990 474V521"/>
+  <circle cx="456" cy="474" r="4.5" fill="var(--blue)"/>
+  <circle cx="990" cy="474" r="4.5" fill="var(--blue)"/>
+  <text x="722" y="510" text-anchor="middle" class="sub">两者都读取 local 与 indices</text>
+  <path class="data" d="M456 627V648H220Q208 648 208 660V679"/>
+  <path class="data" d="M456 648H633Q645 648 645 660V679"/>
+  <circle cx="456" cy="648" r="4.5" fill="var(--blue)"/>
+  <text class="mono blue" x="456" y="679" text-anchor="middle">layout</text>
+  <path class="data" d="M208 785V821"/>
+  <text class="mono blue" x="225" y="810">textSprites</text>
+  <path class="data" d="M208 927V963"/>
+  <text class="mono blue" x="225" y="951">requests</text>
+  <path class="data" d="M645 785V798H922Q934 798 934 810V821"/>
+  <path class="icon" color="var(--blue)" d="M645 798V1098"/>
+  <circle cx="645" cy="798" r="4.5" fill="var(--blue)"/>
+  <text class="mono blue" x="664" y="852">matrix</text>
+  <path class="data" d="M1058 627V821"/>
+  <text class="mono blue" x="1076" y="737">style</text>
+  <path class="data" d="M1133 574H1324Q1336 574 1336 586V1198Q1336 1210 1324 1210H1028"/>
+  <text class="mono blue" x="1231" y="559" text-anchor="middle">style</text>
+  <path class="link" d="M1010 927V975"/>
+  <text class="mono sub" x="1029" y="956">contacts</text>
+  <text x="1010" y="1011" class="h" text-anchor="middle">Events · 接触事件</text>
+  <text x="1010" y="1044" class="sub" text-anchor="middle">刚体姿态回写 Local 和 Transform</text>
+
+  <!-- Phase barrier: render also runs on a display with zero simulation steps. -->
+  <path class="rule" stroke-dasharray="7 8" d="M43 1096H191M225 1096H628M662 1096H787M1130 1096H1320M1352 1096H1397"/>
+  <text x="959" y="1103" class="sub" text-anchor="middle">模拟或零步准备结束后开始绘制</text>
+  <path class="data" d="M645 1098V1138H479Q467 1138 467 1150V1157"/>
+  <path class="data" d="M645 1138H872Q884 1138 884 1150V1157"/>
+  <circle cx="645" cy="1138" r="4.5" fill="var(--blue)"/>
+  <text class="mono blue" x="661" y="1121">matrix</text>
+  <path class="data" d="M208 1069V1278Q208 1290 220 1290H818Q830 1290 830 1278V1263"/>
+  <text class="mono blue" x="268" y="1276">textures</text>
+  <text class="mono blue" x="1264" y="1194">style</text>
+  <text x="61" y="1187" class="h jade">渲染阶段</text>
+  <text x="61" y="1223" class="mono jade">render</text>
+  <text x="1373" y="1294" class="sub" text-anchor="end">每个显示帧执行一次</text>
+  <path class="flow" d="M610 1210H741"/>
+  <text x="675" y="1194" text-anchor="middle" class="mono jade">quads</text>
+  <path class="flow" d="M940 1263V1317Q940 1329 928 1329H214Q202 1329 202 1341V1383"/>
+  <text x="958" y="1327" class="mono jade">views</text>
+  <path class="flow" d="M345 1436H404"/>
+  <text x="375" y="1380" text-anchor="middle" class="mono jade">visible</text>
+  <path class="flow" d="M690 1436H738"/>
+  <text x="715" y="1380" text-anchor="middle" class="mono jade">batches</text>
+  <path class="flow" d="M1046 1436H1094"/>
+  <text x="1070" y="1380" text-anchor="middle" class="mono jade">buffers</text>
+  <g id="Update" transform="translate(346 228)" data-phase="step" data-idle="false" data-reads="" data-writes="input">
+    <rect x="-132" y="-42" width="264" height="84" rx="12" class="face"/>
+    <text x="-117" y="-7" class="mono blue">01</text>
+    <text x="-76" y="-7" class="h">Update</text>
+    <text text-anchor="middle" y="24" class="sub">输入与脚本回调</text>
+  </g>
+  <g id="Commit" transform="translate(720 228)" data-phase="step" data-idle="false" data-reads="input" data-writes="structure">
+    <rect x="-132" y="-42" width="264" height="84" rx="12" class="face"/>
+    <text x="-117" y="-7" class="mono blue">02</text>
+    <text x="-76" y="-7" class="h">Commit</text>
+    <text text-anchor="middle" y="24" class="sub">结构变更与回收</text>
+  </g>
+  <g id="Animation" transform="translate(456 376)" data-phase="step" data-idle="false" data-reads="structure" data-writes="local">
+    <rect x="-132" y="-42" width="264" height="84" rx="12" class="face"/>
+    <text x="-117" y="-7" class="mono blue">03</text>
+    <text x="-76" y="-7" class="h">Animation</text>
+    <text text-anchor="middle" y="24" class="sub">运动、动画与音频</text>
+  </g>
+  <g id="Hierarchy" transform="translate(990 376)" data-phase="step" data-idle="true" data-reads="structure" data-writes="indices">
+    <rect x="-132" y="-42" width="264" height="84" rx="12" class="bface"/>
+    <text x="-117" y="-7" class="mono blue">04</text>
+    <text x="-76" y="-7" class="h">Hierarchy</text>
+    <text text-anchor="middle" y="24" class="sub">层级索引与绘制序</text>
+  </g>
+  <g id="Layout" transform="translate(456 574)" data-phase="step" data-idle="true" data-reads="local indices" data-writes="layout">
+    <rect x="-132" y="-42" width="264" height="84" rx="12" class="bface"/>
+    <text x="-117" y="-7" class="mono blue">05</text>
+    <text x="-76" y="-7" class="h">Layout</text>
+    <text text-anchor="middle" y="24" class="sub">控件布局</text>
+  </g>
+  <g id="Labels" transform="translate(208 732)" data-phase="step" data-idle="true" data-reads="layout" data-writes="textSprites">
+    <rect x="-132" y="-42" width="264" height="84" rx="12" class="bface"/>
+    <text x="-117" y="-7" class="mono blue">06</text>
+    <text x="-76" y="-7" class="h">Labels</text>
+    <text text-anchor="middle" y="24" class="sub">文字与标签纹理</text>
+  </g>
+  <g id="Load" transform="translate(208 874)" data-phase="step" data-idle="false" data-reads="textSprites" data-writes="requests">
+    <rect x="-132" y="-42" width="264" height="84" rx="12" class="face"/>
+    <text x="-117" y="-7" class="mono blue">07</text>
+    <text x="-76" y="-7" class="h">Load</text>
+    <text text-anchor="middle" y="24" class="sub">启动纹理解码</text>
+  </g>
+  <g id="TextureUpload" transform="translate(208 1016)" data-phase="step" data-idle="true" data-reads="requests" data-writes="textures">
+    <rect x="-143" y="-42" width="286" height="84" rx="12" class="bface"/>
+    <text x="-128" y="-7" class="mono blue">08</text>
+    <text x="-87" y="-7" class="h">TextureUpload</text>
+    <text text-anchor="middle" y="24" class="sub">交付结果与上传</text>
+  </g>
+  <g id="Transform" transform="translate(645 732)" data-phase="step" data-idle="true" data-reads="layout" data-writes="matrix">
+    <rect x="-132" y="-42" width="264" height="84" rx="12" class="bface"/>
+    <text x="-117" y="-7" class="mono blue">09</text>
+    <text x="-76" y="-7" class="h">Transform</text>
+    <text text-anchor="middle" y="24" class="sub">传播世界矩阵</text>
+  </g>
+  <g id="Inheritance" transform="translate(990 574)" data-phase="step" data-idle="true" data-reads="indices local" data-writes="style">
+    <rect x="-132" y="-42" width="264" height="84" rx="12" class="bface"/>
+    <text x="-117" y="-7" class="mono blue">10</text>
+    <text x="-76" y="-7" class="h">Inheritance</text>
+    <text text-anchor="middle" y="24" class="sub">激活、透明度与掩码</text>
+  </g>
+  <g id="Collision" transform="translate(1010 874)" data-phase="step" data-idle="false" data-reads="matrix style" data-writes="contacts">
+    <rect x="-132" y="-42" width="264" height="84" rx="12" class="face"/>
+    <text x="-117" y="-7" class="mono blue">11</text>
+    <text x="-76" y="-7" class="h">Collision</text>
+    <text text-anchor="middle" y="24" class="sub">物理积分与接触检测</text>
+  </g>
+  <g id="Geometry" transform="translate(467 1210)" data-phase="render" data-idle="false" data-reads="matrix" data-writes="quads">
+    <rect x="-132" y="-42" width="264" height="84" rx="12" class="gface"/>
+    <text x="-117" y="-7" class="mono jade">12</text>
+    <text x="-76" y="-7" class="h">Geometry</text>
+    <text text-anchor="middle" y="24" class="sub">更新四边形</text>
+  </g>
+  <g id="Views" transform="translate(884 1210)" data-phase="render" data-idle="false" data-reads="matrix style quads textures" data-writes="views">
+    <rect x="-132" y="-42" width="264" height="84" rx="12" class="gface"/>
+    <text x="-117" y="-7" class="mono jade">13</text>
+    <text x="-76" y="-7" class="h">Views</text>
+    <text text-anchor="middle" y="24" class="sub">构建相机视图</text>
+  </g>
+  <g id="Cull" transform="translate(202 1436)" data-phase="render" data-idle="false" data-reads="views" data-writes="visible">
+    <rect x="-132" y="-42" width="264" height="84" rx="12" class="gface"/>
+    <text x="-117" y="-7" class="mono jade">14</text>
+    <text x="-76" y="-7" class="h">Cull</text>
+    <text text-anchor="middle" y="24" class="sub">按视图裁剪</text>
+  </g>
+  <g id="Batch" transform="translate(547 1436)" data-phase="render" data-idle="false" data-reads="visible" data-writes="batches">
+    <rect x="-132" y="-42" width="264" height="84" rx="12" class="gface"/>
+    <text x="-117" y="-7" class="mono jade">15</text>
+    <text x="-76" y="-7" class="h">Batch</text>
+    <text text-anchor="middle" y="24" class="sub">按绘制序合批</text>
+  </g>
+  <g id="VertexUpload" transform="translate(892 1436)" data-phase="render" data-idle="false" data-reads="batches" data-writes="buffers">
+    <rect x="-143" y="-42" width="286" height="84" rx="12" class="gface"/>
+    <text x="-128" y="-7" class="mono jade">16</text>
+    <text x="-87" y="-7" class="h">VertexUpload</text>
+    <text text-anchor="middle" y="24" class="sub">上传变化区间</text>
+  </g>
+  <g id="Submit" transform="translate(1237 1436)" data-phase="render" data-idle="false" data-reads="buffers" data-writes="presented">
+    <rect x="-132" y="-42" width="264" height="84" rx="12" class="gface"/>
+    <text x="-117" y="-7" class="mono jade">17</text>
+    <text x="-76" y="-7" class="h">Submit</text>
+    <text text-anchor="middle" y="24" class="sub">设备提交</text>
+  </g>
+</svg>

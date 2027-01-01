@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "start": [
+    "route"
+  ],
+  "before": [
+    "check-project"
+  ],
+  "after": [
+    "check-report"
+  ],
+  "delivery": [
+    "verify-build"
+  ],
+  "tasks": {
+    "migrate": {
+      "title": "迁移检查与首屏",
+      "knowledge": "knowledge/creator2.md",
+      "rule": "rules/local-web.md",
+      "skill": "skills/creator2-migrate/SKILL.md",
+      "suite": "play"
+    },
+    "web": {
+      "title": "玩法开发与三模式运行",
+      "knowledge": "knowledge/web.md",
+      "rule": "rules/local-web.md",
+      "skill": "skills/cocos2-web/SKILL.md",
+      "suite": "play"
+    },
+    "gamebox": {
+      "title": "双构建与大厅往返",
+      "knowledge": "knowledge/gamebox.md",
+      "rule": "rules/gamebox.md",
+      "skill": "skills/cocos2-gamebox/SKILL.md",
+      "suite": "gamebox"
+    },
+    "session": {
+      "title": "本地登录与协议",
+      "knowledge": "knowledge/session.md",
+      "rule": "rules/local-web.md",
+      "skill": "skills/cocos2-session/SKILL.md",
+      "suite": "play"
+    },
+    "rounds": {
+      "title": "连续通关与炮塔合成",
+      "knowledge": "knowledge/rounds.md",
+      "rule": "rules/local-web.md",
+      "skill": "skills/cocos2-rounds/SKILL.md",
+      "suite": "rounds",
+      "rounds": 5
+    },
+    "saves": {
+      "title": "通关、购买炮塔与刷新读档",
+      "knowledge": "knowledge/saves.md",
+      "rule": "rules/local-web.md",
+      "skill": "skills/cocos2-saves/SKILL.md",
+      "suite": "rounds",
+      "rounds": 1
+    }
+  }
+}

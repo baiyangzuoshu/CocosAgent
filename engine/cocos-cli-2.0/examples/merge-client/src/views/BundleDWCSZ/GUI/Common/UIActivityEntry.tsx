@@ -1,0 +1,15 @@
+import { Piece } from "@cocos/runtime/web"
+
+export default function View() {
+    return (
+        <Piece slot={1} name={"UIActivityEntry"} size={[140,160]} at={[70,-72,0]} parts={[{"type":"Button","slot":20,"props":{"duration":0.1,"zoomScale":1.2,"clickEvents":[],"_N$interactable":true,"_N$enableAutoGrayEffect":false,"_N$transition":3,"_N$normalColor":{"rgba":[255,255,255,255]},"_N$pressedColor":{"rgba":[211,211,211,255]},"_N$hoverColor":{"rgba":[255,255,255,255]},"_N$disabledColor":{"rgba":[124,124,124,255]},"_N$normalSprite":null,"_N$pressedSprite":null,"_N$hoverSprite":null,"_N$disabledSprite":null,"_N$target":{"slot":1}}}]}>
+            <Piece slot={2} name={"cankao"} size={[0,0]} at={[-304,-93.5,0]} />
+            <Piece slot={4} name={"cankao"} size={[0,0]} at={[304,-267.5,0]} />
+            <Piece slot={6} name={"icon"} size={[120,120]} at={[-0.5,19,0]} parts={[{"type":"Sprite","slot":7,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleDWCSZ/pList/activityIcons.plist#zjm_icon_lxdyj.png"},"_type":0,"_sizeMode":0,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":false,"_atlas":{"asset":"BundleDWCSZ/pList/activityIcons.plist"}}}]} />
+            <Piece slot={9} name={"rank"} size={[54,50]} at={[18.5,-11.5,0]} scale={[1.1,1.1]} active={false} parts={[{"type":"Sprite","slot":10,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleDWCSZ/pList/activityIcons.plist#common_icon_box_fs05.png"},"_type":0,"_sizeMode":2,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":false,"_atlas":{"asset":"BundleDWCSZ/pList/activityIcons.plist"}}}]} />
+            <Piece slot={12} name={"timebg"} size={[141,53]} at={[-0.5,-56,0]} parts={[{"type":"Sprite","slot":13,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleDWCSZ/pList/activityIcons.plist#zjm_text_time.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"BundleDWCSZ/pList/activityIcons.plist"}}}]} />
+            <Piece slot={15} name={"hint"} size={[37,38]} at={[50.5,52.5,0]} />
+            <Piece slot={17} name={"time"} size={[92.73,36]} at={[0,-54,0]} tint={[59,84,128]} parts={[{"type":"LabelSDF","slot":18,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_string":"7天23时","_N$string":"7天23时","_fontSize":24,"_lineHeight":0,"_enableWrapText":true,"_N$file":{"asset":"BundleCP/Fonts/3500Chinese-cp-bold.fnt"},"_isSystemFontUsed":false,"_spacingX":0,"_batchAsBitmap":false,"_styleFlags":0,"_underlineHeight":0,"_N$horizontalAlign":1,"_N$verticalAlign":1,"_N$fontFamily":"Arial","_N$overflow":0,"_N$cacheMode":0,"_N$enableOutline":false,"_N$outlineColor":{"rgba":[44,147,213,255]},"_N$enableShadow":false,"_N$shadowOffset":{"xy":[1,0.5]},"_N$shadowSmoothing":0.1,"_N$shadowColor":{"rgba":[0,0,0,255]},"_N$thickness":0.3,"_N$softness":0.0625}}]} />
+        </Piece>
+    )
+}

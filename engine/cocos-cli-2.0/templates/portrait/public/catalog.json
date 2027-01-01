@@ -1,0 +1,9 @@
+{
+  "frames": {
+    "sky": { "file": "assets/sky.png" },
+    "star": { "file": "assets/star.png" },
+    "light": { "file": "assets/light.png" },
+    "button": { "file": "assets/button.png" }
+  },
+  "tables": { "messages": "public/messages.json" }
+}

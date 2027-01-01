@@ -1,0 +1,20 @@
+import { Piece } from "@cocos/runtime/web"
+
+export default function View_CBJ3D_miniBox_box30() {
+    return (
+        <Piece slot={1} name={"box30"} size={[100,100]}>
+            <Piece slot={2} name={"item"} size={[0,0]}>
+                <Piece slot={3} name={"1"} size={[320,191]} parts={[{"slot":4,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ3D/s18/box30.plist#top10-01-3.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ3D/s18/box30"}}}]} />
+                <Piece slot={6} name={"2"} size={[320,191]} parts={[{"slot":7,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ3D/s18/box30.plist#top10-02-3.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ3D/s18/box30"}}}]} />
+                <Piece slot={9} name={"3"} size={[320,191]} parts={[{"slot":10,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ3D/s18/box30.plist#top10-03-3.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ3D/s18/box30"}}}]} />
+                <Piece slot={12} name={"4"} size={[320,191]} parts={[{"slot":13,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ3D/s18/box30.plist#top10-04-3.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ3D/s18/box30"}}}]} />
+                <Piece slot={15} name={"5"} size={[320,191]} parts={[{"slot":16,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ3D/s18/box30.plist#top10-05-3.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ3D/s18/box30"}}}]} />
+                <Piece slot={18} name={"6"} size={[320,191]} parts={[{"slot":19,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ3D/s18/box30.plist#top10-06-3.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ3D/s18/box30"}}}]} />
+                <Piece slot={21} name={"7"} size={[320,191]} parts={[{"slot":22,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ3D/s18/box30.plist#top10-07-3.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ3D/s18/box30"}}}]} />
+                <Piece slot={24} name={"8"} size={[320,191]} parts={[{"slot":25,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ3D/s18/box30.plist#top10-08-3.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ3D/s18/box30"}}}]} />
+                <Piece slot={27} name={"9"} size={[320,191]} parts={[{"slot":28,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ3D/s18/box30.plist#top10-09-3.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ3D/s18/box30"}}}]} />
+                <Piece slot={30} name={"10"} size={[320,191]} parts={[{"slot":31,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ3D/s18/box30.plist#top10-10-3.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ3D/s18/box30"}}}]} />
+            </Piece>
+        </Piece>
+    )
+}

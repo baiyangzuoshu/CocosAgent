@@ -1,0 +1,492 @@
+{
+  "sourceVersion": "2.4.15",
+  "views": [
+    {
+      "key": "res/Shield/Shield.prefab",
+      "file": "src/views/res/Shield/Shield.tsx",
+      "count": 3,
+      "name": "Shield",
+      "sha256": "75a89c68af4b72a47a4bea07fbeeb06f467ed54be83d79c63b85c3560a8f5079",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/BalloonRewardsPre.prefab",
+      "file": "src/views/resources/Prefab/BalloonRewardsPre.tsx",
+      "count": 23,
+      "name": "BalloonRewardsPre",
+      "sha256": "50792002a4c50d0fa4ef87470d50150f2afba14284f3772455cc40148b2c4e9b",
+      "clicks": 2
+    },
+    {
+      "key": "resources/Prefab/LaJiPre.prefab",
+      "file": "src/views/resources/Prefab/LaJiPre.tsx",
+      "count": 2,
+      "name": "LaJiPre",
+      "sha256": "2a19e18a9782c0742a9b36d4a91eedec2402611ce73a607f3c31e326808c817e",
+      "clicks": 1
+    },
+    {
+      "key": "resources/Prefab/Planting_Breeding/BuildPurchasePre.prefab",
+      "file": "src/views/resources/Prefab/Planting_Breeding/BuildPurchasePre.tsx",
+      "count": 16,
+      "name": "BuildPurchasePre",
+      "sha256": "9e107d525092dc09da468bae600252cc4be2952f7f3c9b4ad729da58a1bdb1c4",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/Planting_Breeding/FarmPre.prefab",
+      "file": "src/views/resources/Prefab/Planting_Breeding/FarmPre.tsx",
+      "count": 65,
+      "name": "FarmPre",
+      "sha256": "f40cd8048848027c9c6c0c77f5e2abdc510dc3b199f2ec389bb1747cb010e8f5",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/Planting_Breeding/FishPre.prefab",
+      "file": "src/views/resources/Prefab/Planting_Breeding/FishPre.tsx",
+      "count": 96,
+      "name": "FishPre",
+      "sha256": "73c077f0a35bdd2b322341a8327496fc79a38db09521d8be1b164561ed2b5b7c",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/VideoRewardsPre.prefab",
+      "file": "src/views/resources/Prefab/VideoRewardsPre.tsx",
+      "count": 14,
+      "name": "VideoRewardsPre",
+      "sha256": "9990dc8eb30a9194107f27fc12072a46596e977afcf6c5fbc17abb8732b01d09",
+      "clicks": 2
+    },
+    {
+      "key": "resources/Prefab/currency/FloatLabel.prefab",
+      "file": "src/views/resources/Prefab/currency/FloatLabel.tsx",
+      "count": 1,
+      "name": "FloatLabel",
+      "sha256": "e86bb5b0c78ec14cc0180d653e9976d12c99dddd39c78ba5943539765855fc9e",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/currency/FloatSprite.prefab",
+      "file": "src/views/resources/Prefab/currency/FloatSprite.tsx",
+      "count": 3,
+      "name": "FloatSprite",
+      "sha256": "a8778735c23a9cd8d72e9f4d55cbf3ce2c681fb219cc0c5ce4a2594c7908eb19",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/currency/Guide.prefab",
+      "file": "src/views/resources/Prefab/currency/Guide.tsx",
+      "count": 14,
+      "name": "Guide",
+      "sha256": "2721492712425537edd168bd132c16dced3395d89dabe064255de0b11f68c9ca",
+      "clicks": 1
+    },
+    {
+      "key": "resources/Prefab/currency/Popup.prefab",
+      "file": "src/views/resources/Prefab/currency/Popup.tsx",
+      "count": 20,
+      "name": "Popup",
+      "sha256": "17ff7382efb69d5d2434de2e6133f96c1b2cb23a9c0110f29a5792c01e629c1c",
+      "clicks": 5
+    },
+    {
+      "key": "resources/Prefab/goOut/goOut1Pre.prefab",
+      "file": "src/views/resources/Prefab/goOut/goOut1Pre.tsx",
+      "count": 54,
+      "name": "goOut1Pre",
+      "sha256": "8a256f2ded81e054e443bb726d24ebe4f4139379a7b101e229c99813e3bef2da",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/goOut/goOut2Pre.prefab",
+      "file": "src/views/resources/Prefab/goOut/goOut2Pre.tsx",
+      "count": 30,
+      "name": "goOut2Pre",
+      "sha256": "0a58ae50c2fc65b52d1d628ffcd0d76eb61655888edf78a9d01064990ec4eed4",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/goOut/goOutStockPre.prefab",
+      "file": "src/views/resources/Prefab/goOut/goOutStockPre.tsx",
+      "count": 26,
+      "name": "goOutStockPre",
+      "sha256": "06f4a0215e5cce98ab076593e8d030e83c6323587e1dd173ed9bb976068c063d",
+      "clicks": 1
+    },
+    {
+      "key": "resources/Prefab/infrastructure/CanteenPre.prefab",
+      "file": "src/views/resources/Prefab/infrastructure/CanteenPre.tsx",
+      "count": 65,
+      "name": "CanteenPre",
+      "sha256": "4d57b831b36ab686c4e0ce5b23b5dffdededd5aaab3e1c91fabe1db9d31cac70",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/infrastructure/DeliverGoodsPre.prefab",
+      "file": "src/views/resources/Prefab/infrastructure/DeliverGoodsPre.tsx",
+      "count": 84,
+      "name": "DeliverGoodsPre",
+      "sha256": "67f780802e8bc6157a107b2370e07086711c83a88752df28d03dfdf6d4a76b4b",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/infrastructure/FreightStationChidrenPre.prefab",
+      "file": "src/views/resources/Prefab/infrastructure/FreightStationChidrenPre.tsx",
+      "count": 37,
+      "name": "FreightStationChidrenPre",
+      "sha256": "701dd46010f4a5ae9d446cb15b97476865f07bf48b013b0fd7d8b6cfb6a7d68a",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/infrastructure/FreightStationPre.prefab",
+      "file": "src/views/resources/Prefab/infrastructure/FreightStationPre.tsx",
+      "count": 63,
+      "name": "FreightStationPre",
+      "sha256": "1110f1dc0346e34b597ebfde48b5ecad5e22407c3d8973f994e6c1d16b1935ee",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/infrastructure/KitchenRoomPre.prefab",
+      "file": "src/views/resources/Prefab/infrastructure/KitchenRoomPre.tsx",
+      "count": 346,
+      "name": "KitchenRoomPre",
+      "sha256": "02dc12bcd536186d6cc3dbf343f72c587c013b1ded7ffb6f71f7e4fc142f7ff4",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/infrastructure/MainRoomPre.prefab",
+      "file": "src/views/resources/Prefab/infrastructure/MainRoomPre.tsx",
+      "count": 72,
+      "name": "MainRoomPre",
+      "sha256": "819acb9d5660d2bc69084ea59ef381e5f49ea830c3a25d2433a3362cd6ea38a0",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/infrastructure/MessHallStationPre.prefab",
+      "file": "src/views/resources/Prefab/infrastructure/MessHallStationPre.tsx",
+      "count": 90,
+      "name": "MessHallStationPre",
+      "sha256": "99b8f7636b871ac9e8256d055da346bfd793058dcddc2a565ce4d9f50ae0efcc",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/infrastructure/RarbageStationPre.prefab",
+      "file": "src/views/resources/Prefab/infrastructure/RarbageStationPre.tsx",
+      "count": 145,
+      "name": "RarbageStationPre",
+      "sha256": "907b16ceeb7d231c3ee706e7ca6a20f2548a07c02e37a5f1fa582e9312090463",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/infrastructure/StorageRoomChildrenPre.prefab",
+      "file": "src/views/resources/Prefab/infrastructure/StorageRoomChildrenPre.tsx",
+      "count": 6,
+      "name": "StorageRoomChildrenPre",
+      "sha256": "ce332387215d6668823102f9b196993a8a1595ab1e735e8ace99f3878fc3ec7d",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/infrastructure/StorageRoomPre - 001.prefab",
+      "file": "src/views/resources/Prefab/infrastructure/StorageRoomPre - 001.tsx",
+      "count": 84,
+      "name": "StorageRoomPre",
+      "sha256": "2687f7a3572401a9b3a1912474aa462592af85dbc06015a4b3deb1078fe5f849",
+      "clicks": 6
+    },
+    {
+      "key": "resources/Prefab/infrastructure/StorageRoomPre.prefab",
+      "file": "src/views/resources/Prefab/infrastructure/StorageRoomPre.tsx",
+      "count": 78,
+      "name": "StorageRoomPre",
+      "sha256": "bdf1b7cd00a71b1364f511f2f2c87c62faecbdfe62ea14fb5ccee92c5498fa7b",
+      "clicks": 6
+    },
+    {
+      "key": "resources/Prefab/infrastructure/UpgradeBuildingPre.prefab",
+      "file": "src/views/resources/Prefab/infrastructure/UpgradeBuildingPre.tsx",
+      "count": 33,
+      "name": "UpgradeBuildingPre",
+      "sha256": "f57f8cc7d9de4c355858405479eb86a0afd5ec1b47f9ad9cdd6f2bce137042e9",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/menu/ChengJiuChildrenPre.prefab",
+      "file": "src/views/resources/Prefab/menu/ChengJiuChildrenPre.tsx",
+      "count": 18,
+      "name": "ChengJiuChildrenPre",
+      "sha256": "9516ac92b342a02ad738d0654e8cb81cd916f43ae2042e36b26d843db26594ef",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/menu/ChengJiuPre - 001.prefab",
+      "file": "src/views/resources/Prefab/menu/ChengJiuPre - 001.tsx",
+      "count": 10,
+      "name": "ChengJiuPre",
+      "sha256": "0e200fb78b27b5ec3492e727e598cfb728d278955f6073a5de6b5990c031941e",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/menu/ChengJiuPre.prefab",
+      "file": "src/views/resources/Prefab/menu/ChengJiuPre.tsx",
+      "count": 10,
+      "name": "ChengJiuPre",
+      "sha256": "c02d1f4143297dc563f0a80dad5fca3b8b9feb303c9bb251e96baa6abe89140e",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/menu/JianZaoChildren_0.prefab",
+      "file": "src/views/resources/Prefab/menu/JianZaoChildren_0.tsx",
+      "count": 16,
+      "name": "JianZaoChildren_0",
+      "sha256": "bbecfac3e7706885bddada510de1c0e1a6c61ebc21e9a63040cf7b98f20c33fa",
+      "clicks": 2
+    },
+    {
+      "key": "resources/Prefab/menu/JianZaoChildren_1.prefab",
+      "file": "src/views/resources/Prefab/menu/JianZaoChildren_1.tsx",
+      "count": 16,
+      "name": "JianZaoChildren_1",
+      "sha256": "8c2b9728041a1eef7654b8c4ec2008111c17c68c1d442f179aa45038ac025438",
+      "clicks": 2
+    },
+    {
+      "key": "resources/Prefab/menu/JianZaoChildren_2.prefab",
+      "file": "src/views/resources/Prefab/menu/JianZaoChildren_2.tsx",
+      "count": 15,
+      "name": "JianZaoChildren_2",
+      "sha256": "04502c7b5aaa5eb47099a4af3b217f48e3b46b0932acf2608218ecaabbe6e390",
+      "clicks": 2
+    },
+    {
+      "key": "resources/Prefab/menu/JianZaoChildren_3.prefab",
+      "file": "src/views/resources/Prefab/menu/JianZaoChildren_3.tsx",
+      "count": 16,
+      "name": "JianZaoChildren_3",
+      "sha256": "709deaa28c30472340241f337611360ce15b8ed73ac5c517fc3f73420a9ea58f",
+      "clicks": 2
+    },
+    {
+      "key": "resources/Prefab/menu/JianZaoChildren_4.prefab",
+      "file": "src/views/resources/Prefab/menu/JianZaoChildren_4.tsx",
+      "count": 19,
+      "name": "JianZaoChildren_4",
+      "sha256": "756120aafbdb4dc8de758b4775b30512e741a947d40c9e37f51d82ac11652868",
+      "clicks": 2
+    },
+    {
+      "key": "resources/Prefab/menu/JianZaoChildren_5.prefab",
+      "file": "src/views/resources/Prefab/menu/JianZaoChildren_5.tsx",
+      "count": 11,
+      "name": "JianZaoChildren_5",
+      "sha256": "188aca42fe5f79ac936f1d3a3df0c908fa2a4b84fdb33b2a2d51f8db8d74abfe",
+      "clicks": 1
+    },
+    {
+      "key": "resources/Prefab/menu/JianZaoPre.prefab",
+      "file": "src/views/resources/Prefab/menu/JianZaoPre.tsx",
+      "count": 119,
+      "name": "JianZaoPre",
+      "sha256": "ba84f3361cd327f29fca5e82053de792b92259fdcbe5682f6e73859575c35e71",
+      "clicks": 1
+    },
+    {
+      "key": "resources/Prefab/menu/QianDaoPre.prefab",
+      "file": "src/views/resources/Prefab/menu/QianDaoPre.tsx",
+      "count": 102,
+      "name": "QianDaoPre",
+      "sha256": "9fab290a5fd6ec3dc3b2282f03d0323c5e24857897de44130aa1b7d8a22d9f72",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/menu/RenWuChildrenPre.prefab",
+      "file": "src/views/resources/Prefab/menu/RenWuChildrenPre.tsx",
+      "count": 21,
+      "name": "RenWuChildrenPre",
+      "sha256": "397d0240a2c7323e84e663c9c1f3fc20d0badbc308a711b14f9b0f9b364610ed",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/menu/RenWuPre.prefab",
+      "file": "src/views/resources/Prefab/menu/RenWuPre.tsx",
+      "count": 121,
+      "name": "RenWuPre",
+      "sha256": "76143a2eca1c8e5df4f237359117f3bb472df53362c0f294054b95d5a3b070ea",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/menu/SheZhiPre.prefab",
+      "file": "src/views/resources/Prefab/menu/SheZhiPre.tsx",
+      "count": 30,
+      "name": "SheZhiPre",
+      "sha256": "3d09093487cbc43a2a721e238c622448b5434ef541d11755bbdca29864a8ca38",
+      "clicks": 2
+    },
+    {
+      "key": "resources/Prefab/spine/SpineFarming.prefab",
+      "file": "src/views/resources/Prefab/spine/SpineFarming.tsx",
+      "count": 2,
+      "name": "SpineFarming",
+      "sha256": "5267a0ae70a6aa2f49a4cbf56f559058a32c9d4f328ab863d5a4db3b83ac7020",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/spine/SpineFlowers.prefab",
+      "file": "src/views/resources/Prefab/spine/SpineFlowers.tsx",
+      "count": 2,
+      "name": "SpineFlowers",
+      "sha256": "7dffafac5edb769fa863c80e1383035cae17e11888880238d2c026beec90eb35",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/spine/SpineGuest.prefab",
+      "file": "src/views/resources/Prefab/spine/SpineGuest.tsx",
+      "count": 11,
+      "name": "SpineGuest",
+      "sha256": "737d4872b2b97d61ea04955fa4c7839bc6d12782ecce4a40bcdd85a63d8506d0",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Prefab/spine/SpineOrchard.prefab",
+      "file": "src/views/resources/Prefab/spine/SpineOrchard.tsx",
+      "count": 2,
+      "name": "SpineOrchard",
+      "sha256": "2febb373148ea43e313ac33dea21a91e9814f1761043a3dcfe17865a696e9452",
+      "clicks": 0
+    },
+    {
+      "key": "scene/scene_Game.fire",
+      "file": "src/views/scene/scene_Game.tsx",
+      "count": 1109,
+      "name": "scene_Game",
+      "sha256": "6b5e06d2ea52b2ccadb0a24e757f3a1abd4f6ad054958eef7a03532a18f04183",
+      "clicks": 7
+    },
+    {
+      "key": "scene/scene_GoOut.fire",
+      "file": "src/views/scene/scene_GoOut.tsx",
+      "count": 157,
+      "name": "scene_GoOut",
+      "sha256": "a494ec1e92cd13eff27f93cd979676a0a37987f60e2236918ac2a18ec466daca",
+      "clicks": 7
+    },
+    {
+      "key": "scene/scene_HotUpdate.fire",
+      "file": "src/views/scene/scene_HotUpdate.tsx",
+      "count": 17,
+      "name": "scene_HotUpdate",
+      "sha256": "22f0a054e61f8d150930997f433e96de60ceabd955b42859aedd7e30de186797",
+      "clicks": 2
+    },
+    {
+      "key": "scene/scene_Load.fire",
+      "file": "src/views/scene/scene_Load.tsx",
+      "count": 20,
+      "name": "scene_Load",
+      "sha256": "06b38d700146697d45c24a2f40b43f342fb3889075c1a37808e674e33de4e07a",
+      "clicks": 3
+    },
+    {
+      "key": "scene/scene_Start.fire",
+      "file": "src/views/scene/scene_Start.tsx",
+      "count": 8,
+      "name": "scene_Start",
+      "sha256": "f5b49be385f8f61285a65fa53dae416d99990cb8f901493e78dc8f2d5272f018",
+      "clicks": 1
+    }
+  ],
+  "components": {
+    "Widget": 153,
+    "Sprite": 1729,
+    "BlockInputEvents": 74,
+    "V_BalloonRewardsPre": 1,
+    "Label": 906,
+    "LabelOutline": 691,
+    "Set_Font": 935,
+    "i18nLabel": 318,
+    "Layout": 124,
+    "Button": 214,
+    "V_LaJiPre": 1,
+    "V_BuildPurchasePre": 1,
+    "V_FarmPre": 1,
+    "V_FishPre": 1,
+    "ScrollView": 16,
+    "Mask": 23,
+    "V_VideoRewardsPre": 1,
+    "RichText": 42,
+    "GuideMask": 2,
+    "sp.Skeleton": 31,
+    "Animation": 32,
+    "Popup": 1,
+    "V_goOut1Pre": 1,
+    "V_goOut2Pre": 1,
+    "V_goOutStockPre": 1,
+    "V_CanteenPre": 1,
+    "V_DeliverGoodsPre": 1,
+    "V_FreightStationChidrenPre": 1,
+    "V_FreightStationPre": 1,
+    "V_KitchenRoomPre": 1,
+    "ProgressBar": 13,
+    "V_MainRoomPre": 1,
+    "UI_Layout": 2,
+    "V_MessHallStationPre": 1,
+    "V_RarbageStationPre": 1,
+    "V_StorageRoomChildrenPre": 1,
+    "V_StorageRoomPre": 2,
+    "V_StorageRoomSellPre": 3,
+    "EditBox": 3,
+    "SuperScrollView": 2,
+    "V_UpgradeBuildingPre": 1,
+    "V_ChengJiuChildrenPre": 1,
+    "V_ChengJiuPre": 2,
+    "V_JianZaoChildren_0": 1,
+    "V_JianZaoChildren_1": 1,
+    "V_JianZaoChildren_2": 1,
+    "V_JianZaoChildren_3": 1,
+    "V_JianZaoChildren_4": 1,
+    "V_JianZaoChildren_5": 1,
+    "V_JianZaoPre": 1,
+    "V_QianDaoPre": 1,
+    "V_RenWuPre": 1,
+    "V_SheZhiPre": 1,
+    "V_SpineGuest": 1,
+    "Canvas": 5,
+    "scene_Game": 1,
+    "V_Game": 1,
+    "Camera": 5,
+    "V_farm": 1,
+    "V_farming": 1,
+    "V_flowers": 1,
+    "V_orchard": 1,
+    "V_fish": 1,
+    "V_FeedFastMature": 1,
+    "V_farming_seed": 1,
+    "V_flowers_seed": 1,
+    "V_orchard_seed": 1,
+    "V_GetGoodsPre": 1,
+    "V_VideoDoubleHarvestPre": 1,
+    "scene_GoOut": 1,
+    "scene_HotUpdate": 1,
+    "scene_Load": 1,
+    "scene_Start": 1
+  },
+  "scripts": 105,
+  "ignored": [
+    "project.manifest",
+    "version.manifest"
+  ],
+  "warnings": [
+    "重名组件已独立注册 · TypeScripr/View/infrastructure/V_StorageRoomPre - 001.ts → V_StorageRoomPre_86f62ZQQDlHyZetlzzIzoxC",
+    "重名组件已独立注册 · TypeScripr/View/menu/V_ChengJiuPre - 001.ts → V_ChengJiuPre_65bccZeLcRBpIRLe/tTB7qv"
+  ],
+  "spriteMaterials": 1,
+  "start": "scene_Start",
+  "assets": {
+    "frames": 1457,
+    "clips": 10,
+    "ttfs": 2,
+    "audio": 42,
+    "tables": 3,
+    "spines": 36,
+    "views": 49
+  }
+}

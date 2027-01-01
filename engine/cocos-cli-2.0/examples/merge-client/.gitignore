@@ -1,0 +1,5 @@
+/dist/
+/.cocos/
+/node_modules/
+/server/.build/
+/server/data/

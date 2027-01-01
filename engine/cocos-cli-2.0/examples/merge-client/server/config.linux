@@ -1,0 +1,4 @@
+include "config"
+local root = "../../../../../skynet/"
+cpath = root .. "cservice/?.so"
+lua_cpath = root .. "luaclib/?.so"

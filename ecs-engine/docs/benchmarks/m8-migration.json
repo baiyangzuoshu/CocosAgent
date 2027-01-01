@@ -1,0 +1,128 @@
+{
+  "project": "2.4NewProject",
+  "creator": "2.4.15",
+  "scenes": [
+    "2d2f792f-a40c-49bb-a189-ed176a246e49",
+    "ecs.gallery"
+  ],
+  "selected": [
+    {
+      "uuid": "280c3aec-6492-4a9d-9f51-a9b00b570b4a",
+      "path": "Script/HelloWorld.js",
+      "kind": "script",
+      "depends": [],
+      "apis": [
+        "cc.Class",
+        "cc.Component",
+        "cc.Label"
+      ]
+    },
+    {
+      "uuid": "2b1ac59a-eccf-4c5a-ae44-ee2313507b57",
+      "path": "BundleMain/label.prefab",
+      "kind": "prefab",
+      "depends": [],
+      "components": [
+        "cc.Label"
+      ]
+    },
+    {
+      "uuid": "6aa0aa6a-ebee-4155-a088-a687a6aadec4",
+      "path": "Texture/HelloWorld.png",
+      "kind": "texture",
+      "depends": []
+    },
+    {
+      "uuid": "31bc895a-c003-4566-a9f3-2e54ae1c17dc",
+      "path": "Texture/HelloWorld.png",
+      "kind": "frame",
+      "depends": [
+        "6aa0aa6a-ebee-4155-a088-a687a6aadec4"
+      ]
+    },
+    {
+      "uuid": "a8027877-d8d6-4645-97a0-52d4a0123dba",
+      "path": "Texture/singleColor.png",
+      "kind": "texture",
+      "depends": []
+    },
+    {
+      "uuid": "410fb916-8721-4663-bab8-34397391ace7",
+      "path": "Texture/singleColor.png",
+      "kind": "frame",
+      "depends": [
+        "a8027877-d8d6-4645-97a0-52d4a0123dba"
+      ]
+    },
+    {
+      "uuid": "2d2f792f-a40c-49bb-a189-ed176a246e49",
+      "path": "Scene/helloworld.fire",
+      "kind": "scene",
+      "depends": [
+        "280c3aec-6492-4a9d-9f51-a9b00b570b4a",
+        "2b1ac59a-eccf-4c5a-ae44-ee2313507b57",
+        "31bc895a-c003-4566-a9f3-2e54ae1c17dc",
+        "410fb916-8721-4663-bab8-34397391ace7"
+      ],
+      "instances": [
+        {
+          "parent": 2,
+          "prefab": "2b1ac59a-eccf-4c5a-ae44-ee2313507b57"
+        }
+      ],
+      "components": [
+        "280c3rsZJJKnZ9RqbALVwtK",
+        "cc.Camera",
+        "cc.Canvas",
+        "cc.Label",
+        "cc.Sprite",
+        "cc.Widget"
+      ]
+    },
+    {
+      "uuid": "ecs.gallery",
+      "path": "gallery.scene.json",
+      "kind": "scene",
+      "depends": [
+        "2b1ac59a-eccf-4c5a-ae44-ee2313507b57",
+        "31bc895a-c003-4566-a9f3-2e54ae1c17dc"
+      ],
+      "instances": [
+        {
+          "parent": 2,
+          "prefab": "2b1ac59a-eccf-4c5a-ae44-ee2313507b57"
+        }
+      ],
+      "components": [
+        "cc.Camera",
+        "cc.Canvas",
+        "cc.Label",
+        "cc.Sprite"
+      ]
+    }
+  ],
+  "adaptations": [
+    "BundleMain/label.prefab · built-in sprite material → ECS default",
+    "Scene/helloworld.fire · built-in sprite material → ECS default",
+    "gallery.scene.json · ECS scene",
+    "game.js · ECS adapter"
+  ],
+  "unsupported": [
+    "Live/AutoAtlas.pac"
+  ],
+  "excluded": [
+    "BundleMain/UILive.prefab",
+    "Live/1.png",
+    "Live/2.png",
+    "Live/3.png",
+    "Live/4.png",
+    "Live/5.png",
+    "Live/6.png",
+    "Live/title.png"
+  ],
+  "issues": [],
+  "version": "0.9.1",
+  "revision": "r-a08778a5ea544e0b",
+  "files": 39,
+  "bytes": 242550
+}

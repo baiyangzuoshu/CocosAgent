@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "zhanqi-sanguo",
+  "name": "战棋三国",
+  "version": "1.0.0",
+  "orientation": "landscape",
+  "resolution": [
+    960,
+    540
+  ]
+}
+

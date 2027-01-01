@@ -1,0 +1,92 @@
+:root {
+  color-scheme: dark;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: #e5ebee;
+  background: #101417;
+  --muted: #98a8b1;
+  --line: #2d373e;
+  --accent: #92ead4;
+  --panel: #192025;
+}
+* { box-sizing: border-box }
+body, h1, h2 { margin: 0 }
+h1 { font-size: 21px; font-weight: 700; letter-spacing: -.6px }
+h1 b { color: var(--accent); font-weight: 600 }
+h2 { font-size: 14px; font-weight: 600 }
+code, output, #systems, #batches, .num { font: 13px/1.4 Consolas, "SF Mono", monospace }
+code, small, .sub { color: var(--muted) }
+header { background: #161c20; border-bottom: 1px solid var(--line) }
+.bar, main { width: min(1400px, 94%); margin: auto }
+.bar, .heading, .screen-title, nav, .tabs, .controls, .batch-label { display:flex; align-items: center; gap:12px }
+.bar { height: 65px }
+.divider { width:1px; height:18px; background: #3e494f; margin: 0 3px }
+#status, #score { font-size: 13px; color: var(--accent) }
+#status::before, .screen-title i { display: inline-block; width: 7px; height: 7px; background: currentColor; border-radius: 50%; content: "" }
+#status::before { margin-right: 8px }
+#status.paused { color: #fac583 }
+.spacer { flex: 1 }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: 18px; padding: 26px 0 34px; align-items: start }
+nav { grid-column: 1 / -1; flex-wrap: wrap; justify-content: space-between }
+button { font: inherit; color: var(--muted); background: transparent; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; white-space: nowrap }
+button:hover { color: #fff; background: #263139 }
+button[aria-pressed=true] { background: #31403f; color: #a4f8e3; font-weight: 600 }
+.tabs { gap: 4px; padding: 3px; background: #1c2328; border-radius: 8px }
+.controls { gap: 7px }
+.controls button { border: 1px solid #35414a; background: #1b2329; color: #dce7e9; padding: 8px 18px }
+.controls button:hover { background: #33424b }
+#play { color: #112926; background: var(--accent); font-weight: 600; min-width: 94px }
+#play:hover { background: #b2f7e4 }
+.screen, .panel, details { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden }
+.viewport { min-width: 0; display: grid; gap: 14px }
+.trace { display: grid; grid-template-columns: minmax(134px, 1.3fr) 1fr 1fr .65fr; align-items: center; gap: 12px }
+.trace label { display: grid; grid-template-columns: auto; margin: 0; gap: 4px; font-size: 12px; color: var(--muted); min-width:0 }
+.trace select { border: 1px solid #3e4f56; background:#11191e; border-radius:5px; color:#dfebe9; padding:5px; min-width: 0; width:100% }
+.trace code { display: block; margin-top: 6px; color: #e0eded; overflow-wrap: anywhere }
+.screen-title { padding: 13px 18px; gap: 10px }
+.screen-title i { color: #8298ac }
+.screen-title strong { font-weight: 500 }
+.stage { position: relative; background: #0a0f16 }
+#game { width:100%; height:auto; display:block; touch-action: none }
+#game.fly { cursor: crosshair }
+#message { position: absolute; background: #101820ed; color: #ddf7f4; padding: 14px; border-radius: 6px; top:50%; left:50%; transform: translate(-50%, -50%) }
+.footnote { min-height: 46px; color: #c7d2d6; padding: 12px 18px; font-size: 13px }
+aside { display: grid; gap: 14px; min-width: 0 }
+.panel { padding: 16px 18px }
+.heading, .batch-label { justify-content: space-between; margin-bottom: 13px }
+#stats { display:grid; grid-template-columns: repeat(3,1fr); gap: 13px 9px; padding-bottom: 14px; border-bottom: 1px solid var(--line) }
+#stats .num { display:block; font-size: 21px; letter-spacing: -.65px; font-weight: 500 }
+#stats div:first-child .num { color: var(--accent) }
+.batch-label { margin: 14px 0 9px; color: #d4dde3; font-size: 13px }
+#batches { display: flex; gap: 3px; flex-wrap: wrap; min-height: 23px; color: var(--muted) }
+#batches span { flex: 1; min-width: 18px; padding: 3px 0; text-align: center; color: #10191f; font-weight: bold; border-radius: 3px }
+label { display: grid; grid-template-columns: 66px 1fr 46px; align-items: center; margin-top: 10px; color: #c4cfd5; font-size: 13px }
+input { min-width: 0; width: 100%; accent-color: var(--accent); cursor: pointer }
+output { text-align:right }
+#systems { display: grid; gap: 5px; font-size:12px; color:#bbcbd2 }
+#systems > div {display:grid; grid-template-columns: 104px 1fr 48px; gap: 8px; align-items:center }
+#systems b { text-align:right; font-weight:400; color:var(--muted) }
+#entity { overflow-wrap: anywhere; max-width: 65% }
+#systems i { display:block; height:4px; background:#70b6a9; border-radius:3px }
+details { padding: 13px 18px; font-size:13px; color: var(--muted); grid-column: 1 }
+summary { cursor:pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+@media(max-width: 980px) {
+  main { grid-template-columns: 1fr; gap:14px; padding-top:18px }
+  aside { grid-template-columns: 1fr 1fr }
+  .systems { grid-column: 2; grid-row: 1 / span 2 }
+  #systems { gap: 8px }
+}
+@media(max-width: 670px) {
+  .trace { grid-template-columns: 1fr 1fr }
+  .bar { height: 54px; gap: 8px }
+  .bar code, .divider, .sub { display:none }
+  nav { gap:9px }
+  .tabs,.controls { width:100% }
+  .tabs button,.controls button { flex:1; font-size:13px; padding: 9px 4px }
+  .controls #play {min-width:0}
+  aside { grid-template-columns:1fr }
+  .systems { grid-column: 1; grid-row: auto }
+  .screen-title, .footnote { padding:10px 11px }
+  #resolution { font-size:11px }
+  #score { font-size:12px }
+}

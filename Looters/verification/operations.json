@@ -1,0 +1,16 @@
+{
+  "auth": true,
+  "origin": true,
+  "scope": true,
+  "duplicateRejected": true,
+  "restart": true,
+  "restoreAndLogin": true,
+  "backup": {
+    "integrity": "ok",
+    "players": 2,
+    "clans": 0,
+    "members": 0,
+    "friends": 0,
+    "messages": 0
+  }
+}

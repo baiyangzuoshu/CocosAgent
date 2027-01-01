@@ -1,0 +1,363 @@
+{
+  "schema": 1,
+  "platform": "Windows / loopback / Chromium SwiftShader",
+  "cli": "0.12.0",
+  "node": "v24.15.0",
+  "web": {
+    "link-up": {
+      "task": "session",
+      "acceptanceSha256": "04a6c86eb95f9d69adb5547dc193c327f5c1c2c101e368c8d6d5166e75000430",
+      "webSha256": "d5353f4ba9a518f25f03ffb91979154895b23242d85205a1d1ac22cc7bfbcdd3",
+      "modes": [
+        "canvas",
+        "webgl",
+        "offline"
+      ]
+    },
+    "happy-life": {
+      "task": "web",
+      "acceptanceSha256": "eca91763915df062e0bcdecd24ae1755e8b0608e7eb31246ec3828aee0d689bd",
+      "webSha256": "1e3f728136a307db063047491fbd470c360c9e184b7b07e3cbf189bc02840217",
+      "modes": [
+        "canvas",
+        "webgl",
+        "offline"
+      ]
+    },
+    "color-block-jam": {
+      "task": "session",
+      "acceptanceSha256": "0f9d3ad44a461694d001c99c829fa01b8c6db65b9af86c8a555527c767119d0f",
+      "webSha256": "69752ab0d5086ce136c50c060ffd4b17553ec56e97889db76794f6ceb3fa6beb",
+      "modes": [
+        "canvas",
+        "webgl",
+        "offline"
+      ]
+    },
+    "honey-guard": {
+      "task": "web",
+      "acceptanceSha256": "8301b20169d2a7a8e7f03cc2b6cc82fe4664fb55f26d4fffa3bf4d9b65a8f727",
+      "webSha256": "b41fadea1f1da681db71c9a742fdfdd444f2adf1c5ade87cba321b32d81690d3",
+      "modes": [
+        "canvas",
+        "webgl",
+        "offline"
+      ]
+    },
+    "car": {
+      "task": "session",
+      "acceptanceSha256": "4877f325175155e905f4978d058f816932dcb28c2e574fa2591fa156791d71b4",
+      "webSha256": "cc86e3daae7e4c31d2f94ef93a9ad034a9e9cf6e2e82de49e7a6cff197874c3f",
+      "modes": [
+        "canvas",
+        "webgl",
+        "offline"
+      ]
+    }
+  },
+  "play": {
+    "reportSha256": "3b3139208f871cd1a9f05d400e6411e861cdb724ce94aa5dfc7569eb824ca798",
+    "hostSha256": "507d42e5e36b268866bce6b16ea8b1de8e894926eaedff95879be5af8f1cecca",
+    "browser": "159.0.8154.6",
+    "renderer": "WebGL / Chromium SwiftShader",
+    "engine": {
+      "version": "2.4.15",
+      "sha256": "5b82ce1f569ac46b554e1e05ddee81dda7a2128c5eaf591323182d3c9da2574c"
+    },
+    "cycles": 2,
+    "shots": 10,
+    "navigations": 1,
+    "configRecovery": true,
+    "cancelRecovery": true,
+    "games": [
+      {
+        "id": "honey-guard",
+        "version": "1.0.0",
+        "sha256": "ce50cdcda3b1c5ce6cde3ca4c2cf3c9224e74e370cf07fcac499773a9270b2cf"
+      },
+      {
+        "id": "car",
+        "version": "1.0.1",
+        "sha256": "595bbcb7699a4bb74bbe76a2b81ad9065a3c42d8c3847903c60c3ef3330d5c91",
+        "previousVersion": "1.0.0"
+      },
+      {
+        "id": "link-up",
+        "version": "1.0.0",
+        "sha256": "907f2c84779cd55f46833fb052000e37e94aa412cc992a6929357e61b4cd7fe1"
+      },
+      {
+        "id": "color-block-jam",
+        "version": "1.0.0",
+        "sha256": "d0938bc46fe1005da5cfca8b5e6bc5c112cee91b8cccf0e39004a79cf5952463"
+      },
+      {
+        "id": "happy-life",
+        "version": "1.0.0",
+        "sha256": "8119bee7ac1092c31d290d2a03ffd5d4dc0aa2b2fe9f78c508bf0bda69f70040"
+      }
+    ],
+    "runs": [
+      {
+        "id": "honey-guard",
+        "cycle": 1,
+        "play": {
+          "gold": 85,
+          "wave": 1,
+          "restored": false
+        },
+        "enterMs": 2753,
+        "nodes": [
+          8,
+          8
+        ],
+        "heapBytes": 10568584
+      },
+      {
+        "id": "car",
+        "cycle": 1,
+        "play": {
+          "level": 1,
+          "vehicles": 4,
+          "win": true
+        },
+        "enterMs": 23556,
+        "nodes": [
+          8,
+          8
+        ],
+        "heapBytes": 15367596
+      },
+      {
+        "id": "link-up",
+        "cycle": 1,
+        "play": {
+          "stage": 1,
+          "tiles": 12,
+          "reentered": false
+        },
+        "enterMs": 5188,
+        "nodes": [
+          8,
+          8
+        ],
+        "heapBytes": 18304880
+      },
+      {
+        "id": "color-block-jam",
+        "cycle": 1,
+        "play": {
+          "layout": 31,
+          "remaining": 19,
+          "reentered": false
+        },
+        "enterMs": 29769,
+        "nodes": [
+          8,
+          8
+        ],
+        "heapBytes": 29550156
+      },
+      {
+        "id": "happy-life",
+        "cycle": 1,
+        "play": {
+          "scene": "scene_Game",
+          "house": 0,
+          "fields": 3,
+          "cash": 29999500,
+          "spent": 500
+        },
+        "enterMs": 18771,
+        "nodes": [
+          8,
+          8
+        ],
+        "heapBytes": 41420012
+      },
+      {
+        "id": "honey-guard",
+        "cycle": 2,
+        "play": {
+          "gold": 85,
+          "wave": 1,
+          "restored": true
+        },
+        "enterMs": 1451,
+        "nodes": [
+          8,
+          8
+        ],
+        "heapBytes": 41617528
+      },
+      {
+        "id": "car",
+        "cycle": 2,
+        "play": {
+          "level": 2,
+          "restored": true,
+          "parked": 1,
+          "queue": 24
+        },
+        "enterMs": 14529,
+        "nodes": [
+          8,
+          8
+        ],
+        "heapBytes": 41876200
+      },
+      {
+        "id": "link-up",
+        "cycle": 2,
+        "play": {
+          "stage": 1,
+          "tiles": 10,
+          "reentered": true
+        },
+        "enterMs": 5170,
+        "nodes": [
+          8,
+          8
+        ],
+        "heapBytes": 43327764
+      },
+      {
+        "id": "color-block-jam",
+        "cycle": 2,
+        "play": {
+          "layout": 31,
+          "remaining": 19,
+          "restored": true
+        },
+        "enterMs": 37371,
+        "nodes": [
+          8,
+          8
+        ],
+        "heapBytes": 43535240
+      },
+      {
+        "id": "happy-life",
+        "cycle": 2,
+        "play": {
+          "scene": "scene_Game",
+          "house": 0,
+          "fields": 3,
+          "cash": 29999500,
+          "restored": true
+        },
+        "enterMs": 16264,
+        "nodes": [
+          8,
+          8
+        ],
+        "heapBytes": 44357956
+      }
+    ],
+    "last": {
+      "scene": "GameBox",
+      "nodes": 8,
+      "assets": 0,
+      "bundles": 0,
+      "persistent": 0,
+      "gameListeners": 5,
+      "directorListeners": 2,
+      "classes": 223,
+      "scheduler": 0,
+      "fonts": 0,
+      "audio": 0,
+      "canvases": 1,
+      "width": 390,
+      "height": 844,
+      "entries": "10",
+      "exits": "10",
+      "releases": "10",
+      "errors": "1",
+      "textures": "7854",
+      "dropped": "7854",
+      "cancelled": "1",
+      "pending": "0",
+      "timers": "0",
+      "scripts": "5"
+    },
+    "intentionalFailures": [
+      "missing manifest (404)",
+      "cancel during manifest request"
+    ],
+    "unexpectedBrowserErrors": 0
+  },
+  "parked": {
+    "reportSha256": "e36db3fba452ba819bcf0c81d0868c7050f3875f1e140b4ba06bf887b89e516c",
+    "runs": [
+      {
+        "id": "car",
+        "cycle": 1,
+        "play": {
+          "level": 1,
+          "vehicles": 4,
+          "win": true
+        },
+        "enterMs": 46782,
+        "nodes": [
+          8,
+          8
+        ],
+        "heapBytes": 14569108
+      },
+      {
+        "id": "car",
+        "cycle": 2,
+        "play": {
+          "level": 2,
+          "restored": true,
+          "parked": 1,
+          "queue": 24
+        },
+        "enterMs": 21032,
+        "nodes": [
+          8,
+          8
+        ],
+        "heapBytes": 14466400
+      },
+      {
+        "id": "car",
+        "cycle": 3,
+        "play": {
+          "level": 2,
+          "parked": 1,
+          "queue": 24,
+          "restored": true
+        },
+        "enterMs": 18745,
+        "nodes": [
+          8,
+          8
+        ],
+        "heapBytes": 17275968
+      }
+    ]
+  },
+  "newProject": {
+    "acceptanceSha256": "60c8f3140fd7b6e72d61e180c5515e7e0dc1637644b852d6b92afb397b5b17f4",
+    "phases": [
+      "start",
+      "before",
+      "after",
+      "delivery"
+    ],
+    "game": "first-game",
+    "installation": "1fc985c8677b3abb8c94b72485785827e3f490246dca2ae3396d454e72ae9a7d"
+  },
+  "boundaries": [
+    "local guest only",
+    "no production service or device test",
+    "JS heap samples exclude GPU memory"
+  ],
+  "release": {
+    "sha256": "507d42e5e36b268866bce6b16ea8b1de8e894926eaedff95879be5af8f1cecca",
+    "files": 8970,
+    "bytes": 254731217,
+    "revision": 6
+  }
+}

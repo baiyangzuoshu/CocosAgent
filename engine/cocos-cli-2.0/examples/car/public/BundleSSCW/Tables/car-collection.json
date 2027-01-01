@@ -1,0 +1,1602 @@
+{
+  "1": {
+    "id": "1",
+    "area": 1,
+    "name": "慈菇",
+    "pic": "veg_1",
+    "sort": 1,
+    "recommendation": "广东人民的年宵传统菜"
+  },
+  "2": {
+    "id": "2",
+    "area": 1,
+    "name": "红橙",
+    "pic": "veg_2",
+    "sort": 1,
+    "recommendation": "富含氨基酸和矿物质"
+  },
+  "3": {
+    "id": "3",
+    "area": 2,
+    "name": "沙糖桔",
+    "pic": "veg_3",
+    "sort": 1,
+    "recommendation": "好吃到停不下来"
+  },
+  "4": {
+    "id": "4",
+    "area": 2,
+    "name": "甜玉米",
+    "pic": "veg_4",
+    "sort": 1,
+    "recommendation": "太脆甜啦！生啃都纯甜"
+  },
+  "5": {
+    "id": "5",
+    "area": 3,
+    "name": "水性杨花",
+    "pic": "veg_5",
+    "sort": 1,
+    "recommendation": "海里也有花 美丽又爽口"
+  },
+  "6": {
+    "id": "6",
+    "area": 3,
+    "name": "鸡蛋果",
+    "pic": "veg_6",
+    "sort": 1,
+    "recommendation": "甜软粉糯的“鸡蛋”"
+  },
+  "7": {
+    "id": "7",
+    "area": 3,
+    "name": "美味牛杆菌",
+    "pic": "veg_7",
+    "sort": 1,
+    "recommendation": "闻起来有淡淡坚果香气"
+  },
+  "8": {
+    "id": "8",
+    "area": 4,
+    "name": "刺梨",
+    "pic": "veg_8",
+    "sort": 1,
+    "recommendation": "口腔溃疡来点它"
+  },
+  "9": {
+    "id": "9",
+    "area": 5,
+    "name": "儿菜",
+    "pic": "veg_9",
+    "sort": 1,
+    "recommendation": "四川人的童年回忆"
+  },
+  "10": {
+    "id": "10",
+    "area": 5,
+    "name": "春见耙耙柑",
+    "pic": "veg_10",
+    "sort": 1,
+    "recommendation": "“爆珠鱼子酱”"
+  },
+  "11": {
+    "id": "11",
+    "area": 6,
+    "name": "黔江羊肚菌",
+    "pic": "veg_11",
+    "sort": 1,
+    "recommendation": "鲜美的菌中之王"
+  },
+  "12": {
+    "id": "12",
+    "area": 7,
+    "name": "昌果红土豆",
+    "pic": "veg_12",
+    "sort": 1,
+    "recommendation": "不仅好看还好吃"
+  },
+  "13": {
+    "id": "13",
+    "area": 8,
+    "name": "荆芥",
+    "pic": "veg_13",
+    "sort": 1,
+    "recommendation": "河南省菜 味苦似薄荷"
+  },
+  "14": {
+    "id": "14",
+    "area": 8,
+    "name": "信阳樱桃",
+    "pic": "veg_14",
+    "sort": 1,
+    "recommendation": "红黄相间 酸酸甜甜"
+  },
+  "15": {
+    "id": "15",
+    "area": 9,
+    "name": "棒棒菜",
+    "pic": "veg_15",
+    "sort": 1,
+    "recommendation": "冬日食材中独树一帜"
+  },
+  "16": {
+    "id": "16",
+    "area": 10,
+    "name": "樟树港辣椒",
+    "pic": "veg_16",
+    "sort": 1,
+    "recommendation": "辣椒界的“爱马仕”"
+  },
+  "17": {
+    "id": "17",
+    "area": 11,
+    "name": "赣南脐橙",
+    "pic": "veg_17",
+    "sort": 1,
+    "recommendation": "vc炸弹 好吃会上瘾"
+  },
+  "18": {
+    "id": "18",
+    "area": 11,
+    "name": "空心菜",
+    "pic": "veg_18",
+    "sort": 1,
+    "recommendation": "爽脆美味 低脂健康"
+  },
+  "19": {
+    "id": "19",
+    "area": 12,
+    "name": "芭乐",
+    "pic": "veg_19",
+    "sort": 1,
+    "recommendation": "脂肪杀手"
+  },
+  "20": {
+    "id": "20",
+    "area": 12,
+    "name": "岵山荔枝",
+    "pic": "veg_20",
+    "sort": 1,
+    "recommendation": "皮薄核小，肉厚汁多"
+  },
+  "21": {
+    "id": "21",
+    "area": 13,
+    "name": "慈溪杨梅",
+    "pic": "veg_21",
+    "sort": 1,
+    "recommendation": "饱满多汁 口口生津"
+  },
+  "22": {
+    "id": "22",
+    "area": 13,
+    "name": "同康竹笋",
+    "pic": "veg_22",
+    "sort": 1,
+    "recommendation": "白嫩如玉 甘甜鲜美"
+  },
+  "23": {
+    "id": "23",
+    "area": 14,
+    "name": "上海青",
+    "pic": "veg_23",
+    "sort": 1,
+    "recommendation": "最熟知最家常的蔬菜之一"
+  },
+  "24": {
+    "id": "24",
+    "area": 14,
+    "name": "嘉定白蒜",
+    "pic": "veg_24",
+    "sort": 1,
+    "recommendation": "生熟两食 香辣可口"
+  },
+  "25": {
+    "id": "25",
+    "area": 14,
+    "name": "奉贤黄桃",
+    "pic": "veg_25",
+    "sort": 1,
+    "recommendation": "锦绣黄桃 果大肉香"
+  },
+  "26": {
+    "id": "26",
+    "area": 15,
+    "name": "玉丝瓜",
+    "pic": "veg_26",
+    "sort": 1,
+    "recommendation": "董浜筒管玉丝瓜 滑 香 甜"
+  },
+  "27": {
+    "id": "27",
+    "area": 15,
+    "name": "赖葡萄",
+    "pic": "veg_27",
+    "sort": 1,
+    "recommendation": "外形小巧玲珑 果肉甘甜血红"
+  },
+  "28": {
+    "id": "28",
+    "area": 16,
+    "name": "三潭枇杷",
+    "pic": "veg_28",
+    "sort": 1,
+    "recommendation": "果圆润 色鲜丽 味爽口"
+  },
+  "29": {
+    "id": "29",
+    "area": 17,
+    "name": "大葱",
+    "pic": "veg_29",
+    "sort": 1,
+    "recommendation": "肉质细脆 山东骄傲"
+  },
+  "30": {
+    "id": "30",
+    "area": 17,
+    "name": "洪兰菠菜",
+    "pic": "veg_30",
+    "sort": 1,
+    "recommendation": "洪兰菠菜甲天下"
+  },
+  "31": {
+    "id": "31",
+    "area": 17,
+    "name": "陵县西葫芦",
+    "pic": "veg_31",
+    "sort": 1,
+    "recommendation": "葫芦里卖的全是营养"
+  },
+  "32": {
+    "id": "32",
+    "area": 17,
+    "name": "烟台苹果",
+    "pic": "veg_32",
+    "sort": 1,
+    "recommendation": "烟台红富士 享誉海内外"
+  },
+  "33": {
+    "id": "33",
+    "area": 18,
+    "name": "心里美萝卜",
+    "pic": "veg_33",
+    "sort": 1,
+    "recommendation": "怎么做都好吃"
+  },
+  "34": {
+    "id": "34",
+    "area": 18,
+    "name": "房山磨盘柿",
+    "pic": "veg_34",
+    "sort": 1,
+    "recommendation": "色胜金依 甘逾玉液"
+  },
+  "35": {
+    "id": "35",
+    "area": 19,
+    "name": "板栗",
+    "pic": "veg_35",
+    "sort": 1,
+    "recommendation": "糖炒板栗 无人能拒"
+  },
+  "36": {
+    "id": "36",
+    "area": 20,
+    "name": "晋州鸭梨",
+    "pic": "veg_36",
+    "sort": 1,
+    "recommendation": "“三大果霸”之一"
+  },
+  "37": {
+    "id": "37",
+    "area": 20,
+    "name": "玉田白菜",
+    "pic": "veg_37",
+    "sort": 1,
+    "recommendation": "“玉菜”之称 白菜中的上品"
+  },
+  "38": {
+    "id": "38",
+    "area": 21,
+    "name": "汾州核桃",
+    "pic": "veg_38",
+    "sort": 1,
+    "recommendation": "个大 壳薄 肉厚 营养"
+  },
+  "39": {
+    "id": "39",
+    "area": 21,
+    "name": "洪洞莲藕",
+    "pic": "veg_39",
+    "sort": 1,
+    "recommendation": "皮白如玉 酥脆无渣"
+  },
+  "40": {
+    "id": "40",
+    "area": 21,
+    "name": "大辣椒",
+    "pic": "veg_40",
+    "sort": 1,
+    "recommendation": "个大肉厚 清脆味美"
+  },
+  "41": {
+    "id": "41",
+    "area": 22,
+    "name": "先锋枸杞",
+    "pic": "veg_41",
+    "sort": 1,
+    "recommendation": "枸杞中的“红宝石”"
+  },
+  "42": {
+    "id": "42",
+    "area": 23,
+    "name": "周至猕猴桃",
+    "pic": "veg_42",
+    "sort": 1,
+    "recommendation": "维c之冠 果中珍品"
+  },
+  "43": {
+    "id": "43",
+    "area": 23,
+    "name": "太白甘蓝",
+    "pic": "veg_43",
+    "sort": 1,
+    "recommendation": "包心瓷实 叶厚味美"
+  },
+  "44": {
+    "id": "44",
+    "area": 24,
+    "name": "民勤人参果",
+    "pic": "veg_44",
+    "sort": 1,
+    "recommendation": "高蛋白低脂肪的“金果果”"
+  },
+  "45": {
+    "id": "45",
+    "area": 24,
+    "name": "定西土豆",
+    "pic": "veg_45",
+    "sort": 1,
+    "recommendation": "CCTV十大魅力农产品"
+  },
+  "46": {
+    "id": "46",
+    "area": 25,
+    "name": "黄菇",
+    "pic": "veg_46",
+    "sort": 1,
+    "recommendation": "雍正时期被称为“皇菇”"
+  },
+  "47": {
+    "id": "47",
+    "area": 26,
+    "name": "六盘山蚕豆",
+    "pic": "veg_47",
+    "sort": 1,
+    "recommendation": "好山好水好蚕豆"
+  },
+  "48": {
+    "id": "48",
+    "area": 26,
+    "name": "丁北西芹",
+    "pic": "veg_48",
+    "sort": 1,
+    "recommendation": "降脂界的蔬菜天后"
+  },
+  "49": {
+    "id": "49",
+    "area": 27,
+    "name": "吐鲁番葡萄",
+    "pic": "veg_49",
+    "sort": 1,
+    "recommendation": "好葡萄 每一口都是幸福"
+  },
+  "50": {
+    "id": "50",
+    "area": 27,
+    "name": "阿克苏苹果",
+    "pic": "veg_50",
+    "sort": 1,
+    "recommendation": "世界上独一无二的“糖心”大苹果"
+  },
+  "51": {
+    "id": "51",
+    "area": 27,
+    "name": "哈密瓜",
+    "pic": "veg_51",
+    "sort": 1,
+    "recommendation": "瓜肉肥厚 味甘如蜜"
+  },
+  "52": {
+    "id": "52",
+    "area": 28,
+    "name": "朝阳大枣",
+    "pic": "veg_52",
+    "sort": 1,
+    "recommendation": "素有“北方玛瑙”之称"
+  },
+  "53": {
+    "id": "53",
+    "area": 29,
+    "name": "卧龙白蘑",
+    "pic": "veg_53",
+    "sort": 1,
+    "recommendation": "洁如玉盘 嫩如鲜笋"
+  },
+  "54": {
+    "id": "54",
+    "area": 30,
+    "name": "北极蓝莓",
+    "pic": "veg_54",
+    "sort": 1,
+    "recommendation": "维E和氨基酸圣体"
+  },
+  "55": {
+    "id": "55",
+    "area": 30,
+    "name": "尚志红树莓",
+    "pic": "veg_55",
+    "sort": 1,
+    "recommendation": "颜色艳丽 香气浓郁"
+  },
+  "56": {
+    "id": "56",
+    "area": 31,
+    "name": "文昌椰子",
+    "pic": "veg_56",
+    "sort": 1,
+    "recommendation": "浑身上下都是宝"
+  },
+  "57": {
+    "id": "57",
+    "area": 31,
+    "name": "海葡萄",
+    "pic": "veg_57",
+    "sort": 1,
+    "recommendation": "可食可赏"
+  },
+  "58": {
+    "id": "58",
+    "area": 31,
+    "name": "琼中绿橙",
+    "pic": "veg_58",
+    "sort": 1,
+    "recommendation": "皮薄汁多 酸甜适中 营养丰富"
+  },
+  "59": {
+    "id": "59",
+    "area": 32,
+    "name": "台湾凤梨",
+    "pic": "veg_59",
+    "sort": 1,
+    "recommendation": "台湾三大名果之一"
+  },
+  "60": {
+    "id": "60",
+    "area": 32,
+    "name": "台湾释迦果",
+    "pic": "veg_60",
+    "sort": 1,
+    "recommendation": "果似佛头 食之补脾"
+  },
+  "61": {
+    "id": "61",
+    "area": 1,
+    "name": "金鲳鱼",
+    "pic": "veg_61",
+    "sort": 2,
+    "recommendation": "炒 蒸 炖 怎么做都好吃"
+  },
+  "62": {
+    "id": "62",
+    "area": 1,
+    "name": "湛江生蚝",
+    "pic": "veg_62",
+    "sort": 2,
+    "recommendation": "鲜嫩肥美 无与伦比"
+  },
+  "63": {
+    "id": "63",
+    "area": 2,
+    "name": "皮皮虾",
+    "pic": "veg_63",
+    "sort": 2,
+    "recommendation": "很皮 但很好吃"
+  },
+  "64": {
+    "id": "64",
+    "area": 2,
+    "name": "沙虫",
+    "pic": "veg_64",
+    "sort": 2,
+    "recommendation": "其貌不扬 药用价值高"
+  },
+  "65": {
+    "id": "65",
+    "area": 3,
+    "name": "弓鱼",
+    "pic": "veg_65",
+    "sort": 2,
+    "recommendation": "名副其实的“洱海花”"
+  },
+  "66": {
+    "id": "66",
+    "area": 4,
+    "name": "鲟鱼",
+    "pic": "veg_66",
+    "sort": 2,
+    "recommendation": "水中“活化石”"
+  },
+  "67": {
+    "id": "67",
+    "area": 5,
+    "name": "鱼子酱",
+    "pic": "veg_67",
+    "sort": 2,
+    "recommendation": "被誉为“黑色黄金”"
+  },
+  "68": {
+    "id": "68",
+    "area": 7,
+    "name": "亚东鲑鱼",
+    "pic": "veg_68",
+    "sort": 2,
+    "recommendation": "鱼体肥满 肉质鲜嫩"
+  },
+  "69": {
+    "id": "69",
+    "area": 9,
+    "name": "武昌鱼",
+    "pic": "veg_69",
+    "sort": 2,
+    "recommendation": "性温 味甘 老少皆宜"
+  },
+  "70": {
+    "id": "70",
+    "area": 12,
+    "name": "九节虾",
+    "pic": "veg_70",
+    "sort": 2,
+    "recommendation": "又大又Q弹"
+  },
+  "71": {
+    "id": "71",
+    "area": 12,
+    "name": "漳港海蚌",
+    "pic": "veg_71",
+    "sort": 2,
+    "recommendation": "明朝时的宫廷贡品"
+  },
+  "72": {
+    "id": "72",
+    "area": 13,
+    "name": "长街蛏子",
+    "pic": "veg_72",
+    "sort": 2,
+    "recommendation": "肉白鲜嫩 微甜Q弹"
+  },
+  "73": {
+    "id": "73",
+    "area": 14,
+    "name": "东海带鱼",
+    "pic": "veg_73",
+    "sort": 2,
+    "recommendation": "“开春第一鲜”"
+  },
+  "74": {
+    "id": "74",
+    "area": 15,
+    "name": "河豚",
+    "pic": "veg_74",
+    "sort": 2,
+    "recommendation": "“长江三鲜”之一"
+  },
+  "75": {
+    "id": "75",
+    "area": 15,
+    "name": "大闸蟹",
+    "pic": "veg_75",
+    "sort": 2,
+    "recommendation": "中国三大古名蟹唯一存世品种"
+  },
+  "76": {
+    "id": "76",
+    "area": 15,
+    "name": "盱眙龙虾",
+    "pic": "veg_76",
+    "sort": 2,
+    "recommendation": "色、香、味、营养俱佳的美味食品"
+  },
+  "77": {
+    "id": "77",
+    "area": 16,
+    "name": "臭鳜鱼",
+    "pic": "veg_77",
+    "sort": 2,
+    "recommendation": "中国八大名菜之一"
+  },
+  "78": {
+    "id": "78",
+    "area": 17,
+    "name": "桑岛刺身",
+    "pic": "veg_78",
+    "sort": 2,
+    "recommendation": "刺身中的佼佼者"
+  },
+  "79": {
+    "id": "79",
+    "area": 17,
+    "name": "荣成海胆",
+    "pic": "veg_79",
+    "sort": 2,
+    "recommendation": "“海中刺客”味道鲜美，营养丰富"
+  },
+  "80": {
+    "id": "80",
+    "area": 17,
+    "name": "临沂大银鱼",
+    "pic": "veg_80",
+    "sort": 2,
+    "recommendation": "洁白鲜嫩，无鳞无刺"
+  },
+  "81": {
+    "id": "81",
+    "area": 19,
+    "name": "黄板泥鳅",
+    "pic": "veg_81",
+    "sort": 2,
+    "recommendation": "“水中之参”"
+  },
+  "82": {
+    "id": "82",
+    "area": 20,
+    "name": "昌黎扇贝",
+    "pic": "veg_82",
+    "sort": 2,
+    "recommendation": "肉质饱满 丰腴可口"
+  },
+  "83": {
+    "id": "83",
+    "area": 21,
+    "name": "晋城三文鱼",
+    "pic": "veg_83",
+    "sort": 2,
+    "recommendation": "一方水土养一方鱼"
+  },
+  "84": {
+    "id": "84",
+    "area": 25,
+    "name": "湟鱼",
+    "pic": "veg_84",
+    "sort": 2,
+    "recommendation": "美味的小鱼干"
+  },
+  "85": {
+    "id": "85",
+    "area": 28,
+    "name": "金州海蛎子",
+    "pic": "veg_85",
+    "sort": 2,
+    "recommendation": "宴席名肴“炸蛎黄”"
+  },
+  "86": {
+    "id": "86",
+    "area": 29,
+    "name": "珲春帝王蟹",
+    "pic": "veg_86",
+    "sort": 2,
+    "recommendation": "好吃好贵"
+  },
+  "87": {
+    "id": "87",
+    "area": 30,
+    "name": "大马哈鱼籽",
+    "pic": "veg_87",
+    "sort": 2,
+    "recommendation": "“水中珍品”"
+  },
+  "88": {
+    "id": "88",
+    "area": 31,
+    "name": "罗非鱼",
+    "pic": "veg_88",
+    "sort": 2,
+    "recommendation": "美味的“白色三文鱼”"
+  },
+  "89": {
+    "id": "89",
+    "area": 32,
+    "name": "乌鱼子",
+    "pic": "veg_89",
+    "sort": 2,
+    "recommendation": "有种特别的口感"
+  },
+  "90": {
+    "id": "90",
+    "area": 34,
+    "name": "澳门生蚝",
+    "pic": "veg_90",
+    "sort": 2,
+    "recommendation": "八仙过海 鲜蚝之王"
+  },
+  "91": {
+    "id": "91",
+    "area": 1,
+    "name": "煲仔饭",
+    "pic": "veg_91",
+    "sort": 3,
+    "recommendation": "干香脆口 滋味悠长"
+  },
+  "92": {
+    "id": "92",
+    "area": 1,
+    "name": "肠粉",
+    "pic": "veg_92",
+    "sort": 3,
+    "recommendation": "软润爽滑 入口Q弹"
+  },
+  "93": {
+    "id": "93",
+    "area": 1,
+    "name": "菊花糕",
+    "pic": "veg_93",
+    "sort": 3,
+    "recommendation": "糜饭食会饱 菊花糕孬巧"
+  },
+  "94": {
+    "id": "94",
+    "area": 1,
+    "name": "阳江炒米饼",
+    "pic": "veg_94",
+    "sort": 3,
+    "recommendation": "广东“四大名饼”之一"
+  },
+  "95": {
+    "id": "95",
+    "area": 1,
+    "name": "杨航腐乳饼",
+    "pic": "veg_95",
+    "sort": 3,
+    "recommendation": "柔润清香，甜里带着特殊香味"
+  },
+  "96": {
+    "id": "96",
+    "area": 2,
+    "name": "柳州螺蛳",
+    "pic": "veg_96",
+    "sort": 3,
+    "recommendation": "螺蛳粉的好伴侣"
+  },
+  "97": {
+    "id": "97",
+    "area": 3,
+    "name": "鲜花饼",
+    "pic": "veg_97",
+    "sort": 3,
+    "recommendation": "滇式月饼的经典代表之一"
+  },
+  "98": {
+    "id": "98",
+    "area": 3,
+    "name": "乳扇",
+    "pic": "veg_98",
+    "sort": 3,
+    "recommendation": "鲜香的下酒好菜"
+  },
+  "99": {
+    "id": "99",
+    "area": 3,
+    "name": "竹筒饭",
+    "pic": "veg_99",
+    "sort": 3,
+    "recommendation": "香竹之清香和米饭之芬芳"
+  },
+  "100": {
+    "id": "100",
+    "area": 4,
+    "name": "灰豆腐果",
+    "pic": "veg_100",
+    "sort": 3,
+    "recommendation": "仡佬族世代相传的风味特色食品"
+  },
+  "101": {
+    "id": "101",
+    "area": 4,
+    "name": "烤小肠",
+    "pic": "veg_101",
+    "sort": 3,
+    "recommendation": "滋啦冒油 软糯Q弹"
+  },
+  "102": {
+    "id": "102",
+    "area": 4,
+    "name": "丝娃娃",
+    "pic": "veg_102",
+    "sort": 3,
+    "recommendation": "酸辣爽口 开胃健脾"
+  },
+  "103": {
+    "id": "103",
+    "area": 5,
+    "name": "猪儿粑",
+    "pic": "veg_103",
+    "sort": 3,
+    "recommendation": "可甜可盐的“叶儿粑”"
+  },
+  "104": {
+    "id": "104",
+    "area": 5,
+    "name": "蛋烘糕",
+    "pic": "veg_104",
+    "sort": 3,
+    "recommendation": "入选省级天府旅游美食候选名单"
+  },
+  "105": {
+    "id": "105",
+    "area": 5,
+    "name": "钵钵鸡",
+    "pic": "veg_105",
+    "sort": 3,
+    "recommendation": "真正的色香味俱全"
+  },
+  "106": {
+    "id": "106",
+    "area": 6,
+    "name": "火锅",
+    "pic": "veg_106",
+    "sort": 3,
+    "recommendation": "当选为“重庆十大文化符号”之首"
+  },
+  "107": {
+    "id": "107",
+    "area": 6,
+    "name": "橘饼",
+    "pic": "veg_107",
+    "sort": 3,
+    "recommendation": "润肺止咳好帮手"
+  },
+  "108": {
+    "id": "108",
+    "area": 7,
+    "name": "酥油茶",
+    "pic": "veg_108",
+    "sort": 3,
+    "recommendation": "生津止渴 提神醒脑"
+  },
+  "109": {
+    "id": "109",
+    "area": 7,
+    "name": "奶渣",
+    "pic": "veg_109",
+    "sort": 3,
+    "recommendation": "更加天然 更加营养"
+  },
+  "110": {
+    "id": "110",
+    "area": 8,
+    "name": "道口烧鸡",
+    "pic": "veg_110",
+    "sort": 3,
+    "recommendation": "被誉为“中华第一鸡”"
+  },
+  "111": {
+    "id": "111",
+    "area": 8,
+    "name": "胡辣汤",
+    "pic": "veg_111",
+    "sort": 3,
+    "recommendation": "不知道吃什么就来碗胡辣汤"
+  },
+  "112": {
+    "id": "112",
+    "area": 9,
+    "name": "武汉热干面",
+    "pic": "veg_112",
+    "sort": 3,
+    "recommendation": "“中国五大名面”"
+  },
+  "113": {
+    "id": "113",
+    "area": 9,
+    "name": "三鲜豆皮",
+    "pic": "veg_113",
+    "sort": 3,
+    "recommendation": "不可错过的“过早”美食"
+  },
+  "114": {
+    "id": "114",
+    "area": 9,
+    "name": "鸭脖",
+    "pic": "veg_114",
+    "sort": 3,
+    "recommendation": "休闲时刻来一顿"
+  },
+  "115": {
+    "id": "115",
+    "area": 10,
+    "name": "长沙臭豆腐",
+    "pic": "veg_115",
+    "sort": 3,
+    "recommendation": "没吃过臭豆腐就等于没到过长沙"
+  },
+  "116": {
+    "id": "116",
+    "area": 10,
+    "name": "蒿子粑粑",
+    "pic": "veg_116",
+    "sort": 3,
+    "recommendation": "外酥里软 口颊留香"
+  },
+  "117": {
+    "id": "117",
+    "area": 11,
+    "name": "南昌拌粉",
+    "pic": "veg_117",
+    "sort": 3,
+    "recommendation": "没什么是一碗拌粉解决不了的"
+  },
+  "118": {
+    "id": "118",
+    "area": 11,
+    "name": "大塘东坡肉",
+    "pic": "veg_118",
+    "sort": 3,
+    "recommendation": "肥而不腻 酥而不烂"
+  },
+  "119": {
+    "id": "119",
+    "area": 12,
+    "name": "烧肉粽",
+    "pic": "veg_119",
+    "sort": 3,
+    "recommendation": "香甜嫩滑 油润不腻"
+  },
+  "120": {
+    "id": "120",
+    "area": 12,
+    "name": "土笋冻",
+    "pic": "veg_120",
+    "sort": 3,
+    "recommendation": "晶莹透明 鲜嫩脆滑"
+  },
+  "121": {
+    "id": "121",
+    "area": 12,
+    "name": "肉燕",
+    "pic": "veg_121",
+    "sort": 3,
+    "recommendation": "“无燕不成宴，无燕不成年”"
+  },
+  "122": {
+    "id": "122",
+    "area": 12,
+    "name": "橄榄",
+    "pic": "veg_122",
+    "sort": 3,
+    "recommendation": "福州“福果”"
+  },
+  "123": {
+    "id": "123",
+    "area": 13,
+    "name": "定胜糕",
+    "pic": "veg_123",
+    "sort": 3,
+    "recommendation": "色泽淡红 松软香糯"
+  },
+  "124": {
+    "id": "124",
+    "area": 13,
+    "name": "年糕",
+    "pic": "veg_124",
+    "sort": 3,
+    "recommendation": "片炒 汤煮都美味"
+  },
+  "125": {
+    "id": "125",
+    "area": 13,
+    "name": "龙井",
+    "pic": "veg_125",
+    "sort": 3,
+    "recommendation": "中国十大名茶之一"
+  },
+  "126": {
+    "id": "126",
+    "area": 13,
+    "name": "金华火腿",
+    "pic": "veg_126",
+    "sort": 3,
+    "recommendation": "以色、香、味、形“四绝”闻名于世"
+  },
+  "127": {
+    "id": "127",
+    "area": 13,
+    "name": "黄酒",
+    "pic": "veg_127",
+    "sort": 3,
+    "recommendation": "白宫国宴菜单用酒"
+  },
+  "128": {
+    "id": "128",
+    "area": 13,
+    "name": "鸭头",
+    "pic": "veg_128",
+    "sort": 3,
+    "recommendation": "衢州“三头一掌”中名气最大的"
+  },
+  "129": {
+    "id": "129",
+    "area": 13,
+    "name": "泡虾",
+    "pic": "veg_129",
+    "sort": 3,
+    "recommendation": "泡虾不是“虾”"
+  },
+  "130": {
+    "id": "130",
+    "area": 13,
+    "name": "缙云烧饼",
+    "pic": "veg_130",
+    "sort": 3,
+    "recommendation": "传说特供朱元璋的烧饼"
+  },
+  "131": {
+    "id": "131",
+    "area": 14,
+    "name": "蝴蝶酥",
+    "pic": "veg_131",
+    "sort": 3,
+    "recommendation": "松脆香酥 香甜可口"
+  },
+  "132": {
+    "id": "132",
+    "area": 14,
+    "name": "小笼包",
+    "pic": "veg_132",
+    "sort": 3,
+    "recommendation": "皮薄多汁 一口一个"
+  },
+  "133": {
+    "id": "133",
+    "area": 14,
+    "name": "大白兔",
+    "pic": "veg_133",
+    "sort": 3,
+    "recommendation": "最知名最受人们喜爱的糖果"
+  },
+  "134": {
+    "id": "134",
+    "area": 14,
+    "name": "青团",
+    "pic": "veg_134",
+    "sort": 3,
+    "recommendation": "草本香 糯叽叽"
+  },
+  "135": {
+    "id": "135",
+    "area": 15,
+    "name": "鸭油酥烧饼",
+    "pic": "veg_135",
+    "sort": 3,
+    "recommendation": "秦淮八绝之一"
+  },
+  "136": {
+    "id": "136",
+    "area": 15,
+    "name": "桃仁夹糕",
+    "pic": "veg_136",
+    "sort": 3,
+    "recommendation": "软糯香甜 余味绵长"
+  },
+  "137": {
+    "id": "137",
+    "area": 15,
+    "name": "金钱饼",
+    "pic": "veg_137",
+    "sort": 3,
+    "recommendation": "一块能吃的金币"
+  },
+  "138": {
+    "id": "138",
+    "area": 15,
+    "name": "脆饼",
+    "pic": "veg_138",
+    "sort": 3,
+    "recommendation": "西亭脆饼十八层 层层分明能照人"
+  },
+  "139": {
+    "id": "139",
+    "area": 16,
+    "name": "黄山烧饼",
+    "pic": "veg_139",
+    "sort": 3,
+    "recommendation": "香酥味浓 满口留香"
+  },
+  "140": {
+    "id": "140",
+    "area": 16,
+    "name": "淮南牛肉汤",
+    "pic": "veg_140",
+    "sort": 3,
+    "recommendation": "苏豫鲁皖家喻户晓的小吃"
+  },
+  "141": {
+    "id": "141",
+    "area": 16,
+    "name": "老母鸡汤",
+    "pic": "veg_141",
+    "sort": 3,
+    "recommendation": "肥东到肥西 买了只老母鸡"
+  },
+  "142": {
+    "id": "142",
+    "area": 17,
+    "name": "武大郎烧饼",
+    "pic": "veg_142",
+    "sort": 3,
+    "recommendation": "金黄酥香 诱人食欲"
+  },
+  "143": {
+    "id": "143",
+    "area": 17,
+    "name": "崂山可乐",
+    "pic": "veg_143",
+    "sort": 3,
+    "recommendation": "老少皆宜 清爽可口"
+  },
+  "144": {
+    "id": "144",
+    "area": 17,
+    "name": "脂渣",
+    "pic": "veg_144",
+    "sort": 3,
+    "recommendation": "风味浓郁 不可贪多哦"
+  },
+  "145": {
+    "id": "145",
+    "area": 18,
+    "name": "糖葫芦",
+    "pic": "veg_145",
+    "sort": 3,
+    "recommendation": "最爱吃山楂球"
+  },
+  "146": {
+    "id": "146",
+    "area": 18,
+    "name": "驴打滚",
+    "pic": "veg_146",
+    "sort": 3,
+    "recommendation": "中华名小吃 好看又美味"
+  },
+  "147": {
+    "id": "147",
+    "area": 18,
+    "name": "烤鸭",
+    "pic": "veg_147",
+    "sort": 3,
+    "recommendation": "香飘千里 名扬海外"
+  },
+  "148": {
+    "id": "148",
+    "area": 19,
+    "name": "天津大麻花",
+    "pic": "veg_148",
+    "sort": 3,
+    "recommendation": "咸甜皆美味"
+  },
+  "149": {
+    "id": "149",
+    "area": 19,
+    "name": "狗不理包子",
+    "pic": "veg_149",
+    "sort": 3,
+    "recommendation": "人民大会堂的国宴食品"
+  },
+  "150": {
+    "id": "150",
+    "area": 19,
+    "name": "煎饼果子",
+    "pic": "veg_150",
+    "sort": 3,
+    "recommendation": "天津的非物质文化遗产"
+  },
+  "151": {
+    "id": "151",
+    "area": 20,
+    "name": "驴肉火烧",
+    "pic": "veg_151",
+    "sort": 3,
+    "recommendation": "在京津冀的餐饮市场享有盛名"
+  },
+  "152": {
+    "id": "152",
+    "area": 21,
+    "name": "晋中太谷饼",
+    "pic": "veg_152",
+    "sort": 3,
+    "recommendation": "“晋商饮食文化”的典型代表"
+  },
+  "153": {
+    "id": "153",
+    "area": 21,
+    "name": "老陈醋",
+    "pic": "veg_153",
+    "sort": 3,
+    "recommendation": "中国四大名醋之一"
+  },
+  "154": {
+    "id": "154",
+    "area": 21,
+    "name": "棋子豆",
+    "pic": "veg_154",
+    "sort": 3,
+    "recommendation": "二月二 吃豆豆"
+  },
+  "155": {
+    "id": "155",
+    "area": 22,
+    "name": "烤全羊",
+    "pic": "veg_155",
+    "sort": 3,
+    "recommendation": "相当有排面的一道名菜"
+  },
+  "156": {
+    "id": "156",
+    "area": 22,
+    "name": "奶豆腐",
+    "pic": "veg_156",
+    "sort": 3,
+    "recommendation": "“胡乳达”牧民家中常备"
+  },
+  "157": {
+    "id": "157",
+    "area": 22,
+    "name": "马奶酒",
+    "pic": "veg_157",
+    "sort": 3,
+    "recommendation": "元玉浆 “蒙古八珍”之一"
+  },
+  "158": {
+    "id": "158",
+    "area": 23,
+    "name": "富平柿饼",
+    "pic": "veg_158",
+    "sort": 3,
+    "recommendation": "肉多霜厚 入口即化"
+  },
+  "159": {
+    "id": "159",
+    "area": 23,
+    "name": "水晶饼",
+    "pic": "veg_159",
+    "sort": 3,
+    "recommendation": "金面银帮 起皮掉酥"
+  },
+  "160": {
+    "id": "160",
+    "area": 23,
+    "name": "肉夹馍",
+    "pic": "veg_160",
+    "sort": 3,
+    "recommendation": "满足味蕾的肉馅夹馍"
+  },
+  "161": {
+    "id": "161",
+    "area": 23,
+    "name": "甑糕",
+    "pic": "veg_161",
+    "sort": 3,
+    "recommendation": "实为冬春早点的佳品"
+  },
+  "162": {
+    "id": "162",
+    "area": 24,
+    "name": "麻辣烫",
+    "pic": "veg_162",
+    "sort": 3,
+    "recommendation": "没人能拒绝一碗麻辣烫"
+  },
+  "163": {
+    "id": "163",
+    "area": 24,
+    "name": "杏干",
+    "pic": "veg_163",
+    "sort": 3,
+    "recommendation": "居家零食的理想佳品"
+  },
+  "164": {
+    "id": "164",
+    "area": 24,
+    "name": "三炮台",
+    "pic": "veg_164",
+    "sort": 3,
+    "recommendation": "如用泉水沏茶将是绝佳"
+  },
+  "165": {
+    "id": "165",
+    "area": 25,
+    "name": "耗牛肉干",
+    "pic": "veg_165",
+    "sort": 3,
+    "recommendation": "肉质鲜嫩 减脂人最爱"
+  },
+  "166": {
+    "id": "166",
+    "area": 25,
+    "name": "奶枣",
+    "pic": "veg_166",
+    "sort": 3,
+    "recommendation": "信手拈来 懒人最爱"
+  },
+  "167": {
+    "id": "167",
+    "area": 25,
+    "name": "老酸奶",
+    "pic": "veg_167",
+    "sort": 3,
+    "recommendation": "高原上的味蕾狂欢"
+  },
+  "168": {
+    "id": "168",
+    "area": 26,
+    "name": "贺兰螺丝菜",
+    "pic": "veg_168",
+    "sort": 3,
+    "recommendation": "风味绝佳的珍品酱菜"
+  },
+  "169": {
+    "id": "169",
+    "area": 27,
+    "name": "奶疙瘩",
+    "pic": "veg_169",
+    "sort": 3,
+    "recommendation": "乳品中的“黄金”"
+  },
+  "170": {
+    "id": "170",
+    "area": 27,
+    "name": "切糕",
+    "pic": "veg_170",
+    "sort": 3,
+    "recommendation": "色彩斑斓的核桃玛仁糖"
+  },
+  "171": {
+    "id": "171",
+    "area": 27,
+    "name": "葡萄干",
+    "pic": "veg_171",
+    "sort": 3,
+    "recommendation": "各种甜品的好搭子"
+  },
+  "172": {
+    "id": "172",
+    "area": 27,
+    "name": "奶皮子",
+    "pic": "veg_172",
+    "sort": 3,
+    "recommendation": "奶油溢香 酥柔味美"
+  },
+  "173": {
+    "id": "173",
+    "area": 28,
+    "name": "酸菜炖排骨",
+    "pic": "veg_173",
+    "sort": 3,
+    "recommendation": "口感酸爽很是下饭"
+  },
+  "174": {
+    "id": "174",
+    "area": 28,
+    "name": "烤冷面",
+    "pic": "veg_174",
+    "sort": 3,
+    "recommendation": "街头小吃的“一哥”"
+  },
+  "175": {
+    "id": "175",
+    "area": 28,
+    "name": "朝鲜打糕",
+    "pic": "veg_175",
+    "sort": 3,
+    "recommendation": "千锤百炼 香粘细腻"
+  },
+  "176": {
+    "id": "176",
+    "area": 28,
+    "name": "朝鲜族米肠",
+    "pic": "veg_176",
+    "sort": 3,
+    "recommendation": "饱腹天菜 好吃不腻"
+  },
+  "177": {
+    "id": "177",
+    "area": 28,
+    "name": "鸡架",
+    "pic": "veg_177",
+    "sort": 3,
+    "recommendation": "“辽宁十大名小吃”"
+  },
+  "178": {
+    "id": "178",
+    "area": 29,
+    "name": "泡菜",
+    "pic": "veg_178",
+    "sort": 3,
+    "recommendation": "最受欢迎的凉菜之一"
+  },
+  "179": {
+    "id": "179",
+    "area": 29,
+    "name": "冷面",
+    "pic": "veg_179",
+    "sort": 3,
+    "recommendation": "面筋道 汤甘甜"
+  },
+  "180": {
+    "id": "180",
+    "area": 29,
+    "name": "粘豆包",
+    "pic": "veg_180",
+    "sort": 3,
+    "recommendation": "外皮粘糯 内馅清甜"
+  },
+  "181": {
+    "id": "181",
+    "area": 29,
+    "name": "凉糕",
+    "pic": "veg_181",
+    "sort": 3,
+    "recommendation": "味美香甜沙软 食之清爽可口"
+  },
+  "182": {
+    "id": "182",
+    "area": 20,
+    "name": "松花皮蛋",
+    "pic": "veg_182",
+    "sort": 3,
+    "recommendation": "舌尖上的奇妙“黑宝石”"
+  },
+  "183": {
+    "id": "183",
+    "area": 30,
+    "name": "哈尔滨红肠",
+    "pic": "veg_183",
+    "sort": 3,
+    "recommendation": "下酒菜的不二之选"
+  },
+  "184": {
+    "id": "184",
+    "area": 30,
+    "name": "冻梨",
+    "pic": "veg_184",
+    "sort": 3,
+    "recommendation": "岁终吃冻梨 好事不分离"
+  },
+  "185": {
+    "id": "185",
+    "area": 30,
+    "name": "冰棍",
+    "pic": "veg_185",
+    "sort": 3,
+    "recommendation": "幸福就是在暖气房来根冰棍"
+  },
+  "186": {
+    "id": "186",
+    "area": 31,
+    "name": "鹧鸪茶",
+    "pic": "veg_186",
+    "sort": 3,
+    "recommendation": "茶品中的“灵芝草”"
+  },
+  "187": {
+    "id": "187",
+    "area": 31,
+    "name": "椰子冻糕",
+    "pic": "veg_187",
+    "sort": 3,
+    "recommendation": "椰香浓郁 爽滑清甜"
+  },
+  "188": {
+    "id": "188",
+    "area": 31,
+    "name": "薏粑",
+    "pic": "veg_188",
+    "sort": 3,
+    "recommendation": "薏粑口中入 吉祥四面来"
+  },
+  "189": {
+    "id": "189",
+    "area": 31,
+    "name": "海南粽子",
+    "pic": "veg_189",
+    "sort": 3,
+    "recommendation": "食而不厌 回味无穷"
+  },
+  "190": {
+    "id": "190",
+    "area": 31,
+    "name": "椰子糖",
+    "pic": "veg_190",
+    "sort": 3,
+    "recommendation": "体验椰风拂面的感觉"
+  },
+  "191": {
+    "id": "191",
+    "area": 31,
+    "name": "海南鸡饭",
+    "pic": "veg_191",
+    "sort": 3,
+    "recommendation": "皮脆、肉嫩、骨软、味鲜"
+  },
+  "192": {
+    "id": "192",
+    "area": 33,
+    "name": "西多士",
+    "pic": "veg_192",
+    "sort": 3,
+    "recommendation": "我们自己的创意吐司"
+  },
+  "193": {
+    "id": "193",
+    "area": 33,
+    "name": "杨枝甘露",
+    "pic": "veg_193",
+    "sort": 3,
+    "recommendation": "西柚、芒果和西米在椰浆中起舞"
+  },
+  "194": {
+    "id": "194",
+    "area": 33,
+    "name": "曲奇",
+    "pic": "veg_194",
+    "sort": 3,
+    "recommendation": "下午茶时间的最佳搭档~"
+  },
+  "195": {
+    "id": "195",
+    "area": 33,
+    "name": "鸡蛋仔",
+    "pic": "veg_195",
+    "sort": 3,
+    "recommendation": "奶香四溢的传统街头小食"
+  },
+  "196": {
+    "id": "196",
+    "area": 34,
+    "name": "杏仁饼",
+    "pic": "veg_196",
+    "sort": 3,
+    "recommendation": "古装剧常客 娘娘们最爱"
+  },
+  "197": {
+    "id": "197",
+    "area": 34,
+    "name": "凤凰卷",
+    "pic": "veg_197",
+    "sort": 3,
+    "recommendation": "又香又脆 童年美味"
+  },
+  "198": {
+    "id": "198",
+    "area": 34,
+    "name": "猪扒包",
+    "pic": "veg_198",
+    "sort": 3,
+    "recommendation": "外脆内软 回味无穷"
+  },
+  "199": {
+    "id": "199",
+    "area": 32,
+    "name": "凤梨酥",
+    "pic": "veg_199",
+    "sort": 3,
+    "recommendation": "吃凤梨酥 好运旺旺来"
+  },
+  "200": {
+    "id": "200",
+    "area": 32,
+    "name": "太阳饼",
+    "pic": "veg_200",
+    "sort": 3,
+    "recommendation": "甜馅薄饼 不腻不粘"
+  }
+}

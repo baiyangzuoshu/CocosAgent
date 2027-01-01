@@ -1,0 +1,371 @@
+{
+  "pass": true,
+  "build": "45d6ae048971a1e28393b053ce54a3bcbd50210c9f55694005c1ac3ef1f3e862",
+  "runs": [
+    {
+      "mode": "offline",
+      "pass": true,
+      "errors": [],
+      "screenshots": [
+        "offline-login.png"
+      ],
+      "renderer": "webgl"
+    },
+    {
+      "mode": "canvas",
+      "pass": true,
+      "errors": [],
+      "screenshots": [
+        "canvas-login.png",
+        "canvas-board.png",
+        "canvas-upgrade.png",
+        "canvas-town.png",
+        "canvas-food.png",
+        "canvas-order.png",
+        "canvas-reward.png"
+      ],
+      "renderer": "canvas",
+      "firstOrder": {
+        "guide": 10,
+        "power": 98,
+        "coins": 2,
+        "coinLabel": "2"
+      },
+      "routes": [
+        "login",
+        "ws/_OnNamespaceConnect",
+        "ws/Login",
+        "development/get",
+        "shop/show",
+        "role/heartbeat",
+        "stage/enter",
+        "ws/ActivityGet",
+        "role/store",
+        "stage/enterinfo",
+        "task/menu",
+        "role/guide",
+        "ws/Merge",
+        "ws/Merge",
+        "ws/Merge",
+        "development/get",
+        "ws/Ping",
+        "shop/show",
+        "shop/giftinfo",
+        "onhook/dailyshareinfo",
+        "ws/GiftInfo",
+        "ws/GiftInfiniteInfo",
+        "ws/ActivityGet",
+        "ws/GiftTrigger",
+        "role/guide",
+        "role/heartbeat",
+        "ws/ActivityGet",
+        "role/store",
+        "stage/enterinfo",
+        "task/menu",
+        "ws/Build",
+        "role/heartbeat",
+        "role/subscribemsg",
+        "ws/Build",
+        "role/guide",
+        "ws/Ping",
+        "ws/Merge",
+        "ws/Merge",
+        "ws/MenuReward"
+      ],
+      "calls": [
+        "login",
+        "ws/_OnNamespaceConnect",
+        "ws/Login",
+        "development/get",
+        "shop/show",
+        "role/heartbeat",
+        "stage/play",
+        "ws/ActivityGet",
+        "role/store",
+        "stage/enterinfo",
+        "task/menu",
+        "role/guide",
+        "ws/Merge",
+        "ws/Merge",
+        "ws/Merge",
+        "development/get",
+        "ws/Ping",
+        "shop/show",
+        "shop/giftinfo",
+        "onhook/dailyshareinfo",
+        "ws/GiftInfo",
+        "ws/GiftInfiniteInfo",
+        "ws/ActivityGet",
+        "ws/GiftTrigger",
+        "role/guide",
+        "role/heartbeat",
+        "ws/ActivityGet",
+        "role/store",
+        "stage/enterinfo",
+        "task/menu",
+        "ws/Build",
+        "role/heartbeat",
+        "role/subscribemsg",
+        "ws/Build",
+        "role/guide",
+        "ws/Ping",
+        "ws/Merge",
+        "ws/Merge",
+        "stage/result"
+      ],
+      "receipts": [
+        {
+          "route": "Merge",
+          "from": 23,
+          "to": 30,
+          "before": 21001,
+          "after": 21002,
+          "remaining": 62
+        },
+        {
+          "route": "Merge",
+          "from": 30,
+          "to": 31,
+          "before": 21002,
+          "after": 21003,
+          "remaining": 61
+        },
+        {
+          "route": "Merge",
+          "from": 31,
+          "to": 32,
+          "before": 21003,
+          "after": 21004,
+          "remaining": 60
+        },
+        {
+          "route": "Build",
+          "source": 32,
+          "dest": 31,
+          "after": 31101,
+          "power": 99
+        },
+        {
+          "route": "Build",
+          "source": 32,
+          "dest": 30,
+          "after": 31101,
+          "power": 98
+        },
+        {
+          "route": "Merge",
+          "from": 30,
+          "to": 31,
+          "before": 31101,
+          "after": 31102,
+          "remaining": 61
+        },
+        {
+          "route": "Merge",
+          "from": 31,
+          "to": 24,
+          "before": 31102,
+          "after": 31103,
+          "remaining": 60
+        },
+        {
+          "route": "MenuReward",
+          "order": 1,
+          "coins": 2
+        }
+      ],
+      "prefabs": {
+        "views": 451,
+        "nodes": 7242,
+        "templates": {
+          "grid": true,
+          "building": true,
+          "finger": true
+        }
+      }
+    },
+    {
+      "mode": "webgl",
+      "pass": true,
+      "errors": [],
+      "screenshots": [
+        "webgl-login.png",
+        "webgl-board.png",
+        "webgl-upgrade.png",
+        "webgl-town.png",
+        "webgl-food.png",
+        "webgl-order.png",
+        "webgl-reward.png"
+      ],
+      "renderer": "webgl",
+      "firstOrder": {
+        "guide": 10,
+        "power": 98,
+        "coins": 2,
+        "coinLabel": "2"
+      },
+      "routes": [
+        "login",
+        "ws/_OnNamespaceConnect",
+        "ws/Login",
+        "development/get",
+        "shop/show",
+        "role/heartbeat",
+        "stage/enter",
+        "ws/ActivityGet",
+        "role/store",
+        "stage/enterinfo",
+        "task/menu",
+        "role/guide",
+        "ws/Merge",
+        "ws/Ping",
+        "ws/Merge",
+        "ws/Merge",
+        "development/get",
+        "shop/show",
+        "shop/giftinfo",
+        "onhook/dailyshareinfo",
+        "ws/GiftInfo",
+        "ws/GiftInfiniteInfo",
+        "ws/ActivityGet",
+        "ws/GiftTrigger",
+        "ws/Ping",
+        "ws/Ping",
+        "role/guide",
+        "ws/Ping",
+        "role/heartbeat",
+        "ws/ActivityGet",
+        "role/store",
+        "stage/enterinfo",
+        "task/menu",
+        "ws/Build",
+        "role/heartbeat",
+        "role/subscribemsg",
+        "ws/Build",
+        "role/guide",
+        "ws/Ping",
+        "ws/Merge",
+        "ws/Ping",
+        "ws/Merge",
+        "ws/MenuReward",
+        "ws/Ping"
+      ],
+      "calls": [
+        "login",
+        "ws/_OnNamespaceConnect",
+        "ws/Login",
+        "development/get",
+        "shop/show",
+        "role/heartbeat",
+        "stage/play",
+        "ws/ActivityGet",
+        "role/store",
+        "stage/enterinfo",
+        "task/menu",
+        "role/guide",
+        "ws/Merge",
+        "ws/Ping",
+        "ws/Merge",
+        "ws/Merge",
+        "development/get",
+        "shop/show",
+        "shop/giftinfo",
+        "onhook/dailyshareinfo",
+        "ws/GiftInfo",
+        "ws/GiftInfiniteInfo",
+        "ws/ActivityGet",
+        "ws/GiftTrigger",
+        "ws/Ping",
+        "ws/Ping",
+        "role/guide",
+        "ws/Ping",
+        "role/heartbeat",
+        "ws/ActivityGet",
+        "role/store",
+        "stage/enterinfo",
+        "task/menu",
+        "ws/Build",
+        "role/heartbeat",
+        "role/subscribemsg",
+        "ws/Build",
+        "role/guide",
+        "ws/Ping",
+        "ws/Merge",
+        "ws/Ping",
+        "ws/Merge",
+        "stage/result",
+        "ws/Ping"
+      ],
+      "receipts": [
+        {
+          "route": "Merge",
+          "from": 23,
+          "to": 30,
+          "before": 21001,
+          "after": 21002,
+          "remaining": 62
+        },
+        {
+          "route": "Merge",
+          "from": 30,
+          "to": 31,
+          "before": 21002,
+          "after": 21003,
+          "remaining": 61
+        },
+        {
+          "route": "Merge",
+          "from": 31,
+          "to": 32,
+          "before": 21003,
+          "after": 21004,
+          "remaining": 60
+        },
+        {
+          "route": "Build",
+          "source": 32,
+          "dest": 31,
+          "after": 31101,
+          "power": 99
+        },
+        {
+          "route": "Build",
+          "source": 32,
+          "dest": 30,
+          "after": 31101,
+          "power": 98
+        },
+        {
+          "route": "Merge",
+          "from": 30,
+          "to": 31,
+          "before": 31101,
+          "after": 31102,
+          "remaining": 61
+        },
+        {
+          "route": "Merge",
+          "from": 31,
+          "to": 24,
+          "before": 31102,
+          "after": 31103,
+          "remaining": 60
+        },
+        {
+          "route": "MenuReward",
+          "order": 1,
+          "coins": 2
+        }
+      ],
+      "prefabs": {
+        "views": 451,
+        "nodes": 7242,
+        "templates": {
+          "grid": true,
+          "building": true,
+          "finger": true
+        }
+      }
+    }
+  ]
+}

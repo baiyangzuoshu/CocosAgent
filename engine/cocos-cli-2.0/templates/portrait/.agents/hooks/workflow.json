@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "start": ["route"],
+  "before": ["check-project"],
+  "after": ["check-report"],
+  "delivery": ["verify-build"],
+  "tasks": {
+    "play": {
+      "knowledge": "knowledge/play.md", "rule": "rules/game.md", "skill": "skills/play/SKILL.md",
+      "case": "tests/play.json"
+    }
+  }
+}

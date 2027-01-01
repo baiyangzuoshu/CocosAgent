@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "start": [
+    "route"
+  ],
+  "before": [
+    "check-project"
+  ],
+  "after": [
+    "check-report"
+  ],
+  "delivery": [
+    "verify-build"
+  ],
+  "tasks": {
+    "web": {
+      "title": "玩法开发与三模式运行",
+      "knowledge": "knowledge/web.md",
+      "rule": "rules/local-web.md",
+      "skill": "skills/cocos2-web/SKILL.md",
+      "suite": "play"
+    },
+    "rounds": {
+      "title": "蜜林守卫六章战役",
+      "knowledge": "knowledge/rounds.md",
+      "rule": "rules/local-web.md",
+      "skill": "skills/cocos2-rounds/SKILL.md",
+      "suite": "rounds",
+      "rounds": 60
+    },
+    "play": {
+      "title": "布防与升级",
+      "knowledge": "knowledge/web.md",
+      "rule": "rules/local-web.md",
+      "skill": "skills/cocos2-web/SKILL.md",
+      "case": "tests/play.json"
+    }
+  }
+}

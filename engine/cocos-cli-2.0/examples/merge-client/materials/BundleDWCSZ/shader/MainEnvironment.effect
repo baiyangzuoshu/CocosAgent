@@ -1,0 +1,142 @@
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: vs
+      frag: fs
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties:
+        texture: { value: white }
+        dayRect: { value: [0, 0, 0, 0] }
+        dayWeights: { value: [0, 0, 0, 0] }
+        viewParams: { value: [1, 2, 0, 0] }
+        lightParams: { value: [1, 1, 1, 1] }
+        rainParams: { value: [1, 1, 1, 1] }
+        dawnColor: { value: [1, 0.77, 0.57, 1] }
+        duskColor: { value: [1, 0.46, 0.17, 1] }
+        nightColor: { value: [0.055, 0.075, 0.24, 1] }
+        rainColor: { value: [0.22, 0.33, 0.46, 1] }
+        dawnLight: { value: [0.16, 0.12, 5, 1] }
+        duskLight: { value: [0.86, 0.22, 4, 1] }
+        nightLight: { value: [0.69, 0.14, 3.8, 1] }
+        rainShape: { value: [1, 1, 0.22, 1] }
+}%
+CCProgram vs %{
+  precision highp float;
+  #include <cc-global>
+  in vec2 a_uv0;
+  in vec4 a_color;
+  out vec2 v_uv0;
+  out vec4 v_color;
+  uniform DayGeometry {
+    vec4 dayRect;
+  };
+  void main () {
+    // MapWorld supplies the draw order and mask, not the scroll or pinch transform.
+    vec2 pos = mix(dayRect.xy, dayRect.zw, vec2(a_uv0.x, 1.0 - a_uv0.y));
+    gl_Position = cc_matViewProj * vec4(pos, 0.0, 1.0);
+    v_uv0 = a_uv0;
+    v_color = a_color;
+  }
+}%
+CCProgram fs %{
+  precision highp float;
+  #include <cc-global>
+  in vec2 v_uv0;
+  in vec4 v_color;
+  uniform sampler2D texture;
+  uniform EnvironmentUniforms {
+    vec4 dayWeights;
+    vec4 viewParams;
+    vec4 lightParams; // overall, dawn, dusk, night
+    vec4 rainParams;  // shade, opacity, density, speed
+    vec4 dawnColor;
+    vec4 duskColor;
+    vec4 nightColor;
+    vec4 rainColor;
+    vec4 dawnLight;   // xy: UV center, z: falloff (0 disables halo), w: mist
+    vec4 duskLight;
+    vec4 nightLight;
+    vec4 rainShape;   // length, width, horizontal shear
+  };
+
+  vec4 wash (vec3 color, float opacity) {
+    return vec4(color * opacity, opacity);
+  }
+
+  float halo (vec4 light) {
+    if (light.z <= 0.0) return 0.0;
+    vec2 delta = (v_uv0 - light.xy) * viewParams.xy;
+    return 1.0 / (1.0 + light.z * dot(delta, delta));
+  }
+
+  float hash (vec2 p) {
+    vec3 q = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+  }
+
+  float streaks (vec2 p, float time) {
+    vec2 grid = p * vec2(31.0 * rainParams.z, 5.0);
+    float lane = hash(vec2(floor(grid.x), 7.0));
+    grid.y += lane * 31.0 - time * (0.8 + 0.4 * lane);
+    float seed = hash(floor(grid));
+    vec2 local = fract(grid);
+    float offset = abs(local.x - (0.12 + 0.76 * seed));
+    float width = 1.0 - smoothstep(0.0, 0.055 * rainParams.z * rainShape.y, offset);
+    float lengthY = (0.12 + 0.16 * lane) * rainShape.x;
+    float fade = smoothstep(0.0, lengthY, local.y) * (1.0 - smoothstep(lengthY, lengthY + 0.035, local.y));
+    return width * fade * (0.36 + 0.64 * seed);
+  }
+
+  void main () {
+    vec4 film = vec4(0.0);
+    float y = v_uv0.y;
+    float rain = dayWeights.w;
+    float quality = viewParams.z;
+    if (dayWeights.x > 0.0) {
+      float glow = halo(dawnLight);
+      vec3 tint = mix(dawnColor.rgb, vec3(0.84, 0.81, 0.97), y);
+      float mist = 0.0;
+      if (quality > 0.5 && dawnLight.w > 0.0) {
+        vec2 p = v_uv0 * viewParams.xy;
+        float drift = sin(p.x * 4.0 + cc_time.x * 0.16) + sin(p.x * 7.0 - cc_time.x * 0.11);
+        mist = 0.055 * dawnLight.w * smoothstep(-0.7, 1.0, sin(p.y * 9.0 + drift)) * smoothstep(0.15, 0.8, y);
+      }
+      film += dayWeights.x * lightParams.y * wash(mix(tint, vec3(1.0, 0.93, 0.71), glow), 0.13 + 0.22 * glow + mist);
+    }
+    if (dayWeights.y > 0.0) {
+      float glow = halo(duskLight);
+      vec3 dusk = mix(duskColor.rgb, vec3(0.42, 0.18, 0.45), smoothstep(0.08, 0.95, y));
+      film += dayWeights.y * lightParams.z * wash(mix(dusk, vec3(1.0, 0.68, 0.27), glow), 0.32 + 0.14 * glow);
+    }
+    if (dayWeights.z > 0.0) {
+      float moon = halo(nightLight);
+      vec3 night = mix(nightColor.rgb, vec3(0.24, 0.32, 0.54), moon);
+      film += dayWeights.z * wash(night, min(1.0, lightParams.w * (0.62 - 0.15 * moon)));
+    }
+    if (rain > 0.0) {
+      float shade = rain * rainParams.x * (0.23 - 0.15 * dayWeights.z);
+      film = film * (1.0 - shade) + wash(rainColor.rgb, shade);
+      if (rainParams.y > 0.0 && rainParams.z > 0.0 && rainShape.x > 0.0 && rainShape.y > 0.0) {
+        vec2 p = v_uv0 * viewParams.xy;
+        p.x += p.y * rainShape.z;
+        float time = cc_time.x * rainParams.w;
+        float drops = streaks(p * (quality < 0.5 ? 0.7 : 1.0), time * 6.5);
+        if (quality > 1.5) drops += 0.55 * streaks(p * 1.65 + 3.71, time * 8.2);
+        float alpha = min(1.0, rain * drops * 0.56 * rainParams.y);
+        film = film * (1.0 - alpha) + wash(vec3(0.83, 0.91, 1.0), alpha);
+      }
+    }
+    float opacity = min(1.0, film.a * lightParams.x);
+    gl_FragColor = vec4(film.rgb / max(film.a, 0.0001), opacity * v_color.a * texture2D(texture, v_uv0).a);
+  }
+}%

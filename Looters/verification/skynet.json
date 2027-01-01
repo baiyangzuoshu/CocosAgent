@@ -1,0 +1,153 @@
+{
+  "accounts": {
+    "pass": true,
+    "accounts": 2,
+    "restarted": true,
+    "playerIsolation": true,
+    "invalidatedOldSession": true,
+    "rejectedConcurrentWrites": 1,
+    "queued": 1,
+    "goldAfterCancel": 500,
+    "goldAfterPurchase": 600,
+    "foreignOrigin": 403
+  },
+  "raids": {
+    "pass": true,
+    "search": {
+      "noOpponentRollback": true,
+      "changedTarget": true,
+      "charge": 10,
+      "lockedAfterOrder": true
+    },
+    "simulation": "TypeScript and native Skynet Lua",
+    "pve": {
+      "percent": 100,
+      "stars": 3,
+      "ticks": 1709
+    },
+    "pvp": {
+      "percent": 100,
+      "stars": 3,
+      "defenderGold": 0,
+      "defenderLoot": [
+        -999,
+        -150
+      ],
+      "cups": 16,
+      "shieldHours": 16,
+      "revengePercent": 100
+    },
+    "assertions": [
+      "checkpoint restart",
+      "invalid order rejection",
+      "single settlement",
+      "shields",
+      "revenge",
+      "friend request",
+      "mail",
+      "clan chat",
+      "5 donated units",
+      "leadership succession"
+    ]
+  },
+  "online/canvas": {
+    "pass": true,
+    "mode": "canvas",
+    "events": [
+      "register",
+      "collect",
+      "place",
+      "hurry",
+      "sync",
+      "logout",
+      "login",
+      "start",
+      "orders",
+      "finish",
+      "sync",
+      "join",
+      "sync",
+      "chat",
+      "logout",
+      "login",
+      "sync"
+    ],
+    "errors": [],
+    "recovered": true
+  },
+  "online/webgl": {
+    "pass": true,
+    "mode": "webgl",
+    "events": [
+      "register",
+      "collect",
+      "place",
+      "hurry",
+      "sync",
+      "logout",
+      "login",
+      "start",
+      "orders",
+      "finish",
+      "sync",
+      "join",
+      "sync",
+      "chat",
+      "logout",
+      "login",
+      "sync"
+    ],
+    "errors": [],
+    "recovered": true
+  },
+  "online/pvp": {
+    "pass": true,
+    "browserContexts": 2,
+    "errors": [],
+    "touch": false,
+    "viewports": [
+      {
+        "width": 1008,
+        "height": 612
+      },
+      {
+        "width": 1008,
+        "height": 612
+      }
+    ],
+    "noOpponentRollback": true,
+    "attack": 16,
+    "defense": "-999",
+    "revenge": 16,
+    "trained": 3
+  },
+  "online/touch-pvp": {
+    "pass": true,
+    "browserContexts": 2,
+    "errors": [],
+    "touch": true,
+    "viewports": [
+      {
+        "width": 844,
+        "height": 390
+      },
+      {
+        "width": 1024,
+        "height": 768
+      }
+    ],
+    "noOpponentRollback": true,
+    "attack": 16,
+    "defense": "-999",
+    "revenge": 16,
+    "trained": 3
+  },
+  "online/ops-web": {
+    "pass": true,
+    "players": 2,
+    "ticket": true,
+    "claim": true,
+    "backup": true,
+    "logout": true
+  }
+}

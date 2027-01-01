@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ECS 2D · 引擎运行时</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/demo/studio.css">
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <svg class="mark" width="30" height="32" viewBox="0 0 30 32" aria-hidden="true">
+        <path fill="#a2ffdc" d="M15 1 29 8 15 15 1 8Z"/>
+        <path fill="#57c3b0" d="M1 11 15 18 29 11V16L15 23 1 16Z"/>
+        <path fill="#338d8e" d="M1 19 15 26 29 19V24L15 31 1 24Z"/>
+      </svg>
+      <h1>ECS <b>2D</b></h1><span class="divider"></span><span class="sub">引擎运行时</span>
+      <span class="spacer"></span><span id="status">启动中</span><code>WebGL 1.0</code>
+    </div>
+  </header>
+  <main>
+    <nav>
+      <div class="tabs" aria-label="切换场景">
+        <button data-scene="flight" aria-pressed="true">云海航线</button>
+        <button data-scene="creator" aria-pressed="false">Creator 场景</button>
+        <button data-scene="lesson" aria-pressed="false">合批实验</button>
+      </div>
+      <div class="controls">
+        <button id="play">暂停</button>
+        <button id="step">单步</button>
+        <button id="reset">重置</button>
+      </div>
+    </nav>
+    <div class="viewport">
+    <section class="screen">
+      <div class="screen-title"><i></i><strong id="name">云海航线</strong><code id="resolution">960 × 640</code>
+        <span class="spacer"></span><span id="score"></span>
+      </div>
+      <div class="stage">
+        <canvas id="game" width="960" height="640" aria-label="场景预览"></canvas>
+        <div id="message" role="status">加载场景…</div>
+      </div>
+      <div class="footnote" id="hint"></div>
+    </section>
+    <section class="panel trace" aria-label="实体数据">
+      <label for="nodes">场景节点<select id="nodes"></select></label>
+      <div><small>Hierarchy 存储行</small><code id="row"></code></div>
+      <div><small>世界坐标</small><code id="xy"></code></div>
+      <div><small>绘制序号</small><code id="order"></code></div>
+    </section>
+    </div>
+    <aside>
+      <section class="panel">
+        <div class="heading"><h2>当前帧</h2><code id="frame">#0</code></div>
+        <div id="stats"></div>
+        <div class="batch-label"><span>批次顺序</span><small>每段显示 Sprite 数</small></div>
+        <div id="batches"></div>
+      </section>
+      <section class="panel" id="attributes">
+        <div class="heading"><h2>节点检查</h2><code id="entity"></code></div>
+        <label>透明度 <input type="range" min="0" max="255" value="255" id="opacity"><output id="alpha">255</output></label>
+        <label>相机缩放 <input type="range" min="60" max="180" value="100" id="zoom"><output id="ratio">1.0×</output></label>
+      </section>
+      <section class="panel systems">
+        <div class="heading"><h2>系统调度</h2><small>CPU 耗时 · ms</small></div>
+        <div id="systems"></div>
+      </section>
+    </aside>
+    <details id="warnings" hidden><summary></summary><pre></pre></details>
+  </main>
+  <script type="module" src="/demo/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "kind": "interaction",
+  "initial": {
+    "scene": "ZhanQi",
+    "state.route": "login",
+    "state.wins": 0
+  },
+  "steps": [
+    {
+      "click": {
+        "id": "Start"
+      },
+      "expect": {
+        "state.route": "lord"
+      },
+      "pixels": {
+        "rect": [
+          330,
+          160,
+          360,
+          290
+        ],
+        "min": 1200
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "creatorVersion": "2.4.15",
+  "ecsVersion": "0.3.0",
+  "chromium": "159.0.8154.6",
+  "backend": "WebGL 1 / SwiftShader",
+  "creator": [
+    {
+      "events": [
+        "onLoad",
+        "onEnable",
+        "beforeUpdate",
+        "start",
+        "update",
+        "lateUpdate",
+        "afterUpdate",
+        "beforeDraw A=true B=true",
+        "afterDraw"
+      ],
+      "drawCalls": 2
+    },
+    {
+      "events": [
+        "beforeUpdate",
+        "update",
+        "onDisable active=false",
+        "afterRequest=true",
+        "afterUpdate",
+        "onDestroy valid=true",
+        "peerRequested=true",
+        "beforeDraw A=false B=true",
+        "afterDraw"
+      ],
+      "drawCalls": 2
+    },
+    {
+      "events": [
+        "beforeUpdate",
+        "afterUpdate",
+        "beforeDraw A=false B=false",
+        "afterDraw"
+      ],
+      "drawCalls": 2
+    }
+  ],
+  "ecs": [
+    {
+      "events": [
+        "onLoad",
+        "onEnable",
+        "beforeUpdate",
+        "start",
+        "update",
+        "lateUpdate",
+        "afterUpdate",
+        "beforeDraw A=true B=true",
+        "afterDraw"
+      ],
+      "drawCalls": 1
+    },
+    {
+      "events": [
+        "beforeUpdate",
+        "update",
+        "onDisable active=false",
+        "afterRequest=true",
+        "afterUpdate",
+        "onDestroy valid=true",
+        "peerRequested=true",
+        "beforeDraw A=false B=true",
+        "afterDraw"
+      ],
+      "drawCalls": 1
+    },
+    {
+      "events": [
+        "beforeUpdate",
+        "afterUpdate",
+        "beforeDraw A=false B=false",
+        "afterDraw"
+      ],
+      "drawCalls": 1
+    }
+  ]
+}

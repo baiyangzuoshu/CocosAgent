@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "ccz",
+  "name": "三国志曹操传",
+  "version": "1.0.0",
+  "orientation": "landscape",
+  "resolution": [
+    960,
+    640
+  ]
+}

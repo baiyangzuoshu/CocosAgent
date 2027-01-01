@@ -1,0 +1,793 @@
+{
+  "frames": {
+    "field0": {
+      "file": "assets/field0.png"
+    },
+    "field1": {
+      "file": "assets/field1.png"
+    },
+    "field2": {
+      "file": "assets/field2.png"
+    },
+    "hud": {
+      "file": "assets/hud.png"
+    },
+    "small": {
+      "file": "assets/small.png"
+    },
+    "pause": {
+      "file": "assets/pause.png"
+    },
+    "banner": {
+      "file": "assets/banner.png"
+    },
+    "dock": {
+      "file": "assets/dock.png"
+    },
+    "card": {
+      "file": "assets/card.png"
+    },
+    "action": {
+      "file": "assets/action.png"
+    },
+    "jade": {
+      "file": "assets/jade.png"
+    },
+    "blue": {
+      "file": "assets/blue.png"
+    },
+    "red": {
+      "file": "assets/red.png"
+    },
+    "focus": {
+      "file": "assets/focus.png"
+    },
+    "play": {
+      "file": "assets/play.png"
+    },
+    "bolt": {
+      "file": "assets/bolt.png"
+    },
+    "pad": {
+      "file": "assets/pad.png"
+    },
+    "range": {
+      "file": "assets/range.png"
+    },
+    "select": {
+      "file": "assets/select.png"
+    },
+    "base": {
+      "file": "assets/base.png"
+    },
+    "tower0": {
+      "file": "assets/tower0.png"
+    },
+    "tower1": {
+      "file": "assets/tower1.png"
+    },
+    "tower2": {
+      "file": "assets/tower2.png"
+    },
+    "shade": {
+      "file": "assets/shade.png"
+    },
+    "bug0": {
+      "file": "assets/bug0.png"
+    },
+    "bug1": {
+      "file": "assets/bug1.png"
+    },
+    "bug2": {
+      "file": "assets/bug2.png"
+    },
+    "bug3": {
+      "file": "assets/bug3.png"
+    },
+    "shot0": {
+      "file": "assets/shot0.png"
+    },
+    "shot1": {
+      "file": "assets/shot1.png"
+    },
+    "shot2": {
+      "file": "assets/shot2.png"
+    },
+    "spark": {
+      "file": "assets/spark.png"
+    },
+    "bee": {
+      "file": "assets/bee.png"
+    },
+    "medal": {
+      "file": "assets/medal.png"
+    },
+    "window": {
+      "file": "assets/window.png"
+    },
+    "wide": {
+      "file": "assets/wide.png"
+    },
+    "row": {
+      "file": "assets/row.png"
+    },
+    "cross": {
+      "file": "assets/cross.png"
+    },
+    "atlas": {
+      "file": "assets/atlas.png"
+    },
+    "chapter0": {
+      "file": "assets/chapter0.png"
+    },
+    "chapter1": {
+      "file": "assets/chapter1.png"
+    },
+    "chapter2": {
+      "file": "assets/chapter2.png"
+    },
+    "chapter3": {
+      "file": "assets/chapter3.png"
+    },
+    "chapter4": {
+      "file": "assets/chapter4.png"
+    },
+    "chapter5": {
+      "file": "assets/chapter5.png"
+    },
+    "tileclear": {
+      "file": "assets/tileclear.png"
+    },
+    "tileopen": {
+      "file": "assets/tileopen.png"
+    },
+    "tilehere": {
+      "file": "assets/tilehere.png"
+    },
+    "tilelocked": {
+      "file": "assets/tilelocked.png"
+    },
+    "lock": {
+      "file": "assets/lock.png"
+    },
+    "page": {
+      "file": "assets/page.png"
+    },
+    "mapIcon": {
+      "file": "assets/mapIcon.png"
+    },
+    "route0": {
+      "file": "assets/routes.png",
+      "rect": [
+        0,
+        0,
+        100,
+        100
+      ]
+    },
+    "route1": {
+      "file": "assets/routes.png",
+      "rect": [
+        100,
+        0,
+        100,
+        100
+      ]
+    },
+    "route2": {
+      "file": "assets/routes.png",
+      "rect": [
+        200,
+        0,
+        100,
+        100
+      ]
+    },
+    "route3": {
+      "file": "assets/routes.png",
+      "rect": [
+        300,
+        0,
+        100,
+        100
+      ]
+    },
+    "route4": {
+      "file": "assets/routes.png",
+      "rect": [
+        400,
+        0,
+        100,
+        100
+      ]
+    },
+    "route5": {
+      "file": "assets/routes.png",
+      "rect": [
+        500,
+        0,
+        100,
+        100
+      ]
+    },
+    "route6": {
+      "file": "assets/routes.png",
+      "rect": [
+        600,
+        0,
+        100,
+        100
+      ]
+    },
+    "route7": {
+      "file": "assets/routes.png",
+      "rect": [
+        700,
+        0,
+        100,
+        100
+      ]
+    },
+    "route8": {
+      "file": "assets/routes.png",
+      "rect": [
+        800,
+        0,
+        100,
+        100
+      ]
+    },
+    "route9": {
+      "file": "assets/routes.png",
+      "rect": [
+        900,
+        0,
+        100,
+        100
+      ]
+    },
+    "route10": {
+      "file": "assets/routes.png",
+      "rect": [
+        0,
+        100,
+        100,
+        100
+      ]
+    },
+    "route11": {
+      "file": "assets/routes.png",
+      "rect": [
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    "route12": {
+      "file": "assets/routes.png",
+      "rect": [
+        200,
+        100,
+        100,
+        100
+      ]
+    },
+    "route13": {
+      "file": "assets/routes.png",
+      "rect": [
+        300,
+        100,
+        100,
+        100
+      ]
+    },
+    "route14": {
+      "file": "assets/routes.png",
+      "rect": [
+        400,
+        100,
+        100,
+        100
+      ]
+    },
+    "route15": {
+      "file": "assets/routes.png",
+      "rect": [
+        500,
+        100,
+        100,
+        100
+      ]
+    },
+    "route16": {
+      "file": "assets/routes.png",
+      "rect": [
+        600,
+        100,
+        100,
+        100
+      ]
+    },
+    "route17": {
+      "file": "assets/routes.png",
+      "rect": [
+        700,
+        100,
+        100,
+        100
+      ]
+    },
+    "route18": {
+      "file": "assets/routes.png",
+      "rect": [
+        800,
+        100,
+        100,
+        100
+      ]
+    },
+    "route19": {
+      "file": "assets/routes.png",
+      "rect": [
+        900,
+        100,
+        100,
+        100
+      ]
+    },
+    "route20": {
+      "file": "assets/routes.png",
+      "rect": [
+        0,
+        200,
+        100,
+        100
+      ]
+    },
+    "route21": {
+      "file": "assets/routes.png",
+      "rect": [
+        100,
+        200,
+        100,
+        100
+      ]
+    },
+    "route22": {
+      "file": "assets/routes.png",
+      "rect": [
+        200,
+        200,
+        100,
+        100
+      ]
+    },
+    "route23": {
+      "file": "assets/routes.png",
+      "rect": [
+        300,
+        200,
+        100,
+        100
+      ]
+    },
+    "route24": {
+      "file": "assets/routes.png",
+      "rect": [
+        400,
+        200,
+        100,
+        100
+      ]
+    },
+    "route25": {
+      "file": "assets/routes.png",
+      "rect": [
+        500,
+        200,
+        100,
+        100
+      ]
+    },
+    "route26": {
+      "file": "assets/routes.png",
+      "rect": [
+        600,
+        200,
+        100,
+        100
+      ]
+    },
+    "route27": {
+      "file": "assets/routes.png",
+      "rect": [
+        700,
+        200,
+        100,
+        100
+      ]
+    },
+    "route28": {
+      "file": "assets/routes.png",
+      "rect": [
+        800,
+        200,
+        100,
+        100
+      ]
+    },
+    "route29": {
+      "file": "assets/routes.png",
+      "rect": [
+        900,
+        200,
+        100,
+        100
+      ]
+    },
+    "route30": {
+      "file": "assets/routes.png",
+      "rect": [
+        0,
+        300,
+        100,
+        100
+      ]
+    },
+    "route31": {
+      "file": "assets/routes.png",
+      "rect": [
+        100,
+        300,
+        100,
+        100
+      ]
+    },
+    "route32": {
+      "file": "assets/routes.png",
+      "rect": [
+        200,
+        300,
+        100,
+        100
+      ]
+    },
+    "route33": {
+      "file": "assets/routes.png",
+      "rect": [
+        300,
+        300,
+        100,
+        100
+      ]
+    },
+    "route34": {
+      "file": "assets/routes.png",
+      "rect": [
+        400,
+        300,
+        100,
+        100
+      ]
+    },
+    "route35": {
+      "file": "assets/routes.png",
+      "rect": [
+        500,
+        300,
+        100,
+        100
+      ]
+    },
+    "route36": {
+      "file": "assets/routes.png",
+      "rect": [
+        600,
+        300,
+        100,
+        100
+      ]
+    },
+    "route37": {
+      "file": "assets/routes.png",
+      "rect": [
+        700,
+        300,
+        100,
+        100
+      ]
+    },
+    "route38": {
+      "file": "assets/routes.png",
+      "rect": [
+        800,
+        300,
+        100,
+        100
+      ]
+    },
+    "route39": {
+      "file": "assets/routes.png",
+      "rect": [
+        900,
+        300,
+        100,
+        100
+      ]
+    },
+    "route40": {
+      "file": "assets/routes.png",
+      "rect": [
+        0,
+        400,
+        100,
+        100
+      ]
+    },
+    "route41": {
+      "file": "assets/routes.png",
+      "rect": [
+        100,
+        400,
+        100,
+        100
+      ]
+    },
+    "route42": {
+      "file": "assets/routes.png",
+      "rect": [
+        200,
+        400,
+        100,
+        100
+      ]
+    },
+    "route43": {
+      "file": "assets/routes.png",
+      "rect": [
+        300,
+        400,
+        100,
+        100
+      ]
+    },
+    "route44": {
+      "file": "assets/routes.png",
+      "rect": [
+        400,
+        400,
+        100,
+        100
+      ]
+    },
+    "route45": {
+      "file": "assets/routes.png",
+      "rect": [
+        500,
+        400,
+        100,
+        100
+      ]
+    },
+    "route46": {
+      "file": "assets/routes.png",
+      "rect": [
+        600,
+        400,
+        100,
+        100
+      ]
+    },
+    "route47": {
+      "file": "assets/routes.png",
+      "rect": [
+        700,
+        400,
+        100,
+        100
+      ]
+    },
+    "route48": {
+      "file": "assets/routes.png",
+      "rect": [
+        800,
+        400,
+        100,
+        100
+      ]
+    },
+    "route49": {
+      "file": "assets/routes.png",
+      "rect": [
+        900,
+        400,
+        100,
+        100
+      ]
+    },
+    "route50": {
+      "file": "assets/routes.png",
+      "rect": [
+        0,
+        500,
+        100,
+        100
+      ]
+    },
+    "route51": {
+      "file": "assets/routes.png",
+      "rect": [
+        100,
+        500,
+        100,
+        100
+      ]
+    },
+    "route52": {
+      "file": "assets/routes.png",
+      "rect": [
+        200,
+        500,
+        100,
+        100
+      ]
+    },
+    "route53": {
+      "file": "assets/routes.png",
+      "rect": [
+        300,
+        500,
+        100,
+        100
+      ]
+    },
+    "route54": {
+      "file": "assets/routes.png",
+      "rect": [
+        400,
+        500,
+        100,
+        100
+      ]
+    },
+    "route55": {
+      "file": "assets/routes.png",
+      "rect": [
+        500,
+        500,
+        100,
+        100
+      ]
+    },
+    "route56": {
+      "file": "assets/routes.png",
+      "rect": [
+        600,
+        500,
+        100,
+        100
+      ]
+    },
+    "route57": {
+      "file": "assets/routes.png",
+      "rect": [
+        700,
+        500,
+        100,
+        100
+      ]
+    },
+    "route58": {
+      "file": "assets/routes.png",
+      "rect": [
+        800,
+        500,
+        100,
+        100
+      ]
+    },
+    "route59": {
+      "file": "assets/routes.png",
+      "rect": [
+        900,
+        500,
+        100,
+        100
+      ]
+    },
+    "bug4": {
+      "file": "assets/bug4.png"
+    },
+    "bug5": {
+      "file": "assets/bug5.png"
+    },
+    "bug6": {
+      "file": "assets/bug6.png"
+    },
+    "hero0": {
+      "file": "assets/hero0.png"
+    },
+    "hero1": {
+      "file": "assets/hero1.png"
+    },
+    "hero2": {
+      "file": "assets/hero2.png"
+    },
+    "hero3": {
+      "file": "assets/hero3.png"
+    },
+    "hero4": {
+      "file": "assets/hero4.png"
+    },
+    "hero5": {
+      "file": "assets/hero5.png"
+    },
+    "hero6": {
+      "file": "assets/hero6.png"
+    },
+    "hero7": {
+      "file": "assets/hero7.png"
+    },
+    "iconpack": {
+      "file": "assets/iconpack.png"
+    },
+    "icongift": {
+      "file": "assets/icongift.png"
+    },
+    "icongacha": {
+      "file": "assets/icongacha.png"
+    },
+    "iconbook": {
+      "file": "assets/iconbook.png"
+    },
+    "iconquest": {
+      "file": "assets/iconquest.png"
+    },
+    "iconshop": {
+      "file": "assets/iconshop.png"
+    },
+    "iconsmith": {
+      "file": "assets/iconsmith.png"
+    },
+    "iconvillage": {
+      "file": "assets/iconvillage.png"
+    },
+    "iconchest": {
+      "file": "assets/iconchest.png"
+    },
+    "icongem": {
+      "file": "assets/icongem.png"
+    },
+    "iconcoin": {
+      "file": "assets/iconcoin.png"
+    },
+    "iconleaf": {
+      "file": "assets/iconleaf.png"
+    },
+    "iconblade": {
+      "file": "assets/iconblade.png"
+    },
+    "iconchain": {
+      "file": "assets/iconchain.png"
+    },
+    "iconpot": {
+      "file": "assets/iconpot.png"
+    },
+    "iconcompass": {
+      "file": "assets/iconcompass.png"
+    },
+    "grove": {
+      "file": "assets/grove.png"
+    },
+    "notice": {
+      "file": "assets/notice.png"
+    },
+    "seal": {
+      "file": "assets/seal.png"
+    },
+    "launch": {
+      "file": "assets/launch.png"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+[Unit]
+Description=Looters Skynet realm
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=4
+
+[Service]
+Type=simple
+User=looters
+Group=looters
+WorkingDirectory=/opt/looters/current/Looters/server
+StateDirectory=looters
+StateDirectoryMode=0700
+Environment=LOOTERS_DB=/var/lib/looters/world.sqlite
+Environment=LOOTERS_WEB=/opt/looters/current/Looters/dist/web
+Environment=LOOTERS_PORT=7588
+EnvironmentFile=/etc/looters/realm.env
+ExecStart=/opt/looters/current/Looters/server/.build/skynet/skynet config
+Restart=always
+RestartSec=4
+LimitNOFILE=65536
+UMask=0077
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

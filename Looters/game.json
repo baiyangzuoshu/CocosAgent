@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "looters",
+  "name": "部落战争",
+  "version": "1.0.0",
+  "orientation": "landscape",
+  "resolution": [
+    960,
+    640
+  ]
+}

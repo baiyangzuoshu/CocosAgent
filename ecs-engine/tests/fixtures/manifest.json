@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "reference": "2.4.15",
+  "canvas": { "width": 960, "height": 640, "deviceScaleFactor": 1 },
+  "clock": { "fps": 60, "firstFrame": 1 },
+  "camera": { "path": "/Canvas/Main Camera", "center": [480, 320], "backgroundRGB": [0, 0, 0], "clearFlags": 7, "zoom": 1 },
+  "dynamicAtlas": false,
+  "tolerance": { "matrix": 0.0001, "pixel": 2, "dt": 1e-8 },
+  "sourceSHA256": {
+    "project.json": "554eedbfcd8c1aef3b367a116cf4b80929db460160cac4443788c40fcddd5060",
+    "settings/project.json": "ba16199fa10c7ef8e94d41756aca7a7aa358d4894cca6d8bb5fcd06845e522cb",
+    "assets/Scene.meta": "700e65bd380feb6d0a69e5a68835cef7ba40371e982b8707b660d2de014b9d31",
+    "assets/Script.meta": "b827f4f39c7968dfa8d017ae841571944785c92f599b14d47bdcde8ff823fd07",
+    "assets/Texture.meta": "3336b2a31fa252e9d4d7329bd28e3ba3af9f0708c0360de7458f500c34e8b4e4",
+    "assets/BundleMain.meta": "ef52fa862fa98a5073da31d4795638d3f0735754d3cf66d5df023b880e0b3d6e",
+    "assets/Scene/helloworld.fire": "069a0844bb6be33c960501416645abffda093ee92376638e0b70dbabc05535c3",
+    "assets/Scene/helloworld.fire.meta": "7d68e4761b552b398936de5966153a29a400115c1e9b5a001cf7c41d8e3b5d50",
+    "assets/Script/HelloWorld.js": "2d15cde9f4bf3c4cafac0809f1f5cac68dd96a9c860c1195559179bdf5b634e5",
+    "assets/Script/HelloWorld.js.meta": "358c6793af190640940024fe0d4ce5638c3c80073f5b90b08a937b093273f3ca",
+    "assets/Texture/HelloWorld.png": "f20a7203146198c92142d553400f6af08495da8e3be964104676e63ac278fb3e",
+    "assets/Texture/HelloWorld.png.meta": "14216f3e77b42b856e46bd66262991e5bd7c84a1119408e8865cb0201d30bfde",
+    "assets/Texture/singleColor.png": "83c9b8ce1937570a40bcedde29457a4ab7865ca1db23a46d2d68e6b1949f3c28",
+    "assets/Texture/singleColor.png.meta": "c444fe8d0f975787c5a54215d965f3c41d9b5f4de6948b607083687422a6f7c7",
+    "assets/BundleMain/label.prefab": "9da39427b51a31eb73ad348da8489d2c20d0c695e0e38930c5384b865083a31c",
+    "assets/BundleMain/label.prefab.meta": "073e983b37474a8281a9fe0a0904e5a9edcf713a8b520e4882aeeac27098cc1b"
+  },
+  "textures": { "H1": [192, 64, 32, 255], "H2": [32, 128, 208, 255] },
+  "cases": [
+    {
+      "id": "hello",
+      "scene": "assets/Scene/helloworld.fire",
+      "prefab": "assets/BundleMain/label.prefab",
+      "scriptType": "280c3rsZJJKnZ9RqbALVwtK",
+      "textures": ["assets/Texture/singleColor.png", "assets/Texture/HelloWorld.png"],
+      "pixels": { "background": [4, 4], "logo": [528, 369], "hole": [480, 370], "text": [393, 140], "copy": [214, 190] },
+      "frames": [
+        [],
+        [],
+        [{ "op": "instantiate", "path": "/Canvas/Copy", "xy": [-240, -130] }],
+        [{ "op": "destroy", "path": "/Canvas/Copy" }]
+      ],
+      "expected": { "labelPath": "/Canvas/label", "creator": "Hello, World!", "ecs": "Label", "missingClass": true }
+    },
+    {
+      "id": "order",
+      "nodes": [
+        { "path": "/Canvas/A", "texture": "H1", "xy": [-220, 100], "z": 0 },
+        { "path": "/Canvas/B", "texture": "H2", "xy": [220, 100], "z": 1 },
+        { "path": "/Canvas/A/A2", "texture": "H2", "xy": [120, -190], "z": 100 },
+        { "path": "/Canvas/A/A1", "texture": "H1", "xy": [-90, -190], "z": -100 },
+        { "path": "/Canvas/B/B1", "texture": "H1", "xy": [0, -190], "z": 0 }
+      ],
+      "size": [120, 120],
+      "pixels": { "A": [260, 420], "A1": [170, 230], "A2": [380, 230], "B": [700, 420], "B1": [700, 230] },
+      "frames": [
+        [],
+        [{ "op": "opacity", "path": "/Canvas/A", "value": 0 }],
+        [{ "op": "opacity", "path": "/Canvas/A", "value": 255 }, { "op": "z", "path": "/Canvas/B", "value": -1 }]
+      ],
+      "expected": { "order": ["A", "A1", "A2", "B", "B1"], "batches": [[2, 2, 1], [1, 1], [1, 3, 1]] }
+    },
+    {
+      "id": "lifetime",
+      "nodes": [
+        { "path": "/Canvas/P", "xy": [-80, 0] },
+        { "path": "/Canvas/P/Child", "texture": "H1", "xy": [40, 0] },
+        { "path": "/Canvas/Peer", "texture": "H2", "xy": [-210, -120] }
+      ],
+      "size": [40, 24],
+      "pixels": { "before": [440, 320], "moved": [540, 380], "peer": [270, 200] },
+      "frames": [
+        [],
+        [{ "op": "pose", "path": "/Canvas/P", "xy": [60, -20], "angle": 90, "scale": [2, 1] }],
+        [{ "op": "pose", "path": "/Canvas/P", "xy": [120, 0], "angle": 0, "scale": [1, 1] },
+         { "op": "destroy", "path": "/Canvas/P" }],
+        []
+      ],
+      "expected": { "childWorldAt2": [0, 2, -1, 0, 540, 380], "survivorsAt3": ["/Canvas/Peer"] }
+    }
+  ]
+}

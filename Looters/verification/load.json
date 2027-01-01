@@ -1,0 +1,63 @@
+{
+  "health": {
+    "engine": "skynet",
+    "version": 2,
+    "rules": 4
+  },
+  "users": 48,
+  "rounds": 60,
+  "platform": "win32",
+  "arch": "x64",
+  "phases": {
+    "register": {
+      "requests": 48,
+      "failed": 0,
+      "elapsedMs": 2851,
+      "p50": 1449.4,
+      "p95": 2787.8,
+      "p99": 2844.6,
+      "max": 2844.6,
+      "rps": 16.8
+    },
+    "sync_and_write": {
+      "requests": 2880,
+      "failed": 0,
+      "elapsedMs": 5526,
+      "p50": 80.9,
+      "p95": 122.9,
+      "p99": 201,
+      "max": 229.2,
+      "rps": 521.2
+    },
+    "relogin": {
+      "requests": 48,
+      "failed": 0,
+      "elapsedMs": 2767,
+      "p50": 1398.2,
+      "p95": 2660,
+      "p99": 2765.6,
+      "max": 2765.6,
+      "rps": 17.3
+    },
+    "prepare": {
+      "requests": 48,
+      "failed": 0,
+      "elapsedMs": 658,
+      "p50": 593.3,
+      "p95": 655.3,
+      "p99": 655.9,
+      "max": 655.9,
+      "rps": 73
+    },
+    "finish": {
+      "requests": 48,
+      "failed": 0,
+      "elapsedMs": 247,
+      "p50": 185.8,
+      "p95": 244.3,
+      "p99": 244.7,
+      "max": 244.7,
+      "rps": 194.7
+    }
+  }
+}

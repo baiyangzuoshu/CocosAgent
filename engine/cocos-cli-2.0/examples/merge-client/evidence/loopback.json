@@ -1,0 +1,261 @@
+{
+  "renderer": "canvas",
+  "first": {
+    "guide": 10,
+    "power": 98,
+    "coins": 2,
+    "coinLabel": "2"
+  },
+  "routes": [
+    "login",
+    "ws/_OnNamespaceConnect",
+    "ws/Login",
+    "development/get",
+    "shop/show",
+    "role/heartbeat",
+    "stage/enter",
+    "ws/ActivityGet",
+    "role/store",
+    "stage/enterinfo",
+    "task/menu",
+    "role/guide",
+    "ws/Merge",
+    "ws/Merge",
+    "ws/Merge",
+    "development/get",
+    "shop/show",
+    "shop/giftinfo",
+    "onhook/dailyshareinfo",
+    "ws/GiftInfo",
+    "ws/GiftInfiniteInfo",
+    "ws/ActivityGet",
+    "ws/GiftTrigger",
+    "role/guide",
+    "ws/Ping",
+    "role/heartbeat",
+    "ws/ActivityGet",
+    "role/store",
+    "stage/enterinfo",
+    "task/menu",
+    "ws/Build",
+    "role/heartbeat",
+    "role/subscribemsg",
+    "ws/Build",
+    "role/guide",
+    "ws/Merge",
+    "ws/Merge",
+    "ws/Ping",
+    "ws/MenuReward"
+  ],
+  "calls": [
+    "login",
+    "ws/_OnNamespaceConnect",
+    "ws/Login",
+    "development/get",
+    "shop/show",
+    "role/heartbeat",
+    "stage/play",
+    "ws/ActivityGet",
+    "role/store",
+    "stage/enterinfo",
+    "task/menu",
+    "role/guide",
+    "ws/Merge",
+    "ws/Merge",
+    "ws/Merge",
+    "development/get",
+    "shop/show",
+    "shop/giftinfo",
+    "onhook/dailyshareinfo",
+    "ws/GiftInfo",
+    "ws/GiftInfiniteInfo",
+    "ws/ActivityGet",
+    "ws/GiftTrigger",
+    "role/guide",
+    "ws/Ping",
+    "role/heartbeat",
+    "ws/ActivityGet",
+    "role/store",
+    "stage/enterinfo",
+    "task/menu",
+    "ws/Build",
+    "role/heartbeat",
+    "role/subscribemsg",
+    "ws/Build",
+    "role/guide",
+    "ws/Merge",
+    "ws/Merge",
+    "ws/Ping",
+    "stage/result"
+  ],
+  "receipts": [
+    {
+      "route": "Merge",
+      "from": 23,
+      "to": 30,
+      "before": 21001,
+      "after": 21002,
+      "remaining": 62
+    },
+    {
+      "route": "Merge",
+      "from": 30,
+      "to": 31,
+      "before": 21002,
+      "after": 21003,
+      "remaining": 61
+    },
+    {
+      "route": "Merge",
+      "from": 31,
+      "to": 32,
+      "before": 21003,
+      "after": 21004,
+      "remaining": 60
+    },
+    {
+      "route": "Build",
+      "source": 32,
+      "dest": 31,
+      "after": 31101,
+      "power": 99
+    },
+    {
+      "route": "Build",
+      "source": 32,
+      "dest": 30,
+      "after": 31101,
+      "power": 98
+    },
+    {
+      "route": "Merge",
+      "from": 30,
+      "to": 31,
+      "before": 31101,
+      "after": 31102,
+      "remaining": 61
+    },
+    {
+      "route": "Merge",
+      "from": 31,
+      "to": 24,
+      "before": 31102,
+      "after": 31103,
+      "remaining": 60
+    },
+    {
+      "route": "MenuReward",
+      "order": 1,
+      "coins": 2
+    }
+  ],
+  "errors": [],
+  "second": {
+    "guide": 13,
+    "coins": 34,
+    "coinLabel": "34",
+    "active": [
+      "UIGame",
+      "UIMainGuide"
+    ]
+  },
+  "extraReceipts": [
+    {
+      "route": "Build",
+      "source": 32,
+      "dest": 31,
+      "after": 31101,
+      "power": 97
+    },
+    {
+      "route": "Build",
+      "source": 32,
+      "dest": 24,
+      "after": 31101,
+      "power": 96
+    },
+    {
+      "route": "Merge",
+      "from": 24,
+      "to": 31,
+      "before": 31101,
+      "after": 31102,
+      "remaining": 60
+    },
+    {
+      "route": "Build",
+      "source": 32,
+      "dest": 24,
+      "after": 31101,
+      "power": 95
+    },
+    {
+      "route": "Build",
+      "source": 32,
+      "dest": 30,
+      "after": 31101,
+      "power": 94
+    },
+    {
+      "route": "Merge",
+      "from": 24,
+      "to": 30,
+      "before": 31101,
+      "after": 31102,
+      "remaining": 61
+    },
+    {
+      "route": "Merge",
+      "from": 30,
+      "to": 31,
+      "before": 31102,
+      "after": 31103,
+      "remaining": 60
+    },
+    {
+      "route": "Merge",
+      "from": 31,
+      "to": 29,
+      "before": 31103,
+      "after": 31104,
+      "remaining": 59
+    },
+    {
+      "route": "Merge",
+      "from": 29,
+      "to": 22,
+      "before": 31104,
+      "after": 31105,
+      "remaining": 58
+    },
+    {
+      "route": "Merge",
+      "from": 22,
+      "to": 33,
+      "before": 31105,
+      "after": 31106,
+      "remaining": 57
+    },
+    {
+      "route": "Merge",
+      "from": 33,
+      "to": 17,
+      "before": 31106,
+      "after": 31107,
+      "remaining": 56
+    },
+    {
+      "route": "Merge",
+      "from": 17,
+      "to": 16,
+      "before": 31107,
+      "after": 31108,
+      "remaining": 55
+    },
+    {
+      "route": "MenuReward",
+      "order": 2,
+      "coins": 34
+    }
+  ]
+}

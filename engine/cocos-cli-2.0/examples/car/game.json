@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "car",
+  "name": "谁是菜王",
+  "version": "1.0.1",
+  "orientation": "landscape",
+  "resolution": [1334, 750],
+  "category": "puzzle",
+  "checkpoint": true,
+  "dataProvider": "local",
+  "autoLogin": true
+}

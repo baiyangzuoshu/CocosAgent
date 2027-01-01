@@ -1,0 +1,299 @@
+{
+  "version": "0.5.0",
+  "chromium": "159.0.8154.6",
+  "backend": "WebGL 1 / SwiftShader",
+  "os": "win32",
+  "arch": "x64",
+  "rounds": 100,
+  "switches": 200,
+  "whitelist": [
+    "persistent"
+  ],
+  "warm": {
+    "nodes": 5,
+    "entities": 7,
+    "sprites": 2,
+    "textures": 2,
+    "refs": 4,
+    "rgbaBytes": 32,
+    "lifecycle": 1,
+    "assets": {
+      "loaded": 6,
+      "owners": 1,
+      "jobs": 0
+    },
+    "scenes": {
+      "listeners": 1,
+      "persistent": [
+        16777223
+      ],
+      "pending": false,
+      "deliveries": 0
+    },
+    "handles": {
+      "Texture": 2,
+      "Program": 1,
+      "Buffer": 2,
+      "Framebuffer": 0,
+      "Renderbuffer": 0
+    }
+  },
+  "samples": [
+    {
+      "round": 1,
+      "nodes": 5,
+      "entities": 7,
+      "sprites": 2,
+      "textures": 2,
+      "refs": 4,
+      "rgbaBytes": 32,
+      "lifecycle": 1,
+      "assets": {
+        "loaded": 6,
+        "owners": 1,
+        "jobs": 0
+      },
+      "scenes": {
+        "listeners": 1,
+        "persistent": [
+          16777223
+        ],
+        "pending": false,
+        "deliveries": 0
+      },
+      "handles": {
+        "Texture": 2,
+        "Program": 1,
+        "Buffer": 2,
+        "Framebuffer": 0,
+        "Renderbuffer": 0
+      }
+    },
+    {
+      "round": 25,
+      "nodes": 5,
+      "entities": 7,
+      "sprites": 2,
+      "textures": 2,
+      "refs": 4,
+      "rgbaBytes": 32,
+      "lifecycle": 1,
+      "assets": {
+        "loaded": 6,
+        "owners": 1,
+        "jobs": 0
+      },
+      "scenes": {
+        "listeners": 1,
+        "persistent": [
+          16777223
+        ],
+        "pending": false,
+        "deliveries": 0
+      },
+      "handles": {
+        "Texture": 2,
+        "Program": 1,
+        "Buffer": 2,
+        "Framebuffer": 0,
+        "Renderbuffer": 0
+      }
+    },
+    {
+      "round": 50,
+      "nodes": 5,
+      "entities": 7,
+      "sprites": 2,
+      "textures": 2,
+      "refs": 4,
+      "rgbaBytes": 32,
+      "lifecycle": 1,
+      "assets": {
+        "loaded": 6,
+        "owners": 1,
+        "jobs": 0
+      },
+      "scenes": {
+        "listeners": 1,
+        "persistent": [
+          16777223
+        ],
+        "pending": false,
+        "deliveries": 0
+      },
+      "handles": {
+        "Texture": 2,
+        "Program": 1,
+        "Buffer": 2,
+        "Framebuffer": 0,
+        "Renderbuffer": 0
+      }
+    },
+    {
+      "round": 75,
+      "nodes": 5,
+      "entities": 7,
+      "sprites": 2,
+      "textures": 2,
+      "refs": 4,
+      "rgbaBytes": 32,
+      "lifecycle": 1,
+      "assets": {
+        "loaded": 6,
+        "owners": 1,
+        "jobs": 0
+      },
+      "scenes": {
+        "listeners": 1,
+        "persistent": [
+          16777223
+        ],
+        "pending": false,
+        "deliveries": 0
+      },
+      "handles": {
+        "Texture": 2,
+        "Program": 1,
+        "Buffer": 2,
+        "Framebuffer": 0,
+        "Renderbuffer": 0
+      }
+    },
+    {
+      "round": 100,
+      "nodes": 5,
+      "entities": 7,
+      "sprites": 2,
+      "textures": 2,
+      "refs": 4,
+      "rgbaBytes": 32,
+      "lifecycle": 1,
+      "assets": {
+        "loaded": 6,
+        "owners": 1,
+        "jobs": 0
+      },
+      "scenes": {
+        "listeners": 1,
+        "persistent": [
+          16777223
+        ],
+        "pending": false,
+        "deliveries": 0
+      },
+      "handles": {
+        "Texture": 2,
+        "Program": 1,
+        "Buffer": 2,
+        "Framebuffer": 0,
+        "Renderbuffer": 0
+      }
+    }
+  ],
+  "final": {
+    "nodes": 5,
+    "entities": 7,
+    "sprites": 2,
+    "textures": 2,
+    "refs": 4,
+    "rgbaBytes": 32,
+    "lifecycle": 1,
+    "assets": {
+      "loaded": 6,
+      "owners": 1,
+      "jobs": 0
+    },
+    "scenes": {
+      "listeners": 1,
+      "persistent": [
+        16777223
+      ],
+      "pending": false,
+      "deliveries": 0
+    },
+    "handles": {
+      "Texture": 2,
+      "Program": 1,
+      "Buffer": 2,
+      "Framebuffer": 0,
+      "Renderbuffer": 0
+    }
+  },
+  "explanation": {
+    "key": "asset:shared.png",
+    "state": "ready",
+    "refs": 2,
+    "decoding": false,
+    "awaitingDelivery": false,
+    "gpu": true,
+    "rgbaBytes": 16,
+    "instances": [
+      "scene:A#206/1/#1"
+    ],
+    "requests": [
+      {
+        "uuid": "shared.png",
+        "bundle": "main",
+        "kind": "texture",
+        "depends": [],
+        "state": "ready",
+        "owners": [
+          "scene:A#206"
+        ],
+        "texture": 16777218
+      }
+    ],
+    "batches": [
+      {
+        "camera": 1728053254,
+        "first": 1,
+        "count": 1
+      }
+    ]
+  },
+  "dropped": [
+    "stale-scene",
+    "stale-request"
+  ],
+  "allocated": {
+    "Texture": 204,
+    "Program": 1,
+    "Buffer": 2,
+    "Framebuffer": 0,
+    "Renderbuffer": 0
+  },
+  "unloaded": {
+    "nodes": 0,
+    "entities": 0,
+    "sprites": 0,
+    "textures": 0,
+    "refs": 0,
+    "rgbaBytes": 0,
+    "lifecycle": 0,
+    "assets": {
+      "loaded": 0,
+      "owners": 0,
+      "jobs": 0
+    },
+    "scenes": {
+      "listeners": 0,
+      "persistent": [],
+      "pending": false,
+      "deliveries": 0
+    },
+    "handles": {
+      "Texture": 0,
+      "Program": 1,
+      "Buffer": 2,
+      "Framebuffer": 0,
+      "Renderbuffer": 0
+    }
+  },
+  "disposed": {
+    "Texture": 0,
+    "Program": 0,
+    "Buffer": 0,
+    "Framebuffer": 0,
+    "Renderbuffer": 0
+  }
+}

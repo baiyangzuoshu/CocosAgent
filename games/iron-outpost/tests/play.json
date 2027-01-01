@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "kind": "interaction",
+  "initial": { "scene": "IronOutpost", "state.screen": "home" },
+  "steps": [
+    { "click": { "id": "Select" }, "expect": { "state.screen": "choose" } },
+    { "click": { "id": "Stage2" }, "expect": { "state.stage": 2, "state.screen": "play" },
+      "label": { "id": "Stage", "text": "02" }, "pixels": { "rect": [420, 150, 250, 320], "min": 900 } },
+    { "click": { "id": "Pause" }, "expect": { "state.screen": "pause" } },
+    { "click": { "id": "Home", "type": "Button" }, "expect": { "state.screen": "home" } }
+  ]
+}

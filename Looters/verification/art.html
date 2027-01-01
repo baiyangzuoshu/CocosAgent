@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>部落战争 · 动作与建筑</title>
+<style>
+:root{color-scheme:light;--ink:#172f2b;--muted:#536c61;--line:#d0d8c8;--paper:#f5f5ed;--accent:#185848}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main,header>div{margin:auto;width:min(1160px,92%)}header{padding:24px 0 21px;background:#193d34;color:white;border-bottom:4px solid #d5ac53}
+header>div,.bar,.actions,nav,.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+header>div,.row{justify-content:space-between}h1{font-size:clamp(24px,3vw,35px);letter-spacing:.04em;margin:0}header small{color:#eacd81;letter-spacing:.16em}
+h2{margin:30px 0 8px;font-size:21px}p{margin:6px 0 14px;color:var(--muted)}nav a{color:#edf1da;text-decoration:none;padding:5px 0;border-bottom:1px solid #729381}
+button,select{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;cursor:pointer;padding:7px 14px}
+button[aria-pressed="true"],#toggle{background:var(--accent);color:#fff}button:hover,select:hover{border-color:var(--accent)}
+.bar{margin:15px 0}.actions{gap:4px}#clock{margin-left:auto;font-variant-numeric:tabular-nums;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+article{border-radius:12px;overflow:hidden;background:white;border:1px solid var(--line)}article canvas{width:100%;display:block;background:radial-gradient(ellipse at center,#e2ebcb,#c9d8af)}
+article div{padding:9px 12px}article small{display:block;margin:0 12px 9px;color:var(--muted);overflow-wrap:anywhere;font-size:12px;font-variant-numeric:tabular-nums}
+article select{padding:4px 6px;font-size:13px}strong{font-size:16px}
+.gallery{grid-template-columns:repeat(auto-fit,minmax(min(174px,100%),1fr))}
+.gallery strong{display:block;margin:8px 12px 1px;font-size:15px}
+#adaptations article{border-bottom:3px solid #c28a27}
+footer{margin:36px 0;padding-top:15px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#clock{margin:0}.bar{gap:7px}button,select{padding:7px 10px}article div{padding:8px}.row{gap:4px}}
+</style>
+</head>
+<body>
+<header><div><div><small>部落战争　/　LOOTERS</small><h1>兵种动作与建筑</h1></div>
+<nav><a href="#troops">动作</a><a href="#higher">最高等级</a><a href="#original">建筑</a><a href="#terrain">障碍与陷阱</a></nav></div></header>
+<main>
+<h2 id="troops">四种兵的原始动作</h2>
+<p>每秒 24 帧，共 81 段。法师待机只有一帧，飞龙待机与移动共用飞行动作。切换等级可查看对应造型。</p>
+<div class="bar">
+<div class="actions" role="group" aria-label="动作">
+<button data-action="stand" aria-pressed="false">待机</button><button data-action="run" aria-pressed="false">移动</button><button data-action="attack1" aria-pressed="true">攻击</button>
+</div>
+<select id="facing" aria-label="朝向"><option value="lefttop">左上</option><option value="left" selected>向左</option><option value="leftbottom">左下</option></select>
+<button id="toggle">暂停</button><button id="step">下一帧</button><span id="clock" role="status">正在载入图集</span>
+</div>
+<div class="grid" id="units"></div>
+<h2 id="higher">八项最高等级的替代图</h2>
+<p>原资源没有导出这些等级的单独图像。下方显示游戏内实际等级和用于制作材质变体的相邻级资源名。法师塔 7 级对应的贴图键为 build_wizard_tower_lvl11。</p>
+<div class="grid" id="adaptations"></div>
+<h2 id="original">从原工程恢复的九项建筑图</h2>
+<div class="grid gallery" id="buildings"></div>
+<h2 id="terrain">二十一种障碍物</h2>
+<div class="grid gallery" id="obstacles"></div>
+<h2>地精小屋和三类陷阱</h2>
+<div class="grid" id="extra"></div>
+<footer id="revision"></footer>
+</main>
+<script src="art-data.js"></script>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+const create=(parent,tag,text)=>{const node=document.createElement(tag);parent.append(node);if(text)node.textContent=text;return node}
+const images=new Map()
+function load(file){
+    const img=new Image()
+    images.set(file,img)
+    return new Promise((ok,fail)=>{img.onload=ok;img.onerror=()=>fail(Error(file));img.src='../'+file})
+}
+function canvas(parent,w,h){
+    const node=create(parent,'canvas')
+    node.width=w;node.height=h
+    return node.getContext('2d')
+}
+function draw(ctx,key,x,y,scale){
+    const [file,sx,sy,w,h]=art.frames[key]
+    ctx.drawImage(images.get(file),sx,sy,w,h,x-w*scale/2,y-h*scale/2,w*scale,h*scale)
+}
+function gallery(group,rows){
+    for(const item of rows){
+        const card=create(el(group),'article'),ctx=canvas(card,400,290)
+        const [, , ,w,h]=art.frames[item.img]
+        draw(ctx,item.img,200,145,Math.min(347/w,250/h,3))
+        create(card,'strong',item.name+(['obstacles','extra'].includes(group)?'':'　'+item.level+' 级'))
+        create(card,'small',(group==='adaptations'?'取自 ':'')+item.source)
+        card.title=item.img
+    }
+}
+function play(){
+    const facing=el('facing'),clock=el('clock'),toggle=el('toggle')
+    let action='attack1',running=!matchMedia('(prefers-reduced-motion: reduce)').matches,tick=0,start=performance.now()
+    const cards=art.units.map(unit=>{
+        const card=create(el('units'),'article'),ctx=canvas(card,520,392)
+        const row=create(card,'div');row.className='row'
+        create(row,'strong',unit.name)
+        const rank=create(row,'select')
+        rank.setAttribute('aria-label',unit.name+'等级')
+        unit.ranks.forEach((name,i)=>rank.add(new Option((i+1)+' 级',name)))
+        rank.onchange=reset
+        return {rank,ctx,label:create(card,'small')}
+    })
+    function render(){
+        for(const {rank,ctx,label} of cards){
+            const clip=art.clips[rank.value+'_'+action+'_'+facing.value]
+            const i=tick%clip.length
+            const [key,ox,oy]=clip[i]
+            let left=0,right=0,top=0,bottom=0
+            for(const [name,x,y] of clip){
+                const [,,,w,h]=art.frames[name]
+                left=Math.min(left,x-w/2);right=Math.max(right,x+w/2)
+                top=Math.min(top,-y-h/2);bottom=Math.max(bottom,-y+h/2)
+            }
+            const k=Math.min(6.2,446/(right-left),334/(bottom-top))
+            ctx.clearRect(0,0,520,392)
+            // World.person mirrors the original SC textures when facing left.
+            ctx.save()
+            ctx.translate(520,0)
+            ctx.scale(-1,1)
+            draw(ctx,key,260+(ox-(left+right)/2)*k,196+(-oy-(bottom+top)/2)*k,k)
+            ctx.restore()
+            label.textContent=rank.value+'　'+(i+1)+' / '+clip.length+' 帧'
+        }
+        clock.textContent=(running?'播放中':'已暂停')+'　'+(tick/24).toFixed(2)+' 秒'
+        toggle.textContent=running?'暂停':'播放'
+    }
+    function reset(){tick=0;start=performance.now();render()}
+    function loop(time){
+        if(running){
+            const n=Math.max(0,Math.floor((time-start)*24/1000))
+            if(n!==tick){tick=n;render()}
+        }
+        requestAnimationFrame(loop)
+    }
+    facing.onchange=reset
+    for(const b of document.querySelectorAll('[data-action]'))b.onclick=()=>{
+        action=b.dataset.action
+        for(const other of document.querySelectorAll('[data-action]'))other.setAttribute('aria-pressed',String(b===other))
+        reset()
+    }
+    toggle.onclick=()=>{running=!running;start=performance.now()-tick*1000/24;render()}
+    el('step').onclick=()=>{running=false;tick++;render()}
+    reset();requestAnimationFrame(loop)
+}
+Promise.all(Array.from(new Set(Object.values(art.frames).map(f=>f[0])),load)).then(()=>{
+    for(const [group,items] of Object.entries(art.groups))gallery(group,items)
+    el('revision').textContent='Web 构建 '+art.build+'　·　使用同一份本地图集，显示时按画框缩放。'
+    play()
+}).catch(e=>{el('clock').textContent='无法读取图集，请检查项目内的 assets 目录。';console.error(e)})
+</script>
+</body>
+</html>

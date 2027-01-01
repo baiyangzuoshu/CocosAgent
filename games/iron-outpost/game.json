@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "iron-outpost",
+  "name": "铁甲防线",
+  "version": "0.3.0",
+  "orientation": "landscape",
+  "resolution": [
+    1440,
+    810
+  ]
+}

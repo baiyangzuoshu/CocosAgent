@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "honey-guard",
+  "name": "蜜林守卫",
+  "version": "1.0.1",
+  "orientation": "portrait",
+  "resolution": [750, 1334],
+  "category": "tower-defense",
+  "checkpoint": true,
+  "includeStyles": true,
+  "dataProvider": "local"
+}

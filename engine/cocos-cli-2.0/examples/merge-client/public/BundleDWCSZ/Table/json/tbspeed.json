@@ -1,0 +1,1 @@
+[{"id":1,"next":2,"level":1,"energy":0,"lucky":0},{"id":2,"next":4,"level":8,"energy":0,"lucky":1},{"id":4,"next":8,"level":15,"energy":0,"lucky":2},{"id":8,"next":1,"level":38,"energy":300,"lucky":3}]

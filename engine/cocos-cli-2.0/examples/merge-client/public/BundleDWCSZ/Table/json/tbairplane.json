@@ -1,0 +1,1 @@
+[{"id":1,"name":"初级","point":350,"chess_level":[{"id":3,"num":5}],"reward":[{"id":70,"num":90}]},{"id":2,"name":"中级","point":840,"chess_level":[{"id":3,"num":5}],"reward":[{"id":91,"num":120}]},{"id":3,"name":"高级","point":1400,"chess_level":[{"id":3,"num":5}],"reward":[{"id":130,"num":150}]}]

@@ -1,0 +1,8 @@
+PASS gem target validation and reveal
+PASS scissor stacks, split a piece into two lower-level pieces
+PASS ordinary and order choice boxes, repeated choices rejected
+PASS hourglass and crystal cost from remaining time
+PASS lucky threshold across all four multipliers, last top generator protected
+PASS daily task level gate, login, progress threshold, round-trip and claim once
+PASS static task chain, prices and sites within the configured cap
+rule checks	7

@@ -1,0 +1,1 @@
+export const DEFAULT_NET_TIMEOUT_MS = 10000;

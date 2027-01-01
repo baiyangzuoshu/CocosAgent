@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>玩趣岛 · GameBox</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow:hidden;width:100%;height:100%;font:15px system-ui,'Microsoft YaHei',sans-serif;color:#222840;background:#f7f8fc}
+/* 2.4.15 在 Android 给 body 写入上一帧像素尺寸，旋转时保留设备视口。 */
+body{width:100%!important;height:100%!important}
+button,input{font:inherit;color:inherit}button{border:0;cursor:pointer;background:none;font-weight:650}button:focus-visible,input:focus-visible{outline:3px solid #9182ff;outline-offset:2px}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:0;overflow:hidden}canvas{display:block;outline:0;touch-action:none}
+#chrome{
+ --scale:1;--side:192px;--gap:clamp(24px,calc(3.4vw / var(--scale)),56px);
+ --top:calc(env(safe-area-inset-top) / var(--scale));--bottom:calc(env(safe-area-inset-bottom) / var(--scale));
+ --left:calc(env(safe-area-inset-left) / var(--scale));--right:calc(env(safe-area-inset-right) / var(--scale));
+ container:chrome / size;position:fixed;top:0;left:0;width:calc(100% / var(--scale));height:calc(100% / var(--scale));
+ pointer-events:none;transform-origin:top left;transform:scale(var(--scale))
+}
+#chrome nav,#chrome header,#chrome #filters{pointer-events:auto}
+nav{position:absolute;inset:var(--top) auto var(--bottom) var(--left);width:var(--side);background:white;border-right:1px solid #e9ebf3;display:flex;flex-direction:column;padding:26px 17px;gap:10px}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:900;letter-spacing:1px;padding:0 7px;margin-bottom:34px}
+.brand svg{width:42px;height:42px}.brand small{display:block;font:bold 9px system-ui;letter-spacing:2px;color:#7669e6;margin-top:1px}
+nav button{display:flex;align-items:center;gap:14px;height:48px;padding:0 18px;border-radius:15px;color:#737994}
+nav button:hover,#filters button:hover{background:#f0eefc}
+nav button[aria-pressed=true]{color:#6445db;background:#eeeaff}
+nav button svg,#searchbox svg,#menu svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+#guest{margin-top:auto;border-top:1px solid #ececf3;display:flex;align-items:center;gap:10px;padding:20px 4px 0;font-size:13px}
+#guest i{display:grid;place-items:center;font-style:normal;font-weight:900;background:#ffda7d;font-size:20px;border-radius:50%;width:39px;height:39px;color:#553121}
+#guest small{display:block;color:#8c91a7;font-weight:500;margin-top:3px}
+header,#filters{position:absolute;left:calc(var(--side) + var(--left));right:var(--right);display:flex;align-items:center;padding:0 var(--gap);background:#f7f8fc}
+header{height:84px;top:var(--top);justify-content:space-between}
+h1{font-size:25px;letter-spacing:1px}
+#searchbox{display:flex;align-items:center;gap:9px;border:1px solid #e4e6ef;border-radius:24px;background:white;padding:10px 15px;color:#9497b1}
+#search{font-size:14px;color:#222840;border:0;background:none;width:clamp(140px,calc(18vw / var(--scale)),300px);outline:none}
+#searchbox:focus-within{border-color:#8974e8}
+#filters{top:calc(var(--top) + 84px);gap:8px;height:46px;overflow-x:auto;scrollbar-width:none}
+#filters button{white-space:nowrap;padding:7px 16px;font-size:14px;border-radius:18px;color:#6b7289;background:white}
+#filters [aria-pressed=true]{background:#292b43;color:white}
+#chrome #hits{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#hits button{position:absolute;pointer-events:none;color:transparent}
+#hits button:focus-visible{border-radius:18px;outline-offset:-4px}
+@container chrome (max-width:900px){
+ #chrome>*{--side:0px;--gap:18px}
+ nav{inset:auto 0 0;width:100%;border-top:1px solid #ececf3;border-right:none;flex-direction:row;justify-content:space-around;padding:6px var(--right) calc(6px + var(--bottom)) var(--left)}
+ .brand,#guest{display:none}nav button{flex-direction:column;gap:2px;font-size:12px;height:48px;justify-content:center;min-width:25%}
+ header{height:63px}h1{font-size:21px;margin:0}#filters{top:calc(var(--top) + 63px);height:40px;gap:6px}#filters button{font-size:13px;padding:6px 13px}
+ #searchbox{gap:6px;padding:8px 10px}#search{width:calc(32vw / var(--scale));font-size:13px}
+}
+@container chrome (max-height:490px){
+ #chrome>*{--side:76px;--gap:16px}
+ nav{inset:var(--top) auto var(--bottom) var(--left);height:auto;width:76px;padding:12px 6px;justify-content:center;flex-direction:column}
+ nav button{height:58px;gap:4px;padding:0;flex-direction:column;justify-content:center;font-size:12px}
+ .brand,#guest{display:none} header{height:54px}h1{font-size:19px}
+ #filters{top:calc(var(--top) + 54px);height:36px}#filters button{padding:5px 13px}
+}
+/* 竖屏以 640 × 1334 为基准，横屏交换长短边。手机直接利用可用视口。 */
+body[data-game]{--device:var(--portrait)}
+body[data-orientation=landscape]{--device:calc(1 / var(--portrait))}
+body[data-game]::before{content:"";position:fixed;inset:-30px;background:center / cover var(--cover);filter:blur(22px) brightness(.55)}
+body[data-game] #stage{position:fixed;margin:auto;width:min(100%,calc(100dvh * var(--device)));height:min(100%,calc(100vw / var(--device)));box-shadow:0 0 44px #11142c55}
+@media (min-aspect-ratio:9/20) and (max-aspect-ratio:9/16){
+ body[data-orientation=portrait] #stage,body[data-rotate] #stage{width:100%;height:100%}
+}
+@media (min-aspect-ratio:16/10) and (max-aspect-ratio:20/9){
+ body[data-orientation=landscape] #stage{width:100%;height:100%}
+}
+#stage{--cap-top:calc(6px + env(safe-area-inset-top));--cap-height:34px}
+#bar{position:absolute;z-index:110;top:var(--cap-top);left:50%;transform:translateX(-50%);height:var(--cap-height);border-radius:22px;background:#111526ad;color:#fff;display:flex;align-items:center;box-shadow:inset 0 0 0 1px #ffffff66,0 1px 4px #17172822}
+#bar::before{content:"";position:absolute;left:50%;height:17px;width:1px;background:#ffffff52}
+#back,#menu{width:46px;height:100%;display:grid;place-items:center;border-radius:22px}
+#bar button:hover{background:#ffffff26}
+#back svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#safe{position:absolute;inset:calc(var(--cap-top) + var(--cap-height) + 4px) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}
+@media (orientation:portrait){
+ body[data-rotate]{--device:var(--portrait)}
+ body[data-rotate] #bar{left:auto;right:calc(6px + env(safe-area-inset-right));top:50%;transform-origin:top right;transform:rotate(90deg) translateX(50%)}
+ body[data-rotate] #safe{top:env(safe-area-inset-top);right:calc(10px + var(--cap-height) + env(safe-area-inset-right))}
+ body[data-orientation=landscape]:not([data-rotate]) #bar{position:fixed}
+}
+@media (orientation:landscape) and (max-height:640px){
+ body[data-orientation=portrait] #bar{position:fixed;left:auto;right:12px;transform:none}
+}
+#status{position:fixed;bottom:5%;left:50%;transform:translateX(-50%);background:#222840;color:white;padding:10px 22px;border-radius:24px;z-index:140;pointer-events:none}
+#shade{position:fixed;inset:0;display:grid;place-items:center;background:#18182caa;z-index:120;font:15px system-ui;color:#242337}
+#dialog{width:min(350px,88vw);max-height:93vh;overflow:auto;padding:24px;border-radius:26px;text-align:center;background:#fff;box-shadow:0 14px 80px #10122c40}
+#dialog h2{margin:0 0 12px;font-size:21px}#dialog p{color:#696882}#dialog button{border-radius:14px;margin:4px 0;background:#f2f1fa;width:100%;padding:11px}
+#dialog button.primary{background:#6c53de;color:white}
+progress{width:100%;accent-color:#6c53de;margin-bottom:13px}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="game" width="640" height="1334" tabindex="0"></canvas>
+<div id="safe"></div>
+<div id="bar" role="group" hidden>
+<button id="back" title="返回大厅" aria-label="返回大厅"><svg viewBox="0 0 24 24"><path d="M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9"/></svg></button>
+<button id="menu" title="游戏菜单" aria-label="游戏菜单"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M4 12h.1M12 12h.1M20 12h.1"/></svg></button>
+</div></div>
+<div id="chrome">
+<nav>
+<div class="brand"><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="15" fill="#7253f0"/><path d="M9 18Q10 12 17 14Q22 16 27 14Q34 12 35 18L38 29Q37 37 31 31L27 27H17L13 31Q7 37 6 29Z" fill="white"/><path d="M12 21H20M16 17V25" stroke="#7253f0" stroke-width="2.5"/><circle cx="29" cy="19" r="2.2" fill="#ff8054"/><circle cx="25" cy="23" r="2.2" fill="#ffbf38"/></svg><span>玩趣岛<small>GAMEBOX</small></span></div>
+<button data-page="all" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 10 12 3 21 10v10h-6v-7H9v7H3z"/></svg>发现游戏</button>
+<button data-page="recent"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>最近玩过</button>
+<button data-page="saved"><svg viewBox="0 0 24 24"><path d="M12 21 4 13C-3 4 8 0 12 7 16 0 27 4 20 13Z"/></svg>我的收藏</button>
+<div id="guest"><i>☺</i><b>岛上游客<small>进度保存在本机</small></b></div>
+</nav>
+<header><h1>发现游戏</h1><label id="searchbox"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="search" type="search" maxlength="40" placeholder="搜索游戏" aria-label="搜索游戏"></label></header>
+<div id="filters"></div><div id="hits"></div>
+</div>
+<div id="status" role="status">正在准备游戏厅…</div>
+<div id="shade" hidden><div id="dialog" role="dialog" aria-modal="true"></div></div>
+<script src="cocos2d-js.js"></script>
+<script src="runtime.js"></script>
+<script src="loader.js"></script>
+<script src="services.js"></script>
+<script src="lobby.js"></script>
+</body>
+</html>

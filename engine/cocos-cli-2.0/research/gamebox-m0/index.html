@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>GameBox M0 · 共享引擎验证</title>
+<style>
+html,body,#stage { width:100%;height:100%;margin:0;overflow:hidden;background:#112231 }
+#stage {position:relative}
+body[data-game] #stage {
+    position:fixed;left:50%;top:calc(50% + 23px);transform:translate(-50%,-50%);
+    width:min(100vw,calc((100vh - 46px) * var(--ratio)));
+    height:min(calc(100vh - 46px),calc(100vw / var(--ratio)));
+}
+body[data-game] {background:#112231}
+body[data-game]::before { content:'GAMEBOX';position:fixed;left:16px;top:13px;color:#98ebca;
+    letter-spacing:2px;font:700 15px system-ui; }
+
+canvas {display:block;outline:none;touch-action:none}
+#back {position:fixed;right:8px;top:8px;z-index:100;background:#0d1a27ed;color:white;border:1px solid #ffffff88;
+    border-radius:24px;padding:6px 12px;font:600 13px system-ui;cursor:pointer}
+#status {position:fixed;left:0;right:0;bottom:2%;text-align:center;color:white;pointer-events:none}
+</style>
+<div id="stage"><canvas id="game" width="750" height="1000" tabindex="0"></canvas></div>
+<div id="status" role="status">启动引擎…</div>
+<button id="back" hidden>返回盒子大厅</button>
+<script src="cocos2d-js.js"></script>
+<script src="games.js"></script>
+<script src="host.js"></script>
+<script src="lobby.js"></script>
+</html>

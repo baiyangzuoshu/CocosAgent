@@ -1,0 +1,29 @@
+{
+  "build": "45d6ae048971a1e28393b053ce54a3bcbd50210c9f55694005c1ac3ef1f3e862",
+  "failures": [
+    {
+      "file": ".cocos/test-6uBdSC/report.json",
+      "mode": "canvas",
+      "reason": "等待引导 1 超时",
+      "browserErrors": 0
+    },
+    {
+      "file": ".cocos/test-Uq2T8m/report.json",
+      "mode": "canvas",
+      "reason": "等待引导 1 超时",
+      "browserErrors": 0
+    },
+    {
+      "file": ".cocos/test-YGwADe/report.json",
+      "mode": "canvas",
+      "reason": "等待引导 1 超时",
+      "browserErrors": 0
+    },
+    {
+      "file": ".cocos/test-zcGYRD/report.json",
+      "mode": "canvas",
+      "reason": "等待主地图餐车提示超时",
+      "browserErrors": 1
+    }
+  ]
+}

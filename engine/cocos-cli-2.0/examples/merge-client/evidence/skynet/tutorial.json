@@ -1,0 +1,706 @@
+{
+  "build": "73fef86d69b6e0f203b85f7a95acc5ce8db57d9d22d9ff0b15cf47e6db9b929d",
+  "renderer": "canvas",
+  "transport": "native-skynet",
+  "first": {
+    "guide": 10,
+    "power": 98,
+    "coins": 2,
+    "coinLabel": "2"
+  },
+  "routes": [
+    "login",
+    "ws/_OnNamespaceConnect",
+    "ws/Login",
+    "development/get",
+    "shop/show",
+    "role/heartbeat",
+    "stage/enter",
+    "ws/ActivityGet",
+    "role/store",
+    "stage/enterinfo",
+    "task/menu",
+    "role/guide",
+    "ws/Merge",
+    "ws/Merge",
+    "ws/Merge",
+    "development/get",
+    "shop/show",
+    "shop/giftinfo",
+    "onhook/dailyshareinfo",
+    "ws/GiftInfo",
+    "ws/GiftInfiniteInfo",
+    "ws/ActivityGet",
+    "ws/GiftTrigger",
+    "role/guide",
+    "ws/Ping",
+    "role/heartbeat",
+    "ws/ActivityGet",
+    "role/store",
+    "stage/enterinfo",
+    "task/menu",
+    "ws/Build",
+    "role/heartbeat",
+    "role/subscribemsg",
+    "ws/Build",
+    "role/guide",
+    "ws/Merge",
+    "ws/Merge",
+    "ws/MenuReward",
+    "ws/Ping",
+    "role/guide",
+    "stage",
+    "ws/Build",
+    "ws/Build",
+    "ws/Merge",
+    "ws/Build",
+    "ws/Build",
+    "ws/Ping",
+    "ws/Merge",
+    "ws/Merge",
+    "ws/Merge",
+    "ws/Merge",
+    "ws/Merge",
+    "ws/Merge",
+    "ws/Merge",
+    "role/guide",
+    "ws/Ping",
+    "ws/MenuReward",
+    "task/line",
+    "development/get",
+    "shop/show",
+    "task/line",
+    "shop/giftinfo",
+    "onhook/dailyshareinfo",
+    "ws/GiftInfo",
+    "ws/GiftInfiniteInfo",
+    "ws/ActivityGet",
+    "ws/GiftTrigger",
+    "development/buybuilding",
+    "task/line",
+    "role/guide",
+    "ws/LineReward",
+    "ws/Ping",
+    "role/guide",
+    "role/guide",
+    "role/heartbeat",
+    "ws/ActivityGet",
+    "role/store",
+    "stage/enterinfo",
+    "task/menu",
+    "ws/Build",
+    "ws/Build",
+    "ws/Ping",
+    "ws/Merge",
+    "ws/Merge",
+    "ws/Merge",
+    "ws/Build",
+    "ws/Build",
+    "ws/Merge",
+    "ws/Build",
+    "ws/Build",
+    "ws/Merge",
+    "ws/Ping",
+    "ws/Merge",
+    "ws/Build",
+    "ws/Build",
+    "ws/Merge",
+    "ws/Build",
+    "ws/Build",
+    "ws/Merge",
+    "ws/Merge",
+    "ws/Ping",
+    "ws/Merge",
+    "ws/Merge",
+    "role/guide",
+    "ws/MenuReward",
+    "task/line",
+    "development/get",
+    "shop/show",
+    "task/line",
+    "shop/giftinfo",
+    "onhook/dailyshareinfo",
+    "ws/GiftInfo",
+    "ws/GiftInfiniteInfo",
+    "ws/ActivityGet",
+    "ws/GiftTrigger",
+    "ws/Ping",
+    "development/buybuilding",
+    "task/line",
+    "role/guide",
+    "ws/LineReward",
+    "ws/ActivityGet",
+    "role/guide",
+    "ws/Ping",
+    "role/guide",
+    "role/heartbeat",
+    "ws/ActivityGet",
+    "role/store",
+    "stage/enterinfo",
+    "task/menu",
+    "ws/Acquire",
+    "role/guidetrigger",
+    "ws/Ping",
+    "ws/Merge",
+    "role/guidetrigger",
+    "development/get",
+    "shop/show",
+    "task/line",
+    "shop/giftinfo",
+    "onhook/dailyshareinfo",
+    "ws/GiftInfo",
+    "ws/GiftInfiniteInfo",
+    "ws/ActivityGet",
+    "ws/GiftTrigger",
+    "role/guidetrigger",
+    "role/heartbeat",
+    "ws/ActivityGet",
+    "role/store",
+    "stage/enterinfo",
+    "task/menu",
+    "ws/Build",
+    "role/guidetrigger",
+    "ws/Merge",
+    "role/guidetrigger",
+    "ws/Ping",
+    "ws/Acquire",
+    "role/guidetrigger",
+    "ws/BuildItemOpen",
+    "role/guidetrigger",
+    "ws/BuildCd",
+    "role/guidetrigger",
+    "login",
+    "ws/_OnNamespaceConnect",
+    "ws/Login",
+    "development/get",
+    "role/heartbeat",
+    "shop/show",
+    "shop/giftinfo",
+    "onhook/dailyshareinfo",
+    "ws/GiftInfo",
+    "ws/GiftInfiniteInfo",
+    "ws/ActivityGet",
+    "ws/GiftTrigger"
+  ],
+  "calls": [
+    "login",
+    "ws/_OnNamespaceConnect",
+    "ws/Login",
+    "development/get",
+    "shop/show",
+    "role/heartbeat",
+    "stage/play",
+    "ws/ActivityGet",
+    "role/store",
+    "stage/enterinfo",
+    "task/menu",
+    "role/guide",
+    "ws/Merge",
+    "ws/Merge",
+    "ws/Merge",
+    "development/get",
+    "shop/show",
+    "shop/giftinfo",
+    "onhook/dailyshareinfo",
+    "ws/GiftInfo",
+    "ws/GiftInfiniteInfo",
+    "ws/ActivityGet",
+    "ws/GiftTrigger",
+    "role/guide",
+    "ws/Ping",
+    "role/heartbeat",
+    "ws/ActivityGet",
+    "role/store",
+    "stage/enterinfo",
+    "task/menu",
+    "ws/Build",
+    "role/heartbeat",
+    "role/subscribemsg",
+    "ws/Build",
+    "role/guide",
+    "ws/Merge",
+    "ws/Merge",
+    "stage/result",
+    "ws/Ping"
+  ],
+  "receipts": [
+    {
+      "route": "Merge",
+      "after": 21002,
+      "cell": 30
+    },
+    {
+      "route": "Merge",
+      "after": 21003,
+      "cell": 31
+    },
+    {
+      "route": "Merge",
+      "after": 21004,
+      "cell": 32
+    },
+    {
+      "route": "Build",
+      "after": 31101,
+      "cell": 31
+    },
+    {
+      "route": "Build",
+      "after": 31101,
+      "cell": 30
+    },
+    {
+      "route": "Merge",
+      "after": 31102,
+      "cell": 31
+    },
+    {
+      "route": "Merge",
+      "after": 31103,
+      "cell": 24
+    },
+    {
+      "route": "MenuReward",
+      "order": 1,
+      "coins": 2
+    }
+  ],
+  "errors": [],
+  "second": {
+    "guide": 13,
+    "coins": 34,
+    "coinLabel": "34",
+    "active": [
+      "UIGame",
+      "UIMainGuide"
+    ]
+  },
+  "construction": {
+    "guide": 16,
+    "route": "BuyBuilding",
+    "id": 64,
+    "task": 10001,
+    "coins": 8
+  },
+  "pond": {
+    "coins": 0,
+    "crystals": 50,
+    "bag": 4,
+    "task": 10003,
+    "menus": [
+      4,
+      5
+    ],
+    "active": [
+      "UIGame",
+      "UIGameGuide"
+    ],
+    "next": 25
+  },
+  "followup": {
+    "guides": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37
+    ],
+    "changes": [
+      {
+        "route": "Acquire",
+        "after": 21004,
+        "cell": 17,
+        "guide": 31,
+        "waiting": false
+      },
+      {
+        "route": "Merge",
+        "after": 21005,
+        "cell": 32
+      },
+      {
+        "route": "Build",
+        "after": 31201,
+        "cell": 33
+      },
+      {
+        "route": "Merge",
+        "after": 31202,
+        "cell": 38
+      },
+      {
+        "route": "Acquire",
+        "after": 47046,
+        "cell": 17,
+        "guide": 35,
+        "waiting": false
+      },
+      {
+        "route": "BuildItemOpen",
+        "after": 47046,
+        "cell": 17,
+        "guide": 36,
+        "waiting": true
+      },
+      {
+        "route": "BuildCd",
+        "after": 47046,
+        "cell": 17,
+        "guide": 37,
+        "waiting": false
+      }
+    ],
+    "bag": 2,
+    "crystals": 50
+  },
+  "extraReceipts": [
+    {
+      "route": "Build",
+      "after": 31101,
+      "cell": 31
+    },
+    {
+      "route": "Build",
+      "after": 31101,
+      "cell": 24
+    },
+    {
+      "route": "Merge",
+      "after": 31102,
+      "cell": 31
+    },
+    {
+      "route": "Build",
+      "after": 31101,
+      "cell": 24
+    },
+    {
+      "route": "Build",
+      "after": 31101,
+      "cell": 30
+    },
+    {
+      "route": "Merge",
+      "after": 31102,
+      "cell": 30
+    },
+    {
+      "route": "Merge",
+      "after": 31103,
+      "cell": 31
+    },
+    {
+      "route": "Merge",
+      "after": 31104,
+      "cell": 29
+    },
+    {
+      "route": "Merge",
+      "after": 31105,
+      "cell": 22
+    },
+    {
+      "route": "Merge",
+      "after": 31106,
+      "cell": 33
+    },
+    {
+      "route": "Merge",
+      "after": 31107,
+      "cell": 17
+    },
+    {
+      "route": "Merge",
+      "after": 31108,
+      "cell": 16
+    },
+    {
+      "route": "MenuReward",
+      "order": 2,
+      "coins": 34
+    },
+    {
+      "route": "BuyBuilding",
+      "id": 64,
+      "task": 10001,
+      "coins": 8
+    },
+    {
+      "route": "LineReward",
+      "task": 10001,
+      "experience": 15,
+      "level": 1
+    },
+    {
+      "route": "Build",
+      "after": 31101,
+      "cell": 33
+    },
+    {
+      "route": "Build",
+      "after": 31101,
+      "cell": 31
+    },
+    {
+      "route": "Merge",
+      "after": 31102,
+      "cell": 33
+    },
+    {
+      "route": "Merge",
+      "after": 31103,
+      "cell": 26
+    },
+    {
+      "route": "Merge",
+      "after": 31104,
+      "cell": 40
+    },
+    {
+      "route": "Build",
+      "after": 31101,
+      "cell": 33
+    },
+    {
+      "route": "Build",
+      "after": 31101,
+      "cell": 31
+    },
+    {
+      "route": "Merge",
+      "after": 31102,
+      "cell": 33
+    },
+    {
+      "route": "Build",
+      "after": 31101,
+      "cell": 31
+    },
+    {
+      "route": "Build",
+      "after": 31101,
+      "cell": 24
+    },
+    {
+      "route": "Merge",
+      "after": 31102,
+      "cell": 31
+    },
+    {
+      "route": "Merge",
+      "after": 31103,
+      "cell": 33
+    },
+    {
+      "route": "Build",
+      "after": 31101,
+      "cell": 31
+    },
+    {
+      "route": "Build",
+      "after": 31101,
+      "cell": 24
+    },
+    {
+      "route": "Merge",
+      "after": 31102,
+      "cell": 31
+    },
+    {
+      "route": "Build",
+      "after": 31101,
+      "cell": 24
+    },
+    {
+      "route": "Build",
+      "after": 31101,
+      "cell": 26
+    },
+    {
+      "route": "Merge",
+      "after": 31102,
+      "cell": 26
+    },
+    {
+      "route": "Merge",
+      "after": 31103,
+      "cell": 31
+    },
+    {
+      "route": "Merge",
+      "after": 31104,
+      "cell": 33
+    },
+    {
+      "route": "Merge",
+      "after": 31105,
+      "cell": 40
+    },
+    {
+      "route": "MenuReward",
+      "order": 3,
+      "coins": 16
+    },
+    {
+      "route": "BuyBuilding",
+      "id": 212,
+      "task": 10002,
+      "coins": 0
+    },
+    {
+      "route": "LineReward",
+      "task": 10002,
+      "experience": 0,
+      "level": 2,
+      "levelReward": [
+        47047,
+        47046,
+        21004
+      ],
+      "newReward": [
+        10001
+      ]
+    },
+    {
+      "route": "Acquire",
+      "after": 21004,
+      "cell": 17,
+      "guide": 31,
+      "waiting": false
+    },
+    {
+      "route": "Merge",
+      "after": 21005,
+      "cell": 32
+    },
+    {
+      "route": "Build",
+      "after": 31201,
+      "cell": 33
+    },
+    {
+      "route": "Merge",
+      "after": 31202,
+      "cell": 38
+    },
+    {
+      "route": "Acquire",
+      "after": 47046,
+      "cell": 17,
+      "guide": 35,
+      "waiting": false
+    },
+    {
+      "route": "BuildItemOpen",
+      "after": 47046,
+      "cell": 17,
+      "guide": 36,
+      "waiting": true
+    },
+    {
+      "route": "BuildCd",
+      "after": 47046,
+      "cell": 17,
+      "guide": 37,
+      "waiting": false
+    }
+  ],
+  "native": [
+    "[:00000002] LAUNCH snlua bootstrap",
+    "[:00000003] LAUNCH snlua launcher",
+    "[:00000004] LAUNCH snlua cdummy",
+    "[:00000005] LAUNCH harbor 0 4",
+    "[:00000006] LAUNCH snlua datacenterd",
+    "[:00000007] LAUNCH snlua service_mgr",
+    "[:00000008] LAUNCH snlua merge_main",
+    "[:00000008] MERGE_SKYNET_READY http://127.0.0.1:19837/ Lua 5.5",
+    "[:0000000a] LAUNCH snlua merge_player"
+  ],
+  "sequences": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52
+  ],
+  "restart": {
+    "native": [
+      "[:00000002] LAUNCH snlua bootstrap",
+      "[:00000003] LAUNCH snlua launcher",
+      "[:00000004] LAUNCH snlua cdummy",
+      "[:00000005] LAUNCH harbor 0 4",
+      "[:00000006] LAUNCH snlua datacenterd",
+      "[:00000007] LAUNCH snlua service_mgr",
+      "[:00000008] LAUNCH snlua merge_main",
+      "[:00000008] MERGE_SKYNET_READY http://127.0.0.1:19837/ Lua 5.5",
+      "[:0000000a] LAUNCH snlua merge_player"
+    ],
+    "level": 2,
+    "guide": 25,
+    "board": 53,
+    "buildings": 9,
+    "routes": [
+      "login",
+      "ws/_OnNamespaceConnect",
+      "ws/Login",
+      "development/get",
+      "role/heartbeat",
+      "shop/show",
+      "shop/giftinfo",
+      "onhook/dailyshareinfo",
+      "ws/GiftInfo",
+      "ws/GiftInfiniteInfo",
+      "ws/ActivityGet",
+      "ws/GiftTrigger"
+    ]
+  }
+}

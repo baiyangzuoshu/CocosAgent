@@ -1,0 +1,813 @@
+{
+  "sourceVersion": "2.4.5",
+  "views": [
+    {
+      "key": "Scene/game.fire",
+      "file": "src/views/Scene/game.tsx",
+      "count": 20,
+      "name": "game",
+      "sha256": "9e92e2a1a06548cc97604689e78c79765ce4038d3fa610498abc97343234c83b",
+      "clicks": 1
+    },
+    {
+      "key": "prefab/gameTask/taskItem.prefab",
+      "file": "src/views/prefab/gameTask/taskItem.tsx",
+      "count": 17,
+      "name": "taskItem",
+      "sha256": "1d4f14c96abb59d4cc8a7aa2c6137d1ee833dfb0a893c54ceaf9ba3b04454db0",
+      "clicks": 2
+    },
+    {
+      "key": "prefab/heaven/heavenItem.prefab",
+      "file": "src/views/prefab/heaven/heavenItem.tsx",
+      "count": 1,
+      "name": "heavenItem",
+      "sha256": "e9be693bfc21e5e73eb580128329260f9692f0c92363754ec1ff45704a170ba8",
+      "clicks": 1
+    },
+    {
+      "key": "prefab/levelBox/levelBgItem.prefab",
+      "file": "src/views/prefab/levelBox/levelBgItem.tsx",
+      "count": 1,
+      "name": "levelBgItem",
+      "sha256": "b4259c4e9df93973952ef9271614dd3690f32ec0ac0092e7e0dd7a08e2fbc567",
+      "clicks": 0
+    },
+    {
+      "key": "prefab/levelBox/levelLabelItem.prefab",
+      "file": "src/views/prefab/levelBox/levelLabelItem.tsx",
+      "count": 1,
+      "name": "levelLabelItem",
+      "sha256": "9c3ef51411a5ee63beb97b8fdd81e4c51d1618c6e0a0a645d93f56fdd1e61a7e",
+      "clicks": 0
+    },
+    {
+      "key": "prefab/model/NewPlayerTaskModel.prefab",
+      "file": "src/views/prefab/model/NewPlayerTaskModel.tsx",
+      "count": 8,
+      "name": "NewPlayerTaskModel",
+      "sha256": "d2e4d49aed231cfc676eb63e2463a2eeb1b12ff7b785891742ebf0ecc000df69",
+      "clicks": 1
+    },
+    {
+      "key": "prefab/model/WalletRecord.prefab",
+      "file": "src/views/prefab/model/WalletRecord.tsx",
+      "count": 8,
+      "name": "WalletRecord",
+      "sha256": "dfbe205ae3bba2a27cb1b7b51ed9d9b69f54e8a3afa9a67e5172c767e9f884d5",
+      "clicks": 0
+    },
+    {
+      "key": "prefab/model/btnRandomRed.prefab",
+      "file": "src/views/prefab/model/btnRandomRed.tsx",
+      "count": 5,
+      "name": "btnRandomRed",
+      "sha256": "7d2a2b0a5ea077c37c7e16ee9ec60c99df43b5a2e45f8b07bcdb4995a69fd29c",
+      "clicks": 1
+    },
+    {
+      "key": "prefab/tool/btn_close.prefab",
+      "file": "src/views/prefab/tool/btn_close.tsx",
+      "count": 2,
+      "name": "btn_close",
+      "sha256": "a7cf746d63368a8d46d4e583e559d978cb606676e8350afb7c8afa0c8471a19b",
+      "clicks": 0
+    },
+    {
+      "key": "prefab/tool/btn_noDoubleClick.prefab",
+      "file": "src/views/prefab/tool/btn_noDoubleClick.tsx",
+      "count": 1,
+      "name": "btn",
+      "sha256": "651c5d5c34f549b5fd1700f0b968d351d6a45278d76a3d380763a1781341cc6b",
+      "clicks": 0
+    },
+    {
+      "key": "prefab/tool/gameTemp.prefab",
+      "file": "src/views/prefab/tool/gameTemp.tsx",
+      "count": 5,
+      "name": "gameTuJian",
+      "sha256": "eb183249ceeb52647a0526da0c35d41d5c79435c2a378cac9faf3b93e3603396",
+      "clicks": 0
+    },
+    {
+      "key": "prefab/tool/lable.prefab",
+      "file": "src/views/prefab/tool/lable.tsx",
+      "count": 1,
+      "name": "lable",
+      "sha256": "448679d234a7fae9e5057af8c16b6f488996d8437dd1b67dd6068a1ee68311da",
+      "clicks": 0
+    },
+    {
+      "key": "prefab/tool/marquee.prefab",
+      "file": "src/views/prefab/tool/marquee.tsx",
+      "count": 4,
+      "name": "Marquee",
+      "sha256": "21450b8164c344afb4cb03a2ae4d51a7d5496fed5a03df23f3082c000a9d0aa4",
+      "clicks": 0
+    },
+    {
+      "key": "prefab/tool/progress.prefab",
+      "file": "src/views/prefab/tool/progress.tsx",
+      "count": 2,
+      "name": "progress",
+      "sha256": "d69a34714b77caf7e96bdb32e9ea8ea2f30ce9abde79a3a812db318c6023b068",
+      "clicks": 0
+    },
+    {
+      "key": "resources/Effect/proGressPlist.prefab",
+      "file": "src/views/resources/Effect/proGressPlist.tsx",
+      "count": 1,
+      "name": "proGressPlist",
+      "sha256": "b30cb128be7eee308864e7240487f91d78ddb4ccc5100bcc5452d2fbfe494f0c",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/bigwheel/bigWheelRuleModal.prefab",
+      "file": "src/views/resources/prefab/bigwheel/bigWheelRuleModal.tsx",
+      "count": 10,
+      "name": "bigWheelRuleModal",
+      "sha256": "06e80ecd727781d13be199271450f5fc06e20ca508e15b795ed4a888a3f8dd49",
+      "clicks": 1
+    },
+    {
+      "key": "resources/prefab/bigwheel/marqueeItem.prefab",
+      "file": "src/views/resources/prefab/bigwheel/marqueeItem.tsx",
+      "count": 1,
+      "name": "marqueeItem",
+      "sha256": "1c25e9c6aa22a81c66c9f5802043736ae73f0d2333b5820a9a6f74d165d12d56",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/bigwheel/newBigWheelController.prefab",
+      "file": "src/views/resources/prefab/bigwheel/newBigWheelController.tsx",
+      "count": 239,
+      "name": "newBigWheelController",
+      "sha256": "ccd7f6c53fe67f768d68005cee048836941f4bd7847f78d48b4d33d991490415",
+      "clicks": 21
+    },
+    {
+      "key": "resources/prefab/effect/EffectToolCls.prefab",
+      "file": "src/views/resources/prefab/effect/EffectToolCls.tsx",
+      "count": 1,
+      "name": "EffectToolCls",
+      "sha256": "330076b6a0cccd0346c5c925276a08f50b25742770463f82a665d9d5fd75c78a",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/effect/EffectToolFrozen.prefab",
+      "file": "src/views/resources/prefab/effect/EffectToolFrozen.tsx",
+      "count": 2,
+      "name": "EffectToolFrozen",
+      "sha256": "8bb963ddf8701cf313e1dee0d13fa7ca5c83f643e6b54958d78c4f2a0dd454bb",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/effect/EffectToolShock.prefab",
+      "file": "src/views/resources/prefab/effect/EffectToolShock.tsx",
+      "count": 1,
+      "name": "EffectToolShock",
+      "sha256": "33a3a8a1cf54732c0a10b95a31f973cffdcb7f18cb77699171a5eedfec18f8e0",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/effect/coin.prefab",
+      "file": "src/views/resources/prefab/effect/coin.tsx",
+      "count": 1,
+      "name": "coin",
+      "sha256": "e8a3132ed8d45b5bbeb052cdb889c6d331db5c053c21410f314a4596a3ac9d99",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/effect/num.prefab",
+      "file": "src/views/resources/prefab/effect/num.tsx",
+      "count": 3,
+      "name": "num",
+      "sha256": "de2828afb1d844d1111eb18ee9543e93519b29b160ad70e3e2c6dfd5083f8111",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/effect/turret.prefab",
+      "file": "src/views/resources/prefab/effect/turret.tsx",
+      "count": 3,
+      "name": "turretEffect",
+      "sha256": "759f0e9f82959db61410ff2a3965ba2eaab979ecab0998c501e199737c3c8f8d",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/endPonit/endPoint.prefab",
+      "file": "src/views/resources/prefab/endPonit/endPoint.tsx",
+      "count": 1,
+      "name": "endPoint",
+      "sha256": "8058edfc355053d0ddec899dfcc199f7d8a71c301f2d5668b782bdece2ddf2c3",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/model/modelTip.prefab",
+      "file": "src/views/resources/prefab/model/modelTip.tsx",
+      "count": 2,
+      "name": "ModelTip",
+      "sha256": "fb14e66f081b8f4de147fdee018bc0dd692d2a7c74c8141963d9801fbd1dd7bb",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/monster/monster.prefab",
+      "file": "src/views/resources/prefab/monster/monster.tsx",
+      "count": 2,
+      "name": "monster",
+      "sha256": "b1af9f4d0ed013fbaa159b3509b94489681401299ec2c49ee9931f8c7103ebc5",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/monster/monsterBlood.prefab",
+      "file": "src/views/resources/prefab/monster/monsterBlood.tsx",
+      "count": 2,
+      "name": "monsterBlood",
+      "sha256": "84e3833341def6efe2240ed219c70d3280c0cab55d1fc3c2cc4bdaf49d98fc23",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/monster/monsterHp.prefab",
+      "file": "src/views/resources/prefab/monster/monsterHp.tsx",
+      "count": 2,
+      "name": "monsterHp",
+      "sha256": "bd4f416ffb77aa93179ea866bded3a3a4dafc563175fc91b69de1707e5dbc9f4",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/monster/monsterShadow.prefab",
+      "file": "src/views/resources/prefab/monster/monsterShadow.tsx",
+      "count": 2,
+      "name": "monsterShadow",
+      "sha256": "e7a6d64499934ec1fc6bb5496607f1d0accc2354732012e0ed17be53200e027b",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/monster/monsterWay.prefab",
+      "file": "src/views/resources/prefab/monster/monsterWay.tsx",
+      "count": 1,
+      "name": "monsterWay",
+      "sha256": "79bd3ab2e51e926573f02bcbe378681b39bd0ced6d69ddbd5aaee888b791b675",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/place/placeItem.prefab",
+      "file": "src/views/resources/prefab/place/placeItem.tsx",
+      "count": 5,
+      "name": "placeItem",
+      "sha256": "a92addacf1701d41a4cd9917d188c8e4f33f3df7320db85423b93a2f56a2546e",
+      "clicks": 1
+    },
+    {
+      "key": "resources/prefab/pop/gameAdLoading.prefab",
+      "file": "src/views/resources/prefab/pop/gameAdLoading.tsx",
+      "count": 6,
+      "name": "gameAdLoading",
+      "sha256": "68e4aab898dd37aeab04bfbcf334ee7692d851fbc0a6cfb33fc54354727719b7",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/pop/gameCoinReward.prefab",
+      "file": "src/views/resources/prefab/pop/gameCoinReward.tsx",
+      "count": 13,
+      "name": "gameCoinReward",
+      "sha256": "c7572708caf7217ff42b304881151d1a6cd9f2c21b1e487dca54585aa769f631",
+      "clicks": 1
+    },
+    {
+      "key": "resources/prefab/pop/gameDetention.prefab",
+      "file": "src/views/resources/prefab/pop/gameDetention.tsx",
+      "count": 13,
+      "name": "gameDetention",
+      "sha256": "9b9721dba89ebd0d7465cb55f75ebae700a25f893003178c525a0939dfa56f59",
+      "clicks": 2
+    },
+    {
+      "key": "resources/prefab/pop/gameEarnPro.prefab",
+      "file": "src/views/resources/prefab/pop/gameEarnPro.tsx",
+      "count": 19,
+      "name": "gameEarnPro",
+      "sha256": "a568387f2d2e367b36c6bebbca0e9b8519836e3463102582efc2c2d3020e2dd5",
+      "clicks": 2
+    },
+    {
+      "key": "resources/prefab/pop/gameEarnings.prefab",
+      "file": "src/views/resources/prefab/pop/gameEarnings.tsx",
+      "count": 49,
+      "name": "gameEarnings",
+      "sha256": "cc7ff68ecdce39b13f7bfe4aa31b6eef767dd6d7227d867e13549f753a3ea633",
+      "clicks": 2
+    },
+    {
+      "key": "resources/prefab/pop/gameEnd.prefab",
+      "file": "src/views/resources/prefab/pop/gameEnd.tsx",
+      "count": 11,
+      "name": "gameEnd",
+      "sha256": "af89e532ed32dc14abc3824cea424ed4a04e4044a40099a2eb37cc9545a41ec1",
+      "clicks": 1
+    },
+    {
+      "key": "resources/prefab/pop/gameGetOtherTurret.prefab",
+      "file": "src/views/resources/prefab/pop/gameGetOtherTurret.tsx",
+      "count": 24,
+      "name": "gameGetOtherTurret",
+      "sha256": "a96f48cabe8641799d02c713c93afaa1f4c3dd3bf27628c7f65106de48c0c612",
+      "clicks": 3
+    },
+    {
+      "key": "resources/prefab/pop/gameGetTurret.prefab",
+      "file": "src/views/resources/prefab/pop/gameGetTurret.tsx",
+      "count": 15,
+      "name": "gameGetTurret",
+      "sha256": "af7764cc62189f1f5089fd971c312a6522e4a46af8207cad09dc2572d41d6bb1",
+      "clicks": 1
+    },
+    {
+      "key": "resources/prefab/pop/gameGetVideoTurret.prefab",
+      "file": "src/views/resources/prefab/pop/gameGetVideoTurret.tsx",
+      "count": 18,
+      "name": "gameGetVideoTurret",
+      "sha256": "1fef7361e2fbc04629fbcb6abb6c7262e88638921b67b216ee094d988a80d024",
+      "clicks": 2
+    },
+    {
+      "key": "resources/prefab/pop/gameGoldWheel.prefab",
+      "file": "src/views/resources/prefab/pop/gameGoldWheel.tsx",
+      "count": 79,
+      "name": "gameGoldWheel",
+      "sha256": "229446c6079bca1a75a1d2d13eb373eedcf075b7d1953bca8d44b7394b06a67e",
+      "clicks": 9
+    },
+    {
+      "key": "resources/prefab/pop/gameGuide.prefab",
+      "file": "src/views/resources/prefab/pop/gameGuide.tsx",
+      "count": 43,
+      "name": "gameGuide",
+      "sha256": "82e77d864a2c162251357f3c2db604c30e784f20c02cdd2fccf89d4c421c0334",
+      "clicks": 1
+    },
+    {
+      "key": "resources/prefab/pop/gameGuide2.prefab",
+      "file": "src/views/resources/prefab/pop/gameGuide2.tsx",
+      "count": 45,
+      "name": "gameGuide2",
+      "sha256": "e1616d525931e776d043ff8fbb1d82f552576c4c88c478af3632380cf07be660",
+      "clicks": 1
+    },
+    {
+      "key": "resources/prefab/pop/gameHeavenReward.prefab",
+      "file": "src/views/resources/prefab/pop/gameHeavenReward.tsx",
+      "count": 33,
+      "name": "gameHeavenReward",
+      "sha256": "ac94dc36ccc5b8a1dc1685ecb3d0a65fececfaa50025552860506641177ae80a",
+      "clicks": 5
+    },
+    {
+      "key": "resources/prefab/pop/gameKingPao.prefab",
+      "file": "src/views/resources/prefab/pop/gameKingPao.tsx",
+      "count": 86,
+      "name": "gameKingPao",
+      "sha256": "bde7ec4101b98bfb1ccf5df47212ffdffea4f21d9db5df0529701f2f390fc2de",
+      "clicks": 8
+    },
+    {
+      "key": "resources/prefab/pop/gameKingPaoProgress.prefab",
+      "file": "src/views/resources/prefab/pop/gameKingPaoProgress.tsx",
+      "count": 14,
+      "name": "gameKingPaoProgress",
+      "sha256": "401c54d80ea82cf2e3e7d3fa27d341625db55d5d31367da267945def9591ea7c",
+      "clicks": 2
+    },
+    {
+      "key": "resources/prefab/pop/gameNetworkLost.prefab",
+      "file": "src/views/resources/prefab/pop/gameNetworkLost.tsx",
+      "count": 12,
+      "name": "gameNetworkLost",
+      "sha256": "92189fa73d8f190411e0fa0517434e86f3fe50a5eb675c2b63baea7b7e960549",
+      "clicks": 2
+    },
+    {
+      "key": "resources/prefab/pop/gameNewPlayerTask.prefab",
+      "file": "src/views/resources/prefab/pop/gameNewPlayerTask.tsx",
+      "count": 60,
+      "name": "gameNewPlayerTask",
+      "sha256": "5468680a40c1adfc924cc43e7027421ae7ff30d7885b7f573de76548d1b15005",
+      "clicks": 9
+    },
+    {
+      "key": "resources/prefab/pop/gameOffline.prefab",
+      "file": "src/views/resources/prefab/pop/gameOffline.tsx",
+      "count": 24,
+      "name": "gameOffline",
+      "sha256": "f4bfdc89e1d69afdd197f46aed46cb1b31e26113361f986cf6912f7c4d6f6d10",
+      "clicks": 2
+    },
+    {
+      "key": "resources/prefab/pop/gameOnLinePrize.prefab",
+      "file": "src/views/resources/prefab/pop/gameOnLinePrize.tsx",
+      "count": 23,
+      "name": "gameOnLinePrize",
+      "sha256": "a913c39a92bdbf9d299f637649334fc6748045e0aec859e9e063f9de54ed14b1",
+      "clicks": 3
+    },
+    {
+      "key": "resources/prefab/pop/gameOnPrizeGetReward.prefab",
+      "file": "src/views/resources/prefab/pop/gameOnPrizeGetReward.tsx",
+      "count": 19,
+      "name": "gameOnPrizeGetReward",
+      "sha256": "1df97120d44f815fd3887a63b042ce9f8768e665120d99e460d5a9bfec146e31",
+      "clicks": 2
+    },
+    {
+      "key": "resources/prefab/pop/gamePass.prefab",
+      "file": "src/views/resources/prefab/pop/gamePass.tsx",
+      "count": 13,
+      "name": "gamePass",
+      "sha256": "8aab4941295d2d8e5638a3af69c723a6fc4a19ac3ae616df76e2e819da8be7dd",
+      "clicks": 1
+    },
+    {
+      "key": "resources/prefab/pop/gamePassReward.prefab",
+      "file": "src/views/resources/prefab/pop/gamePassReward.tsx",
+      "count": 15,
+      "name": "gamePassReward",
+      "sha256": "87872608ad02da2024d8a53eefecfbfcf4a9fb38ba40ac51f60744207723b6d7",
+      "clicks": 1
+    },
+    {
+      "key": "resources/prefab/pop/gamePassReward2.prefab",
+      "file": "src/views/resources/prefab/pop/gamePassReward2.tsx",
+      "count": 19,
+      "name": "gamePassReward2",
+      "sha256": "9496c43ca9d4bf2dc19a2894cbdecac571e6d3ea4f614df17352a4ddcdb81ece",
+      "clicks": 2
+    },
+    {
+      "key": "resources/prefab/pop/gameProp.prefab",
+      "file": "src/views/resources/prefab/pop/gameProp.tsx",
+      "count": 7,
+      "name": "gameProp",
+      "sha256": "fc18375070a75be155b40df2dfa04bb05768025ddc26b48b83ae92776e783b3e",
+      "clicks": 1
+    },
+    {
+      "key": "resources/prefab/pop/gameRandomRedPrize.prefab",
+      "file": "src/views/resources/prefab/pop/gameRandomRedPrize.tsx",
+      "count": 19,
+      "name": "gameRandomRedPrize",
+      "sha256": "64bdd50c6de860cf693ed7439849bcb53247ab3212ea0574ca3ad85860534957",
+      "clicks": 2
+    },
+    {
+      "key": "resources/prefab/pop/gameSavingPot.prefab",
+      "file": "src/views/resources/prefab/pop/gameSavingPot.tsx",
+      "count": 24,
+      "name": "gameSavingPot",
+      "sha256": "b2afbbdfc53dbe4407d7f0a6b1c073630c09ac2e906d67f8e598316d6323d008",
+      "clicks": 3
+    },
+    {
+      "key": "resources/prefab/pop/gameSet.prefab",
+      "file": "src/views/resources/prefab/pop/gameSet.tsx",
+      "count": 32,
+      "name": "gameSet",
+      "sha256": "99f50d2b6860a1f3bd340e9a1b4a4758eb848b1f463348fc4839b0c0cc34127b",
+      "clicks": 7
+    },
+    {
+      "key": "resources/prefab/pop/gameSign.prefab",
+      "file": "src/views/resources/prefab/pop/gameSign.tsx",
+      "count": 152,
+      "name": "gameSign",
+      "sha256": "bcec1498266a20007ba4d4d5f885ac010d3530cd1fea0cb0b95eba75948bb12a",
+      "clicks": 7
+    },
+    {
+      "key": "resources/prefab/pop/gameSignReward.prefab",
+      "file": "src/views/resources/prefab/pop/gameSignReward.tsx",
+      "count": 34,
+      "name": "gameSignReward",
+      "sha256": "4c61ec37a02f8ba02d44acb792bcb05caeb82794fcaf6a08e22731f381830485",
+      "clicks": 3
+    },
+    {
+      "key": "resources/prefab/pop/gameStart.prefab",
+      "file": "src/views/resources/prefab/pop/gameStart.tsx",
+      "count": 7,
+      "name": "gameStart",
+      "sha256": "142ee9531e3469283994e1fb351138ac75bee48e19448c9fddb2a7fc0729764b",
+      "clicks": 1
+    },
+    {
+      "key": "resources/prefab/pop/gameTask.prefab",
+      "file": "src/views/resources/prefab/pop/gameTask.tsx",
+      "count": 92,
+      "name": "gameTask",
+      "sha256": "d259859386f66df73fafb3cc1c572a3da53fe1bac5dcd7f8c09b203d5805cb6f",
+      "clicks": 13
+    },
+    {
+      "key": "resources/prefab/pop/gameTaskReward.prefab",
+      "file": "src/views/resources/prefab/pop/gameTaskReward.tsx",
+      "count": 19,
+      "name": "gameTaskReward",
+      "sha256": "0bd6a923a512cd1d0cc9b79674f7ece7373255f75f4487bb7959376d688ce414",
+      "clicks": 2
+    },
+    {
+      "key": "resources/prefab/pop/gameToolGet.prefab",
+      "file": "src/views/resources/prefab/pop/gameToolGet.tsx",
+      "count": 10,
+      "name": "gameToolGet",
+      "sha256": "a2569e38a366e4c41cf64018f4eb298ba8b7501659abfad066cae507db71aab0",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/pop/gameTreasure.prefab",
+      "file": "src/views/resources/prefab/pop/gameTreasure.tsx",
+      "count": 34,
+      "name": "gameTreasure",
+      "sha256": "e6973a1c2896a0cc05da1bef7b17ca6a55acf8c1b7c9f0661f8f6894bdbacabc",
+      "clicks": 4
+    },
+    {
+      "key": "resources/prefab/pop/gameTuJian.prefab",
+      "file": "src/views/resources/prefab/pop/gameTuJian.tsx",
+      "count": 50,
+      "name": "gameTuJian",
+      "sha256": "090f63d8bdeebdb65776ba0785e3f64045b0a43e4e1772a429884a42d9f4debd",
+      "clicks": 4
+    },
+    {
+      "key": "resources/prefab/pop/gameTurretRandomRed.prefab",
+      "file": "src/views/resources/prefab/pop/gameTurretRandomRed.tsx",
+      "count": 15,
+      "name": "gameTurretRandomRed",
+      "sha256": "0f663e75968432771ad355c7410c6da2912a38fd904d4f36295e7f2424582913",
+      "clicks": 2
+    },
+    {
+      "key": "resources/prefab/pop/gameUpgrade.prefab",
+      "file": "src/views/resources/prefab/pop/gameUpgrade.tsx",
+      "count": 29,
+      "name": "gameUpgrade",
+      "sha256": "e9a283d92fa7f2cbf1e2e8fcb8c7f4e2c9b9072b48be6301ff664a6be9e1ce32",
+      "clicks": 3
+    },
+    {
+      "key": "resources/prefab/pop/gameWallet.prefab",
+      "file": "src/views/resources/prefab/pop/gameWallet.tsx",
+      "count": 73,
+      "name": "gameWallet",
+      "sha256": "ff44fbb0a8041c35e1782811d0fe94d8112ef2148fff315ee67e128704f2262e",
+      "clicks": 9
+    },
+    {
+      "key": "resources/prefab/pop/gameWalletRecord.prefab",
+      "file": "src/views/resources/prefab/pop/gameWalletRecord.tsx",
+      "count": 15,
+      "name": "gameWalletRecord",
+      "sha256": "4c44152ea0092f0c9eec373c363ee9c18425a10804e41a1c1debf90c61d64529",
+      "clicks": 1
+    },
+    {
+      "key": "resources/prefab/prop/propItem.prefab",
+      "file": "src/views/resources/prefab/prop/propItem.tsx",
+      "count": 10,
+      "name": "propItem",
+      "sha256": "a4b784d23b145fa48505079754a75ac3edad35d7127e381fcbb5feba05f1f36e",
+      "clicks": 1
+    },
+    {
+      "key": "resources/prefab/prop/propItem2.prefab",
+      "file": "src/views/resources/prefab/prop/propItem2.tsx",
+      "count": 10,
+      "name": "propItem",
+      "sha256": "cadca4e69eb204ec975f41275c6818d8153e6ee7e4273542ebefeda36c904478",
+      "clicks": 1
+    },
+    {
+      "key": "resources/prefab/startPoint/startPoint.prefab",
+      "file": "src/views/resources/prefab/startPoint/startPoint.tsx",
+      "count": 1,
+      "name": "startPoint",
+      "sha256": "81c6fd396df76b202de1faebb21f7f48c24f825de89209cd29c04ee32fe067eb",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/tuJian/tuJianItem.prefab",
+      "file": "src/views/resources/prefab/tuJian/tuJianItem.tsx",
+      "count": 13,
+      "name": "tuJianItem",
+      "sha256": "1d1aed67be7975f2b50bfdce311c8968d4ca1c2b6ccbec73b1730297f41e545c",
+      "clicks": 1
+    },
+    {
+      "key": "resources/prefab/turret/BulletBoom.prefab",
+      "file": "src/views/resources/prefab/turret/BulletBoom.tsx",
+      "count": 2,
+      "name": "BulletBoom",
+      "sha256": "8db6c548e0b429389332dc3407d54ef4c245ef94d96c8956c8a304c07eb42fe1",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/turret/turret.prefab",
+      "file": "src/views/resources/prefab/turret/turret.tsx",
+      "count": 4,
+      "name": "turret",
+      "sha256": "04cb872fa2f5af325106fce7f6a3f00c1ab15d8c125d90c9086495aefb787932",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/turret/turretBullet.prefab",
+      "file": "src/views/resources/prefab/turret/turretBullet.tsx",
+      "count": 3,
+      "name": "turretBullet",
+      "sha256": "3158e8c8f486248454ae8c2a52af7fef67b7b9c1068078f5561ae1bace6bdd63",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/turret/turretHurt.prefab",
+      "file": "src/views/resources/prefab/turret/turretHurt.tsx",
+      "count": 1,
+      "name": "turretHurt",
+      "sha256": "f1d10a30aa2f3772d0b6065ecef141f298e24371b4e96de2e5825f6ac220457a",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/turret/turretHurt2.prefab",
+      "file": "src/views/resources/prefab/turret/turretHurt2.tsx",
+      "count": 1,
+      "name": "turretHurt2",
+      "sha256": "1768d55dadaf93795c2eccc21619f00d045a14dd1160554a4742da8fe56cdc89",
+      "clicks": 0
+    },
+    {
+      "key": "resources/prefab/view/game.prefab",
+      "file": "src/views/resources/prefab/view/game.tsx",
+      "count": 22,
+      "name": "game",
+      "sha256": "c9fb9fbed1fd84f5ce86bede562c31655f4b39bc4cd8d1d23b64806058495b35",
+      "clicks": 1
+    },
+    {
+      "key": "resources/prefab/view/ui.prefab",
+      "file": "src/views/resources/prefab/view/ui.tsx",
+      "count": 119,
+      "name": "ui",
+      "sha256": "fc14a582643efbaf16379a7fbbde864bf6b9b18548ff99858c5871ebd99d1482",
+      "clicks": 22
+    }
+  ],
+  "components": {
+    "Canvas": 1,
+    "Widget": 198,
+    "CanvasController": 1,
+    "Sprite": 791,
+    "Label": 437,
+    "ArmatureDisplay": 48,
+    "Camera": 1,
+    "RewardController": 1,
+    "effect": 1,
+    "Layout": 114,
+    "ModelTip": 2,
+    "Button": 186,
+    "btn": 79,
+    "LabelOutline": 181,
+    "taskItem": 5,
+    "ProgressBar": 11,
+    "heavenItem": 1,
+    "levelBgItem": 1,
+    "levelLabelItem": 1,
+    "NewPlayerTaskModel": 1,
+    "RichText": 45,
+    "WalletRecord": 1,
+    "BtnRandomRed": 2,
+    "BlockInputEvents": 55,
+    "Mask": 31,
+    "Marquee": 2,
+    "Progress": 2,
+    "ParticleSystem": 4,
+    "BigWheelRuleModal": 1,
+    "ScrollView": 13,
+    "NewBigWheelController": 1,
+    "NewBigWheelMarquee": 1,
+    "NewBigWheelChou": 1,
+    "NewBigTaskItem": 2,
+    "NewBigWheelPrize": 1,
+    "NewBigWheelPrizeAward": 1,
+    "Animation": 15,
+    "EffectToolCls": 1,
+    "EffectToolFrozen": 1,
+    "EffectToolShock": 1,
+    "turretEffect": 1,
+    "monster": 1,
+    "monsterBlood": 1,
+    "monsterHp": 1,
+    "monsterShadow": 1,
+    "placeItem": 1,
+    "gameAdLoading": 1,
+    "gameCoinReward": 1,
+    "gameDetention": 1,
+    "gameEarnPro": 1,
+    "gameEarnings": 1,
+    "gameEnd": 1,
+    "gameGetOtherTurret": 1,
+    "gameGetTurret": 1,
+    "gameGetVideoTurret": 1,
+    "gameGoldWheel": 1,
+    "gameGoldWheelReward": 1,
+    "gameGuide": 1,
+    "gameGuide2": 1,
+    "gameHeavenReward": 1,
+    "gameKingPao": 1,
+    "gameKingPaoProgress": 1,
+    "gameNetworkLost": 1,
+    "gameNewPlayerTask": 1,
+    "gameOffline": 1,
+    "gameOnLinePrize": 1,
+    "NewClass": 1,
+    "gamePass": 1,
+    "gamePassReward": 1,
+    "gamePassReward2": 1,
+    "gameProp": 1,
+    "gameRandomRedPrize": 1,
+    "gameSavingPot": 1,
+    "gameSet": 1,
+    "gameSign": 1,
+    "PageSignReward": 7,
+    "Toggle": 2,
+    "OnPrizeGet": 1,
+    "PannelReward": 1,
+    "gameStart": 1,
+    "gameTask": 1,
+    "gameTaskReward": 1,
+    "gameToolGet": 1,
+    "gameTreasure": 1,
+    "gameTuJian": 1,
+    "gameTurretRandomRed": 1,
+    "gameUpgrade": 1,
+    "gameWallet": 1,
+    "gameWalletRecord": 1,
+    "propItem": 2,
+    "tuJianItem": 1,
+    "BulletBoom": 1,
+    "sp.Skeleton": 6,
+    "turret": 1,
+    "turretBullet": 1,
+    "turretHurt": 1,
+    "turretHurt2": 1,
+    "game": 1,
+    "poolBox": 1,
+    "heavenBox": 1,
+    "turretBox": 1,
+    "turretHost": 1,
+    "levelBox": 2,
+    "shadowBox": 1,
+    "bloodBox": 1,
+    "monsertBox": 1,
+    "hpBox": 1,
+    "bulletBox": 1,
+    "hurtBox": 1,
+    "hurtCirtBox": 1,
+    "treasureBox": 1,
+    "ui": 1,
+    "turretLevel": 1,
+    "spineParticle": 1,
+    "earningBtn": 1,
+    "autoBtn": 1,
+    "savingPotBtn": 1,
+    "turretBuy": 1,
+    "taskProgress": 1,
+    "earnProgress": 1,
+    "gamePropBox": 1,
+    "turretRecycle": 1
+  },
+  "scripts": 166,
+  "ignored": [
+    "Particle/boxcoin.plist",
+    "Particle/frozen/bingdong.plist",
+    "Particle/frozen/xuehua.plist",
+    "Particle/icon_particle.plist",
+    "Script/server/xmsdk_cocos/Adapter/Bridge/JsBridge.js",
+    "Script/server/xmsdk_cocos/Adapter/rsa.js",
+    "frontjs/_FrontJSSDKConfig.js",
+    "frontjs/frontjs.cocos.min.js"
+  ],
+  "warnings": [
+    "重名组件已独立注册 · Script/game/levelLabelBox.ts → levelBox_edc57G3f5hEobuBlnQL77dW"
+  ],
+  "spriteMaterials": 0,
+  "start": "game",
+  "assets": {
+    "frames": 641,
+    "clips": 3,
+    "ttfs": 2,
+    "audio": 16,
+    "tables": 55,
+    "spines": 144,
+    "views": 82,
+    "fonts": 3
+  },
+  "privateRichTextLabels": 131,
+  "dragonBones": 20
+}

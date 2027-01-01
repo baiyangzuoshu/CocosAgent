@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "skipLibCheck": true,
+    "strict": false,
+    "jsx": "react-jsx",
+    "jsxImportSource": "@cocos/runtime"
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx"
+  ],
+  "exclude": [
+    "src/game/Script/server/xmsdk_cocos/Adapter/**",
+    "src/game/Script/server/xmsdk_cocos/Utils/**",
+    "src/game/Script/server/xmsdk_cocos/Message/**",
+    "src/game/Script/server/xmsdk_cocos/AD/AdviewUtil.ts",
+    "src/game/Script/server/xmsdk_cocos/mock1.ts"
+  ]
+}

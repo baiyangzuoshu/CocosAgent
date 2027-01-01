@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "happy-life",
+  "name": "王大爷的幸福生活",
+  "version": "1.0.1",
+  "orientation": "portrait",
+  "resolution": [
+    1080,
+    2400
+  ],
+  "category": "simulation",
+  "checkpoint": true,
+  "dataProvider": "local"
+}

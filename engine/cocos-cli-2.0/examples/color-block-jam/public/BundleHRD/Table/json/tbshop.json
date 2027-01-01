@@ -1,0 +1,1597 @@
+[
+  {
+    "id": 10005001,
+    "name": "2000金币",
+    "packageImg": "jinbi01",
+    "cate": 1,
+    "show": 1,
+    "desc": "",
+    "price": [
+      {
+        "id": 10009,
+        "num": 30
+      }
+    ],
+    "reward": [
+      {
+        "id": 10007,
+        "num": 2000
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10007,
+        "num": 2000
+      }
+    ],
+    "max": 999,
+    "order": 1,
+    "start": "2025-03-28 00:00:00",
+    "end": "2025-04-01 12:25:00"
+  },
+  {
+    "id": 10005002,
+    "name": "4100金币",
+    "packageImg": "jinbi02",
+    "cate": 1,
+    "show": 1,
+    "desc": "送3%",
+    "price": [
+      {
+        "id": 10009,
+        "num": 60
+      }
+    ],
+    "reward": [
+      {
+        "id": 10007,
+        "num": 4100
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10007,
+        "num": 4100
+      }
+    ],
+    "max": 999,
+    "order": 2,
+    "start": "2025-03-28 00:00:00",
+    "end": "2025-04-01 12:25:00"
+  },
+  {
+    "id": 10005003,
+    "name": "1.25万金币",
+    "packageImg": "jinbi03",
+    "cate": 1,
+    "show": 1,
+    "desc": "送4%",
+    "price": [
+      {
+        "id": 10009,
+        "num": 180
+      }
+    ],
+    "reward": [
+      {
+        "id": 10007,
+        "num": 12500
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10007,
+        "num": 12500
+      }
+    ],
+    "max": 999,
+    "order": 3,
+    "start": "2025-03-28 00:00:00",
+    "end": "2099-03-28 00:00:00"
+  },
+  {
+    "id": 10005004,
+    "name": "2.15万金币",
+    "packageImg": "jinbi04",
+    "cate": 1,
+    "show": 1,
+    "desc": "送8%",
+    "price": [
+      {
+        "id": 10009,
+        "num": 300
+      }
+    ],
+    "reward": [
+      {
+        "id": 10007,
+        "num": 21500
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10007,
+        "num": 21500
+      }
+    ],
+    "max": 999,
+    "order": 4,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005005,
+    "name": "5万金币",
+    "packageImg": "jinbi05",
+    "cate": 1,
+    "show": 1,
+    "desc": "送10%",
+    "price": [
+      {
+        "id": 10009,
+        "num": 680
+      }
+    ],
+    "reward": [
+      {
+        "id": 10007,
+        "num": 50000
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10007,
+        "num": 50000
+      }
+    ],
+    "max": 999,
+    "order": 5,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005006,
+    "name": "12.8万金币",
+    "packageImg": "jinbi06",
+    "cate": 1,
+    "show": 1,
+    "desc": "送14%",
+    "price": [
+      {
+        "id": 10009,
+        "num": 1680
+      }
+    ],
+    "reward": [
+      {
+        "id": 10007,
+        "num": 128000
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10007,
+        "num": 128000
+      }
+    ],
+    "max": 999,
+    "order": 6,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005007,
+    "name": "26万金币",
+    "packageImg": "jinbi07",
+    "cate": 1,
+    "show": 1,
+    "desc": "送19%",
+    "price": [
+      {
+        "id": 10009,
+        "num": 3280
+      }
+    ],
+    "reward": [
+      {
+        "id": 10007,
+        "num": 260000
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10007,
+        "num": 260000
+      }
+    ],
+    "max": 999,
+    "order": 7,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005008,
+    "name": "53万金币",
+    "packageImg": "jinbi08",
+    "cate": 1,
+    "show": 1,
+    "desc": "送23%",
+    "price": [
+      {
+        "id": 10009,
+        "num": 6480
+      }
+    ],
+    "reward": [
+      {
+        "id": 10007,
+        "num": 530000
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10007,
+        "num": 530000
+      }
+    ],
+    "max": 999,
+    "order": 8,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005009,
+    "name": "体力x1",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10009,
+        "num": 10
+      }
+    ],
+    "reward": [
+      {
+        "id": 10008,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10008,
+        "num": 1
+      }
+    ],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005010,
+    "name": "测试专用",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [],
+    "reward": [],
+    "showReward": [],
+    "max": 0,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10009,
+    "name": "看广告",
+    "packageImg": "",
+    "cate": 2,
+    "show": 1,
+    "desc": "观看广告免费获得300金币！",
+    "price": [
+      {
+        "id": 10009,
+        "num": 0
+      }
+    ],
+    "reward": [
+      {
+        "id": 10007,
+        "num": 300
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10007,
+        "num": 300
+      }
+    ],
+    "max": 3,
+    "order": 1,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005014,
+    "name": "幸运礼包",
+    "packageImg": "jinbi02_xingyunlibao",
+    "cate": 3,
+    "show": 1,
+    "desc": "原价:170",
+    "price": [
+      {
+        "id": 10009,
+        "num": 128
+      }
+    ],
+    "reward": [
+      {
+        "id": 10007,
+        "num": 4000
+      },
+      {
+        "id": 10010,
+        "num": 60
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10007,
+        "num": 4000
+      },
+      {
+        "id": 10011,
+        "num": 1
+      }
+    ],
+    "max": 1,
+    "order": 1,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005015,
+    "name": "超值礼包",
+    "packageImg": "jinbi03_chaozhilibao",
+    "cate": 3,
+    "show": 1,
+    "desc": "原价:380",
+    "price": [
+      {
+        "id": 10009,
+        "num": 266
+      }
+    ],
+    "reward": [
+      {
+        "id": 10007,
+        "num": 10000
+      },
+      {
+        "id": 10010,
+        "num": 120
+      },
+      {
+        "id": 10001,
+        "num": 2
+      },
+      {
+        "id": 10002,
+        "num": 2
+      },
+      {
+        "id": 10003,
+        "num": 2
+      },
+      {
+        "id": 10004,
+        "num": 2
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10007,
+        "num": 10000
+      },
+      {
+        "id": 10011,
+        "num": 2
+      },
+      {
+        "id": 10001,
+        "num": 2
+      },
+      {
+        "id": 10002,
+        "num": 2
+      },
+      {
+        "id": 10003,
+        "num": 2
+      },
+      {
+        "id": 10004,
+        "num": 2
+      }
+    ],
+    "max": 1,
+    "order": 2,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005016,
+    "name": "豪华礼包",
+    "packageImg": "jinbi04_haohualibao",
+    "cate": 3,
+    "show": 1,
+    "desc": "原价:768",
+    "price": [
+      {
+        "id": 10009,
+        "num": 499
+      }
+    ],
+    "reward": [
+      {
+        "id": 10007,
+        "num": 20000
+      },
+      {
+        "id": 10010,
+        "num": 240
+      },
+      {
+        "id": 10001,
+        "num": 4
+      },
+      {
+        "id": 10002,
+        "num": 4
+      },
+      {
+        "id": 10003,
+        "num": 4
+      },
+      {
+        "id": 10004,
+        "num": 4
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10007,
+        "num": 20000
+      },
+      {
+        "id": 10011,
+        "num": 4
+      },
+      {
+        "id": 10001,
+        "num": 4
+      },
+      {
+        "id": 10002,
+        "num": 4
+      },
+      {
+        "id": 10003,
+        "num": 4
+      },
+      {
+        "id": 10004,
+        "num": 4
+      }
+    ],
+    "max": 1,
+    "order": 3,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10013,
+    "name": "购买体力",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10007,
+        "num": 1999
+      }
+    ],
+    "reward": [
+      {
+        "id": 10008,
+        "num": 5
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10008,
+        "num": 5
+      }
+    ],
+    "max": 999,
+    "order": 1,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10014,
+    "name": "看广告购买体力",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "观看广告免费获得1点体力！",
+    "price": [
+      {
+        "id": 10009,
+        "num": 0
+      }
+    ],
+    "reward": [
+      {
+        "id": 10008,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10008,
+        "num": 1
+      }
+    ],
+    "max": 10,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10015,
+    "name": "冻结",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10007,
+        "num": 599
+      }
+    ],
+    "reward": [
+      {
+        "id": 10001,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10001,
+        "num": 1
+      }
+    ],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10016,
+    "name": "火箭",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10007,
+        "num": 999
+      }
+    ],
+    "reward": [
+      {
+        "id": 10002,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10002,
+        "num": 1
+      }
+    ],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10017,
+    "name": "锤子",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10007,
+        "num": 2999
+      }
+    ],
+    "reward": [
+      {
+        "id": 10003,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10003,
+        "num": 1
+      }
+    ],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10018,
+    "name": "吸尘器",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10007,
+        "num": 3999
+      }
+    ],
+    "reward": [
+      {
+        "id": 10004,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10004,
+        "num": 1
+      }
+    ],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10019,
+    "name": "局外加时",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10007,
+        "num": 299
+      }
+    ],
+    "reward": [
+      {
+        "id": 10005,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10005,
+        "num": 1
+      }
+    ],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10020,
+    "name": "局外火箭",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10007,
+        "num": 799
+      }
+    ],
+    "reward": [
+      {
+        "id": 10006,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10006,
+        "num": 1
+      }
+    ],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005017,
+    "name": "复活礼包",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10009,
+        "num": 128
+      }
+    ],
+    "reward": [
+      {
+        "id": 10001,
+        "num": 1
+      },
+      {
+        "id": 10002,
+        "num": 1
+      },
+      {
+        "id": 10003,
+        "num": 1
+      },
+      {
+        "id": 10004,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10001,
+        "num": 1
+      },
+      {
+        "id": 10002,
+        "num": 1
+      },
+      {
+        "id": 10003,
+        "num": 1
+      },
+      {
+        "id": 10004,
+        "num": 1
+      }
+    ],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005018,
+    "name": "体力礼包",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "5点体力",
+    "price": [
+      {
+        "id": 10009,
+        "num": 20
+      }
+    ],
+    "reward": [
+      {
+        "id": 10008,
+        "num": 5
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10008,
+        "num": 5
+      }
+    ],
+    "max": 1,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005011,
+    "name": "首次复活",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10009,
+        "num": 10
+      }
+    ],
+    "reward": [],
+    "showReward": [],
+    "max": 1,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005012,
+    "name": "二次复活",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10009,
+        "num": 20
+      }
+    ],
+    "reward": [],
+    "showReward": [],
+    "max": 1,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005013,
+    "name": "三次复活",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10009,
+        "num": 30
+      }
+    ],
+    "reward": [],
+    "showReward": [],
+    "max": 1,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10026,
+    "name": "30分钟无限体力",
+    "packageImg": "10010",
+    "cate": 4,
+    "show": 0,
+    "desc": "30分钟内可以无限使用体力",
+    "price": [
+      {
+        "id": 10009,
+        "num": 0
+      }
+    ],
+    "reward": [
+      {
+        "id": 10010,
+        "num": 30
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10010,
+        "num": 30
+      }
+    ],
+    "max": 1,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10027,
+    "name": "15分钟无限体力",
+    "packageImg": "10010",
+    "cate": 4,
+    "show": 0,
+    "desc": "15分钟内可以无限使用体力",
+    "price": [
+      {
+        "id": 10009,
+        "num": 0
+      }
+    ],
+    "reward": [
+      {
+        "id": 10010,
+        "num": 15
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10010,
+        "num": 15
+      }
+    ],
+    "max": 1,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10028,
+    "name": "15分钟无限体力",
+    "packageImg": "10010",
+    "cate": 4,
+    "show": 0,
+    "desc": "15分钟内可以无限使用体力",
+    "price": [
+      {
+        "id": 10009,
+        "num": 0
+      }
+    ],
+    "reward": [
+      {
+        "id": 10010,
+        "num": 15
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10010,
+        "num": 15
+      }
+    ],
+    "max": 1,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10029,
+    "name": "金币获得连败火箭",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10007,
+        "num": 300
+      }
+    ],
+    "reward": [
+      {
+        "id": 10006,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10006,
+        "num": 1
+      }
+    ],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10030,
+    "name": "广告获得局前加时",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [],
+    "reward": [
+      {
+        "id": 10005,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10005,
+        "num": 1
+      }
+    ],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10031,
+    "name": "广告获得局前火箭",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [],
+    "reward": [
+      {
+        "id": 10006,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10006,
+        "num": 1
+      }
+    ],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10032,
+    "name": "火箭x1",
+    "packageImg": "10015",
+    "cate": 4,
+    "show": 0,
+    "desc": "观看广告免费获得1个火箭！",
+    "price": [],
+    "reward": [
+      {
+        "id": 10015,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10015,
+        "num": 1
+      }
+    ],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10033,
+    "name": "蛋糕x1",
+    "packageImg": "10012",
+    "cate": 7,
+    "show": 1,
+    "desc": "观看广告免费获得1个蛋糕！",
+    "price": [],
+    "reward": [
+      {
+        "id": 10012,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10012,
+        "num": 1
+      }
+    ],
+    "max": 3,
+    "order": 1,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005019,
+    "name": "假日吸尘器",
+    "packageImg": "10017",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10009,
+        "num": 30
+      }
+    ],
+    "reward": [
+      {
+        "id": 10016,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10016,
+        "num": 1
+      }
+    ],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005020,
+    "name": "假日锤子",
+    "packageImg": "10016",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10009,
+        "num": 20
+      }
+    ],
+    "reward": [
+      {
+        "id": 10017,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10017,
+        "num": 1
+      }
+    ],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005021,
+    "name": "5个蛋糕",
+    "packageImg": "cake_5",
+    "cate": 5,
+    "show": 1,
+    "desc": "",
+    "price": [
+      {
+        "id": 10009,
+        "num": 20
+      }
+    ],
+    "reward": [
+      {
+        "id": 10012,
+        "num": 5
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10012,
+        "num": 5
+      }
+    ],
+    "max": 999,
+    "order": 2,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005022,
+    "name": "8个蛋糕",
+    "packageImg": "cake_10",
+    "cate": 5,
+    "show": 1,
+    "desc": "送7%",
+    "price": [
+      {
+        "id": 10009,
+        "num": 30
+      }
+    ],
+    "reward": [
+      {
+        "id": 10012,
+        "num": 8
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10012,
+        "num": 8
+      }
+    ],
+    "max": 999,
+    "order": 3,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005023,
+    "name": "17个蛋糕",
+    "packageImg": "cake_20",
+    "cate": 5,
+    "show": 1,
+    "desc": "送13%",
+    "price": [
+      {
+        "id": 10009,
+        "num": 60
+      }
+    ],
+    "reward": [
+      {
+        "id": 10012,
+        "num": 17
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10012,
+        "num": 17
+      }
+    ],
+    "max": 999,
+    "order": 4,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005024,
+    "name": "53个蛋糕",
+    "packageImg": "cake_30",
+    "cate": 5,
+    "show": 1,
+    "desc": "送18%",
+    "price": [
+      {
+        "id": 10009,
+        "num": 180
+      }
+    ],
+    "reward": [
+      {
+        "id": 10012,
+        "num": 53
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10012,
+        "num": 53
+      }
+    ],
+    "max": 999,
+    "order": 5,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005025,
+    "name": "90个蛋糕",
+    "packageImg": "cake_50",
+    "cate": 5,
+    "show": 1,
+    "desc": "送20%",
+    "price": [
+      {
+        "id": 10009,
+        "num": 300
+      }
+    ],
+    "reward": [
+      {
+        "id": 10012,
+        "num": 90
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10012,
+        "num": 90
+      }
+    ],
+    "max": 999,
+    "order": 6,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005026,
+    "name": "210个蛋糕",
+    "packageImg": "cake_100",
+    "cate": 5,
+    "show": 1,
+    "desc": "送24%",
+    "price": [
+      {
+        "id": 10009,
+        "num": 680
+      }
+    ],
+    "reward": [
+      {
+        "id": 10012,
+        "num": 210
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10012,
+        "num": 210
+      }
+    ],
+    "max": 999,
+    "order": 7,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005027,
+    "name": "复活礼包",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "原价:70",
+    "price": [
+      {
+        "id": 10009,
+        "num": 40
+      }
+    ],
+    "reward": [
+      {
+        "id": 10015,
+        "num": 1
+      },
+      {
+        "id": 10016,
+        "num": 1
+      },
+      {
+        "id": 10017,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10015,
+        "num": 1
+      },
+      {
+        "id": 10016,
+        "num": 1
+      },
+      {
+        "id": 10017,
+        "num": 1
+      }
+    ],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005028,
+    "name": "幸运礼包",
+    "packageImg": "10013",
+    "cate": 6,
+    "show": 1,
+    "desc": "原价:180",
+    "price": [
+      {
+        "id": 10009,
+        "num": 130
+      }
+    ],
+    "reward": [
+      {
+        "id": 10013,
+        "num": 60
+      },
+      {
+        "id": 10015,
+        "num": 1
+      },
+      {
+        "id": 10016,
+        "num": 1
+      },
+      {
+        "id": 10017,
+        "num": 1
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10014,
+        "num": 1
+      },
+      {
+        "id": 10015,
+        "num": 1
+      },
+      {
+        "id": 10016,
+        "num": 1
+      },
+      {
+        "id": 10017,
+        "num": 1
+      }
+    ],
+    "max": 1,
+    "order": 1,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005029,
+    "name": "超值礼包",
+    "packageImg": "10013",
+    "cate": 6,
+    "show": 1,
+    "desc": "原价:360",
+    "price": [
+      {
+        "id": 10009,
+        "num": 260
+      }
+    ],
+    "reward": [
+      {
+        "id": 10013,
+        "num": 120
+      },
+      {
+        "id": 10015,
+        "num": 2
+      },
+      {
+        "id": 10016,
+        "num": 2
+      },
+      {
+        "id": 10017,
+        "num": 2
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10014,
+        "num": 2
+      },
+      {
+        "id": 10015,
+        "num": 2
+      },
+      {
+        "id": 10016,
+        "num": 2
+      },
+      {
+        "id": 10017,
+        "num": 2
+      }
+    ],
+    "max": 1,
+    "order": 2,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005030,
+    "name": "豪华礼包",
+    "packageImg": "10013",
+    "cate": 6,
+    "show": 1,
+    "desc": "原价:720",
+    "price": [
+      {
+        "id": 10009,
+        "num": 460
+      }
+    ],
+    "reward": [
+      {
+        "id": 10013,
+        "num": 240
+      },
+      {
+        "id": 10015,
+        "num": 4
+      },
+      {
+        "id": 10016,
+        "num": 4
+      },
+      {
+        "id": 10017,
+        "num": 4
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10014,
+        "num": 4
+      },
+      {
+        "id": 10015,
+        "num": 4
+      },
+      {
+        "id": 10016,
+        "num": 4
+      },
+      {
+        "id": 10017,
+        "num": 4
+      }
+    ],
+    "max": 1,
+    "order": 3,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005031,
+    "name": "休闲模式复活",
+    "packageImg": "",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10009,
+        "num": 10
+      }
+    ],
+    "reward": [],
+    "showReward": [],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  },
+  {
+    "id": 10005032,
+    "name": "10分钟无限蛋糕",
+    "packageImg": "10013",
+    "cate": 4,
+    "show": 0,
+    "desc": "",
+    "price": [
+      {
+        "id": 10009,
+        "num": 20
+      }
+    ],
+    "reward": [
+      {
+        "id": 10013,
+        "num": 10
+      }
+    ],
+    "showReward": [
+      {
+        "id": 10013,
+        "num": 10
+      }
+    ],
+    "max": 999,
+    "order": 0,
+    "start": "",
+    "end": ""
+  }
+]

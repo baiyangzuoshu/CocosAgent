@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "lib": ["ES2022", "DOM"], "types": [],
+    "module": "ESNext", "moduleResolution": "Bundler",
+    "jsx": "react-jsx", "jsxImportSource": "@cocos/runtime",
+    "paths": { "@cocos/runtime/*": ["./src/runtime/*"] },
+    "rewriteRelativeImportExtensions": true, "strict": true, "noEmit": true, "verbatimModuleSyntax": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
+}

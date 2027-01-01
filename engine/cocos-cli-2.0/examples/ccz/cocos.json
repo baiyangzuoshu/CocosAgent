@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "engine": {
+    "version": "2.4.15",
+    "sha256": "5b82ce1f569ac46b554e1e05ddee81dda7a2128c5eaf591323182d3c9da2574c"
+  },
+  "catalog": "public/catalog.json",
+  "viewport": {
+    "width": 1080,
+    "height": 720
+  }
+}

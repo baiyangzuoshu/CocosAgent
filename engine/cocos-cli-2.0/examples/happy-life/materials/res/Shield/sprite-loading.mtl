@@ -1,0 +1,23 @@
+{
+  "__type__": "cc.Material",
+  "_name": "sprite-loading",
+  "_objFlags": 0,
+  "_native": "",
+  "_effectAsset": {
+    "__uuid__": "b651177d-09e0-4631-ae14-4a86f88ac704"
+  },
+  "_techniqueIndex": 0,
+  "_techniqueData": {
+    "0": {
+      "defines": {
+        "USE_TEXTURE": true,
+        "USE_ALPHA_TEST": true
+      },
+      "props": {
+        "texture": {
+          "__uuid__": "0275e94c-56a7-410f-bd1a-fc7483f7d14a"
+        }
+      }
+    }
+  }
+}

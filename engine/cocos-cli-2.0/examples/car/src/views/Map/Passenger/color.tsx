@@ -1,0 +1,16 @@
+import { Piece } from "@cocos/runtime/web"
+
+export default function View_Map_Passenger_color() {
+    return (
+        <Piece slot={1} name={"color"} size={[0,0]}>
+            <Piece slot={2} name={"taozi"} size={[261,270]} parts={[{"slot":3,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#taozi.png"},"_type":0,"_sizeMode":2,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+            <Piece slot={5} name={"lanmei"} size={[276,265]} parts={[{"slot":6,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#lanmei.png"},"_type":0,"_sizeMode":2,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+            <Piece slot={8} name={"xiangjiao"} size={[300,309]} parts={[{"slot":9,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#xiangjiao.png"},"_type":0,"_sizeMode":2,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+            <Piece slot={11} name={"mihoutao"} size={[289,298]} parts={[{"slot":12,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#mihoutao.png"},"_type":0,"_sizeMode":2,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+            <Piece slot={14} name={"xihongshi"} size={[279,294]} parts={[{"slot":15,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#xihongshi.png"},"_type":0,"_sizeMode":2,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+            <Piece slot={17} name={"xilanhua"} size={[255,285]} parts={[{"slot":18,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#xilanhua.png"},"_type":0,"_sizeMode":2,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+            <Piece slot={20} name={"pinggu"} size={[256,224]} parts={[{"slot":21,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#pinggu.png"},"_type":0,"_sizeMode":2,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+            <Piece slot={23} name={"qiezi"} size={[227,245]} parts={[{"slot":24,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#qiezi.png"},"_type":0,"_sizeMode":2,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+        </Piece>
+    )
+}

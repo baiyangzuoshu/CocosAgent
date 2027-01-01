@@ -1,0 +1,10 @@
+{
+  "pass": true,
+  "panels": [
+    "Shop",
+    "Settings",
+    "PvpAndPve",
+    "Info"
+  ],
+  "errors": []
+}

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>蜜林守卫 · Honeygrove</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html,body {margin:0;width:100%;height:100%;overflow:hidden;background:#0d251f}
+    body {display:grid;place-items:center;background:radial-gradient(ellipse at 50% 22%,#366646 0,#1c4132 42%,#0a1c1b 92%);font:600 16px system-ui,sans-serif;color:#ffeeb8}
+    #stage {position:relative;width:min(100vw,56.222vh);height:min(100vh,177.867vw);overflow:hidden;box-shadow:0 0 56px #03171199}
+    canvas {display:block;outline:0;touch-action:none}
+    #status {position:fixed;inset:48% 6% auto;text-align:center;pointer-events:none}
+    #status[data-error]{background:#741c26;padding:12px}
+    /* 同一竖屏画布上的可滚动面板，全部尺寸跟随舞台。 */
+    #lodge {container-type:inline-size;position:absolute;inset:0;z-index:20;overflow:hidden;background:#1a2427b0;
+      font-family:"Microsoft YaHei",system-ui,sans-serif;user-select:none;touch-action:pan-y}
+    #lodge * {box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    #lodge article {position:absolute;inset:5% 3.2% 3.5%;display:flex;flex-direction:column;overflow:hidden;
+      border:1.2cqw solid #49271f;border-radius:6cqw;box-shadow:0 1.2cqw 0 #452319,0 2cqw 5cqw #10271e77;
+      background:linear-gradient(#fff5c5,#f7c471);color:#502a1e;font-size:3.65cqw;line-height:1.43;
+      animation:unfold .16s ease-out}
+    #lodge header {display:flex;align-items:center;justify-content:space-between;padding:2cqw 3cqw;
+      color:#fff1bd;text-shadow:0 .5cqw #572c19;
+      background:linear-gradient(#b77540,#713418);box-shadow:inset 0 .75cqw #f4b456;border-bottom:.7cqw solid #522619}
+    #lodge header b {font-size:5.5cqw;letter-spacing:.25cqw}
+    #lodge .funds {display:flex;align-items:center;justify-content:space-evenly;background:#532d21;
+      color:#ffedaf;font-size:3.5cqw;padding:.7cqw 0 1.4cqw}
+    #lodge .funds img {width:5.8cqw;height:5.8cqw;margin-right:.7cqw}
+    #lodge main {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#be7034 #ffdf94;
+      padding:3cqw 3cqw 5cqw;flex:1}
+    #lodge h2 {font-size:4.5cqw;margin:2.6cqw 0 1.8cqw;text-align:center}
+    #lodge p {margin:1.2cqw 0;color:#75452d;font-size:3.38cqw}
+    #lodge small {display:block;font-weight:650;font-size:3cqw;line-height:1.35}
+    #lodge em {color:#a54d1e;font-style:normal}
+    #lodge img {height:13cqw;width:13cqw;object-fit:contain;vertical-align:middle;pointer-events:none}
+    #lodge .row,#lodge .line {display:flex;gap:1.8cqw;align-items:center}
+    #lodge .line {justify-content:center;margin:1.8cqw 0;flex-wrap:wrap}
+    #lodge .flex {flex:1;min-width:0}
+    #lodge .grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2cqw;margin:2.5cqw 0 3cqw}
+    #lodge .two {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #lodge .four {grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25cqw}
+    #lodge .pane {padding:2.4cqw;border-radius:3.2cqw;background:#fff6d5;border:.58cqw solid #c98341;
+      box-shadow:inset 0 -.7cqw #ede0ae,0 .45cqw #97501c38;margin-bottom:2cqw}
+    #lodge .grid .pane {margin:0}
+    #lodge .center {text-align:center}
+    #lodge button {display:inline-block;border:.63cqw solid #68351c;border-radius:2.6cqw;padding:1.6cqw 2.65cqw;min-height:10.1cqw;
+      color:#552d1b;background:linear-gradient(#fff77c,#ffb124);font:inherit;font-weight:800;
+      box-shadow:inset 0 .6cqw #fff9c3,inset 0 -.5cqw #a756113d,0 .6cqw #813617;cursor:pointer;touch-action:manipulation}
+    #lodge button:active {transform:translateY(.6cqw);box-shadow:inset 0 .5cqw #48240544}
+    #lodge button:disabled {opacity:.62;filter:grayscale(.65);cursor:default}
+    #lodge .green {background:linear-gradient(#c7fb7b,#70cf4c)}
+    #lodge .red {background:linear-gradient(#ffb15d,#fc6b45)}
+    #lodge .pale {background:linear-gradient(#fff9dc,#f6d38e)}
+    #lodge .full {width:100%;margin-bottom:2.15cqw}
+    #lodge .card {padding:1cqw .3cqw 1.8cqw;position:relative;border-radius:3cqw}
+    #lodge .card img {display:block;margin:auto;width:18cqw;height:18cqw}
+    #lodge .four img {width:15cqw;height:15cqw}
+    #lodge .q0 {background:linear-gradient(#acfae0,#65dbb0)}
+    #lodge .q1 {background:linear-gradient(#edd4ff,#c395fd)}
+    #lodge .q2 {background:linear-gradient(#fff190,#ffae44)}
+    #lodge .muted {filter:grayscale(.9);opacity:.78}
+    #lodge .active {outline:.74cqw solid #39923a;outline-offset:-1.3cqw}
+    #lodge .flag {background:#ab442e;color:#fff6c5;border-radius:3cqw;padding:.4cqw 2cqw;display:inline-block;font-size:3.1cqw}
+    #lodge .meter {height:2.6cqw;background:#643626;border-radius:2cqw;overflow:hidden;margin:1cqw 0}
+    #lodge .meter i {height:100%;background:linear-gradient(#c6f558,#69cc30);display:block;border-radius:2cqw}
+    #lodge .large {width:26cqw;height:26cqw}
+    #lodge input {font:inherit;user-select:text;color:#4c2b1d;background:#fffdf2;padding:2cqw;border:.55cqw solid #ba793d;
+      border-radius:2cqw;width:48cqw}
+    #lodge .toast {pointer-events:none;position:absolute;bottom:6%;left:8%;right:8%;color:#fff1bd;border-radius:3cqw;
+      font-size:3.65cqw;padding:2.8cqw 4cqw;text-align:center;background:#472417f5;border:.6cqw solid #f4b241;
+      box-shadow:0 .6cqw 1.6cqw #36190455}
+    #lodge .clip {position:relative;overflow:hidden;isolation:isolate;background:#79d7fd;color:#fffbe5;
+      text-align:center;padding:8cqw 1cqw 4cqw;text-shadow:0 .5cqw .7cqw #613015;font-size:5cqw;
+      border-radius:3cqw;border:.7cqw solid #54281a;margin:2cqw 0}
+    #lodge .clip .scene {position:absolute;inset:-55% 0 auto;width:100%;height:auto;z-index:-1}
+    #lodge .clip .mascot {width:37cqw;height:37cqw;display:block;margin:13cqw auto 0;animation:bounce .9s alternate infinite ease-in-out}
+    #lodge .clip b {background:#5d351edf;border-radius:4cqw;padding:1cqw 3cqw;font-size:4.2cqw}
+    #lodge .flip {animation:unfold .33s both ease-out}
+    #lodge .ad {padding:3cqw 0 0}
+    #lodge .ad .scene {top:-63%}
+    #lodge .ad .mascot {width:31cqw;height:31cqw;margin-top:7cqw}
+    #lodge .ad .meter {margin:0}
+    #lodge .ad .meter i {transition:width .2s linear}
+    #lodge .week .pane:last-child {grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:2cqw}
+    #lodge .week .pane:last-child br {display:none}
+    #lodge .week small {text-wrap:balance}
+    #lodge .ten {display:flex;flex-wrap:wrap;justify-content:center;gap:1.6cqw}
+    #lodge .ten .flip {width:19.8cqw}
+    #lodge .ten img {width:15.7cqw;height:15.7cqw}
+    #lodge .ten small {font-size:2.85cqw}
+    @keyframes unfold {from{transform:translateY(4cqw) scale(.92);opacity:.3}}
+    @keyframes bounce {to{transform:translate(4cqw,-3cqw) rotate(8deg)}}
+    @media(prefers-reduced-motion:reduce) {#lodge * {animation:none!important}}
+  </style>
+</head>
+<body>
+  <div id="stage"><canvas id="game" width="750" height="1334" tabindex="0"></canvas><div id="lodge" hidden></div></div>
+  <div role="status" id="status">正在唤醒蜜林…</div>
+  <script src="cocos2d-js.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

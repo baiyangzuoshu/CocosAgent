@@ -1,0 +1,424 @@
+{
+  "source": "CarClient@e3ff173c",
+  "views": [
+    {
+      "key": "GUI/UIADShareTip",
+      "name": "UIADShareTip",
+      "count": 59
+    },
+    {
+      "key": "GUI/UIBack",
+      "name": "UIBack",
+      "count": 10
+    },
+    {
+      "key": "GUI/UIBagTip",
+      "name": "UIBagTip",
+      "count": 96
+    },
+    {
+      "key": "GUI/UICarInfo",
+      "name": "UICarInfo",
+      "count": 18
+    },
+    {
+      "key": "GUI/UICardBuy",
+      "name": "UICardBuy",
+      "count": 21
+    },
+    {
+      "key": "GUI/UICardDiamond",
+      "name": "UICardDiamond",
+      "count": 14
+    },
+    {
+      "key": "GUI/UICardInfo",
+      "name": "UICardInfo",
+      "count": 94
+    },
+    {
+      "key": "GUI/UICardPay",
+      "name": "UICardPay",
+      "count": 56
+    },
+    {
+      "key": "GUI/UICollection",
+      "name": "UICollection",
+      "count": 658
+    },
+    {
+      "key": "GUI/UICommonTip",
+      "name": "UICommonTip",
+      "count": 4
+    },
+    {
+      "key": "GUI/UICommonTip2",
+      "name": "UICommonTip2",
+      "count": 4
+    },
+    {
+      "key": "GUI/UIDiamondBuy",
+      "name": "UIDiamondBuy",
+      "count": 13
+    },
+    {
+      "key": "GUI/UIDiamondTip",
+      "name": "UIDiamondTip",
+      "count": 4
+    },
+    {
+      "key": "GUI/UIEnd",
+      "name": "UIEnd",
+      "count": 7
+    },
+    {
+      "key": "GUI/UIEneryTip",
+      "name": "UIEneryTip",
+      "count": 85
+    },
+    {
+      "key": "GUI/UIFail",
+      "name": "UIFail",
+      "count": 27
+    },
+    {
+      "key": "GUI/UIGame",
+      "name": "UIGame",
+      "count": 180
+    },
+    {
+      "key": "GUI/UIGameGood",
+      "name": "UIGameGood",
+      "count": 8
+    },
+    {
+      "key": "GUI/UIGameRank",
+      "name": "UIGameRank",
+      "count": 96
+    },
+    {
+      "key": "GUI/UILogin",
+      "name": "UILogin",
+      "count": 27
+    },
+    {
+      "key": "GUI/UIMain",
+      "name": "UIMain",
+      "count": 82
+    },
+    {
+      "key": "GUI/UIParkTip",
+      "name": "UIParkTip",
+      "count": 84
+    },
+    {
+      "key": "GUI/UIPaySuccess",
+      "name": "UIPaySuccess",
+      "count": 13
+    },
+    {
+      "key": "GUI/UIPayTip",
+      "name": "UIPayTip",
+      "count": 13
+    },
+    {
+      "key": "GUI/UIRank",
+      "name": "UIRank",
+      "count": 78
+    },
+    {
+      "key": "GUI/UIRestart",
+      "name": "UIRestart",
+      "count": 86
+    },
+    {
+      "key": "GUI/UIRewardCommon",
+      "name": "UIRewardCommon",
+      "count": 16
+    },
+    {
+      "key": "GUI/UIRewardInfo",
+      "name": "UIRewardInfo",
+      "count": 23
+    },
+    {
+      "key": "GUI/UIRoot",
+      "name": "UIRoot",
+      "count": 21
+    },
+    {
+      "key": "GUI/UISet",
+      "name": "UISet",
+      "count": 34
+    },
+    {
+      "key": "GUI/UIShareTip",
+      "name": "UIShareTip",
+      "count": 4
+    },
+    {
+      "key": "GUI/UIShop",
+      "name": "UIShop",
+      "count": 226
+    },
+    {
+      "key": "GUI/UISign",
+      "name": "UISign",
+      "count": 281
+    },
+    {
+      "key": "GUI/UISignRewardInfo",
+      "name": "UISignRewardInfo",
+      "count": 13
+    },
+    {
+      "key": "GUI/UISignRewardShow",
+      "name": "UISignRewardShow",
+      "count": 14
+    },
+    {
+      "key": "GUI/UITip",
+      "name": "UITip",
+      "count": 10
+    },
+    {
+      "key": "GUI/UIUpgrade",
+      "name": "UIUpgrade",
+      "count": 14
+    },
+    {
+      "key": "GUI/UIWin",
+      "name": "UIWin",
+      "count": 158
+    },
+    {
+      "key": "Map/Car/Conveyor",
+      "name": "Conveyor",
+      "count": 43
+    },
+    {
+      "key": "Map/Car/Garage",
+      "name": "Garage",
+      "count": 86
+    },
+    {
+      "key": "Map/Car/GarageMini",
+      "name": "GarageMini",
+      "count": 86
+    },
+    {
+      "key": "Map/Car/car1",
+      "name": "car1",
+      "count": 71
+    },
+    {
+      "key": "Map/Car/car2",
+      "name": "car2",
+      "count": 70
+    },
+    {
+      "key": "Map/Car/car3",
+      "name": "car3",
+      "count": 69
+    },
+    {
+      "key": "Map/Car/car4",
+      "name": "car4",
+      "count": 26
+    },
+    {
+      "key": "Map/Car/point",
+      "name": "point",
+      "count": 3
+    },
+    {
+      "key": "Map/Map/map1",
+      "name": "map1",
+      "count": 9
+    },
+    {
+      "key": "Map/Passenger/color",
+      "name": "color",
+      "count": 9
+    },
+    {
+      "key": "Map/Passenger/pass1",
+      "name": "pass1",
+      "count": 11
+    },
+    {
+      "key": "Map/Passenger/pass2",
+      "name": "pass2",
+      "count": 11
+    },
+    {
+      "key": "Map/Passenger/pass3",
+      "name": "pass3",
+      "count": 11
+    },
+    {
+      "key": "Map/Passenger/pass4",
+      "name": "pass4",
+      "count": 11
+    },
+    {
+      "key": "Map/Passenger/pass5",
+      "name": "pass5",
+      "count": 11
+    },
+    {
+      "key": "Map/Passenger/pass6",
+      "name": "pass6",
+      "count": 11
+    },
+    {
+      "key": "Map/Passenger/pass7",
+      "name": "pass7",
+      "count": 11
+    },
+    {
+      "key": "Map/Passenger/pass8",
+      "name": "pass8",
+      "count": 13
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/FX_VIPluodi",
+      "name": "FX_VIPluodi",
+      "count": 9
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/FX_anniuguang",
+      "name": "FX_anniuguang",
+      "count": 6
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/FX_fuhuo",
+      "name": "FX_fuhuo",
+      "count": 1
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/FX_fuhuob",
+      "name": "FX_fuhuob",
+      "count": 1
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/FX_manzai",
+      "name": "FX_manzai",
+      "count": 3
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/FX_pengzhuang",
+      "name": "FX_pengzhuang",
+      "count": 2
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/FX_shouzhi",
+      "name": "FX_shouzhi",
+      "count": 2
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/FX_ui_che",
+      "name": "FX_ui_che",
+      "count": 7
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/FX_ui_jinse",
+      "name": "FX_ui_jinse",
+      "count": 4
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/FX_ui_tiaozhan",
+      "name": "FX_ui_tiaozhan",
+      "count": 4
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/FX_ui_zise",
+      "name": "FX_ui_zise",
+      "count": 3
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/FX_weiqi",
+      "name": "FX_weiqi",
+      "count": 2
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/FX_win",
+      "name": "FX_win",
+      "count": 6
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/FX_xc",
+      "name": "FX_xc",
+      "count": 2
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/FX_xuancai",
+      "name": "FX_xuancai",
+      "count": 2
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/nongmin_banyuna",
+      "name": "nongmin_banyuna",
+      "count": 2
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/nongmin_banyunb",
+      "name": "nongmin_banyunb",
+      "count": 2
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/nongmin_idle",
+      "name": "nongmin_idle",
+      "count": 2
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/nongmin_lose",
+      "name": "nongmin_lose",
+      "count": 2
+    },
+    {
+      "key": "ResSSCW/Effect/prefab/nongmin_win",
+      "name": "nongmin_win",
+      "count": 2
+    }
+  ],
+  "components": {
+    "Sprite": 2020,
+    "BlockInputEvents": 36,
+    "LabelSDF": 562,
+    "Button": 195,
+    "Widget": 66,
+    "Layout": 67,
+    "ScrollView": 9,
+    "Scrollbar": 8,
+    "Mask": 19,
+    "Animation": 55,
+    "ParticleSystem": 33,
+    "ProgressBar": 3,
+    "Label": 127,
+    "EditBox": 3,
+    "ToggleContainer": 1,
+    "Toggle": 3,
+    "LabelOutline": 99
+  },
+  "builtins": {
+    "white": 111,
+    "pressed": 88,
+    "button": 92,
+    "disabled": 88,
+    "track": 8,
+    "panel": 8,
+    "spark": 14,
+    "toggle": 3,
+    "check": 3,
+    "field": 3,
+    "knob": 2
+  },
+  "frames": 1243,
+  "clips": 15,
+  "atlases": 72,
+  "atlasFrames": 937,
+  "fonts": 2,
+  "audio": 12,
+  "tables": 10
+}

@@ -1,0 +1,2379 @@
+{
+    "skip": "跳过",
+    "JiangLi": "奖励",
+    "watch": "观看",
+    "double": "双倍领取",
+    "giveUp": "放弃",
+    "popup_Tittle": "提示",
+    "popup_OK": "确定",
+    "popup_Yes": "是",
+    "popup_No": "否",
+    "Video_No": "未请求到广告，请稍后再试",
+    "CloseTXT": "点击空白区域关闭",
+    "Video_Recharge": "观看一个视频广告免费获得以下奖励 ",
+    "Gem_Recharge": "观看一个视频广告免费获得 %s 颗宝石\n\n今日剩余次数: %s次 ",
+    "MaxvideoGem": "每天广告获得宝石次数为10次，今天次数已经用完。\n明天会重新获得机会！",
+    "Cash_Recharge": "观看一个视频广告免费获得 %s 钞票\n\n今日剩余次数: %s次",
+    "MaxvideoCash": "每天广告获得钞票次数为10次，今天次数已经用完。\n明天会重新获得机会！",
+    "material_Recharge": "观看一个视频广告免费获得升级材料3个 ",
+    "physical_Recharge": "观看一个视频广告免费获得 %s 点体力",
+    "Video_double": "观看一个视频广告获得双培奖励，千万不要错过哦!!!",
+    "popup_LQXG": "恭喜您奖励领取成功！",
+    "machiningMaterial_No": "加工材料不足！",
+    "Public_CKRLBU1": "仓库容量不足！",
+    "MainRoomLevel_No": "主房等级不足！",
+    "Cash_isUp": "钞票不足，是否获取？",
+    "Gem_isUp": "宝石不足，是否获取？",
+    "material_isUp": "升级材料不足，是否获取？",
+    "Public_CKRLBU2": "仓库容量不足，是否升级仓库？",
+    "unlockLevel": "主房%s级解锁",
+    "Purchase": "购买",
+    "build": "建造",
+    "upgrade": "升级",
+    "MaxLevel": "等级已满",
+    "ImmediateMaturity": "立即成熟",
+    "buildfarming": "第 %s 块耕田",
+    "buildorchard": "第 %s 块果园",
+    "buildflowers": "第 %s 块花园",
+    "buildfish": "第 %s 个水产",
+    "buildfarm0": "母鸡场",
+    "buildfarm1": "奶牛场",
+    "buildfarm2": "养猪场",
+    "buildfarm3": "肉鸡场",
+    "buildfarm4": "养羊场",
+    "buildfarm5": "养蜂场",
+    "UI_Tittle1": "设置",
+    "UI_Tittle2": "签到",
+    "UI_Tittle3": "建造",
+    "UI_Tittle4": "外出",
+    "UI_Tittle5": "成就",
+    "UI_Tittle6": "任务",
+    "InputNumber": "请输入正确数字",
+    "注释 ↓↓↓↓↓↓ 养殖水产": "↓↓↓↓↓↓",
+    "Farm": {
+        "TITTLE": "养殖",
+        "TITTLE2": "水产",
+        "Harvest": "----- 收获 -----",
+        "ExpendCash": "----- 花费钞票 -----",
+        "Feeding": "饲养",
+        "Receive": "领取",
+        "ReceiveVideo": "双倍领取",
+        "GetQuantity": "每次养殖可获得数量: %s",
+        "RemainingTime": "距离成熟剩余 %s",
+        "CashInsufficient": "钞票不足，无法种植",
+        "GetNow": "立即获取"
+    },
+    "注释 ↓↓↓↓↓↓ 厨房": "↓↓↓↓↓↓",
+    "Kitchen": {
+        "TITTLE": "厨房",
+        "TITTLE2": "制作配方",
+        "formula": "----- 配方 -----",
+        "SelectItem": "----- 选择物品 -----",
+        "Vacancy": "空位",
+        "Waiting": "等待中",
+        "ClickReceive": "点击领取",
+        "ClickTips": "点击单个物品领取 或",
+        "Onekey": "一键领取",
+        "OnekeyVideo": "一键双倍领取",
+        "Inventory": "库存: ",
+        "orderNeed": "订单需求: ",
+        "Processing": "加工",
+        "unlockLevel": "厨房%s级解锁",
+        "UpTips": "升级厨房可生产更多种类的食物",
+        "OrderBuy": "请按顺序购买",
+        "PosTips": "加工位已满",
+        "Incomplete": "加工未完成",
+        "Level": "厨房等级: %s"
+    },
+    "注释 ↓↓↓↓↓↓ 主房": "↓↓↓↓↓↓",
+    "MainRoom": {
+        "TITTLE": "主房",
+        "UpTips": "升级主房解锁更多功能.",
+        "nextUnlock": "下一级解锁功能",
+        "UpMaterial": "升级所需材料",
+        "farming": "第%s块耕田",
+        "orchard": "第%s块果园",
+        "flowers": "第%s块花园",
+        "fish": "第%s个水产",
+        "freightStation": "%s级货运站",
+        "transitStation": "%s级公交站",
+        "kitchen": "%s级厨房",
+        "canteen": "%s级小卖部",
+        "deliverGoods": "%s级物流中心",
+        "rarbageStation": "%s级垃圾站",
+        "messHallStation": "%s级食堂",
+        "farm1": "母鸡场",
+        "farm2": "奶牛场",
+        "farm3": "养猪场",
+        "farm4": "养鸡场",
+        "farm5": "养羊场",
+        "farm6": "养蜂场"
+    },
+    "注释 ↓↓↓↓↓↓ 仓库": "↓↓↓↓↓↓",
+    "StorageRoom": {
+        "TITTLE": "仓库",
+        "Level": "仓库等级:%s",
+        "Sell": "出售",
+        "doubleSell": "双倍出售",
+        "UpTips": "升级仓库可获得更多容量.",
+        "attribute1": "仓库容量:%s",
+        "attribute11": " (下一级:%s)",
+        "xxxx": ""
+    },
+    "注释 ↓↓↓↓↓↓ 小卖部": "↓↓↓↓↓↓",
+    "Canteen": {
+        "TITTLE": "小卖部",
+        "KuCun": "库存",
+        "Income": "领取收益",
+        "IncomeDouble": "双倍领取收益",
+        "Level": "小卖部等级:%s",
+        "unlockLevel": "小卖部%s级解锁",
+        "sort0": "生鲜",
+        "sort1": "文具",
+        "sort2": "食品",
+        "sort3": "生活",
+        "UpTips": "升级小卖部可增强小卖部功能.",
+        "UpTips1": "从下方库存中拖动物品到上方小卖部中可完成上货.",
+        "attribute_1": "购买数量:%s件",
+        "attribute_11": " (下一级:%s件)",
+        "attribute_2": "收入增加:%s%",
+        "attribute_22": " (下一级:%s%)",
+        "attribute_3": "等待时间:%s秒",
+        "attribute_33": " (下一级:%s秒)",
+        "xxxx": ""
+    },
+    "注释 ↓↓↓↓↓↓ 建造 商店": "↓↓↓↓↓↓",
+    "buildShop": {
+        "sort0": "外出车辆",
+        "sort1": "运货车辆",
+        "sort2": "装饰",
+        "sort3": "主题",
+        "sort4": "餐桌",
+        "sort5": "宠物",
+        "Theme0": "地面",
+        "Theme1": "围墙",
+        "Theme2": "围栏",
+        "Theme3": "公路",
+        "Decoration0": "躺椅",
+        "Decoration1": "盆景",
+        "Decoration2": "玩具",
+        "Decoration3": "花卉",
+        "Decoration4": "棋盘",
+        "Decoration5": "水池",
+        "Buy": "购买",
+        "YesBuy": "已购买",
+        "Used": "使用",
+        "inUse": "使用中",
+        "Unlock": "食堂未建造",
+        "cat": {
+            "_Name": "大花猫",
+            "_Describe": "一个可爱的猫咪，给王大爷带来无限快乐！"
+        },
+        "dog": {
+            "_Name": "大黄狗",
+            "_Describe": "王大爷家的忠实的守护者！"
+        },
+        "parrot": {
+            "_Name": "鹦鹉",
+            "_Describe": "一只啰哩啰嗦的鸟，喜欢学人说话！"
+        },
+        "xx": "xx"
+    },
+    "注释 ↓↓↓↓↓↓ 食堂 桌子": "↓↓↓↓↓↓",
+    "MessHallStatio": {
+        "TITTLE": "食堂",
+        "TITTLE2": "制作配方",
+        "idle": "空闲",
+        "surplus": "剩余:%s",
+        "formula": "------ 配方 ------",
+        "SelectItem": "------ 选择物品 ------",
+        "Processing": "加工",
+        "unlockLevel": "食堂%s级解锁",
+        "OrderBuy": "请按顺序购买",
+        "output": "产出:%s",
+        "Level": "食堂等级: %s",
+        "Income": "领取收益",
+        "IncomeDouble": "双倍领取收益",
+        "category0": "主食",
+        "category1": "凉菜",
+        "category2": "热菜",
+        "category3": "汤羹",
+        "attribute1": "餐位费: ",
+        "attribute2": "点餐数量: ",
+        "attribute3": "吃饭时间: ",
+        "attribute4": "等待时间: ",
+        "Tips": "加工美食，迎接客人",
+        "attribute_1": "加工时间:%s秒",
+        "attribute_11": " (下一级:%s秒)",
+        "attribute_2": "收入增加:%s%",
+        "attribute_22": " (下一级:%s%)",
+        "table0": {
+            "_Name": "简陋的木制餐桌",
+            "_Describe": "俩烂木头做的，将就将就"
+        },
+        "table1": {
+            "_Name": "老旧的木制餐桌",
+            "_Describe": "这可是老古董了"
+        },
+        "table2": {
+            "_Name": "简单的竹制餐桌",
+            "_Describe": "拿林子里竹竿凑合做个"
+        },
+        "table3": {
+            "_Name": "崭新的竹制餐桌",
+            "_Describe": "新竹子新的桌子！"
+        },
+        "table4": {
+            "_Name": "优质的竹制餐桌",
+            "_Describe": "经过老师傅的手做的"
+        },
+        "table5": {
+            "_Name": "简单的木制餐桌",
+            "_Describe": "做法简单实用，比竹子好用"
+        },
+        "table6": {
+            "_Name": "崭新的木制餐桌",
+            "_Describe": "新木头，新餐桌"
+        },
+        "table7": {
+            "_Name": "优质的木制餐桌",
+            "_Describe": "老木匠的精心作品！"
+        },
+        "table8": {
+            "_Name": "崭新的中式餐桌",
+            "_Describe": "雕刻上了好看的花纹！"
+        },
+        "table9": {
+            "_Name": "优质的中式餐桌",
+            "_Describe": "优质，好看，客人看到也喜欢"
+        }
+    },
+    "注释 ↓↓↓↓↓↓ 货运站 运输车": "↓↓↓↓↓↓",
+    "transportCar": {
+        "TITTLE": "货运站",
+        "loading": "装载",
+        "reach": "立即到达",
+        "income": "收入",
+        "time": "剩余时间",
+        "reachtime": "到达时间",
+        "car": "货车",
+        "Delivery": "送货",
+        "charge": "收取",
+        "chargeDouble": "双倍收取",
+        "change": "更换货车",
+        "Up": "升级货运站",
+        "Tips": "升级货运站和货车以提高送货效率",
+        "timeTips": "下批订单将于%s之后到达",
+        "Describe": "------ 订单详情 ------",
+        "Tips1": "未装载货物: ",
+        "attribute1": "装载数量: ",
+        "attribute2": "送货时间: ",
+        "attribute_1": "收入增加:%s%",
+        "attribute_11": " (下一级:%s%)",
+        "attribute_2": "订单数量:%s个",
+        "attribute_22": " (下一级:%s个)",
+        "attribute_3": "订单周期:%s秒",
+        "attribute_33": " (下一级:%s秒)",
+        "Car0": {
+            "_Name": "小型货车",
+            "_Describe": "勉强可以运点货"
+        },
+        "Car1": {
+            "_Name": "中小型货车",
+            "_Describe": "可以运少量货物"
+        },
+        "Car2": {
+            "_Name": "中型货车",
+            "_Describe": "勉强能多运点货"
+        },
+        "Car3": {
+            "_Name": "大中型货车",
+            "_Describe": "达标啦！是好货车"
+        },
+        "Car4": {
+            "_Name": "大型货车",
+            "_Describe": "可以运大量的货物！"
+        },
+        "Car5": {
+            "_Name": "重型卡车",
+            "_Describe": "这车运一次顶之前运两次"
+        }
+    },
+    "注释 ↓↓↓↓↓↓ 物流中心": "↓↓↓↓↓↓",
+    "logistics": {
+        "TITTLE": "物流中心",
+        "receive": "领取",
+        "receiveDouble": "双倍领取",
+        "receiveOK": "已领取",
+        "arrive": "立即到站",
+        "load": "装载",
+        "stock": "库存",
+        "refresh": "刷新",
+        "sendOut": "发货",
+        "Level": "物流中心等级:%s",
+        "MountFailed": "装载失败,物品数量不足",
+        "NotClaimed": "发送失败,奖励未领取",
+        "giveupReward": "订单未装载完成,是否放弃奖励,立即发送",
+        "Tips": "完成装载后,可获取额外奖励",
+        "Tips2": "装载订单可获取超高奖励,等级越高奖励越丰厚",
+        "TipsTime": "距离下趟运输车辆到站剩余:%s",
+        "unlockLevel": "%s 级物流中心解锁",
+        "receiveRewards": "---- 完成全部交货,可领取奖励 ----",
+        "attribute1": "货车周期:%s秒",
+        "attribute11": " (下一级:%s秒)",
+        "attribute2": "收入增加:%s%",
+        "attribute22": " (下一级:%s%)",
+        "xxxx": ""
+    },
+    "注释 ↓↓↓↓↓↓ 公交站": "↓↓↓↓↓↓",
+    "transitStation": {
+        "TITTLE": "公交站",
+        "Tips": "顾客坐公交车抵达此处",
+        "Tips2": "首先需要建造公交站(客人来源),是否立即建造",
+        "attribute1": "频率周期:%s秒",
+        "attribute11": " (下一级:%s秒)",
+        "attribute2": "乘客数量:%s位",
+        "attribute22": " (下一级:%s位)",
+        "xxxx": ""
+    },
+    "注释 ↓↓↓↓↓↓ 垃圾站": "↓↓↓↓↓↓",
+    "rarbageStation": {
+        "TITTLE": "垃圾站",
+        "capacity": "容量:%s/%s",
+        "sort0": "厨余垃圾",
+        "sort1": "其他垃圾",
+        "sort2": "回收垃圾",
+        "sort3": "有害垃圾",
+        "rewardTips": "桶已满快去领取奖励",
+        "gain": "%s后获取",
+        "exchange": "兑换",
+        "offHand": "立即获取",
+        "unlockLevel": "%s 级垃圾站解锁",
+        "Level": "垃圾站等级:%s",
+        "Tips": "连续点击两个相同的物品可将其放入对应的垃圾箱中",
+        "Tips2": "拾取失败,垃圾站已满",
+        "Tips3": "升级垃圾站,解锁更多格子,提高回收效率",
+        "attribute1": "垃圾容量:%s个",
+        "attribute11": " (下一级:%s个)",
+        "attribute2": "收入增加:%s%",
+        "attribute22": " (下一级:%s%)",
+        "xxxx": ""
+    },
+    "注释 ↓↓↓↓↓↓ 外出赶集": "↓↓↓↓↓↓",
+    "goOut": {
+        "TITTLE": "赶集",
+        "TITTLE2": "车辆存货",
+        "capacity": "容量:%s/%s",
+        "capacity2": "容量:",
+        "add": "收益加成:",
+        "replace": "更换",
+        "refresh": "刷新",
+        "setOut": "出发",
+        "Shopping": "逛街",
+        "inventory": "存货",
+        "goHome": "回家",
+        "trade": "交易",
+        "doubleTrade": "双倍交易",
+        "dislike": "没有喜欢的商品:",
+        "leave": "离开",
+        "tittle2": "---- 此次市场所需以下物品 ----",
+        "tittle3": "---- 赶集带回以下物品 ----",
+        "unloading": "卸货",
+        "collectionDouble": "翻倍收取",
+        "Tips": "外出可以采购小卖部所需商品，以及稀有物品，还能完成超值交易。",
+        "NpcName0": "文具市场",
+        "NpcName1": "食品批发",
+        "NpcName2": "日用百货",
+        "NpcName3": "跑山大爷",
+        "NpcName4_0": "钻老三",
+        "NpcName4_1": "外卖小哥",
+        "NpcName4_2": "王大婶",
+        "NpcName4_3": "小花同学",
+        "Purchase0": "稀有物品",
+        "Purchase1": "其他物品",
+        "WenAn0": "高档文具特价出售，孩子用了能考一百分！",
+        "WenAn1": "新到货的各类零食，先尝后买啦！",
+        "WenAn2": "日用百货大降价，不买也要看一看啊！",
+        "WenAn3": "我上个月在山里找到了一些好东西，不要错过良机！",
+        "WenAn4": "我需要以下物品，大爷能便宜点吗？",
+        "Car0": {
+            "_Name": "自行车",
+            "_Describe": "也就车斗里面能塞点玩意"
+        },
+        "Car1": {
+            "_Name": "电动车",
+            "_Describe": "虽然运的少,但是不费劲儿了"
+        },
+        "Car2": {
+            "_Name": "三轮自行车",
+            "_Describe": "运的虽然多，但是这车好累人啊"
+        },
+        "Car3": {
+            "_Name": "三轮电动车",
+            "_Describe": "运的多还不累人！好！"
+        },
+        "Car4": {
+            "_Name": "摩托车",
+            "_Describe": "骑上去感觉自己年轻了10岁！"
+        },
+        "Car5": {
+            "_Name": "大号摩托车",
+            "_Describe": "又快运的又多，发家致富！"
+        },
+        "xxxx": ""
+    },
+    "注释 ↓↓↓↓↓↓ 任务": "↓↓↓↓↓↓",
+    "task": {
+        "TITTLE1": "每日任务",
+        "TITTLE2": "待办事项",
+        "TITTLE3": "主线任务",
+        "reward": "奖励",
+        "Complete": "立即完成",
+        "receive": "领取奖励",
+        "receive2": "双倍奖励",
+        "received": "已领取",
+        "Onekey": "一键收取",
+        "ToComplete": "去完成",
+        "reward2": "---- 奖励 ----",
+        "todayReceived": "今日奖励已领取",
+        "Refresh": "刷新",
+        "InProgress": "正在进行中",
+        "progress": "已完成任务:%s/%s",
+        "farming1": "耕田种植%s%s次",
+        "orchard1": "果园种植%s%s次",
+        "flowers1": "花园种植%s%s次",
+        "farm1": "完成养殖%s%s次",
+        "fish1": "完成水产%s%s次",
+        "kitchen1": "厨房加工%s%s次",
+        "video": "观看视频广告%s次",
+        "time": "游戏时长达到%s分钟",
+        "farming": "种植农作物%s次",
+        "orchard": "种植水果%s次",
+        "flowers": "种植鲜花%s次",
+        "farm": "养殖家禽%s次",
+        "fish": "养殖水产%s次",
+        "kitchen": "厨房加工%s次",
+        "delivery": "外出送货%s次",
+        "freight": "完成物流订单%s次",
+        "canteen": "小卖部接待客人%s人",
+        "haveDinner": "食堂接待客人%s人",
+        "branchLine": "完成待办事项%s次",
+        "gem": "消费宝石%s颗",
+        "exchange": "垃圾兑换%s次",
+        "goOut": "外出赶集%s次",
+        "messHall": "食堂加工%s次",
+        "collection": "垃圾回收%s次",
+        "Task_level": "主房升级到%s级",
+        "Task_farming": "建造第%s块耕田",
+        "Task_farm": "建造第%s块养殖场",
+        "Task_orchard": "建造第%s块果园",
+        "Task_fish": "建造第%s块水产",
+        "Task_flowers": "建造第%s块花园",
+        "Task_freightStation": "货运站升级到%s级",
+        "Task_transitStation": "公交站升级到%s级",
+        "Task_kitchen": "厨房升级到%s级",
+        "Task_canteen": "小卖部升级到%s级",
+        "Task_deliverGoods": "物流中心升级到%s级",
+        "Task_rarbageStation": "垃圾站升级到%s级",
+        "Task_messHallStation": "食堂升级到%s级",
+        "xxxx": ""
+    },
+    "注释 ↓↓↓↓↓↓ 成就": "↓↓↓↓↓↓",
+    "attainment": {
+        "TITTLE": "成就",
+        "reward": "奖励",
+        "receive": "领取奖励",
+        "receive2": "双倍奖励",
+        "received": "已领取",
+        "progress": "进度:%s/%s",
+        "farming": "种植农作物%s次",
+        "orchard": "种植水果%s次",
+        "farm": "养殖家禽%s次",
+        "fish": "养殖水产%s次",
+        "flowers": "种植鲜花%s次",
+        "kitchen": "厨房加工%s次",
+        "delivery": "外出送货%s次",
+        "freight": "完成物流订单%s次",
+        "canteen": "小卖部接待客人%s人",
+        "messHall": "食堂加工%s次",
+        "haveDinner": "食堂接待客人%s人",
+        "pickUp": "捡拾垃圾%s次",
+        "exchange": "垃圾兑换%s次",
+        "collection": "垃圾回收%s次",
+        "goOut": "外出赶集%s次",
+        "purchase": "赶集采购商品%s次",
+        "buy": "赶集购买稀有物品%s次",
+        "sell": "赶集出售物品%s次",
+        "xxxx": ""
+    },
+    "注释 ↓↓↓↓↓↓ 签到": "↓↓↓↓↓↓",
+    "SignIn": {
+        "TITTLE": "签到",
+        "receive": "领取奖励",
+        "receive2": "双倍奖励",
+        "NotSignedIn": "未达成",
+        "Day": "第%s天"
+    },
+    "注释 ↓↓↓↓↓↓ 设置": "↓↓↓↓↓↓",
+    "Seting": {
+        "TITTLE": "设置",
+        "TITTLE2": "---- 基础设置 ----",
+        "YuYan": "---- 语言选择 ----",
+        "JianTi": "简体中文",
+        "FanTi": "繁体中文",
+        "music": "音乐:",
+        "Sound": "音效:",
+        "Time": "游戏累计总时长:%s",
+        "Tips": "语言更换时需要重启游戏，是否立即更换？",
+        "xxxx": ""
+    },
+    "注释 ↓↓↓↓↓↓ 装饰物品名及描述": "↓↓↓↓↓↓",
+    "Decoration": {
+        "sort0_0": {
+            "_Name": "木质座椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_1": {
+            "_Name": "竹子座椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_2": {
+            "_Name": "精致座椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_3": {
+            "_Name": "舒服座椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_4": {
+            "_Name": "懒人座椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_5": {
+            "_Name": "硬硬的座椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_6": {
+            "_Name": "老头座椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_7": {
+            "_Name": "逍遥椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_8": {
+            "_Name": "快乐椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_9": {
+            "_Name": "神仙躺椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_10": {
+            "_Name": "舒服躺椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_11": {
+            "_Name": "懒人躺椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_12": {
+            "_Name": "精致躺椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_13": {
+            "_Name": "豪华躺椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_14": {
+            "_Name": "快乐躺椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_15": {
+            "_Name": "老人躺椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_16": {
+            "_Name": "软软的躺椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_17": {
+            "_Name": "硬硬的躺椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_18": {
+            "_Name": "宅男躺椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort0_19": {
+            "_Name": "老头乐躺椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_0": {
+            "_Name": "金鱼缸",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_1": {
+            "_Name": "盆景",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_2": {
+            "_Name": "玉叶盆景",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_3": {
+            "_Name": "石榴花盆景",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_4": {
+            "_Name": "赤榕盆景",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_5": {
+            "_Name": "月橘盆景",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_6": {
+            "_Name": "枯木盆景",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_7": {
+            "_Name": "山水盆景",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_8": {
+            "_Name": "龙柏盆景",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_9": {
+            "_Name": "罗汉松盆景",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_10": {
+            "_Name": "象牙树盆景",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_11": {
+            "_Name": "青石鱼缸",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_12": {
+            "_Name": "大理石鱼缸",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_13": {
+            "_Name": "端砚石鱼缸",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_14": {
+            "_Name": "洞石鱼缸",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_15": {
+            "_Name": "岩石鱼缸",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_16": {
+            "_Name": "白石鱼缸",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_17": {
+            "_Name": "汉白玉鱼缸",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_18": {
+            "_Name": "白瓷鱼缸",
+            "_Describe": "装扮你的院子"
+        },
+        "sort1_19": {
+            "_Name": "雕花瓷鱼缸",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_0": {
+            "_Name": "儿童三轮车",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_1": {
+            "_Name": "儿童木马",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_2": {
+            "_Name": "秋千",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_3": {
+            "_Name": "滑板车",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_4": {
+            "_Name": "足球",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_5": {
+            "_Name": "跷跷板",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_6": {
+            "_Name": "滑梯",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_7": {
+            "_Name": "遮阳伞",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_8": {
+            "_Name": "户外吊篮",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_9": {
+            "_Name": "梅花桩",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_10": {
+            "_Name": "小鸡玩具车",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_11": {
+            "_Name": "海马气球",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_12": {
+            "_Name": "小猪气球",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_13": {
+            "_Name": "卡通小车",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_14": {
+            "_Name": "三轮滑板车",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_15": {
+            "_Name": "儿童滑梯",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_16": {
+            "_Name": "滑板",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_17": {
+            "_Name": "篮球",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_18": {
+            "_Name": "哑铃",
+            "_Describe": "装扮你的院子"
+        },
+        "sort2_19": {
+            "_Name": "小三轮车",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_0": {
+            "_Name": "梅花盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_1": {
+            "_Name": "紫罗兰盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_2": {
+            "_Name": "牡丹盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_3": {
+            "_Name": "绿萝盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_4": {
+            "_Name": "君子兰盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_5": {
+            "_Name": "栀子花盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_6": {
+            "_Name": "芭蕉叶盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_7": {
+            "_Name": "铃铛草盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_8": {
+            "_Name": "仙人掌盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_9": {
+            "_Name": "雏菊盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_10": {
+            "_Name": "矮牵牛盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_11": {
+            "_Name": "肿柄菊盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_12": {
+            "_Name": "千头菊盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_13": {
+            "_Name": "榕树盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_14": {
+            "_Name": "龟背竹盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_15": {
+            "_Name": "金桔盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_16": {
+            "_Name": "玫瑰盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_17": {
+            "_Name": "天竺葵盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_18": {
+            "_Name": "绮罗盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort3_19": {
+            "_Name": "龙舌兰盆栽",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_0": {
+            "_Name": "棋盘",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_1": {
+            "_Name": "石桌椅",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_2": {
+            "_Name": "马扎",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_3": {
+            "_Name": "石墩子",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_4": {
+            "_Name": "小石柱",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_5": {
+            "_Name": "土桩子",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_6": {
+            "_Name": "青苔石桩",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_7": {
+            "_Name": "水石磨",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_8": {
+            "_Name": "篮子",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_9": {
+            "_Name": "荷花水缸",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_10": {
+            "_Name": "红太湖石",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_11": {
+            "_Name": "黄太湖石",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_12": {
+            "_Name": "灰太湖石",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_13": {
+            "_Name": "四方石灯",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_14": {
+            "_Name": "六边石灯",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_15": {
+            "_Name": "圆形石灯",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_16": {
+            "_Name": "六角石灯",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_17": {
+            "_Name": "云月石灯",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_18": {
+            "_Name": "塔形石灯",
+            "_Describe": "装扮你的院子"
+        },
+        "sort4_19": {
+            "_Name": "石桌",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_0": {
+            "_Name": "水泥井",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_1": {
+            "_Name": "老式井",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_2": {
+            "_Name": "水龙头池",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_3": {
+            "_Name": "水盆-搓板",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_4": {
+            "_Name": "压井",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_5": {
+            "_Name": "老式压井",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_6": {
+            "_Name": "大水缸",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_7": {
+            "_Name": "洗衣机",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_8": {
+            "_Name": "假山",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_9": {
+            "_Name": "简井",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_10": {
+            "_Name": "假山池",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_11": {
+            "_Name": "压水龙头",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_12": {
+            "_Name": "水池1",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_13": {
+            "_Name": "水池2",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_14": {
+            "_Name": "水池3",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_15": {
+            "_Name": "水池4",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_16": {
+            "_Name": "水池5",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_17": {
+            "_Name": "水池6",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_18": {
+            "_Name": "水池7",
+            "_Describe": "装扮你的院子"
+        },
+        "sort5_19": {
+            "_Name": "老式水龙头",
+            "_Describe": "装扮你的院子"
+        }
+    },
+    "注释 ↓↓↓↓↓↓ 主题物品名及描述": "↓↓↓↓↓↓",
+    "Theme": {
+        "sort0": {
+            "_Name0": "普通的土地面",
+            "_Name1": "普通的红石地面",
+            "_Name2": "普通的土砖地面",
+            "_Name3": "普通的石铺地面",
+            "_Name4": "普通的石砖地面",
+            "_Name5": "大块的石铺地面",
+            "_Name6": "大块的石砌地面",
+            "_Name7": "整齐的砖砌地面",
+            "_Name8": "整齐的红砖地面",
+            "_Name9": "整齐的花纹地面",
+            "_Name10": "整齐的长砖地面",
+            "_Name11": "整齐的细石砖地面",
+            "_Name12": "优质的水泥砖地面",
+            "_Name13": "优质的大理石地面",
+            "_Name14": "优质的石砌地面",
+            "_Name15": "优质的长砖地面",
+            "_Name16": "优质的方块形地面",
+            "_Name17": "优质的圆纹地面",
+            "_Name18": "优质的红砖石地面",
+            "_Name19": "优质整齐的石砖地面",
+            "_Describe": "个性化院子的地面"
+        },
+        "sort1": {
+            "_Name0": "简陋的石制围墙",
+            "_Name1": "简陋的红砖围墙",
+            "_Name2": "简陋的土砖围墙",
+            "_Name3": "简陋的水泥砖围墙",
+            "_Name4": "简陋的中式围墙",
+            "_Name5": "简陋的水泥围墙",
+            "_Name6": "整齐的石砖围墙",
+            "_Name7": "整齐的中式围墙",
+            "_Name8": "整齐的水泥雕围墙",
+            "_Name9": "整齐的花边围墙",
+            "_Name10": "整齐的波浪型围墙",
+            "_Name11": "整齐的木砖围墙",
+            "_Name12": "整齐的红砖围墙",
+            "_Name13": "优质的长砖围墙",
+            "_Name14": "优质的水泥砖围墙",
+            "_Name15": "优质的波浪型围墙",
+            "_Name16": "优质的水泥围墙",
+            "_Name17": "优质的石砌围墙",
+            "_Name18": "优质的红砖围墙",
+            "_Name19": "优质的石制围墙",
+            "_Describe": "个性化院子的围墙"
+        },
+        "sort2": {
+            "_Name0": "简陋的围栏",
+            "_Name1": "石块围栏",
+            "_Name2": "木桩围栏",
+            "_Name3": "草堆围栏",
+            "_Name4": "盆栽围栏",
+            "_Name5": "花卉围栏",
+            "_Name6": "红砖围栏",
+            "_Name7": "竹制围栏",
+            "_Name8": "坚固的木制围栏",
+            "_Name9": "优质的木制围栏",
+            "_Describe": "个性化耕地周围的围栏"
+        },
+        "sort3": {
+            "_Name0": "破旧的土路",
+            "_Name1": "破旧的石路",
+            "_Name2": "破旧的水泥路",
+            "_Name3": "简陋的石制公路",
+            "_Name4": "简陋的石砌公路",
+            "_Name5": "整齐的砖块公路",
+            "_Name6": "整齐的石制公路",
+            "_Name7": "整齐的石砌公路",
+            "_Name8": "整齐的石制公路",
+            "_Name9": "整齐的石砖公路",
+            "_Name10": "优质的石制公路",
+            "_Name11": "优质的石砖公路",
+            "_Name12": "优质的石砌公路",
+            "_Name13": "优质的石铺公路",
+            "_Name14": "优质的瓷砖公路",
+            "_Name15": "优质的长砖公路",
+            "_Name16": "优质的水泥石纹公路",
+            "_Name17": "优质的方砖公路",
+            "_Name18": "优质好看的瓷砖公路",
+            "_Name19": "优质好看的石制公路",
+            "_Describe": "个性化院子门口的马路"
+        }
+    },
+    "注释 ↓↓↓↓↓↓ 所有物品分类": "↓↓↓↓↓↓",
+    "itemsort": {
+        "farming": "农作物",
+        "orchard": "水果",
+        "flowers": "花卉",
+        "farm": "养殖",
+        "fish": "水产",
+        "kitchen": "加工",
+        "material": "材料",
+        "stall": "小卖部(仓库分类不显示)",
+        "rare": "稀有",
+        "noodle": "面食",
+        "bean": "豆制品",
+        "egg": "蛋加工",
+        "meat": "肉制品",
+        "oil": "榨油",
+        "milk": "奶制品",
+        "sugar": "制糖",
+        "sauceVinegar": "酱醋",
+        "pickle": "腌菜",
+        "snacks": "零食",
+        "cake": "糕点",
+        "baking": "烘焙",
+        "fruit": "果干",
+        "seafood": "海鲜",
+        "beverage": "饮料",
+        "makeWine": "酿酒",
+        "Tea": "茶叶",
+        "fresh": "鲜花"
+    },
+    "item": {
+        "farming_XiaoMai": {
+            "_Name": "小麦",
+            "_Describe": "各种面食的原材料，使用量大"
+        },
+        "farming_YuMi": {
+            "_Name": "玉米",
+            "_Describe": "非常泛用的五谷杂粮"
+        },
+        "farming_HuLuoBo": {
+            "_Name": "胡萝卜",
+            "_Describe": "富含丰富的维生素A！"
+        },
+        "farming_DaoZi": {
+            "_Name": "稻子",
+            "_Describe": "锄禾日当午，粒粒皆辛苦"
+        },
+        "farming_DaDou": {
+            "_Name": "大豆",
+            "_Describe": "梨花白，种大豆"
+        },
+        "farming_LuoBo": {
+            "_Name": "萝卜",
+            "_Describe": "白白胖胖！好看又好吃！"
+        },
+        "farming_DaBaiCai": {
+            "_Name": "大白菜",
+            "_Describe": "世界四大蔬菜之一！"
+        },
+        "farming_TuDou": {
+            "_Name": "土豆",
+            "_Describe": "深栽洋芋浅栽姜"
+        },
+        "farming_XiaHongShi": {
+            "_Name": "西红柿",
+            "_Describe": "又红又嫩，香甜可口"
+        },
+        "farming_HuangGua": {
+            "_Name": "黄瓜",
+            "_Describe": "小小黄瓜是个宝，减肥美容少不了"
+        },
+        "farming_LaJiao": {
+            "_Name": "辣椒",
+            "_Describe": "又红又大的大辣椒，嚼起来真得劲！"
+        },
+        "farming_DaSuan": {
+            "_Name": "大蒜",
+            "_Describe": "常吃一点蒜，消毒又保健"
+        },
+        "farming_ZhiMa": {
+            "_Name": "芝麻",
+            "_Describe": "祝你芝麻开花节节高！"
+        },
+        "farming_HongShu": {
+            "_Name": "红薯",
+            "_Describe": "红薯勤翻秧，挖苕用车装"
+        },
+        "farming_NanGua": {
+            "_Name": "南瓜",
+            "_Describe": "金瓜要摘枝，南瓜要摘顶"
+        },
+        "farming_GanZhe": {
+            "_Name": "甘蔗",
+            "_Describe": "甘蔗出土—节节甜"
+        },
+        "farming_HuaSheng": {
+            "_Name": "花生",
+            "_Describe": "饱满！饱满！饱满！"
+        },
+        "farming_XiGua": {
+            "_Name": "西瓜",
+            "_Describe": "杨叶哗啦，快种西瓜！"
+        },
+        "farming_YangCong": {
+            "_Name": "洋葱",
+            "_Describe": "种洋葱者不闻洋葱味！"
+        },
+        "farming_ChaYe": {
+            "_Name": "茶叶",
+            "_Describe": "茶树本是神仙草，不要肥多采不了"
+        },
+        "farming_CaoMei": {
+            "_Name": "草莓",
+            "_Describe": "草莓不仅甜美可口，还含有丰富的维生素C"
+        },
+        "farming_DaCong": {
+            "_Name": "大葱",
+            "_Describe": "大葱蘸酱，越吃越胖"
+        },
+        "orchard_PingGuo": {
+            "_Name": "苹果",
+            "_Describe": "最常见的水果"
+        },
+        "orchard_Li": {
+            "_Name": "梨",
+            "_Describe": "饱满多汁，比传说还甜"
+        },
+        "orchard_ChengZi": {
+            "_Name": "橙子",
+            "_Describe": "一刀切开，汁水都流出来啦"
+        },
+        "orchard_PuTao": {
+            "_Name": "葡萄",
+            "_Describe": "葡萄熟了，才能酿酒"
+        },
+        "orchard_YingTao": {
+            "_Name": "樱桃",
+            "_Describe": "猴子爬樱桃树，想吃高口味"
+        },
+        "orchard_HongZao": {
+            "_Name": "红枣",
+            "_Describe": "个儿大！红软!甜！"
+        },
+        "orchard_XingZi": {
+            "_Name": "杏子",
+            "_Describe": "杏子梢头香蕾破，淡红褪白胭脂涴"
+        },
+        "orchard_ShiZi": {
+            "_Name": "柿子",
+            "_Describe": "立秋胡桃白露梨，寒露柿子红了皮"
+        },
+        "orchard_TaoZi": {
+            "_Name": "桃子",
+            "_Describe": "爱吃桃子，更爱桃子的形状！"
+        },
+        "orchard_LiZi": {
+            "_Name": "李子",
+            "_Describe": "苹果栗子为上果，乌枣李子更值钱"
+        },
+        "orchard_HeTao": {
+            "_Name": "核桃",
+            "_Describe": "一亩核桃园，赛过十亩田！"
+        },
+        "orchard_BanLi": {
+            "_Name": "板栗",
+            "_Describe": "桂花飘香板栗黄，曹坊山上九重阳！"
+        },
+        "flowers_MeiGui": {
+            "_Name": "玫瑰",
+            "_Describe": "元宵融融情人语，葡萄佳酿玫瑰红"
+        },
+        "flowers_YuJinXiang": {
+            "_Name": "郁金香",
+            "_Describe": "效野桃李含春露，郁金香飘湖岸美"
+        },
+        "flowers_MoLi": {
+            "_Name": "茉莉",
+            "_Describe": "好一朵美丽的茉莉花~"
+        },
+        "flowers_BaiHe": {
+            "_Name": "百合",
+            "_Describe": "白手一相逢-百合"
+        },
+        "flowers_XunYiCao": {
+            "_Name": "薰衣草",
+            "_Describe": "薰衣草的花语—静静等待的爱情"
+        },
+        "flowers_JuHua": {
+            "_Name": "菊花",
+            "_Describe": "菊花开，桂花香！"
+        },
+        "farm_JiDan": {
+            "_Name": "鸡蛋",
+            "_Describe": "富含一个生命的营养"
+        },
+        "farm_ZhuRou": {
+            "_Name": "猪肉",
+            "_Describe": "最常见的禽类食物之一"
+        },
+        "farm_NiuNai": {
+            "_Name": "牛奶",
+            "_Describe": "补钙！补钙！"
+        },
+        "farm_YangRou": {
+            "_Name": "羊肉",
+            "_Describe": "既能御寒 又能补身体！"
+        },
+        "farm_JiRou": {
+            "_Name": "鸡肉",
+            "_Describe": "老母鸡拿去炖汤！鲜！"
+        },
+        "farm_FengMi": {
+            "_Name": "蜂蜜",
+            "_Describe": "润肺止咳，又好吃!"
+        },
+        "fish_JiYu": {
+            "_Name": "鲫鱼",
+            "_Describe": "翘嘴鲤鱼更肥美！"
+        },
+        "fish_LiYu": {
+            "_Name": "鲤鱼",
+            "_Describe": "和中开胃，活血通络！"
+        },
+        "fish_XiaoLongXia": {
+            "_Name": "小龙虾",
+            "_Describe": "麻辣炖一锅，香！"
+        },
+        "fish_DaZhaXie": {
+            "_Name": "大闸蟹",
+            "_Describe": "湖中的极品美味啊"
+        },
+        "fish_ShanBei": {
+            "_Name": "扇贝",
+            "_Describe": "餐桌上换换海味.."
+        },
+        "fish_JiaYu": {
+            "_Name": "甲鱼",
+            "_Describe": "拿去炖汤可是滋阴补肾的佳品"
+        },
+        "fish_DuiXia": {
+            "_Name": "对虾",
+            "_Describe": "家常餐桌的精选食材"
+        },
+        "noodle_ManTou": {
+            "_Name": "馒头",
+            "_Describe": "雪白的大馒头，软软的，好吃极了"
+        },
+        "noodle_HuaJuan": {
+            "_Name": "花卷",
+            "_Describe": "一种蒸熟吃的面食，多卷成螺旋状"
+        },
+        "noodle_YouTiao": {
+            "_Name": "油条",
+            "_Describe": "搭配豆浆更好吃！"
+        },
+        "noodle_MaHua": {
+            "_Name": "麻花",
+            "_Describe": "麻花低热量，健康新食尚"
+        },
+        "noodle_YouCongBing": {
+            "_Name": "葱油饼",
+            "_Describe": "葱香四溢，酥脆美味"
+        },
+        "noodle_BaoZi": {
+            "_Name": "包子",
+            "_Describe": "最经典的中式糕点"
+        },
+        "noodle_MianTiao": {
+            "_Name": "面条",
+            "_Describe": "北方人最爱的主食"
+        },
+        "bean_DouFu": {
+            "_Name": "豆腐",
+            "_Describe": "丰富的优质蛋白，素有“植物肉”之美称"
+        },
+        "bean_FuZhu": {
+            "_Name": "腐竹",
+            "_Describe": "汉族传统豆制品 豆腐皮制作"
+        },
+        "bean_DouFuGan": {
+            "_Name": "豆腐干",
+            "_Describe": "有“素火腿”之称的美食"
+        },
+        "bean_DouFuRu": {
+            "_Name": "豆腐乳",
+            "_Describe": "国民级”下饭神器"
+        },
+        "bean_DouYa": {
+            "_Name": "豆芽",
+            "_Describe": "搭配各种主食的完美“配角”"
+        },
+        "bean_ChuDouFu": {
+            "_Name": "臭豆腐",
+            "_Describe": "闻着臭，吃着香！"
+        },
+        "egg_LuDan": {
+            "_Name": "卤蛋",
+            "_Describe": "卤汁煮制的鸡蛋"
+        },
+        "egg_XianDan": {
+            "_Name": "咸蛋",
+            "_Describe": "用盐深度腌制的蛋制品"
+        },
+        "egg_SongHuaDan": {
+            "_Name": "松花蛋",
+            "_Describe": "吃上一口就会爱上它"
+        },
+        "egg_XianDanHuang": {
+            "_Name": "咸蛋黄",
+            "_Describe": "同样使用盐腌制的蛋制品"
+        },
+        "egg_ChaYeDan": {
+            "_Name": "茶叶蛋",
+            "_Describe": "茶叶加水煮制的鸡蛋"
+        },
+        "meat_HuoTui": {
+            "_Name": "火腿",
+            "_Describe": "腌制或熏制的动物的腿"
+        },
+        "meat_XiangChang": {
+            "_Name": "香肠",
+            "_Describe": "“豪横”两字的代言人"
+        },
+        "meat_XunRou": {
+            "_Name": "熏肉",
+            "_Describe": "配大葱，简直啦！"
+        },
+        "meat_LaRou": {
+            "_Name": "腊肉",
+            "_Describe": "重要年货！！"
+        },
+        "oil_DaDouYou": {
+            "_Name": "大豆油",
+            "_Describe": "使用大豆榨出的油"
+        },
+        "oil_XiangYou": {
+            "_Name": "香油",
+            "_Describe": "使用芝麻榨出的油"
+        },
+        "oil_ZhiMaJiang": {
+            "_Name": "芝麻酱",
+            "_Describe": "芝麻研磨加工的酱料"
+        },
+        "oil_LaJiaoYou": {
+            "_Name": "辣椒油",
+            "_Describe": "辣椒粉与大豆油的激烈碰撞！"
+        },
+        "milk_NaiYou": {
+            "_Name": "奶油",
+            "_Describe": "鲜奶加脂肪的美味产物"
+        },
+        "milk_HuangYou": {
+            "_Name": "黄油",
+            "_Describe": "牛奶加工出的固态油脂"
+        },
+        "milk_ZhiShi": {
+            "_Name": "芝士",
+            "_Describe": "一种发酵的牛奶制品"
+        },
+        "milk_SuanNai": {
+            "_Name": "酸奶",
+            "_Describe": "酸甜口味的牛奶饮品"
+        },
+        "sugar_BaiTang": {
+            "_Name": "白糖",
+            "_Describe": "甘蔗榨出的糖！洁白如雪"
+        },
+        "sugar_BingTang": {
+            "_Name": "冰糖",
+            "_Describe": "大块结晶的白糖！大块更爽！"
+        },
+        "sugar_HongTang": {
+            "_Name": "红糖",
+            "_Describe": "带蜜的更高等级糖制品"
+        },
+        "sugar_MaiYaTang": {
+            "_Name": "麦芽糖",
+            "_Describe": "具有排毒养颜的功效哦！"
+        },
+        "sauce_ChengCu": {
+            "_Name": "陈醋",
+            "_Describe": "经典酸味来源"
+        },
+        "sauce_BaiCu": {
+            "_Name": "白醋",
+            "_Describe": "用途更多的醋！"
+        },
+        "sauce_ShengChou": {
+            "_Name": "生抽",
+            "_Describe": "色泽淡雅醇香，酱香浓郁"
+        },
+        "sauce_LaoChou": {
+            "_Name": "老抽",
+            "_Describe": "改善口感和增加色彩！"
+        },
+        "pickle_PaoCai": {
+            "_Name": "泡菜",
+            "_Describe": "多吃能变身韩国欧巴"
+        },
+        "pickle_SuanCai": {
+            "_Name": "酸菜",
+            "_Describe": "正经老坛腌制的！可不是....."
+        },
+        "pickle_HuangDouJiang": {
+            "_Name": "黄豆酱",
+            "_Describe": "拌饭还是炒菜都超棒！"
+        },
+        "pickle_DouBanJiang": {
+            "_Name": "豆瓣酱",
+            "_Describe": "家常烧菜必备之选！"
+        },
+        "pickle_TangSuan": {
+            "_Name": "糖蒜",
+            "_Describe": "咬一口，酸甜嫩爽！"
+        },
+        "snacks_GuoBa": {
+            "_Name": "锅巴",
+            "_Describe": "肠胃不好的朋友少吃点"
+        },
+        "snacks_BaoMiHua": {
+            "_Name": "爆米花",
+            "_Describe": "看电影必备零食！"
+        },
+        "snacks_ShouPian": {
+            "_Name": "薯片",
+            "_Describe": "宅家的好伙伴"
+        },
+        "snacks_LaTiao": {
+            "_Name": "辣条",
+            "_Describe": "满是童年的味道"
+        },
+        "snacks_HongShouPian": {
+            "_Name": "红薯片",
+            "_Describe": "联合国誉为最健康的食品"
+        },
+        "snacks_TaoChaoBanLi": {
+            "_Name": "糖炒板栗",
+            "_Describe": "油光锃亮，皮脆易剥，香甜可口"
+        },
+        "snacks_JiaoYanHeTao": {
+            "_Name": "椒盐核桃",
+            "_Describe": "酥脆可口，一吃就停不下来"
+        },
+        "cake_DanHuangSu": {
+            "_Name": "蛋黄酥",
+            "_Describe": "酥脆可口，一吃就停不下来"
+        },
+        "cake_HeTaoSu": {
+            "_Name": "核桃酥",
+            "_Describe": "口味滋糯，桃仁清香"
+        },
+        "cake_LaoPoBing": {
+            "_Name": "老婆饼",
+            "_Describe": "老婆做的老婆饼！"
+        },
+        "cake_HuaShengSu": {
+            "_Name": "花生酥",
+            "_Describe": "一口下去满嘴的馅儿！"
+        },
+        "cake_LongXuSu": {
+            "_Name": "龙须酥",
+            "_Describe": "软糯有嚼劲！"
+        },
+        "baking_MianBao": {
+            "_Name": "面包",
+            "_Describe": "中西方都喜欢的主食"
+        },
+        "baking_BingGan": {
+            "_Name": "饼干",
+            "_Describe": "大伙首选的小零嘴之一"
+        },
+        "baking_DanGao": {
+            "_Name": "蛋糕",
+            "_Describe": "鸡蛋与小麦的完美组合"
+        },
+        "baking_NaiYouDanGao": {
+            "_Name": "奶油蛋糕",
+            "_Describe": "配上奶油更美味哦！"
+        },
+        "baking_GuoJiangDanGao": {
+            "_Name": "果酱蛋糕",
+            "_Describe": "果酱也不错，酸甜解腻"
+        },
+        "fruit_XingRen": {
+            "_Name": "杏仁",
+            "_Describe": "众多甜食的配角"
+        },
+        "fruit_XingGan": {
+            "_Name": "杏干",
+            "_Describe": "招待客人最合适不过"
+        },
+        "fruit_MiZao": {
+            "_Name": "蜜枣",
+            "_Describe": "用途广，泡茶还是配糕点都不错"
+        },
+        "fruit_ShiZiBing": {
+            "_Name": "柿子饼",
+            "_Describe": "柿子做成饼，甜度营养翻一番"
+        },
+        "fruit_CaoMeiJiang": {
+            "_Name": "草莓酱",
+            "_Describe": "搭配面包更赞！"
+        },
+        "fruit_HuaShengJiang": {
+            "_Name": "花生酱",
+            "_Describe": "吃主食时来一勺，超好吃！"
+        },
+        "fruit_PuTaoGan": {
+            "_Name": "葡萄干",
+            "_Describe": "无论是小零嘴还是搭配甜食都不错"
+        },
+        "fruit_YingTaoJiang": {
+            "_Name": "樱桃酱",
+            "_Describe": "其他果酱吃腻了，换个解腻的！"
+        },
+        "seafood_XianYu": {
+            "_Name": "咸鱼",
+            "_Describe": "看它那模样，应该是翻不了身了"
+        },
+        "seafood_XiaRouGan": {
+            "_Name": "虾肉干",
+            "_Describe": "优质的补钙食品！"
+        },
+        "seafood_YuWan": {
+            "_Name": "鱼丸",
+            "_Describe": "可以一大口吃下去的鱼肉"
+        },
+        "seafood_XieRouBang": {
+            "_Name": "蟹肉棒",
+            "_Describe": "做寿司加一根口味更棒！"
+        },
+        "seafood_XiaWan": {
+            "_Name": "虾丸",
+            "_Describe": "火锅的完美搭档"
+        },
+        "beverage_XiGuaZhi": {
+            "_Name": "西瓜汁",
+            "_Describe": "夏天来一杯！超爽！"
+        },
+        "beverage_ChengZhi": {
+            "_Name": "橙汁",
+            "_Describe": "孩子们都爱的饮料"
+        },
+        "beverage_HuoTaoZhi": {
+            "_Name": "黄桃汁",
+            "_Describe": "口感清香，还有果肉！"
+        },
+        "beverage_PingGuoCu": {
+            "_Name": "苹果醋",
+            "_Describe": "它是饮料！不是调味品"
+        },
+        "beverage_ShiJinGuoZhi": {
+            "_Name": "什锦果汁",
+            "_Describe": "水果大冲击！"
+        },
+        "makeWine_BaiJiu": {
+            "_Name": "白酒",
+            "_Describe": "中国餐桌的主角！"
+        },
+        "makeWine_HuangJiu": {
+            "_Name": "黄酒",
+            "_Describe": "世界最古老的酒之一"
+        },
+        "makeWine_LaoZao": {
+            "_Name": "醪糟",
+            "_Describe": "甜甜的！男女老少都喜欢！"
+        },
+        "makeWine_PuTaoJiu": {
+            "_Name": "葡萄酒",
+            "_Describe": "看包装都知道贵，优雅"
+        },
+        "makeWine_PiJiu": {
+            "_Name": "啤酒",
+            "_Describe": "大杯喝更爽！"
+        },
+        "makeWine_YaoJiu": {
+            "_Name": "药酒",
+            "_Describe": "老人喝了延年益寿！"
+        },
+        "Tea_HongCha": {
+            "_Name": "红茶",
+            "_Describe": "发酵后的茶叶，口感醇香"
+        },
+        "Tea_LvCha": {
+            "_Name": "绿茶",
+            "_Describe": "减肥人员的饮料选择"
+        },
+        "Tea_WuLongCha": {
+            "_Name": "乌龙茶",
+            "_Describe": "加冰乌龙,口感清爽"
+        },
+        "Tea_MoLiHuaCha": {
+            "_Name": "茉莉花茶",
+            "_Describe": "口感清香，味道甘甜"
+        },
+        "Tea_MeiGuiCha": {
+            "_Name": "玫瑰茶",
+            "_Describe": "滋阴美容、调理血气，女性最爱"
+        },
+        "Tea_JuHuaCha": {
+            "_Name": "菊花茶",
+            "_Describe": "清热解毒的良品"
+        },
+        "fresh_HuaShu": {
+            "_Name": "花束",
+            "_Describe": "送女士的首选，浪漫的代表"
+        },
+        "fresh_HuaLan": {
+            "_Name": "花篮",
+            "_Describe": "各种庆祝场合的装饰物"
+        },
+        "fresh_ShouPengGua": {
+            "_Name": "手捧花",
+            "_Describe": "新娘经历幸福时刻的重要见证"
+        },
+        "material_MuCai": {
+            "_Name": "木材",
+            "_Describe": "升级建筑必须材料"
+        },
+        "material_DaoCao": {
+            "_Name": "楼板",
+            "_Describe": "升级建筑必须材料"
+        },
+        "material_ShaZi": {
+            "_Name": "砖头",
+            "_Describe": "升级建筑必须材料"
+        },
+        "WJ_QianBi": {
+            "_Name": "铅笔",
+            "_Describe": "xxxxxxxxx"
+        },
+        "WJ_XiangPi": {
+            "_Name": "橡皮",
+            "_Describe": "xxxxxxxxx"
+        },
+        "WJ_ZhongXingBi": {
+            "_Name": "中性笔",
+            "_Describe": "xxxxxxxxx"
+        },
+        "WJ_ZuoYeBen": {
+            "_Name": "作业本",
+            "_Describe": "xxxxxxxxx"
+        },
+        "WJ_GangBi": {
+            "_Name": "钢笔",
+            "_Describe": "xxxxxxxxx"
+        },
+        "WJ_QianBiDao": {
+            "_Name": "铅笔刀",
+            "_Describe": "xxxxxxxxx"
+        },
+        "WJ_JiaoShui": {
+            "_Name": "胶水",
+            "_Describe": "xxxxxxxxx"
+        },
+        "WJ_RiJiBen": {
+            "_Name": "日记本",
+            "_Describe": "xxxxxxxxx"
+        },
+        "WJ_WenJuHe": {
+            "_Name": "文具盒",
+            "_Describe": "xxxxxxxxx"
+        },
+        "WJ_YuanZhuBi": {
+            "_Name": "圆珠笔",
+            "_Describe": "xxxxxxxxx"
+        },
+        "WJ_JianDao": {
+            "_Name": "剪刀",
+            "_Describe": "xxxxxxxxx"
+        },
+        "WJ_DingShuJi": {
+            "_Name": "订书机",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SP_LeShiShuPian": {
+            "_Name": "乐视薯片",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SP_MianCuiQiao": {
+            "_Name": "妙脆角",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SP_KuangQuanShui": {
+            "_Name": "矿泉水",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SP_XiaTiao": {
+            "_Name": "虾条",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SP_KouXiangTang": {
+            "_Name": "口香糖",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SP_LaTiao": {
+            "_Name": "辣条",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SP_FangBianMian": {
+            "_Name": "方便面",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SP_WaHaHaADGaiNai": {
+            "_Name": "哇哈哈AD钙奶",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SP_KangShiFuHongCha": {
+            "_Name": "康师傅冰红茶",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SP_XianChengDuo": {
+            "_Name": "鲜橙多",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SP_KeLe": {
+            "_Name": "可乐",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SP_XueBi": {
+            "_Name": "雪碧",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SH_YaGao": {
+            "_Name": "牙膏",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SH_YaShua": {
+            "_Name": "牙刷",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SH_WeiShengZhi": {
+            "_Name": "卫生纸",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SH_TuoXie": {
+            "_Name": "拖鞋",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SH_TiXuDao": {
+            "_Name": "剃须刀",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SH_XiYiFen": {
+            "_Name": "洗衣粉",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SH_KuaiZi": {
+            "_Name": "筷子",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SH_Wan": {
+            "_Name": "碗",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SH_BeiZi": {
+            "_Name": "杯子",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SH_MaoJin": {
+            "_Name": "毛巾",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SH_WeiShengJin": {
+            "_Name": "卫生巾",
+            "_Describe": "xxxxxxxxx"
+        },
+        "SH_XiFaShui": {
+            "_Name": "洗发水",
+            "_Describe": "xxxxxxxxx"
+        },
+        "XY_RenShen": {
+            "_Name": "人参",
+            "_Describe": "入药炖汤 功效大！"
+        },
+        "XY_LuRong": {
+            "_Name": "鹿茸",
+            "_Describe": "壮肾阳，补精髓，强筋骨！"
+        },
+        "XY_LingZhi": {
+            "_Name": "灵芝",
+            "_Describe": "这可是天才地宝啊...."
+        },
+        "XY_YanWu": {
+            "_Name": "燕窝",
+            "_Describe": "虽说是燕的唾液,但也是宝贝啊..."
+        },
+        "XY_YuChi": {
+            "_Name": "鱼翅",
+            "_Describe": "鲨鱼的鳍，鲜嫩肥美的顶级食材"
+        },
+        "XY_HaiShen": {
+            "_Name": "海参",
+            "_Describe": "山珍海味中的“八珍”"
+        },
+        "XY_YinEr": {
+            "_Name": "银耳",
+            "_Describe": "又称白耳，适合煮汤，凉拌"
+        },
+        "XY_SongRong": {
+            "_Name": "松茸",
+            "_Describe": "较为常见的食用真菌"
+        },
+        "XY_XueLi": {
+            "_Name": "雪蛤",
+            "_Describe": "蛙油有入药的功效"
+        },
+        "XY_ZhongCaoYao": {
+            "_Name": "中药材",
+            "_Describe": "回去给老大夫，能卖个好价钱"
+        },
+        "XY_BaoYu": {
+            "_Name": "鲍鱼",
+            "_Describe": "顶级食材！豪奢的代表"
+        },
+        "XY_ChongCao": {
+            "_Name": "虫草",
+            "_Describe": "止血化痰的高级药材"
+        },
+        "XY_GouQi": {
+            "_Name": "枸杞",
+            "_Describe": "保温杯里泡枸杞！"
+        },
+        "eat_ZhaJiangMian": {
+            "_Name": "炸酱面",
+            "_Describe": "中国十大面条之一！"
+        },
+        "eat_ReGanMian": {
+            "_Name": "热干面",
+            "_Describe": "武汉特色美食，芝麻酱一搅，香！"
+        },
+        "eat_ChaoMian": {
+            "_Name": "炒面",
+            "_Describe": "大夜市的主角！炒面！"
+        },
+        "eat_SuanTangMian": {
+            "_Name": "酸汤面",
+            "_Describe": "满碗都是醋香"
+        },
+        "eat_YangZhouChaoFan": {
+            "_Name": "扬州炒饭",
+            "_Describe": "配料多,好吃又好看！"
+        },
+        "eat_HunDun": {
+            "_Name": "馄饨",
+            "_Describe": "民间传统美食，饺子的前身"
+        },
+        "eat_ChaoHeFen": {
+            "_Name": "炒河粉",
+            "_Describe": "炒面吃腻了，换个新鲜的"
+        },
+        "eat_ShuiJiao": {
+            "_Name": "水饺",
+            "_Describe": "中国人都爱吃的美食"
+        },
+        "eat_XiaoLongBao": {
+            "_Name": "小笼包",
+            "_Describe": "皮薄馅儿大，一笼刚刚好"
+        },
+        "eat_YouPoMian": {
+            "_Name": "油泼面",
+            "_Describe": "陕西特色美食，辣椒热油的组合"
+        },
+        "eat_ChongQingXiaoMian": {
+            "_Name": "重庆小面",
+            "_Describe": "小小一碗面，代表一个地儿"
+        },
+        "eat_XieHuangBao": {
+            "_Name": "蟹黄包",
+            "_Describe": "珍贵的蟹黄包在包子里，豪奢"
+        },
+        "eat_ChunJuan": {
+            "_Name": "春卷",
+            "_Describe": "据说是万岁爷最爱吃的小吃"
+        },
+        "eat_HaiXianChaoFan": {
+            "_Name": "海鲜炒饭",
+            "_Describe": "这可比别的炒饭贵多了！"
+        },
+        "eat_BaBaoTianFan": {
+            "_Name": "八宝甜饭",
+            "_Describe": "甜糯香肥，餐桌上的色彩点缀"
+        },
+        "eat_SuanNiHuangGua": {
+            "_Name": "蒜泥黄瓜",
+            "_Describe": "清爽开胃，开席第一道非它莫属"
+        },
+        "eat_JianJiaoPiDan": {
+            "_Name": "尖椒皮蛋",
+            "_Describe": "家常凉菜，吃一次还想吃"
+        },
+        "eat_LiangBanDouFuSi": {
+            "_Name": "凉拌豆腐丝",
+            "_Describe": "豆干切成丝加香油真不错！"
+        },
+        "eat_LiangBanZhuTouRou": {
+            "_Name": "凉拌猪头肉",
+            "_Describe": "猪头肉加辣椒油，酒客的最爱"
+        },
+        "eat_LuWeiPingPan": {
+            "_Name": "卤味拼盘",
+            "_Describe": "卤味爱好者的最爱，什么都有！"
+        },
+        "eat_JiaoMaJi": {
+            "_Name": "椒麻鸡",
+            "_Describe": "经典名菜，麻醇咸鲜，质地软嫩"
+        },
+        "eat_BaiTieYangRou": {
+            "_Name": "白切羊肉",
+            "_Describe": "配上浓厚的蘸酱，这不比主菜硬？"
+        },
+        "eat_LaoHuCai": {
+            "_Name": "老虎菜",
+            "_Describe": "口味鲜香辣，清爽开胃"
+        },
+        "eat_LaoCouHuaSheng": {
+            "_Name": "老醋花生",
+            "_Describe": "酒桌上的常客"
+        },
+        "eat_HuoShanPiaoXue": {
+            "_Name": "火山飘雪",
+            "_Describe": "酸酸甜甜，孩子女士们的最爱"
+        },
+        "eat_LiangBanFuZhu": {
+            "_Name": "凉拌腐竹",
+            "_Describe": "葱香加辣椒油以及香软的腐竹，开胃！"
+        },
+        "eat_MaLaYangRou": {
+            "_Name": "麻辣羊肉",
+            "_Describe": "羊肉配上辣味更是天作之合"
+        },
+        "eat_ShuiGuoShaLa": {
+            "_Name": "水果沙拉",
+            "_Describe": "中餐吃腻了咱换个味儿"
+        },
+        "eat_LianBanPaoCai": {
+            "_Name": "凉拌泡菜",
+            "_Describe": "辣味凉菜，开胃还下饭"
+        },
+        "eat_ZuiXia": {
+            "_Name": "醉虾",
+            "_Describe": "这虾可是活的啊....."
+        },
+        "eat_QingZhengLiYu": {
+            "_Name": "清蒸鲤鱼",
+            "_Describe": "辣的吃完来口清香鱼肉！"
+        },
+        "eat_HongShaoLiYu": {
+            "_Name": "红烧鲤鱼",
+            "_Describe": "鱼嫩肉香，汁浓味美"
+        },
+        "eat_MaLaXiaoLongXia": {
+            "_Name": "麻辣小龙虾",
+            "_Describe": "夜市上的头等硬菜"
+        },
+        "eat_XiangLaXie": {
+            "_Name": "香辣蟹",
+            "_Describe": "香、辣、鲜、脆，营养丰富"
+        },
+        "eat_TuDouSi": {
+            "_Name": "土豆丝",
+            "_Describe": "最常见的家常菜之一"
+        },
+        "eat_ShiZiTou": {
+            "_Name": "狮子头",
+            "_Describe": "超大丸子！一口咬不下"
+        },
+        "eat_TuDouShaoPaiGu": {
+            "_Name": "土豆烧排骨",
+            "_Describe": "饭桌上的主角之一，男女老少都喜欢"
+        },
+        "eat_MaPoDuFu": {
+            "_Name": "麻婆豆腐",
+            "_Describe": "经典川菜代表"
+        },
+        "eat_GongBaoJiDing": {
+            "_Name": "宫保鸡丁",
+            "_Describe": "经典中国十大名菜！"
+        },
+        "eat_BaSiHongShou": {
+            "_Name": "拔丝红薯",
+            "_Describe": "外脆内嫩，甜香不腻"
+        },
+        "eat_CongShaoHaiShen": {
+            "_Name": "葱烧海参",
+            "_Describe": "“古今八珍”之一，葱香味醇"
+        },
+        "eat_SuanRongZhengShanBei": {
+            "_Name": "蒜蓉蒸扇贝",
+            "_Describe": "解腻的好菜！"
+        },
+        "eat_XiangGanChaoLaRou": {
+            "_Name": "香干炒腊肉",
+            "_Describe": "下饭神菜！老板加饭！"
+        },
+        "eat_HongShaoRou": {
+            "_Name": "红烧肉",
+            "_Describe": "可谓是经典中的经典佳肴"
+        },
+        "eat_XiHongShiChaoJiDan": {
+            "_Name": "西红柿炒鸡蛋",
+            "_Describe": "小孩子都会做的经典菜式"
+        },
+        "eat_LiYuDouFuTang": {
+            "_Name": "鲫鱼豆腐汤",
+            "_Describe": "益气养血，健脾宽中，味道鲜美"
+        },
+        "eat_HuLuoBoPaiGuTang": {
+            "_Name": "萝卜排骨汤",
+            "_Describe": "家常汤菜，肉汤中有萝卜的鲜味"
+        },
+        "eat_XiHongShiJiDanTang": {
+            "_Name": "西红柿鸡蛋汤",
+            "_Describe": "酸酸甜甜，大伙都爱的家常汤"
+        },
+        "eat_LaoZaoJiDanTang": {
+            "_Name": "醪糟鸡蛋汤",
+            "_Describe": "孩子们喜欢的甜汤"
+        },
+        "eat_RenShenDunJiTang": {
+            "_Name": "人参炖鸡汤",
+            "_Describe": "大补的鸡汤，老年人得多喝"
+        },
+        "eat_JiaYuTang": {
+            "_Name": "甲鱼汤",
+            "_Describe": "滋阴补阳！大补神器！"
+        },
+        "eat_SanXianTang": {
+            "_Name": "三鲜汤",
+            "_Describe": "做法简单，味道鲜美"
+        },
+        "eat_LuoSongTang": {
+            "_Name": "罗宋汤",
+            "_Describe": "尝尝老外的美食"
+        },
+        "eat_YuChiYinErYanWoGeng": {
+            "_Name": "鱼翅银耳燕窝羹",
+            "_Describe": "顶级补品，还有鱼翅这种高等食材"
+        },
+        "eat_BaoBaoZhou": {
+            "_Name": "八宝粥",
+            "_Describe": "健脾养胃，消滞减肥，益气安神"
+        },
+        "eat_NiuNaiDunXueHa": {
+            "_Name": "牛奶炖雪蛤",
+            "_Describe": "补颜药膳，女士们的最爱！"
+        },
+        "eat_YuWanTang": {
+            "_Name": "鱼丸汤",
+            "_Describe": "鱼汤一样的鲜美，比鱼汤更滋味"
+        },
+        "eat_FuoTiaoQiang": {
+            "_Name": "佛跳墙",
+            "_Describe": "被誉为天下第一汤，顶级佳肴"
+        },
+        "eat_XiHuShuRouGeng": {
+            "_Name": "西湖瘦肉羹",
+            "_Describe": "滋容养颜的极品美食"
+        },
+        "eat_SuanLaTang": {
+            "_Name": "酸辣汤",
+            "_Describe": "这可是国宴菜哦！"
+        },
+        "Waste_WeiShangZhi": {
+            "_Name": "卫生纸",
+            "_Describe": "xxx"
+        },
+        "Waste_YanDi": {
+            "_Name": "烟蒂",
+            "_Describe": "xxx"
+        },
+        "Waste_YiCiXingKuaiZi": {
+            "_Name": "一次性筷子",
+            "_Describe": "xxx"
+        },
+        "Waste_YongGuoCanJinZhi": {
+            "_Name": "用过的餐巾纸",
+            "_Describe": "xxx"
+        },
+        "Waste_YiCiXingZhiBei": {
+            "_Name": "一次性水杯",
+            "_Describe": "xxx"
+        },
+        "Waste_FeiQiKouZhao": {
+            "_Name": "废弃口罩",
+            "_Describe": "xxx"
+        },
+        "Waste_YuGu": {
+            "_Name": "鱼骨",
+            "_Describe": "xxx"
+        },
+        "Waste_BingQiLinQianTong": {
+            "_Name": "冰激凌甜筒",
+            "_Describe": "xxx"
+        },
+        "Waste_XiangJiaoPi": {
+            "_Name": "香蕉皮",
+            "_Describe": "xxx"
+        },
+        "Waste_JuZiPi": {
+            "_Name": "橘子皮",
+            "_Describe": "xxx"
+        },
+        "Waste_PingGuoHe": {
+            "_Name": "苹果核",
+            "_Describe": "xxx"
+        },
+        "Waste_GuTou": {
+            "_Name": "骨头",
+            "_Describe": "xxx"
+        },
+        "Waste_YiLaGuan": {
+            "_Name": "易拉罐",
+            "_Describe": "xxx"
+        },
+        "Waste_KuangQuanShuiPing": {
+            "_Name": "矿泉水瓶",
+            "_Describe": "xxx"
+        },
+        "Waste_JiuShouJi": {
+            "_Name": "旧手机",
+            "_Describe": "xxx"
+        },
+        "Waste_FeiZhi": {
+            "_Name": "废纸",
+            "_Describe": "xxx"
+        },
+        "Waste_WanJu": {
+            "_Name": "玩具",
+            "_Describe": "xxx"
+        },
+        "Waste_PiJiuPing": {
+            "_Name": "啤酒瓶",
+            "_Describe": "xxx"
+        },
+        "Waste_DianChi": {
+            "_Name": "电池",
+            "_Describe": "xxx"
+        },
+        "Waste_QianBi": {
+            "_Name": "铅笔",
+            "_Describe": "xxx"
+        },
+        "Waste_DaHuoJi": {
+            "_Name": "打火机",
+            "_Describe": "xxx"
+        },
+        "Waste_JiaoNang": {
+            "_Name": "胶囊",
+            "_Describe": "xxx"
+        },
+        "Waste_FeiQiYouTong": {
+            "_Name": "废油漆桶",
+            "_Describe": "xxx"
+        },
+        "Waste_DianDengPao": {
+            "_Name": "电灯泡",
+            "_Describe": "xxx"
+        },
+        "aaaaaa": {
+            "_Name": "xx",
+            "_Describe": "xxx"
+        }
+    },
+    "secretary": {
+        "lead1": {
+            "1": "这老头子一天到晚就知道瞎干",
+            "2": "一天就知道抽烟，啥忙也不帮",
+            "3": "这老头子，每天都在想什么啊",
+            "4": "傻儿子，得努把力啊！",
+            "5": "老头子这个池子还是修的不错的",
+            "6": "儿媳妇真贤惠，我儿运气真好",
+            "7": "孙女虽然顽皮，但是也是听话的",
+            "8": "傻老头子，忙了大半辈子还想忙",
+            "9": "这菜好啊！长得不错。",
+            "10": "诶，我这馒头做的可是一绝！"
+        },
+        "lead2": {
+            "1": "你大爷永远是你大爷",
+            "2": "你大爷的快乐你想象不到",
+            "3": "我这傻儿子一天呆头呆脑的",
+            "4": "儿媳妇还是贤惠，给我帮忙",
+            "5": "老伴这是更年期又来了？",
+            "6": "哎，我这孙女顽皮的很！",
+            "7": "这块地修个水池吧，方便",
+            "8": "小卖部好啊，可以挣点零花钱",
+            "9": "为了祖国建设，这垃圾站，得整！",
+            "10": "大早上还得赶集！加油！"
+        },
+        "lead3": {
+            "1": "老公，我想买个包包",
+            "2": "孩子他爸，该辅导作业了",
+            "3": "老公，少喝点酒，你这肚子都出来了",
+            "4": " 爸也是的，整天瞎搞。",
+            "5": "妈最近不知道怎么了，开始啰嗦了。",
+            "6": "乖女儿啥都好，就是爱乱跑。",
+            "7": "老公回来开小卖部也不错。",
+            "8": "日子慢慢过，安安稳稳的。",
+            "9": "爸这食堂确实经营的不错！",
+            "10": "希望女儿能考个好大学！"
+        },
+        "lead4": {
+            "1": "老婆，这个月的零花钱没了",
+            "2": "饭啥时候做好，快饿死了",
+            "3": "老婆，我晚上去喝酒，给我点钱",
+            "4": "宝贝女儿这作业，真头疼啊",
+            "5": "我好歹也是985毕业，回来开小卖部",
+            "6": "老婆对我真好，就是账管得严。",
+            "7": "老爸一天在琢磨着什么呢。",
+            "8": "老妈，可能最近更年期又来了。",
+            "9": "这小卖部其实还是蛮赚钱的。",
+            "10": "再运营个几年给老婆换大房子！"
+        },
+        "lead5": {
+            "1": "我不想学习只想玩",
+            "2": "爸爸，给我买个新玩具吧",
+            "3": "奶奶，我想吃红烧肉了",
+            "4": "我这次考试考了100分",
+            "5": "那个姐姐的裙子好漂亮",
+            "6": "爸爸讲作业好啰嗦啊。",
+            "7": "爷爷，最近又开始忙活了",
+            "8": "奶奶，跟爸爸一样啰嗦，哎",
+            "9": "最喜欢吃妈妈做的八宝饭了！",
+            "10": "爷爷一把年纪，怎么精神头这么大"
+        },
+        "lookAround": "老板我先随便看看",
+        "lookAround2": "老板菜单拿来我看看",
+        "注释 ↓↓↓↓↓↓ 小卖部客人未购买到物品": "↓↓↓↓↓↓",
+        "guest_1": {
+            "1": "哎，什么破店，要啥没啥",
+            "2": "价格怎么这么贵啊",
+            "3": "这老板这么不理人啊",
+            "4": "这个价格，这么做生意的",
+            "5": "这人爱答不理的，做什么生意",
+            "6": "这店面也是破旧，就不想进去",
+            "7": "这家也没有想要的东西",
+            "8": "老板东西不咋样，抬杠是一手绝活",
+            "9": "比别家店还贵怎么买啊",
+            "10": "就这几个货，还开什么店"
+        },
+        "注释 ↓↓↓↓↓↓ 小卖部客人已购买到物品": "↓↓↓↓↓↓",
+        "guest_2": {
+            "1": "物美价廉，真的不错",
+            "2": "东西蛮丰富的",
+            "3": "良心老板，下次还来",
+            "4": "价格还挺便宜",
+            "5": "老板挺热情的",
+            "6": "这店面装潢不错，下次还来",
+            "7": "买到想要的东西啦！",
+            "8": "老板人实在东西也实在。",
+            "9": "比别家店便宜多了",
+            "10": "种类很多，就想多买点。"
+        },
+        "注释 ↓↓↓↓↓↓ 食堂客人未购买到物品": "↓↓↓↓↓↓",
+        "guest_3": {
+            "1": "没有喜欢吃的",
+            "2": "上菜太慢了，不等了",
+            "3": "这菜怎么没味儿啊",
+            "4": "看来看去就这几个菜",
+            "5": "没有下次了，不会来了",
+            "6": "想吃啥没啥，能给个差评吗？",
+            "7": "这地方怎么会有好厨子",
+            "8": "这难吃，还这么贵？",
+            "9": "量好少啊，没吃饱...",
+            "10": "看看着菜单，就知道班跑一趟"
+        },
+        "注释 ↓↓↓↓↓↓ 食堂客人已购买到物品": "↓↓↓↓↓↓",
+        "guest_4": {
+            "1": "味道真的好极了",
+            "2": "菜上的真快啊，开吃！",
+            "3": "味道不错，关键是价格还便宜",
+            "4": "菜种类还挺多，多点几个",
+            "5": "味道不错，下次叫朋友一起来",
+            "6": "吃到想吃的菜品了！",
+            "7": "这小地方的厨子手艺还真不赖！",
+            "8": "老板大气菜好吃还便宜。",
+            "9": "这菜给的量也是实在，吃饱了！",
+            "10": "看到这个菜单，就想多点几个菜"
+        }
+    },
+    "xxxxx": "********"
+}

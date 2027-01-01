@@ -1,0 +1,16 @@
+import { Piece } from "@cocos/runtime/web"
+
+export default function View() {
+    return (
+        <Piece slot={1} name={"FX_mrjl_sk1"} size={[0,0]} at={[0,84.979,0]} parts={[{"type":"Animation","slot":26,"props":{"_defaultClip":null,"_clips":[{"asset":"BundleDWCSZ/Arterhe/Animation/mrjlska.anim"}],"playOnLoad":false}}]}>
+            <Piece slot={2} name={"riqi"} size={[196,191]} at={[0,-4.953,0]} parts={[{"type":"Sprite","slot":3,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/Texture/mrqd/mrqd_1.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+            <Piece slot={5} name={"fanye"} size={[120,63]} at={[2.186,-88.035,0]} scale={[1.552,0.539]} angle={-7.000000000000001} anchor={[0.5,0.2]} opacity={0} parts={[{"type":"Sprite","slot":6,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/Texture/cxmbtj/fanye.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+            <Piece slot={8} name={"mrqd_1"} size={[196,191]} active={false} parts={[{"type":"Sprite","slot":9,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/Texture/mrqd/mrqd_1.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+            <Piece slot={11} name={"mrqd_2"} size={[196,191]} active={false} parts={[{"type":"Sprite","slot":12,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/Texture/mrqd/mrqd_2.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+            <Piece slot={14} name={"mrqd_3"} size={[196,191]} active={false} parts={[{"type":"Sprite","slot":15,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/Texture/mrqd/mrqd_3.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+            <Piece slot={17} name={"mrqd_4"} size={[196,191]} active={false} parts={[{"type":"Sprite","slot":18,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/Texture/mrqd/mrqd_4.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+            <Piece slot={20} name={"mrqd_6"} size={[196,191]} active={false} parts={[{"type":"Sprite","slot":21,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/Texture/mrqd/mrqd_6.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+            <Piece slot={23} name={"mrqd_5"} size={[196,191]} active={false} parts={[{"type":"Sprite","slot":24,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/Texture/mrqd/mrqd_5.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+        </Piece>
+    )
+}

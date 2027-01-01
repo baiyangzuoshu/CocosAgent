@@ -1,0 +1,100 @@
+{
+  "version": "0.7.0",
+  "chromium": "159.0.8154.6",
+  "backend": "WebGL 1 / SwiftShader",
+  "os": "win32",
+  "arch": "x64",
+  "first": {
+    "clicks": 0,
+    "cancel": 0,
+    "pixel": [
+      255,
+      0,
+      0,
+      255
+    ],
+    "offset": 0,
+    "value": "",
+    "pointers": 0
+  },
+  "initial": {
+    "hits": 1790,
+    "misses": 20,
+    "glyphs": 20,
+    "layouts": 120,
+    "rasterizations": 120
+  },
+  "recolor": {
+    "hits": 1790,
+    "misses": 20,
+    "glyphs": 20,
+    "layouts": 120,
+    "rasterizations": 120
+  },
+  "updated": {
+    "hits": 1794,
+    "misses": 25,
+    "glyphs": 25,
+    "layouts": 121,
+    "rasterizations": 121
+  },
+  "rows": 120,
+  "tap": {
+    "clicks": 1,
+    "cancel": 0,
+    "pixel": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "offset": 0,
+    "value": "",
+    "pointers": 0
+  },
+  "drag": {
+    "clicks": 1,
+    "cancel": 1,
+    "pixel": [
+      255,
+      0,
+      0,
+      255
+    ],
+    "offset": 32.00000071525571,
+    "value": "",
+    "pointers": 0
+  },
+  "outside": {
+    "clicks": 1,
+    "cancel": 1,
+    "pixel": [
+      255,
+      0,
+      0,
+      255
+    ],
+    "offset": 32.00000071525571,
+    "value": "",
+    "pointers": 0
+  },
+  "typed": {
+    "clicks": 1,
+    "cancel": 1,
+    "pixel": [
+      255,
+      0,
+      0,
+      255
+    ],
+    "offset": 32.00000071525571,
+    "value": "输入 ECS",
+    "pointers": 0
+  },
+  "released": {
+    "glyphs": 0,
+    "textures": 0,
+    "listeners": 0,
+    "editors": 0
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "build": "763b78743dbfed4f25b472e06a2f632892b6a3d2dced9b7cabceb1858e4dea94",
+  "standalone": {
+    "sha256": "5945f33779fcc6881aed85011fa4806d32ddb7a7721a37bc9cae42fd9469173a",
+    "bytes": 54409112
+  },
+  "cli": {
+    "play-webgl": {
+      "report": "accept-hwSqnc",
+      "passed": true,
+      "screenshots": 18,
+      "steps": 8,
+      "errors": []
+    },
+    "session": {
+      "report": "accept-gtaaol",
+      "passed": true,
+      "screenshots": 27,
+      "chromium": "159.0.8154.6",
+      "runs": [
+        {
+          "mode": "canvas",
+          "pass": true,
+          "errors": [],
+          "observations": {
+            "backend": "canvas",
+            "calls": [
+              "register",
+              "collect",
+              "place",
+              "hurry",
+              "sync",
+              "logout",
+              "login",
+              "stage/play",
+              "orders",
+              "stage/result",
+              "sync",
+              "join",
+              "sync",
+              "chat",
+              "logout",
+              "login",
+              "sync"
+            ],
+            "stars": 3,
+            "reports": 1,
+            "combatTicks": 385,
+            "replay": true,
+            "trained": 19,
+            "slots": 2,
+            "reloaded": true
+          }
+        },
+        {
+          "mode": "webgl",
+          "pass": true,
+          "errors": [],
+          "observations": {
+            "backend": "webgl",
+            "stars": 3,
+            "reports": 1,
+            "combatTicks": 385,
+            "replay": true,
+            "trained": 19,
+            "slots": 2,
+            "reloaded": true
+          }
+        },
+        {
+          "mode": "offline",
+          "pass": true,
+          "errors": [],
+          "observations": {
+            "backend": "webgl",
+            "stars": 3,
+            "reports": 1,
+            "combatTicks": 386,
+            "replay": true,
+            "trained": 19,
+            "slots": 2,
+            "reloaded": false
+          }
+        }
+      ]
+    },
+    "web": {
+      "report": "accept-TNqaQH",
+      "passed": true,
+      "screenshots": 27,
+      "chromium": "159.0.8154.6",
+      "runs": [
+        {
+          "mode": "canvas",
+          "pass": true,
+          "errors": [],
+          "observations": {
+            "backend": "canvas",
+            "stars": 3,
+            "reports": 1,
+            "combatTicks": 385,
+            "replay": true,
+            "trained": 19,
+            "slots": 2,
+            "reloaded": true
+          }
+        },
+        {
+          "mode": "webgl",
+          "pass": true,
+          "errors": [],
+          "observations": {
+            "backend": "webgl",
+            "stars": 3,
+            "reports": 1,
+            "combatTicks": 385,
+            "replay": true,
+            "trained": 19,
+            "slots": 2,
+            "reloaded": true
+          }
+        },
+        {
+          "mode": "offline",
+          "pass": true,
+          "errors": [],
+          "observations": {
+            "backend": "webgl",
+            "stars": 3,
+            "reports": 1,
+            "combatTicks": 385,
+            "replay": true,
+            "trained": 19,
+            "slots": 2,
+            "reloaded": false
+          }
+        }
+      ]
+    }
+  },
+  "linux": {
+    "archive": "looters-linux-93a65c81fab9c58c.tar.gz",
+    "sha256": "c91f91b88ddea3e7097ca0d92c6b7560acbf8e20e252ac7765122980008c577f",
+    "files": 345,
+    "bytes": 36973265,
+    "web": "763b78743dbfed4f"
+  },
+  "offline": {
+    "canvas": {
+      "pass": true,
+      "stars": 3,
+      "reloaded": true,
+      "replay": true,
+      "requests": [
+        "standalone.html?renderer=canvas",
+        "standalone.html?renderer=canvas"
+      ]
+    },
+    "webgl": {
+      "pass": true,
+      "stars": 3,
+      "reloaded": true,
+      "replay": true,
+      "requests": [
+        "standalone.html?renderer=webgl",
+        "standalone.html?renderer=webgl"
+      ]
+    }
+  },
+  "development": {
+    "pass": true,
+    "viewport": {
+      "width": 1152,
+      "height": 648
+    },
+    "steps": [
+      "Shop",
+      "Close",
+      "Settings",
+      "Close",
+      "Attack",
+      "Close",
+      "Mail",
+      "Close"
+    ],
+    "errors": [],
+    "changed": 176404,
+    "blocked": true
+  }
+}

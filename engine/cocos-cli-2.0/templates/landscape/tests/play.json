@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "kind": "interaction",
+  "initial": { "scene": "Sky", "state.count": 0, "state.complete": false },
+  "steps": [
+    { "click": { "id": "Star0" }, "expect": { "state.count": 1 },
+      "label": { "id": "Count", "text": "1 / 7" },
+      "pixels": { "rect": [499, 104, 118, 124], "min": 80 } },
+    { "click": { "id": "Star0" }, "expect": { "state.count": 1 } },
+    { "click": { "id": "Star1" }, "expect": { "state.count": 2 } },
+    { "click": { "id": "Restart" }, "expect": { "state.count": 0 } }
+  ]
+}

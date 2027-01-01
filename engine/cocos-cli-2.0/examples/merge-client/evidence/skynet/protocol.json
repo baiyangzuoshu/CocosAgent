@@ -1,0 +1,54 @@
+{
+  "transport": "native-skynet",
+  "checks": [
+    "来源、静态文件白名单、同名玩家隔离和双通道鉴权",
+    "分段 WebSocket、原客户端解码配置与心跳",
+    "拒绝自身合成、锁格移动、错单和余额不足的建造，失败无扣减",
+    "存档被只读句柄占用时拒绝提交，不发推送，允许原请求重试",
+    "重复请求重放、冲突拒绝、断线重连、旧连接失效和玩家状态独立",
+    "生产扣体力、目的格校验、仓库存取、移动、出售和撤销",
+    "合成后的餐车等级、地图坐标保存和复原",
+    "重启原生进程后按浏览器会话恢复棋盘、轮换令牌并延续序号",
+    "前五单、暖心餐车与蓝莓引导、建造绝味拉面馆并进入任务 10004",
+    "触发引导 31–37、宝箱未解锁拒绝产出、免费加速不扣水晶且不可重复",
+    "礼物盒和体力箱共 12 件固定奖励逐件收取，重登无重复引导"
+  ],
+  "continuation": {
+    "orders": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "buildings": [
+      64,
+      212,
+      47
+    ],
+    "guides": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37
+    ],
+    "task": 10004,
+    "sequence": 115
+  },
+  "pass": true,
+  "native": [
+    "[:00000002] LAUNCH snlua bootstrap",
+    "[:00000003] LAUNCH snlua launcher",
+    "[:00000004] LAUNCH snlua cdummy",
+    "[:00000005] LAUNCH harbor 0 4",
+    "[:00000006] LAUNCH snlua datacenterd",
+    "[:00000007] LAUNCH snlua service_mgr",
+    "[:00000008] LAUNCH snlua merge_main",
+    "[:00000008] MERGE_SKYNET_READY http://127.0.0.1:19837/ Lua 5.5",
+    "[:0000000a] LAUNCH snlua merge_player",
+    "[:0000000b] LAUNCH snlua merge_player"
+  ]
+}

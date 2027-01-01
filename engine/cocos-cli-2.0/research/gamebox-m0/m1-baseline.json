@@ -1,0 +1,373 @@
+{
+  "source": "dist",
+  "cli": "0.12.0",
+  "node": "v24.15.0",
+  "builds": {
+    "honey-guard": {
+      "version": "1.0.0",
+      "textures": 84,
+      "web": "45a3295361cadbf2f99d239c57da9d206562fccd5630f57503bde5362a990e2e",
+      "bundle": "af97e1efef550de3edb749c1a90ac9534c81d4f046624a4201e5a31166f94e67",
+      "engine": {
+        "version": "2.4.15",
+        "sha256": "5b82ce1f569ac46b554e1e05ddee81dda7a2128c5eaf591323182d3c9da2574c"
+      },
+      "modules": 21
+    },
+    "car": {
+      "version": "1.0.0",
+      "textures": 380,
+      "web": "6814a6543d0190555fe96f67d33b8d2d4ff5f62eda9f61765f131e254f1d9e06",
+      "bundle": "f86926740807a77bc6cba430c835fcf37a8811859c5b9f2d999084e2fa9a47fd",
+      "engine": {
+        "version": "2.4.15",
+        "sha256": "5b82ce1f569ac46b554e1e05ddee81dda7a2128c5eaf591323182d3c9da2574c"
+      },
+      "modules": 168
+    }
+  },
+  "cycles": 100,
+  "steps": [
+    {
+      "phase": "enter honey-guard",
+      "scene": "HoneyGrove",
+      "size": [
+        750,
+        1334
+      ],
+      "nodes": 287
+    },
+    {
+      "phase": "retry",
+      "config404": true,
+      "scriptReused": true
+    },
+    {
+      "phase": "hosted-panel",
+      "nativeImages": 12
+    },
+    {
+      "phase": "defend",
+      "paid": {
+        "level": 0,
+        "cleared": 0,
+        "gold": 85,
+        "slots": [
+          null,
+          null,
+          [
+            0,
+            1
+          ],
+          null,
+          [
+            2,
+            1
+          ],
+          null,
+          null,
+          null
+        ],
+        "paid": true,
+        "energy": 18
+      }
+    },
+    {
+      "phase": "enter car",
+      "scene": "Car",
+      "size": [
+        1334,
+        750.2903553299493
+      ],
+      "nodes": 51
+    },
+    {
+      "phase": "drive",
+      "level": 1,
+      "vehicles": 4,
+      "win": 1,
+      "localFixture": true
+    },
+    {
+      "phase": "enter honey-guard",
+      "scene": "HoneyGrove",
+      "size": [
+        750,
+        1334
+      ],
+      "nodes": 287
+    },
+    {
+      "phase": "restore",
+      "restartedWave": 1,
+      "doubleCharge": false
+    }
+  ],
+  "errors": [],
+  "engineFile": "5b82ce1f569ac46b554e1e05ddee81dda7a2128c5eaf591323182d3c9da2574c",
+  "runtime": "WebGL / SwiftShader",
+  "lab": {
+    "build.mjs": "ccdb097fcabfabf73ef019c39de8aa1278255b25de270a74e280308e63939730",
+    "verify.mjs": "2c3ec0bc20ab606f972a90b0300bc69ce56077fb35809ef4e608de31b5d7b602",
+    "host.js": "631f623be8ea0006b9d9e91d3731ebefa5a59a734619de3396fff4c006bab4aa",
+    "index.html": "9d35b14aa50534e66f5de2b7534ea6309f355475958f599916afb9fb58717ac1",
+    "lobby.tsx": "922aa5988095f08a3763149f681d302a7f2ad7decd412c1faec4fb2e7f25f9cf",
+    "retainers.mjs": "9341443e7ca9c67f8f4bec99822d4687dd77bab295f6a34de51ce1e7cdad5bdb"
+  },
+  "chromium": "159.0.8154.6",
+  "end": {
+    "state": "lobby",
+    "scene": "GameBox",
+    "size": [
+      750,
+      1000
+    ],
+    "version": "2.4.15",
+    "renderWebGL": true,
+    "stable": true,
+    "canvases": 1,
+    "frames": 0,
+    "glBalance": 5,
+    "nodes": 9,
+    "persistent": 0,
+    "directorListeners": 2,
+    "gameListeners": 5,
+    "scheduler": 0,
+    "fonts": 0,
+    "audio": 0,
+    "bundles": 0,
+    "assets": 0,
+    "entries": {
+      "honey-guard": 52,
+      "car": 51
+    },
+    "registrations": {
+      "check@v1": 1,
+      "check@v2": 1,
+      "honey-guard@1.0.0": 1,
+      "car@1.0.0": 1
+    },
+    "checks": {
+      "sameNameCached": true,
+      "switchedAfterRemoval": true,
+      "cancelled": true
+    },
+    "totals": {
+      "init": 1,
+      "run": 1,
+      "native": 103,
+      "released": 103,
+      "returns": 103,
+      "audioOpened": 2,
+      "audioClosed": 2,
+      "bundleTextures": 23748,
+      "releasedTextures": 23748,
+      "glCreated": 27426,
+      "glDeleted": 27421,
+      "ownedTextures": 1133,
+      "retainedTextures": 0,
+      "timerCount": 0,
+      "ignored": 1,
+      "fallbacks": 1
+    }
+  },
+  "importReads": 23851,
+  "nativeReads": 23760,
+  "panelReads": 12,
+  "ok": true,
+  "navigations": 1,
+  "blocked": 0,
+  "expected404": 1,
+  "elapsedMs": 405951,
+  "requests": {
+    "index.html": 1,
+    "cocos2d-js.js": 1,
+    "games.js": 1,
+    "host.js": 1,
+    "lobby.js": 1,
+    "v1/check/config.json": 2,
+    "v1/check/index.js": 1,
+    "v2/check/config.json": 1,
+    "v2/check/index.js": 1,
+    "1.0.0/honey-guard/config.json": 53,
+    "1.0.0/honey-guard/index.js": 1,
+    "1.0.0/car/config.json": 51,
+    "1.0.0/car/index.js": 1
+  },
+  "entryTime": {
+    "honey-guard": {
+      "n": 50,
+      "medianMs": 576.5,
+      "minMs": 543,
+      "maxMs": 4613
+    },
+    "car": {
+      "n": 50,
+      "medianMs": 2506,
+      "minMs": 2438,
+      "maxMs": 28533
+    }
+  },
+  "heapSamples": [
+    {
+      "label": "boot",
+      "bytes": 7738416,
+      "domNodes": 42,
+      "jsEventListeners": 37,
+      "sessions": 0,
+      "scenes": 0,
+      "glTextures": 0,
+      "lobbyLabels": 0
+    },
+    {
+      "label": "faults",
+      "bytes": 8682544,
+      "domNodes": 45,
+      "jsEventListeners": 50,
+      "sessions": 0,
+      "scenes": 0,
+      "glTextures": 0,
+      "lobbyLabels": 0
+    },
+    {
+      "label": "after-honey",
+      "bytes": 10288848,
+      "domNodes": 72,
+      "jsEventListeners": 50,
+      "sessions": 0,
+      "scenes": 0,
+      "glTextures": 5,
+      "lobbyLabels": 5
+    },
+    {
+      "label": "after-car",
+      "bytes": 14417104,
+      "domNodes": 92,
+      "jsEventListeners": 51,
+      "sessions": 0,
+      "scenes": 0,
+      "glTextures": 5,
+      "lobbyLabels": 5
+    },
+    {
+      "label": "warm",
+      "bytes": 14712904,
+      "domNodes": 92,
+      "jsEventListeners": 51,
+      "sessions": 0,
+      "scenes": 0,
+      "glTextures": 5,
+      "lobbyLabels": 5
+    },
+    {
+      "label": "cycle-1",
+      "bytes": 15564180,
+      "domNodes": 92,
+      "jsEventListeners": 51,
+      "sessions": 0,
+      "scenes": 0,
+      "glTextures": 5,
+      "lobbyLabels": 5
+    },
+    {
+      "label": "cycle-10",
+      "bytes": 16098760,
+      "domNodes": 92,
+      "jsEventListeners": 51,
+      "sessions": 0,
+      "scenes": 0,
+      "glTextures": 5,
+      "lobbyLabels": 5
+    },
+    {
+      "label": "cycle-20",
+      "bytes": 18476516,
+      "domNodes": 92,
+      "jsEventListeners": 51,
+      "sessions": 0,
+      "scenes": 0,
+      "glTextures": 5,
+      "lobbyLabels": 5
+    },
+    {
+      "label": "cycle-30",
+      "bytes": 18544360,
+      "domNodes": 92,
+      "jsEventListeners": 51,
+      "sessions": 0,
+      "scenes": 0,
+      "glTextures": 5,
+      "lobbyLabels": 5
+    },
+    {
+      "label": "cycle-40",
+      "bytes": 18599244,
+      "domNodes": 92,
+      "jsEventListeners": 51,
+      "sessions": 0,
+      "scenes": 0,
+      "glTextures": 5,
+      "lobbyLabels": 5
+    },
+    {
+      "label": "cycle-50",
+      "bytes": 18686692,
+      "domNodes": 92,
+      "jsEventListeners": 51,
+      "sessions": 0,
+      "scenes": 0,
+      "glTextures": 5,
+      "lobbyLabels": 5
+    },
+    {
+      "label": "cycle-60",
+      "bytes": 18770200,
+      "domNodes": 92,
+      "jsEventListeners": 51,
+      "sessions": 0,
+      "scenes": 0,
+      "glTextures": 5,
+      "lobbyLabels": 5
+    },
+    {
+      "label": "cycle-70",
+      "bytes": 18013348,
+      "domNodes": 92,
+      "jsEventListeners": 51,
+      "sessions": 0,
+      "scenes": 0,
+      "glTextures": 5,
+      "lobbyLabels": 5
+    },
+    {
+      "label": "cycle-80",
+      "bytes": 18001324,
+      "domNodes": 92,
+      "jsEventListeners": 51,
+      "sessions": 0,
+      "scenes": 0,
+      "glTextures": 5,
+      "lobbyLabels": 5
+    },
+    {
+      "label": "cycle-90",
+      "bytes": 18052104,
+      "domNodes": 92,
+      "jsEventListeners": 51,
+      "sessions": 0,
+      "scenes": 0,
+      "glTextures": 5,
+      "lobbyLabels": 5
+    },
+    {
+      "label": "cycle-100",
+      "bytes": 18112628,
+      "domNodes": 92,
+      "jsEventListeners": 51,
+      "sessions": 0,
+      "scenes": 0,
+      "glTextures": 5,
+      "lobbyLabels": 5
+    }
+  ]
+}

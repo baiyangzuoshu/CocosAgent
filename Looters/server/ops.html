@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>部落战争 · 运营管理</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f3eb;color:#1d302d;font:15px/1.6 "Microsoft YaHei",sans-serif}header{background:#183934;color:white;border-bottom:4px solid #eebd59}
+main,header div{max-width:1160px;margin:auto;padding:22px 28px}header div,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header span{color:#ebcc84;margin-left:auto}
+h1{margin:0;font-size:24px;letter-spacing:2px}h2{font-size:18px;margin:0 auto 0 0}
+section{background:#fff;border:1px solid #dcded3;border-radius:12px;padding:20px;margin:16px 0;overflow:auto}
+button,input{font:inherit;border-radius:6px;border:1px solid #c0ccc4;padding:8px 13px}input[type=number]{width:125px}
+button{cursor:pointer;background:#215d50;color:#fff;border:1px solid #215d50}
+button:hover{background:#337660}button:disabled{opacity:.45}#issue{background:#f4c762;color:#332414;border-color:#cda151}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:14px}
+#cards div{padding:12px 19px;background:#e0ebe2;border-radius:9px;color:#35584e}
+#cards b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+table{width:100%;text-align:left;border-collapse:collapse;margin-top:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+td,th{padding:10px 15px;border-bottom:1px solid #e4e7de}th{background:#edf1ea;font-weight:600;color:#315b52}
+small{color:#637670}output{color:#9b461d;font-weight:600;display:block}#login{max-width:525px;margin:8vh auto}#login p{color:#4c625a}
+</style>
+<header><div><h1>部落战争</h1>运营管理<span>Skynet · 本机控制台</span></div></header>
+<main>
+<output id="info" role="status"></output>
+<section id="login"><h2>登录运营后台</h2><p>使用本机独立管理口令。口令只在当前页面有效。</p>
+<form id="auth" class="row"><input id="key" required type="password" autocomplete="off" placeholder="管理口令" aria-label="管理口令"><button>进入后台</button></form></section>
+<div id="dashboard" hidden>
+<div class="row"><h2>村庄概况</h2><small id="updated"></small><button id="refresh">刷新</button><button id="backup">备份数据库</button><button id="exit">退出</button></div>
+<section id="cards"></section>
+<section><div class="row"><h2>玩家存档</h2><label>起始编号 <input type="number" min="1" id="start" value="1"></label><button id="lookup">查询</button><button id="more">下一页</button></div><table id="players"></table></section>
+<section><h2>单人补偿</h2><p>工单号不可重复。玩家在信封页面领取，每单最多 500 宝石。</p>
+<form class="row" id="grant"><label>村庄编号 <input type="number" id="player" min="1" required></label>
+<label>宝石 <input type="number" min="1" max="500" required id="amount"></label>
+<label>工单号 <input id="ticket" required minlength="4" maxlength="48" placeholder="例如 GM-1024"></label><button id="issue">创建补偿工单</button></form></section>
+<section><h2>近期操作</h2><table id="changes"></table></section>
+</div></main>
+<script>
+const $=id=>document.getElementById(id)
+let token=''
+function table(id,head,rows){
+ const root=$(id)
+ root.replaceChildren()
+ for(const [i,row] of [head,...rows].entries()){
+  const tr=document.createElement('tr')
+  for(const v of row){const td=document.createElement(i?'td':'th');td.textContent=v??'—';tr.append(td)}
+  root.append(tr)
+ }
+}
+async function call(path,body={}){
+ const response=await fetch('/'+path,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)})
+ const value=await response.json()
+ if(!response.ok)throw Error(value.error||'操作失败')
+ return value
+}
+async function load(){
+ const d=await call('status',{after:Number($('start').value)-1})
+ $('login').hidden=true;$('dashboard').hidden=false
+ $('cards').replaceChildren()
+ for(const [k,t] of Object.entries({players:'玩家',clans:'部落',members:'部落成员',messages:'消息',raids:'进行中的攻防',support_grants:'累计工单'})){
+  const tile=document.createElement('div'),n=document.createElement('b')
+  tile.textContent=t;n.textContent=d.counts[k];tile.append(n);$('cards').append(tile)
+ }
+ table('players',['编号','村庄','等级','奖杯','引导进度','战报数','存档版本'],d.players)
+ table('changes',['时间 UTC','操作人','操作','村庄','工单','内容'],d.changes)
+ $('updated').textContent='更新于 '+new Date().toLocaleTimeString()
+ $('more').disabled=d.players.length<30
+ $('more').onclick=()=>run(()=>{$('start').value=d.players.at(-1)[0]+1;return load()})
+}
+async function run(fn){
+ $('info').textContent=''
+ try{await fn()}catch(e){$('info').textContent=e.message}
+}
+$('auth').onsubmit=e=>{e.preventDefault();token=$('key').value;$('key').value='';run(load)}
+$('refresh').onclick=$('lookup').onclick=()=>run(load)
+$('exit').onclick=()=>location.reload()
+$('backup').onclick=()=>run(async()=>{const r=await call('backup');$('info').textContent='已备份并检查完整性 '+r.details;await load()})
+$('grant').onsubmit=e=>{
+ e.preventDefault()
+ const q={player:Number($('player').value),amount:Number($('amount').value),ticket:$('ticket').value.trim()}
+ if(!confirm('确认给村庄 #'+q.player+' 创建 '+q.amount+' 宝石的补偿工单？'))return
+ run(async()=>{await call('grant',q);$('grant').reset();$('info').textContent='已创建工单 '+q.ticket;await load()})
+}
+</script>
+</html>

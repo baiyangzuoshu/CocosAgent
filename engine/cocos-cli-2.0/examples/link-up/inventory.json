@@ -1,0 +1,443 @@
+{
+  "source": "LinkUpClient@67ac509b",
+  "views": [
+    {
+      "key": "Art/prefab/FX_baozha",
+      "name": "FX_baozha",
+      "count": 1
+    },
+    {
+      "key": "Art/prefab/FX_bingkuai",
+      "name": "FX_bingkuai",
+      "count": 3
+    },
+    {
+      "key": "Art/prefab/FX_daojutongyong",
+      "name": "FX_daojutongyong",
+      "count": 1
+    },
+    {
+      "key": "Art/prefab/FX_dianji",
+      "name": "FX_dianji",
+      "count": 2
+    },
+    {
+      "key": "Art/prefab/FX_duigou",
+      "name": "FX_duigou",
+      "count": 3
+    },
+    {
+      "key": "Art/prefab/FX_guanka",
+      "name": "FX_guanka",
+      "count": 3
+    },
+    {
+      "key": "Art/prefab/FX_guankakaishi",
+      "name": "FX_guankakaishi",
+      "count": 3
+    },
+    {
+      "key": "Art/prefab/FX_hudie",
+      "name": "FX_hudie",
+      "count": 2
+    },
+    {
+      "key": "Art/prefab/FX_hudiedianji",
+      "name": "FX_hudiedianji",
+      "count": 2
+    },
+    {
+      "key": "Art/prefab/FX_hudiefei1",
+      "name": "FX_hudiefei1",
+      "count": 2
+    },
+    {
+      "key": "Art/prefab/FX_hudiehudong",
+      "name": "FX_hudiehudong",
+      "count": 2
+    },
+    {
+      "key": "Art/prefab/FX_jiesuo",
+      "name": "FX_jiesuo",
+      "count": 3
+    },
+    {
+      "key": "Art/prefab/FX_jingxihaoli",
+      "name": "FX_jingxihaoli",
+      "count": 12
+    },
+    {
+      "key": "Art/prefab/FX_ldshandian",
+      "name": "FX_ldshandian",
+      "count": 2
+    },
+    {
+      "key": "Art/prefab/FX_liantiao1",
+      "name": "FX_liantiao1",
+      "count": 2
+    },
+    {
+      "key": "Art/prefab/FX_liantiao2",
+      "name": "FX_liantiao2",
+      "count": 2
+    },
+    {
+      "key": "Art/prefab/FX_liantiao3",
+      "name": "FX_liantiao3",
+      "count": 2
+    },
+    {
+      "key": "Art/prefab/FX_nanduup",
+      "name": "FX_nanduup",
+      "count": 5
+    },
+    {
+      "key": "Art/prefab/FX_tbzhadan",
+      "name": "FX_tbzhadan",
+      "count": 4
+    },
+    {
+      "key": "Art/prefab/FX_tengman",
+      "name": "FX_tengman",
+      "count": 6
+    },
+    {
+      "key": "Art/prefab/FX_tubiaoguang",
+      "name": "FX_tubiaoguang",
+      "count": 2
+    },
+    {
+      "key": "Art/prefab/FX_xuanwo",
+      "name": "FX_xuanwo",
+      "count": 3
+    },
+    {
+      "key": "Art/prefab/FX_zhadan",
+      "name": "FX_zhadan",
+      "count": 3
+    },
+    {
+      "key": "Art/prefab/nongmin",
+      "name": "nongmin",
+      "count": 3
+    },
+    {
+      "key": "Art/prefab/nongmincahan",
+      "name": "nongmincahan",
+      "count": 2
+    },
+    {
+      "key": "Art/prefab/nongminloding",
+      "name": "nongminloding",
+      "count": 2
+    },
+    {
+      "key": "Art/prefab/nongmintiao",
+      "name": "nongmintiao",
+      "count": 2
+    },
+    {
+      "key": "Direction/Line",
+      "name": "Line",
+      "count": 1
+    },
+    {
+      "key": "Direction/Title",
+      "name": "Title",
+      "count": 8
+    },
+    {
+      "key": "Direction/dir1",
+      "name": "dir1",
+      "count": 1
+    },
+    {
+      "key": "Direction/dir10",
+      "name": "dir10",
+      "count": 1
+    },
+    {
+      "key": "Direction/dir11",
+      "name": "dir11",
+      "count": 1
+    },
+    {
+      "key": "Direction/dir12",
+      "name": "dir11",
+      "count": 1
+    },
+    {
+      "key": "Direction/dir13",
+      "name": "dir11",
+      "count": 1
+    },
+    {
+      "key": "Direction/dir2",
+      "name": "dir2",
+      "count": 1
+    },
+    {
+      "key": "Direction/dir3",
+      "name": "dir3",
+      "count": 1
+    },
+    {
+      "key": "Direction/dir4",
+      "name": "dir4",
+      "count": 1
+    },
+    {
+      "key": "Direction/dir5",
+      "name": "dir5",
+      "count": 1
+    },
+    {
+      "key": "Direction/dir6",
+      "name": "dir6",
+      "count": 1
+    },
+    {
+      "key": "Direction/dir7",
+      "name": "dir7",
+      "count": 1
+    },
+    {
+      "key": "Direction/dir8",
+      "name": "dir8",
+      "count": 1
+    },
+    {
+      "key": "Direction/dir9",
+      "name": "dir9",
+      "count": 1
+    },
+    {
+      "key": "Direction/linkUp",
+      "name": "linkUp",
+      "count": 1
+    },
+    {
+      "key": "Effect/Clean",
+      "name": "Clean",
+      "count": 4
+    },
+    {
+      "key": "Effect/Match",
+      "name": "Match",
+      "count": 4
+    },
+    {
+      "key": "Effect/Refresh",
+      "name": "Refresh",
+      "count": 4
+    },
+    {
+      "key": "First/first11",
+      "name": "first11",
+      "count": 1
+    },
+    {
+      "key": "First/first14",
+      "name": "first14",
+      "count": 1
+    },
+    {
+      "key": "First/first2",
+      "name": "first2",
+      "count": 1
+    },
+    {
+      "key": "First/first21",
+      "name": "first21",
+      "count": 1
+    },
+    {
+      "key": "First/first31",
+      "name": "first31",
+      "count": 1
+    },
+    {
+      "key": "First/first41",
+      "name": "first41",
+      "count": 1
+    },
+    {
+      "key": "First/first45",
+      "name": "first45",
+      "count": 1
+    },
+    {
+      "key": "GUI/UIBack",
+      "name": "UIBack",
+      "count": 10
+    },
+    {
+      "key": "GUI/UIBagTip",
+      "name": "UIBagTip",
+      "count": 63
+    },
+    {
+      "key": "GUI/UICommon",
+      "name": "UICommon",
+      "count": 10
+    },
+    {
+      "key": "GUI/UICommonTip",
+      "name": "UICommonTip",
+      "count": 3
+    },
+    {
+      "key": "GUI/UIDiamondBuy",
+      "name": "UIDiamondBuy",
+      "count": 12
+    },
+    {
+      "key": "GUI/UIDiamondTip",
+      "name": "UIDiamondTip",
+      "count": 4
+    },
+    {
+      "key": "GUI/UIFirst",
+      "name": "UIFirst",
+      "count": 43
+    },
+    {
+      "key": "GUI/UIGame",
+      "name": "UIGame",
+      "count": 188
+    },
+    {
+      "key": "GUI/UILog",
+      "name": "UILog",
+      "count": 16
+    },
+    {
+      "key": "GUI/UILogin",
+      "name": "UILogin",
+      "count": 29
+    },
+    {
+      "key": "GUI/UIMain",
+      "name": "UIMain",
+      "count": 191
+    },
+    {
+      "key": "GUI/UIPaySuccess",
+      "name": "UIPaySuccess",
+      "count": 13
+    },
+    {
+      "key": "GUI/UIPayTip",
+      "name": "UIPayTip",
+      "count": 13
+    },
+    {
+      "key": "GUI/UIRank",
+      "name": "UIRank",
+      "count": 54
+    },
+    {
+      "key": "GUI/UIRestart",
+      "name": "UIRestart",
+      "count": 60
+    },
+    {
+      "key": "GUI/UIRewardCommon",
+      "name": "UIRewardInfo",
+      "count": 30
+    },
+    {
+      "key": "GUI/UIRewardInfo",
+      "name": "UIRewardInfo",
+      "count": 30
+    },
+    {
+      "key": "GUI/UIRoot",
+      "name": "UIRoot",
+      "count": 21
+    },
+    {
+      "key": "GUI/UIScore",
+      "name": "UIScore",
+      "count": 14
+    },
+    {
+      "key": "GUI/UISet",
+      "name": "UISet",
+      "count": 42
+    },
+    {
+      "key": "GUI/UIShareReward",
+      "name": "UIShareReward",
+      "count": 36
+    },
+    {
+      "key": "GUI/UIShareTip",
+      "name": "UIShareTip",
+      "count": 9
+    },
+    {
+      "key": "GUI/UIShareWin",
+      "name": "UIShareWin",
+      "count": 18
+    },
+    {
+      "key": "GUI/UIWin",
+      "name": "UIWin",
+      "count": 25
+    },
+    {
+      "key": "Lab/3500LablSDF",
+      "name": "3500LablSDF",
+      "count": 1
+    },
+    {
+      "key": "Lab/cancleLabelSDF",
+      "name": "cancleLabelSDF",
+      "count": 1
+    },
+    {
+      "key": "Lab/confirmLabelSDF",
+      "name": "confirmLabelSDF",
+      "count": 1
+    }
+  ],
+  "components": {
+    "ParticleSystem": 7,
+    "Animation": 25,
+    "Sprite": 548,
+    "Label": 178,
+    "LabelOutline": 44,
+    "BlockInputEvents": 31,
+    "Button": 101,
+    "LabelSDF": 47,
+    "Widget": 37,
+    "Mask": 16,
+    "ScrollView": 3,
+    "Scrollbar": 3,
+    "EditBox": 3,
+    "ToggleContainer": 1,
+    "Toggle": 3,
+    "Layout": 3,
+    "ProgressBar": 1
+  },
+  "builtins": {
+    "spark": 1,
+    "white": 38,
+    "pressed": 39,
+    "button": 55,
+    "disabled": 39,
+    "knob": 2,
+    "track": 3,
+    "panel": 3,
+    "toggle": 3,
+    "check": 3,
+    "field": 3
+  },
+  "frames": 348,
+  "clips": 27,
+  "atlas": 53,
+  "fonts": 6,
+  "audio": 23,
+  "tables": 386
+}

@@ -1,0 +1,215 @@
+{
+  "version": "0.8.0",
+  "chromium": "159.0.8154.6",
+  "backend": "WebGL 1 / SwiftShader",
+  "os": "win32",
+  "arch": "x64",
+  "locked": {
+    "unlocked": false,
+    "context": null,
+    "muted": false,
+    "voices": 1,
+    "sources": 0,
+    "bodies": 1,
+    "elapsed": 0,
+    "tick": 1,
+    "actorX": 101,
+    "animation": 1
+  },
+  "blocked": true,
+  "running": {
+    "unlocked": true,
+    "context": "running",
+    "muted": false,
+    "voices": 1,
+    "sources": 1,
+    "bodies": 1,
+    "elapsed": 0.1,
+    "tick": 2,
+    "actorX": 102,
+    "animation": 1
+  },
+  "paused": {
+    "unlocked": true,
+    "context": "running",
+    "muted": true,
+    "voices": 1,
+    "sources": 0,
+    "bodies": 1,
+    "elapsed": 0.1,
+    "tick": 2,
+    "actorX": 102,
+    "animation": 0
+  },
+  "resumed": {
+    "unlocked": true,
+    "context": "running",
+    "muted": true,
+    "voices": 1,
+    "sources": 1,
+    "bodies": 1,
+    "elapsed": 0.2,
+    "tick": 3,
+    "actorX": 103,
+    "animation": 1
+  },
+  "unloaded": {
+    "unlocked": true,
+    "context": "running",
+    "muted": true,
+    "voices": 0,
+    "sources": 0,
+    "bodies": 0,
+    "elapsed": null,
+    "tick": 4,
+    "actorX": null,
+    "animation": 0
+  },
+  "clips": 0,
+  "runs": [
+    {
+      "fps": 30,
+      "tick": 120,
+      "tx": 5.999999999999987,
+      "ty": -3,
+      "angle": 0,
+      "events": [
+        [
+          15,
+          "half"
+        ],
+        [
+          30,
+          "end"
+        ],
+        [
+          45,
+          "half"
+        ],
+        [
+          60,
+          "end"
+        ],
+        [
+          75,
+          "half"
+        ],
+        [
+          90,
+          "end"
+        ],
+        [
+          105,
+          "half"
+        ],
+        [
+          120,
+          "end"
+        ]
+      ],
+      "counts": {
+        "sensor.enter": 1,
+        "sensor.stay": 58,
+        "body.enter": 1,
+        "body.stay": 87,
+        "sensor.exit": 1
+      }
+    },
+    {
+      "fps": 60,
+      "tick": 120,
+      "tx": 5.999999999999987,
+      "ty": -3,
+      "angle": 0,
+      "events": [
+        [
+          15,
+          "half"
+        ],
+        [
+          30,
+          "end"
+        ],
+        [
+          45,
+          "half"
+        ],
+        [
+          60,
+          "end"
+        ],
+        [
+          75,
+          "half"
+        ],
+        [
+          90,
+          "end"
+        ],
+        [
+          105,
+          "half"
+        ],
+        [
+          120,
+          "end"
+        ]
+      ],
+      "counts": {
+        "sensor.enter": 1,
+        "sensor.stay": 58,
+        "body.enter": 1,
+        "body.stay": 87,
+        "sensor.exit": 1
+      }
+    },
+    {
+      "fps": 120,
+      "tick": 120,
+      "tx": 5.999999999999987,
+      "ty": -3,
+      "angle": 0,
+      "events": [
+        [
+          15,
+          "half"
+        ],
+        [
+          30,
+          "end"
+        ],
+        [
+          45,
+          "half"
+        ],
+        [
+          60,
+          "end"
+        ],
+        [
+          75,
+          "half"
+        ],
+        [
+          90,
+          "end"
+        ],
+        [
+          105,
+          "half"
+        ],
+        [
+          120,
+          "end"
+        ]
+      ],
+      "counts": {
+        "sensor.enter": 1,
+        "sensor.stay": 58,
+        "body.enter": 1,
+        "body.stay": 87,
+        "sensor.exit": 1
+      }
+    }
+  ]
+}

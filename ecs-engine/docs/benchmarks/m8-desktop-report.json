@@ -1,0 +1,256 @@
+{
+  "index": 0,
+  "switches": 1,
+  "busy": false,
+  "revision": "r-a08778a5ea544e0b",
+  "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "viewport": [
+    1100,
+    780,
+    1
+  ],
+  "paused": false,
+  "tick": 5,
+  "dropped": 0,
+  "firstFrameMs": 57.300000071525574,
+  "peakJSHeapBytes": 8386090,
+  "samples": 5,
+  "cpuP50": 0.3999999761581421,
+  "cpuP95": 1.3000000715255737,
+  "intervalP50": 9.600000023841858,
+  "intervalP95": 31.200000047683716,
+  "labels": [
+    "Hello, World!",
+    "进入画廊   →"
+  ],
+  "animated": [
+    {
+      "x": 0,
+      "y": 63.172510288065844,
+      "angle": 0,
+      "sx": 1,
+      "sy": 1,
+      "skewX": 0,
+      "skewY": 0
+    }
+  ],
+  "stats": {
+    "transforms": 3,
+    "inherited": 0,
+    "quads": 3,
+    "reindexed": false,
+    "textures": 0,
+    "visible": 5,
+    "culled": 0,
+    "uploadBytes": 384,
+    "drawCalls": 5
+  },
+  "resources": {
+    "loaded": 6,
+    "owners": 1,
+    "jobs": 0,
+    "nodes": 9,
+    "textures": 6,
+    "listeners": 4,
+    "voices": 0,
+    "bodies": 0,
+    "observers": 2
+  },
+  "transitions": [
+    {
+      "event": "scene",
+      "index": 0,
+      "tick": 1,
+      "paused": false,
+      "resources": {
+        "loaded": 6,
+        "owners": 1,
+        "jobs": 0,
+        "nodes": 9,
+        "textures": 6,
+        "listeners": 4,
+        "voices": 0,
+        "bodies": 0,
+        "observers": 2
+      },
+      "labels": [
+        "Hello, World!",
+        "进入画廊   →"
+      ],
+      "drawCalls": 5
+    }
+  ],
+  "error": 0,
+  "previous": {
+    "index": 0,
+    "switches": 3,
+    "busy": false,
+    "revision": "r-a08778a5ea544e0b",
+    "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1100,
+      780,
+      1
+    ],
+    "paused": false,
+    "tick": 67,
+    "dropped": 5,
+    "firstFrameMs": 350.7000000476837,
+    "peakJSHeapBytes": 7353547,
+    "samples": 60,
+    "cpuP50": 0.30000007152557373,
+    "cpuP95": 1.2000000476837158,
+    "intervalP50": 16.300000071525574,
+    "intervalP95": 51.10000002384186,
+    "labels": [
+      "Hello, World!",
+      "进入画廊   →"
+    ],
+    "animated": [
+      {
+        "x": 0,
+        "y": 67.87637860082305,
+        "angle": 0,
+        "sx": 1,
+        "sy": 1,
+        "skewX": 0,
+        "skewY": 0
+      }
+    ],
+    "stats": {
+      "transforms": 0,
+      "inherited": 0,
+      "quads": 0,
+      "reindexed": false,
+      "textures": 0,
+      "visible": 5,
+      "culled": 0,
+      "uploadBytes": 0,
+      "drawCalls": 5
+    },
+    "resources": {
+      "loaded": 6,
+      "owners": 1,
+      "jobs": 0,
+      "nodes": 9,
+      "textures": 6,
+      "listeners": 4,
+      "voices": 0,
+      "bodies": 0,
+      "observers": 2
+    },
+    "transitions": [
+      {
+        "event": "scene",
+        "index": 0,
+        "tick": 1,
+        "paused": false,
+        "resources": {
+          "loaded": 6,
+          "owners": 1,
+          "jobs": 0,
+          "nodes": 9,
+          "textures": 6,
+          "listeners": 4,
+          "voices": 0,
+          "bodies": 0,
+          "observers": 2
+        },
+        "labels": [
+          "Hello, World!",
+          "进入画廊   →"
+        ],
+        "drawCalls": 5
+      },
+      {
+        "event": "scene",
+        "index": 1,
+        "tick": 26,
+        "paused": false,
+        "resources": {
+          "loaded": 4,
+          "owners": 1,
+          "jobs": 0,
+          "nodes": 7,
+          "textures": 5,
+          "listeners": 4,
+          "voices": 0,
+          "bodies": 0,
+          "observers": 1
+        },
+        "labels": [
+          "←   返回首页",
+          "Orbit Gallery"
+        ],
+        "drawCalls": 5
+      },
+      {
+        "event": "scene",
+        "index": 0,
+        "tick": 44,
+        "paused": false,
+        "resources": {
+          "loaded": 6,
+          "owners": 1,
+          "jobs": 0,
+          "nodes": 9,
+          "textures": 6,
+          "listeners": 4,
+          "voices": 0,
+          "bodies": 0,
+          "observers": 2
+        },
+        "labels": [
+          "Hello, World!",
+          "进入画廊   →"
+        ],
+        "drawCalls": 5
+      },
+      {
+        "event": "hidden",
+        "index": 0,
+        "tick": 47,
+        "paused": true,
+        "resources": {
+          "loaded": 6,
+          "owners": 1,
+          "jobs": 0,
+          "nodes": 9,
+          "textures": 6,
+          "listeners": 4,
+          "voices": 0,
+          "bodies": 0,
+          "observers": 2
+        },
+        "labels": [
+          "Hello, World!",
+          "进入画廊   →"
+        ],
+        "drawCalls": 5
+      },
+      {
+        "event": "visible",
+        "index": 0,
+        "tick": 47,
+        "paused": false,
+        "resources": {
+          "loaded": 6,
+          "owners": 1,
+          "jobs": 0,
+          "nodes": 9,
+          "textures": 6,
+          "listeners": 4,
+          "voices": 0,
+          "bodies": 0,
+          "observers": 2
+        },
+        "labels": [
+          "Hello, World!",
+          "进入画廊   →"
+        ],
+        "drawCalls": 5
+      }
+    ],
+    "error": 0
+  }
+}

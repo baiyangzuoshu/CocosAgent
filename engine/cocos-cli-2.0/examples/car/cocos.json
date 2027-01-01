@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "runtime": "builtin-web",
+  "viewport": {
+    "width": 1067,
+    "height": 600
+  },
+  "catalog": "public/catalog.json",
+  "allowCircularImports": true,
+  "engine": {
+    "version": "2.4.15",
+    "sha256": "5b82ce1f569ac46b554e1e05ddee81dda7a2128c5eaf591323182d3c9da2574c"
+  }
+}

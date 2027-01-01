@@ -1,0 +1,756 @@
+[
+  {
+    "index": -8,
+    "name": "前哨 8",
+    "objects": 269,
+    "drop": {
+      "x": 32.5,
+      "y": 40.5,
+      "d": 5
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": -7,
+    "name": "前哨 7",
+    "objects": 216,
+    "drop": {
+      "x": 9.5,
+      "y": 14.5,
+      "d": 5.8309518948453
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": -6,
+    "name": "前哨 6",
+    "objects": 191,
+    "drop": {
+      "x": 27.5,
+      "y": 33.5,
+      "d": 7.280109889280519
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": -5,
+    "name": "前哨 5",
+    "objects": 155,
+    "drop": {
+      "x": 28.5,
+      "y": 33.5,
+      "d": 7.615773105863909
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": -4,
+    "name": "前哨 4",
+    "objects": 134,
+    "drop": {
+      "x": 20.5,
+      "y": 32.5,
+      "d": 7.0710678118654755
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": -3,
+    "name": "前哨 3",
+    "objects": 100,
+    "drop": {
+      "x": 21.5,
+      "y": 32.5,
+      "d": 7
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": -2,
+    "name": "前哨 2",
+    "objects": 90,
+    "drop": {
+      "x": 24.5,
+      "y": 25.5,
+      "d": 6.324555320336759
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": -1,
+    "name": "前哨 1",
+    "objects": 63,
+    "drop": {
+      "x": 24.5,
+      "y": 7.5,
+      "d": 5
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 0,
+    "name": "反击",
+    "objects": 19,
+    "drop": {
+      "x": 16.5,
+      "y": 19.5,
+      "d": 3
+    },
+    "ticks": 469,
+    "percent": 100,
+    "replay": true
+  },
+  {
+    "index": 1,
+    "name": "地精森林",
+    "objects": 29,
+    "drop": {
+      "x": 19.5,
+      "y": 22.5,
+      "d": 3
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 2,
+    "name": "地精前哨基地",
+    "objects": 160,
+    "drop": {
+      "x": 20.5,
+      "y": 17.5,
+      "d": 3
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 3,
+    "name": "洛矶堡",
+    "objects": 150,
+    "drop": {
+      "x": 10.5,
+      "y": 21.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 4,
+    "name": "地精笞刑",
+    "objects": 145,
+    "drop": {
+      "x": 23.5,
+      "y": 14.5,
+      "d": 3
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 5,
+    "name": "炮弹飞车",
+    "objects": 160,
+    "drop": {
+      "x": 21.5,
+      "y": 14.5,
+      "d": 3.1622776601683795
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 6,
+    "name": "两杆大烟枪",
+    "objects": 157,
+    "drop": {
+      "x": 23.5,
+      "y": 17.5,
+      "d": 3
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 7,
+    "name": "淘金",
+    "objects": 185,
+    "drop": {
+      "x": 17.5,
+      "y": 29.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 8,
+    "name": "马其诺防线",
+    "objects": 123,
+    "drop": {
+      "x": 17.5,
+      "y": 27.5,
+      "d": 3
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 9,
+    "name": "鼠谷",
+    "objects": 182,
+    "drop": {
+      "x": 29.5,
+      "y": 30.5,
+      "d": 3
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 10,
+    "name": "蛮力",
+    "objects": 220,
+    "drop": {
+      "x": 23.5,
+      "y": 32.5,
+      "d": 6
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 11,
+    "name": "Gobbotown",
+    "objects": 215,
+    "drop": {
+      "x": 28.5,
+      "y": 34.5,
+      "d": 6
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 12,
+    "name": "M是砂浆",
+    "objects": 251,
+    "drop": {
+      "x": 27.5,
+      "y": 30.5,
+      "d": 3
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 13,
+    "name": "Megablaster",
+    "objects": 231,
+    "drop": {
+      "x": 34.5,
+      "y": 18.5,
+      "d": 8.54400374531753
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 14,
+    "name": "无法撼动之物",
+    "objects": 224,
+    "drop": {
+      "x": 26.5,
+      "y": 32.5,
+      "d": 8
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 15,
+    "name": "堡旋钮",
+    "objects": 205,
+    "drop": {
+      "x": 12.5,
+      "y": 25.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 16,
+    "name": "岗楼",
+    "objects": 167,
+    "drop": {
+      "x": 23.5,
+      "y": 33.5,
+      "d": 4.123105625617661
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 17,
+    "name": "黄铁矿",
+    "objects": 260,
+    "drop": {
+      "x": 23.5,
+      "y": 10.5,
+      "d": 6
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 18,
+    "name": "通道",
+    "objects": 251,
+    "drop": {
+      "x": 14.5,
+      "y": 29.5,
+      "d": 4.47213595499958
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 19,
+    "name": "充气城堡",
+    "objects": 217,
+    "drop": {
+      "x": 19.5,
+      "y": 10.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 20,
+    "name": "Fikova",
+    "objects": 181,
+    "drop": {
+      "x": 15.5,
+      "y": 28.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 21,
+    "name": "Gobbo校园",
+    "objects": 211,
+    "drop": {
+      "x": 34.5,
+      "y": 20.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 22,
+    "name": "丹尼男孩",
+    "objects": 201,
+    "drop": {
+      "x": 12.5,
+      "y": 14.5,
+      "d": 4.242640687119286
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 23,
+    "name": "Ommahha榉木",
+    "objects": 196,
+    "drop": {
+      "x": 21.5,
+      "y": 31.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 24,
+    "name": "钢墙",
+    "objects": 205,
+    "drop": {
+      "x": 11.5,
+      "y": 12.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 25,
+    "name": "西西里防御",
+    "objects": 223,
+    "drop": {
+      "x": 12.5,
+      "y": 14.5,
+      "d": 6.0827625302982185
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 26,
+    "name": "黑曜石塔",
+    "objects": 221,
+    "drop": {
+      "x": 12.5,
+      "y": 15.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 27,
+    "name": "箭头",
+    "objects": 197,
+    "drop": {
+      "x": 10.5,
+      "y": 21.5,
+      "d": 6.708203932499369
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 28,
+    "name": "红地毯",
+    "objects": 171,
+    "drop": {
+      "x": 29.5,
+      "y": 23.5,
+      "d": 5
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 29,
+    "name": "天然防御",
+    "objects": 218,
+    "drop": {
+      "x": 14.5,
+      "y": 24.5,
+      "d": 5
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 30,
+    "name": "钢笞刑",
+    "objects": 309,
+    "drop": {
+      "x": 10.5,
+      "y": 18.5,
+      "d": 9
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 31,
+    "name": "女王的开局",
+    "objects": 191,
+    "drop": {
+      "x": 3.5,
+      "y": 28.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 32,
+    "name": "全正面",
+    "objects": 227,
+    "drop": {
+      "x": 4.5,
+      "y": 27.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 33,
+    "name": "黑猩猩护甲",
+    "objects": 189,
+    "drop": {
+      "x": 28.5,
+      "y": 21.5,
+      "d": 6
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 34,
+    "name": "故障塔",
+    "objects": 196,
+    "drop": {
+      "x": 25.5,
+      "y": 30.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 35,
+    "name": "点满",
+    "objects": 205,
+    "drop": {
+      "x": 22.5,
+      "y": 19.5,
+      "d": 3
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 36,
+    "name": "三A",
+    "objects": 262,
+    "drop": {
+      "x": 25.5,
+      "y": 32.5,
+      "d": 6.324555320336759
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 37,
+    "name": "地精野餐",
+    "objects": 226,
+    "drop": {
+      "x": 22.5,
+      "y": 30.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 38,
+    "name": "诱饵'n切换",
+    "objects": 241,
+    "drop": {
+      "x": 14.5,
+      "y": 17.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 39,
+    "name": "间接伤害",
+    "objects": 192,
+    "drop": {
+      "x": 11.5,
+      "y": 18.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 40,
+    "name": "明智的选择",
+    "objects": 230,
+    "drop": {
+      "x": 12.5,
+      "y": 26.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 41,
+    "name": "万邪",
+    "objects": 305,
+    "drop": {
+      "x": 12.5,
+      "y": 11.5,
+      "d": 4.47213595499958
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 42,
+    "name": "水晶壳",
+    "objects": 287,
+    "drop": {
+      "x": 23.5,
+      "y": 21.5,
+      "d": 7
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 43,
+    "name": "冷如冰",
+    "objects": 291,
+    "drop": {
+      "x": 30.5,
+      "y": 26.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 44,
+    "name": "跳来跳去",
+    "objects": 255,
+    "drop": {
+      "x": 10.5,
+      "y": 18.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 45,
+    "name": "厨房水槽",
+    "objects": 331,
+    "drop": {
+      "x": 35.5,
+      "y": 26.5,
+      "d": 4.47213595499958
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 46,
+    "name": "滚动恐怖",
+    "objects": 265,
+    "drop": {
+      "x": 26.5,
+      "y": 32.5,
+      "d": 6
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 47,
+    "name": "Megamansion",
+    "objects": 291,
+    "drop": {
+      "x": 16.5,
+      "y": 8.5,
+      "d": 4.47213595499958
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 48,
+    "name": "P.E.K.K.A的剧场",
+    "objects": 290,
+    "drop": {
+      "x": 7.5,
+      "y": 25.5,
+      "d": 4
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  },
+  {
+    "index": 49,
+    "name": "果汁牛奶冻塔",
+    "objects": 400,
+    "drop": {
+      "x": 3.5,
+      "y": 26.5,
+      "d": 5
+    },
+    "ticks": 74,
+    "percent": 0,
+    "replay": true
+  }
+]

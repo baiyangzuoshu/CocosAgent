@@ -1,0 +1,15 @@
+import { Piece } from "@cocos/runtime/web"
+
+export default function View() {
+    return (
+        <Piece slot={1} name={"gameAdLoading"} size={[0,0]} parts={[{"type":"script:594b5PfTe9DYrIcMK0D3mEq","slot":20,"props":{"isAni":false}}]}>
+            <Piece slot={2} name={"bg"} size={[720,1680]} opacity={0} tint={[0,0,0]} parts={[{"type":"Sprite","slot":3,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"builtin/white"},"_type":0,"_sizeMode":0,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}},{"type":"Button","slot":4,"props":{"duration":0.1,"zoomScale":1.2,"clickEvents":[],"_N$interactable":true,"_N$enableAutoGrayEffect":false,"_N$transition":0,"_N$normalColor":{"rgba":[255,255,255,255]},"_N$pressedColor":{"rgba":[211,211,211,255]},"_N$hoverColor":{"rgba":[255,255,255,255]},"_N$disabledColor":{"rgba":[124,124,124,255]},"_N$normalSprite":null,"_N$pressedSprite":null,"_N$hoverSprite":null,"_N$disabledSprite":null,"_N$target":null}},{"type":"BlockInputEvents","slot":5,"props":{}}]} />
+            <Piece slot={7} name={"content"} size={[0,0]} parts={[{"type":"Widget","slot":18,"props":{"alignMode":1,"_target":null,"_alignFlags":18,"_left":0,"_right":0,"_top":0,"_bottom":0,"_verticalCenter":0,"_horizontalCenter":0,"_isAbsLeft":true,"_isAbsRight":true,"_isAbsTop":true,"_isAbsBottom":true,"_isAbsHorizontalCenter":true,"_isAbsVerticalCenter":true,"_originalWidth":0,"_originalHeight":0}}]}>
+                <Piece slot={8} name={"content"} size={[160.3,166.2]} at={[-0.6,0,0]} active={false} parts={[{"type":"Sprite","slot":16,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"Texture/common/toast2.png"},"_type":1,"_sizeMode":0,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]}>
+                    <Piece slot={9} name={"label"} size={[90.22,50.4]} at={[-2.4,-42.459,0]} tint={[224,224,224]} parts={[{"type":"Label","slot":10,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_string":"加载中...","_N$string":"加载中...","_fontSize":24,"_lineHeight":40,"_enableWrapText":true,"_N$file":{"asset":"fonts/STYuanti-SC-Bold-03.ttf"},"_isSystemFontUsed":false,"_spacingX":0,"_batchAsBitmap":false,"_styleFlags":0,"_underlineHeight":0,"_N$horizontalAlign":1,"_N$verticalAlign":1,"_N$fontFamily":"Arial","_N$overflow":0,"_N$cacheMode":0}}]} />
+                    <Piece slot={12} name={"New Sprite"} size={[58,60]} at={[1.255,17.147,0]} parts={[{"type":"Sprite","slot":13,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"Texture/point/icon_qiandaocoin.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}},{"type":"Animation","slot":14,"props":{"_defaultClip":{"asset":"AnimationClip/aniamtion/loadingClip.anim"},"_clips":[{"asset":"AnimationClip/aniamtion/loadingClip.anim"}],"playOnLoad":true}}]} />
+                </Piece>
+            </Piece>
+        </Piece>
+    )
+}

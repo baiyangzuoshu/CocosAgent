@@ -1,0 +1,31 @@
+{
+  "scenes": 59,
+  "battles": 58,
+  "duels": 52,
+  "duelCommands": 1514,
+  "stories": [
+    {
+      "choice": 1,
+      "chats": 307,
+      "dialogues": 4931
+    },
+    {
+      "choice": 2,
+      "chats": 303,
+      "dialogues": 5381
+    }
+  ],
+  "endings": [
+    {
+      "flag645": false,
+      "lines": 143,
+      "last": "是。"
+    },
+    {
+      "flag645": true,
+      "lines": 104,
+      "last": "对其子所为做何感想……"
+    }
+  ],
+  "spells": 69
+}

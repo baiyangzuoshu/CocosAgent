@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "kind": "interaction",
+  "renderer": "webgl",
+  "initial": {"scene":"HoneyGrove","state.level":1,"state.phase":"ready","state.gold":205,"state.count":1,"state.screen":"home"},
+  "steps": [
+    {"click":{"id":"Depart"},"expect":{"state.screen":"game"}},
+    {"click":{"id":"Pad0"},"expect":{"state.selected":0},"label":{"id":"Hint","text":"选一座防御塔建在这里"}},
+    {"click":{"id":"Card0"},"expect":{"state.gold":135,"state.count":2},"pixels":{"rect":[105,79,81,84],"min":700}},
+    {"click":{"id":"Pad0"},"expect":{"state.selected":0}},
+    {"click":{"id":"Card0"},"expect":{"state.gold":70},"label":{"id":"Gold","text":"70"}},
+    {"click":{"id":"Card1"},"expect":{"state.count":1,"state.gold":164,"state.selected":-1}},
+    {"click":{"id":"Card2"},"expect":{"state.card":2}},
+    {"click":{"id":"Pad4"},"expect":{"state.count":2,"state.gold":44,"state.card":-1}},
+    {"click":{"id":"Speed"},"expect":{"state.speed":2}},
+    {"click":{"id":"Ready"},"expect":{"state.phase":"battle","state.wave":1},"label":{"id":"Action","text":"闪电"}},
+    {"click":{"id":"Pause"},"expect":{"state.screen":"pause"}},
+    {"click":{"id":"Option0"},"expect":{"state.screen":"game"}},
+    {"click":{"id":"Sign"},"expect":{"state.screen":"levels","state.chapter":1},"label":{"id":"Page","text":"1 / 6"}},
+    {"click":{"id":"Next"},"expect":{"state.chapter":2},"label":{"id":"Chapter","text":"第 2 章  ·  翡翠竹海"}},
+    {"click":{"id":"Entry9"},"expect":{"state.screen":"practice","state.level":1,"state.practice":false}},
+    {"click":{"id":"Option1"},"expect":{"state.screen":"levels","state.chapter":2}},
+    {"click":{"id":"Prev"},"expect":{"state.chapter":1,"state.level":1,"state.practice":false}}
+  ]
+}

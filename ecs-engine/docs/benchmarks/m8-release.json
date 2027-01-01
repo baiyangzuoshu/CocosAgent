@@ -1,0 +1,300 @@
+{
+  "os": "win32",
+  "arch": "x64",
+  "node": "v24.15.0",
+  "revision": "r-a08778a5ea544e0b",
+  "backend": "WebGL 1 / SwiftShader",
+  "physicalDevice": false,
+  "chromium": "159.0.8154.6",
+  "desktop": {
+    "options": {
+      "viewport": {
+        "width": 1100,
+        "height": 780
+      }
+    },
+    "firstFrameMs": 350.7000000476837,
+    "samples": 60,
+    "cpuP50": 0.30000007152557373,
+    "cpuP95": 1.2000000476837158,
+    "intervalP50": 16.300000071525574,
+    "intervalP95": 51.10000002384186,
+    "dropped": 5,
+    "peakJSHeapBytes": 7353547,
+    "visibility": [
+      {
+        "state": "hidden",
+        "tick": 47,
+        "paused": true,
+        "viewport": [
+          1100,
+          780,
+          1
+        ]
+      },
+      {
+        "state": "visible",
+        "tick": 47,
+        "paused": false,
+        "viewport": [
+          1100,
+          780,
+          1
+        ]
+      }
+    ],
+    "history": [
+      {
+        "index": 0,
+        "drawCalls": 5,
+        "loaded": 6,
+        "owners": 1,
+        "jobs": 0,
+        "nodes": 9,
+        "textures": 6,
+        "listeners": 4,
+        "voices": 0,
+        "bodies": 0,
+        "observers": 2
+      },
+      {
+        "index": 1,
+        "drawCalls": 5,
+        "loaded": 4,
+        "owners": 1,
+        "jobs": 0,
+        "nodes": 7,
+        "textures": 5,
+        "listeners": 4,
+        "voices": 0,
+        "bodies": 0,
+        "observers": 1
+      },
+      {
+        "index": 0,
+        "drawCalls": 5,
+        "loaded": 6,
+        "owners": 1,
+        "jobs": 0,
+        "nodes": 9,
+        "textures": 6,
+        "listeners": 4,
+        "voices": 0,
+        "bodies": 0,
+        "observers": 2
+      },
+      {
+        "index": 0,
+        "drawCalls": 5,
+        "loaded": 6,
+        "owners": 1,
+        "jobs": 0,
+        "nodes": 9,
+        "textures": 6,
+        "listeners": 4,
+        "voices": 0,
+        "bodies": 0,
+        "observers": 2
+      }
+    ],
+    "reloadRetainedReport": true,
+    "pixels": {
+      "home": {
+        "sky": [
+          12,
+          22,
+          39
+        ],
+        "button": [
+          120,
+          242,
+          211
+        ]
+      },
+      "gallery": {
+        "sky": [
+          17,
+          20,
+          38
+        ],
+        "button": [
+          255,
+          213,
+          149
+        ]
+      }
+    },
+    "publicEntry": {
+      "pointers": [
+        "mouse",
+        "mouse"
+      ],
+      "buttons": [
+        [
+          120,
+          242,
+          211
+        ],
+        [
+          255,
+          213,
+          149
+        ],
+        [
+          120,
+          242,
+          211
+        ]
+      ]
+    },
+    "requestedPaths": 39,
+    "errors": []
+  },
+  "mobileEmulation": {
+    "options": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "isMobile": true,
+      "hasTouch": true,
+      "deviceScaleFactor": 2
+    },
+    "firstFrameMs": 140.59999990463257,
+    "samples": 60,
+    "cpuP50": 0.2999999523162842,
+    "cpuP95": 1,
+    "intervalP50": 16.59999990463257,
+    "intervalP95": 21.700000047683716,
+    "dropped": 0,
+    "peakJSHeapBytes": 6361359,
+    "visibility": [
+      {
+        "state": "hidden",
+        "tick": 37,
+        "paused": true,
+        "viewport": [
+          390,
+          844,
+          2
+        ]
+      },
+      {
+        "state": "visible",
+        "tick": 37,
+        "paused": false,
+        "viewport": [
+          390,
+          844,
+          2
+        ]
+      }
+    ],
+    "history": [
+      {
+        "index": 0,
+        "drawCalls": 5,
+        "loaded": 6,
+        "owners": 1,
+        "jobs": 0,
+        "nodes": 9,
+        "textures": 6,
+        "listeners": 4,
+        "voices": 0,
+        "bodies": 0,
+        "observers": 2
+      },
+      {
+        "index": 1,
+        "drawCalls": 5,
+        "loaded": 4,
+        "owners": 1,
+        "jobs": 0,
+        "nodes": 7,
+        "textures": 5,
+        "listeners": 4,
+        "voices": 0,
+        "bodies": 0,
+        "observers": 1
+      },
+      {
+        "index": 0,
+        "drawCalls": 5,
+        "loaded": 6,
+        "owners": 1,
+        "jobs": 0,
+        "nodes": 9,
+        "textures": 6,
+        "listeners": 4,
+        "voices": 0,
+        "bodies": 0,
+        "observers": 2
+      },
+      {
+        "index": 0,
+        "drawCalls": 5,
+        "loaded": 6,
+        "owners": 1,
+        "jobs": 0,
+        "nodes": 9,
+        "textures": 6,
+        "listeners": 4,
+        "voices": 0,
+        "bodies": 0,
+        "observers": 2
+      }
+    ],
+    "reloadRetainedReport": true,
+    "pixels": {
+      "home": {
+        "sky": [
+          12,
+          22,
+          39
+        ],
+        "button": [
+          120,
+          242,
+          211
+        ]
+      },
+      "gallery": {
+        "sky": [
+          17,
+          20,
+          39
+        ],
+        "button": [
+          255,
+          213,
+          149
+        ]
+      }
+    },
+    "publicEntry": {
+      "pointers": [
+        "touch",
+        "touch"
+      ],
+      "buttons": [
+        [
+          120,
+          242,
+          211
+        ],
+        [
+          255,
+          213,
+          149
+        ],
+        [
+          120,
+          242,
+          211
+        ]
+      ]
+    },
+    "requestedPaths": 39,
+    "errors": []
+  }
+}

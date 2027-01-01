@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "platform": "nt",
+  "players": 2,
+  "oldSessionRejected": true,
+  "stars": 3,
+  "restart": true,
+  "integrity": "ok",
+  "rules": 4,
+  "gameSHA256": "a69c6498a86891e250a0ed34c7f6a8fdfd49ad7b3a3bd4bbecadfa5e0207fd46",
+  "archive": "looters-linux-93a65c81fab9c58c.tar.gz",
+  "sha256": "c91f91b88ddea3e7097ca0d92c6b7560acbf8e20e252ac7765122980008c577f",
+  "files": 345,
+  "build": "763b78743dbfed4f",
+  "native": "local Windows x64 modules",
+  "linuxBuildTested": false
+}

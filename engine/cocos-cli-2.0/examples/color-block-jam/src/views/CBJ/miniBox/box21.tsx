@@ -1,0 +1,20 @@
+import { Piece } from "@cocos/runtime/web"
+
+export default function View_CBJ_miniBox_box21() {
+    return (
+        <Piece slot={1} name={"box21"} size={[100,100]}>
+            <Piece slot={2} name={"item"} size={[0,0]}>
+                <Piece slot={3} name={"1"} size={[334,208]} parts={[{"slot":4,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ/s18/top4.plist#top4-01-5.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ/s18/top4"}}}]} />
+                <Piece slot={6} name={"2"} size={[334,208]} parts={[{"slot":7,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ/s18/top4.plist#top4-02-5.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ/s18/top4"}}}]} />
+                <Piece slot={9} name={"3"} size={[334,208]} parts={[{"slot":10,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ/s18/top4.plist#top4-03-5.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ/s18/top4"}}}]} />
+                <Piece slot={12} name={"4"} size={[334,208]} parts={[{"slot":13,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ/s18/top4.plist#top4-04-5.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ/s18/top4"}}}]} />
+                <Piece slot={15} name={"5"} size={[334,208]} parts={[{"slot":16,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ/s18/top4.plist#top4-05-5.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ/s18/top4"}}}]} />
+                <Piece slot={18} name={"6"} size={[334,208]} parts={[{"slot":19,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ/s18/top4.plist#top4-06-5.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ/s18/top4"}}}]} />
+                <Piece slot={21} name={"7"} size={[334,208]} parts={[{"slot":22,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ/s18/top4.plist#top4-07-5.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ/s18/top4"}}}]} />
+                <Piece slot={24} name={"8"} size={[334,208]} parts={[{"slot":25,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ/s18/top4.plist#top4-08-5.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ/s18/top4"}}}]} />
+                <Piece slot={27} name={"9"} size={[334,208]} parts={[{"slot":28,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ/s18/top4.plist#top4-09-5.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ/s18/top4"}}}]} />
+                <Piece slot={30} name={"10"} size={[334,208]} parts={[{"slot":31,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResHRD/CBJ/s18/top4.plist#top4-10-5.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"ResHRD/CBJ/s18/top4"}}}]} />
+            </Piece>
+        </Piece>
+    )
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08152e">
+  <title>星潮灯塔 · Star Tide</title>
+  <style>
+    * { box-sizing: border-box }
+    html, body { width: 100%; height: 100%; margin: 0; background: #07132a; overflow: hidden }
+    body { display: grid; place-items: center; font-family: system-ui, sans-serif }
+    main { width: min(100vw, 150vh); height: min(100vh, 66.666667vw); position: relative; overflow: hidden }
+    canvas { display: block; outline: none; touch-action: none }
+    #status { position:absolute; inset:0; margin:0; padding:10%; background:#122550;
+              display:grid; place-content:center; color:#ffdfa0; text-align:center; line-height:1.8 }
+    #status[hidden] { display:none }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="harbor" width="960" height="640" aria-label="星潮灯塔，收集星光并查看航海日志"></canvas>
+    <p id="status" role="status">正在点亮灯塔…</p>
+  </main>
+  <script src="cocos2d-js.js"></script>
+  <script src="material.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

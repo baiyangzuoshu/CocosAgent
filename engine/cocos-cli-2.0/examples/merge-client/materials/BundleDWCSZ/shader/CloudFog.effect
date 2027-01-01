@@ -1,0 +1,80 @@
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: vs
+      frag: fs
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties:
+        texture: { value: white }
+        fogMask: { value: white }
+        revealGeometry: { value: [0.5, 0.5, 1, 1] }
+        revealParams: { value: [0, 1, 0.05, 0] }
+}%
+CCProgram vs %{
+  precision highp float;
+  #include <cc-global>
+  #include <cc-local>
+  in vec3 a_position;
+  in vec2 a_uv0;
+  in vec4 a_color;
+  out vec2 v_uv0;
+  out vec4 v_color;
+  void main () {
+    vec4 pos = vec4(a_position, 1.0);
+    #if CC_USE_MODEL
+      pos = cc_matWorld * pos;
+    #endif
+    gl_Position = cc_matViewProj * pos;
+    v_uv0 = a_uv0;
+    v_color = a_color;
+  }
+}%
+CCProgram fs %{
+  precision highp float;
+  in vec2 v_uv0;
+  in vec4 v_color;
+  uniform sampler2D texture;
+  uniform sampler2D fogMask;
+  uniform FogUniforms {
+    vec4 revealGeometry;
+    vec4 revealParams;
+  };
+  float randomValue (vec2 point) {
+    return fract(sin(dot(point, vec2(127.1, 311.7))) * 43758.5453);
+  }
+  float valueNoise (vec2 point) {
+    vec2 cell = floor(point);
+    vec2 local = fract(point);
+    local = local * local * (3.0 - 2.0 * local);
+    float lower = mix(randomValue(cell), randomValue(cell + vec2(1.0, 0.0)), local.x);
+    float upper = mix(randomValue(cell + vec2(0.0, 1.0)), randomValue(cell + vec2(1.0, 1.0)), local.x);
+    return mix(lower, upper, local.y);
+  }
+  float cloudNoise (vec2 point) {
+    return valueNoise(point * 8.0) * 0.68 + valueNoise(point * 16.0) * 0.32;
+  }
+  float cloudCoverage (vec2 offset) {
+    float progress = revealParams.x;
+    if (progress <= 0.0) return 1.0;
+    float distanceFromCenter = length(offset);
+    float radius = (revealParams.y + revealParams.z) * progress;
+    float noiseAmplitude = min(distanceFromCenter * 1.6, revealParams.y * progress * 0.8);
+    float irregularDistance = distanceFromCenter + (cloudNoise(offset) - 0.5) * noiseAmplitude;
+    return smoothstep(radius - revealParams.z, radius, irregularDistance);
+  }
+  void main () {
+    vec2 offset = (v_uv0 - revealGeometry.xy) * revealGeometry.zw;
+    vec4 cloud = texture2D(texture, v_uv0) * v_color;
+    float coverage = revealParams.w > 0.5 ? texture2D(fogMask, v_uv0).r : cloudCoverage(offset);
+    gl_FragColor = vec4(cloud.rgb, cloud.a * coverage);
+  }
+}%

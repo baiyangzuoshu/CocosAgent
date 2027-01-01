@@ -1,0 +1,335 @@
+{
+  "version": "0.9.1",
+  "chromium": "159.0.8154.6",
+  "backend": "WebGL 1 / SwiftShader",
+  "os": "win32",
+  "arch": "x64",
+  "resolution": [
+    64,
+    64
+  ],
+  "reuse": {
+    "frames": 7,
+    "reused": 6,
+    "mismatches": 0,
+    "comparedBytes": 114688,
+    "sample": {
+      "draws": [
+        6,
+        54,
+        6
+      ],
+      "uploads": [
+        {
+          "offset": 0,
+          "bytes": 1584
+        }
+      ],
+      "bytes": 1584
+    }
+  },
+  "single": {
+    "draws": [
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6
+    ],
+    "uploads": [
+      {
+        "offset": 0,
+        "bytes": 1024
+      }
+    ],
+    "bytes": 1024,
+    "mismatches": 0,
+    "sourceBytes": 32,
+    "atlasBytes": 0,
+    "atlasUploadBytes": 0,
+    "vertexCapacity": 32768
+  },
+  "atlas": {
+    "draws": [
+      48
+    ],
+    "uploads": [
+      {
+        "offset": 0,
+        "bytes": 1024
+      }
+    ],
+    "bytes": 1024,
+    "mismatches": 0,
+    "sourceBytes": 32,
+    "atlasBytes": 1024,
+    "atlasUploadBytes": 1024,
+    "vertexCapacity": 32768
+  },
+  "multi": {
+    "draws": [
+      48
+    ],
+    "uploads": [
+      {
+        "offset": 0,
+        "bytes": 1152
+      }
+    ],
+    "bytes": 1152,
+    "mismatches": 0,
+    "sourceBytes": 32,
+    "atlasBytes": 0,
+    "atlasUploadBytes": 0,
+    "vertexCapacity": 32768
+  },
+  "color": {
+    "first": {
+      "draws": [
+        30
+      ],
+      "uploads": [
+        {
+          "offset": 0,
+          "bytes": 640
+        }
+      ],
+      "bytes": 640
+    },
+    "stable": {
+      "draws": [
+        30
+      ],
+      "uploads": [],
+      "bytes": 0
+    },
+    "change": {
+      "draws": [
+        30
+      ],
+      "uploads": [
+        {
+          "offset": 256,
+          "bytes": 128
+        }
+      ],
+      "bytes": 128
+    },
+    "changes": {
+      "geometry": 0,
+      "color": 1,
+      "uv": 0,
+      "material": 0,
+      "binding": 0,
+      "visible": false,
+      "camera": false
+    },
+    "material": {
+      "draws": [
+        12,
+        6,
+        12
+      ],
+      "uploads": [],
+      "bytes": 0
+    }
+  },
+  "masks": {
+    "draws": [
+      6,
+      6,
+      6,
+      6,
+      6,
+      6
+    ],
+    "uploads": [
+      {
+        "offset": 0,
+        "bytes": 768
+      }
+    ],
+    "bytes": 768,
+    "batches": [
+      [
+        "mask-in",
+        0
+      ],
+      [
+        "mask-in",
+        1
+      ],
+      [
+        "draw",
+        2
+      ],
+      [
+        "mask-out",
+        2
+      ],
+      [
+        "mask-out",
+        1
+      ],
+      [
+        "draw",
+        0
+      ]
+    ],
+    "samples": [
+      [
+        255,
+        0,
+        0,
+        255
+      ],
+      [
+        0,
+        0,
+        0,
+        255
+      ],
+      [
+        0,
+        0,
+        0,
+        255
+      ],
+      [
+        0,
+        0,
+        255,
+        255
+      ]
+    ]
+  },
+  "offscreen": {
+    "draws": [
+      6,
+      6
+    ],
+    "uploads": [
+      {
+        "offset": 0,
+        "bytes": 256
+      }
+    ],
+    "bytes": 256,
+    "passes": [
+      {
+        "camera": 134217731,
+        "reads": [
+          134217733
+        ],
+        "writes": 134217729,
+        "viewport": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "clear": true,
+        "background": 0,
+        "order": 0,
+        "draws": 1
+      },
+      {
+        "camera": 134217730,
+        "reads": [
+          134217729
+        ],
+        "writes": "canvas",
+        "viewport": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "clear": true,
+        "background": 0,
+        "order": 1,
+        "draws": 1
+      }
+    ],
+    "samples": [
+      [
+        0,
+        0,
+        255,
+        255
+      ],
+      [
+        0,
+        0,
+        0,
+        255
+      ]
+    ],
+    "cycle": "[system=Batch] Render pass cycle at camera 134217731 target 134217729"
+  },
+  "modes": {
+    "sliced": {
+      "draws": [
+        54
+      ],
+      "uploads": [
+        {
+          "offset": 0,
+          "bytes": 1152
+        }
+      ],
+      "bytes": 1152
+    },
+    "tiled": {
+      "draws": [
+        36
+      ],
+      "uploads": [
+        {
+          "offset": 0,
+          "bytes": 768
+        }
+      ],
+      "bytes": 768
+    },
+    "filled": {
+      "draws": [
+        6
+      ],
+      "uploads": [
+        {
+          "offset": 0,
+          "bytes": 128
+        }
+      ],
+      "bytes": 128
+    },
+    "radial": {
+      "draws": [
+        12
+      ],
+      "uploads": [
+        {
+          "offset": 0,
+          "bytes": 256
+        }
+      ],
+      "bytes": 256
+    },
+    "untrimmed": {
+      "draws": [
+        6
+      ],
+      "uploads": [
+        {
+          "offset": 0,
+          "bytes": 128
+        }
+      ],
+      "bytes": 128
+    }
+  }
+}

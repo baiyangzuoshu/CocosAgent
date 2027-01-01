@@ -1,0 +1,1808 @@
+{
+  "schema": 1,
+  "runtime": "ecs",
+  "manifest": "00815aa3169c94b89d4c1f0802da38e26cf5d6586e26785d0bd52016d2d714f0",
+  "version": "0.1.0",
+  "environment": {
+    "node": "v24.15.0",
+    "os": "win32",
+    "arch": "x64",
+    "chromium": "159.0.8154.6",
+    "backend": "WebGL 1 / SwiftShader"
+  },
+  "cases": [
+    {
+      "id": "hello",
+      "warnings": [
+        "Canvas · skipped 280c3rsZJJKnZ9RqbALVwtK"
+      ],
+      "frames": [
+        {
+          "frame": 1,
+          "dt": 0.0166666667,
+          "callbacks": [],
+          "events": [
+            "update",
+            "beforeSubmit",
+            "afterSubmit"
+          ],
+          "nodes": {
+            "/Canvas": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/Main Camera": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/background": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/cocos": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                370
+              ]
+            },
+            "/Canvas/label": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                140
+              ],
+              "text": "Label"
+            }
+          },
+          "visible": [
+            "/Canvas/background",
+            "/Canvas/cocos",
+            "/Canvas/label"
+          ],
+          "batches": [
+            1,
+            1,
+            1
+          ],
+          "indices": [
+            6,
+            6,
+            6
+          ],
+          "pixels": {
+            "background": [
+              27,
+              38,
+              46,
+              255
+            ],
+            "logo": [
+              139,
+              145,
+              154,
+              255
+            ],
+            "hole": [
+              27,
+              38,
+              46,
+              255
+            ],
+            "text": [
+              27,
+              38,
+              46,
+              255
+            ],
+            "copy": [
+              27,
+              38,
+              46,
+              255
+            ]
+          },
+          "resources": {
+            "nodes": 5,
+            "images": 2,
+            "labels": 1,
+            "referencedImages": 2
+          },
+          "native": {
+            "phases": [
+              "Update",
+              "Commit",
+              "Animation",
+              "Hierarchy",
+              "Layout",
+              "Labels",
+              "Load",
+              "TextureUpload",
+              "Transform",
+              "Inheritance",
+              "Collision",
+              "Geometry",
+              "Views",
+              "Cull",
+              "Batch",
+              "VertexUpload",
+              "Submit"
+            ],
+            "draws": [
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              },
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              },
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              }
+            ],
+            "textureEntities": 3,
+            "stats": {
+              "transforms": 6,
+              "inherited": 6,
+              "quads": 3,
+              "reindexed": true,
+              "textures": 1,
+              "visible": 3,
+              "culled": 0,
+              "uploadBytes": 384,
+              "drawCalls": 3
+            },
+            "liveGLTextures": 3
+          }
+        },
+        {
+          "frame": 2,
+          "dt": 0.0166666667,
+          "callbacks": [],
+          "events": [
+            "update",
+            "beforeSubmit",
+            "afterSubmit"
+          ],
+          "nodes": {
+            "/Canvas": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/Main Camera": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/background": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/cocos": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                370
+              ]
+            },
+            "/Canvas/label": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                140
+              ],
+              "text": "Label"
+            }
+          },
+          "visible": [
+            "/Canvas/background",
+            "/Canvas/cocos",
+            "/Canvas/label"
+          ],
+          "batches": [
+            1,
+            1,
+            1
+          ],
+          "indices": [
+            6,
+            6,
+            6
+          ],
+          "pixels": {
+            "background": [
+              27,
+              38,
+              46,
+              255
+            ],
+            "logo": [
+              139,
+              145,
+              154,
+              255
+            ],
+            "hole": [
+              27,
+              38,
+              46,
+              255
+            ],
+            "text": [
+              27,
+              38,
+              46,
+              255
+            ],
+            "copy": [
+              27,
+              38,
+              46,
+              255
+            ]
+          },
+          "resources": {
+            "nodes": 5,
+            "images": 2,
+            "labels": 1,
+            "referencedImages": 2
+          },
+          "native": {
+            "phases": [
+              "Update",
+              "Commit",
+              "Animation",
+              "Hierarchy",
+              "Layout",
+              "Labels",
+              "Load",
+              "TextureUpload",
+              "Transform",
+              "Inheritance",
+              "Collision",
+              "Geometry",
+              "Views",
+              "Cull",
+              "Batch",
+              "VertexUpload",
+              "Submit"
+            ],
+            "draws": [
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              },
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              },
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              }
+            ],
+            "textureEntities": 3,
+            "stats": {
+              "transforms": 0,
+              "inherited": 0,
+              "quads": 0,
+              "reindexed": false,
+              "textures": 0,
+              "visible": 3,
+              "culled": 0,
+              "uploadBytes": 0,
+              "drawCalls": 3
+            },
+            "liveGLTextures": 3
+          }
+        },
+        {
+          "frame": 3,
+          "dt": 0.0166666667,
+          "callbacks": [],
+          "events": [
+            "update",
+            "instantiate /Canvas/Copy",
+            "beforeSubmit",
+            "afterSubmit"
+          ],
+          "nodes": {
+            "/Canvas": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/Main Camera": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/background": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/cocos": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                370
+              ]
+            },
+            "/Canvas/label": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                140
+              ],
+              "text": "Label"
+            },
+            "/Canvas/Copy": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                240,
+                190
+              ],
+              "text": "Label"
+            }
+          },
+          "visible": [
+            "/Canvas/background",
+            "/Canvas/cocos",
+            "/Canvas/label",
+            "/Canvas/Copy"
+          ],
+          "batches": [
+            1,
+            1,
+            2
+          ],
+          "indices": [
+            6,
+            6,
+            12
+          ],
+          "pixels": {
+            "background": [
+              27,
+              38,
+              46,
+              255
+            ],
+            "logo": [
+              139,
+              145,
+              154,
+              255
+            ],
+            "hole": [
+              27,
+              38,
+              46,
+              255
+            ],
+            "text": [
+              27,
+              38,
+              46,
+              255
+            ],
+            "copy": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "resources": {
+            "nodes": 6,
+            "images": 2,
+            "labels": 2,
+            "referencedImages": 2
+          },
+          "native": {
+            "phases": [
+              "Update",
+              "Commit",
+              "Animation",
+              "Hierarchy",
+              "Layout",
+              "Labels",
+              "Load",
+              "TextureUpload",
+              "Transform",
+              "Inheritance",
+              "Collision",
+              "Geometry",
+              "Views",
+              "Cull",
+              "Batch",
+              "VertexUpload",
+              "Submit"
+            ],
+            "draws": [
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              },
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              },
+              {
+                "method": "drawElements",
+                "count": 12,
+                "offset": 0
+              }
+            ],
+            "textureEntities": 3,
+            "stats": {
+              "transforms": 1,
+              "inherited": 1,
+              "quads": 1,
+              "reindexed": true,
+              "textures": 0,
+              "visible": 4,
+              "culled": 0,
+              "uploadBytes": 512,
+              "drawCalls": 3
+            },
+            "liveGLTextures": 3
+          }
+        },
+        {
+          "frame": 4,
+          "dt": 0.0166666667,
+          "callbacks": [],
+          "events": [
+            "update",
+            "destroy /Canvas/Copy",
+            "aliveAfterRequest=true",
+            "beforeSubmit",
+            "afterSubmit"
+          ],
+          "nodes": {
+            "/Canvas": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/Main Camera": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/background": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/cocos": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                370
+              ]
+            },
+            "/Canvas/label": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                140
+              ],
+              "text": "Label"
+            }
+          },
+          "visible": [
+            "/Canvas/background",
+            "/Canvas/cocos",
+            "/Canvas/label"
+          ],
+          "batches": [
+            1,
+            1,
+            1
+          ],
+          "indices": [
+            6,
+            6,
+            6
+          ],
+          "pixels": {
+            "background": [
+              27,
+              38,
+              46,
+              255
+            ],
+            "logo": [
+              139,
+              145,
+              154,
+              255
+            ],
+            "hole": [
+              27,
+              38,
+              46,
+              255
+            ],
+            "text": [
+              27,
+              38,
+              46,
+              255
+            ],
+            "copy": [
+              27,
+              38,
+              46,
+              255
+            ]
+          },
+          "resources": {
+            "nodes": 5,
+            "images": 2,
+            "labels": 1,
+            "referencedImages": 2
+          },
+          "native": {
+            "phases": [
+              "Update",
+              "Commit",
+              "Animation",
+              "Hierarchy",
+              "Layout",
+              "Labels",
+              "Load",
+              "TextureUpload",
+              "Transform",
+              "Inheritance",
+              "Collision",
+              "Geometry",
+              "Views",
+              "Cull",
+              "Batch",
+              "VertexUpload",
+              "Submit"
+            ],
+            "draws": [
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              },
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              },
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              }
+            ],
+            "textureEntities": 3,
+            "stats": {
+              "transforms": 0,
+              "inherited": 0,
+              "quads": 0,
+              "reindexed": true,
+              "textures": 0,
+              "visible": 3,
+              "culled": 0,
+              "uploadBytes": 384,
+              "drawCalls": 3
+            },
+            "liveGLTextures": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "warnings": [],
+      "frames": [
+        {
+          "frame": 1,
+          "dt": 0.0166666667,
+          "callbacks": [],
+          "events": [
+            "update",
+            "beforeSubmit",
+            "afterSubmit"
+          ],
+          "nodes": {
+            "/Canvas": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/Main Camera": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/A": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                260,
+                420
+              ]
+            },
+            "/Canvas/B": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                700,
+                420
+              ]
+            },
+            "/Canvas/A/A2": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                380,
+                230
+              ]
+            },
+            "/Canvas/A/A1": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                170,
+                230
+              ]
+            },
+            "/Canvas/B/B1": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                700,
+                230
+              ]
+            }
+          },
+          "visible": [
+            "/Canvas/A",
+            "/Canvas/A/A1",
+            "/Canvas/A/A2",
+            "/Canvas/B",
+            "/Canvas/B/B1"
+          ],
+          "batches": [
+            2,
+            2,
+            1
+          ],
+          "indices": [
+            12,
+            12,
+            6
+          ],
+          "pixels": {
+            "A": [
+              192,
+              64,
+              32,
+              255
+            ],
+            "A1": [
+              192,
+              64,
+              32,
+              255
+            ],
+            "A2": [
+              32,
+              128,
+              208,
+              255
+            ],
+            "B": [
+              32,
+              128,
+              208,
+              255
+            ],
+            "B1": [
+              192,
+              64,
+              32,
+              255
+            ]
+          },
+          "resources": {
+            "nodes": 7,
+            "images": 5,
+            "labels": 0,
+            "referencedImages": 2
+          },
+          "native": {
+            "phases": [
+              "Update",
+              "Commit",
+              "Animation",
+              "Hierarchy",
+              "Layout",
+              "Labels",
+              "Load",
+              "TextureUpload",
+              "Transform",
+              "Inheritance",
+              "Collision",
+              "Geometry",
+              "Views",
+              "Cull",
+              "Batch",
+              "VertexUpload",
+              "Submit"
+            ],
+            "draws": [
+              {
+                "method": "drawElements",
+                "count": 12,
+                "offset": 0
+              },
+              {
+                "method": "drawElements",
+                "count": 12,
+                "offset": 0
+              },
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              }
+            ],
+            "textureEntities": 2,
+            "stats": {
+              "transforms": 8,
+              "inherited": 8,
+              "quads": 5,
+              "reindexed": true,
+              "textures": 2,
+              "visible": 5,
+              "culled": 0,
+              "uploadBytes": 640,
+              "drawCalls": 3
+            },
+            "liveGLTextures": 2
+          }
+        },
+        {
+          "frame": 2,
+          "dt": 0.0166666667,
+          "callbacks": [],
+          "events": [
+            "update",
+            "opacity /Canvas/A",
+            "beforeSubmit",
+            "afterSubmit"
+          ],
+          "nodes": {
+            "/Canvas": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/Main Camera": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/A": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                260,
+                420
+              ]
+            },
+            "/Canvas/B": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                700,
+                420
+              ]
+            },
+            "/Canvas/A/A2": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                380,
+                230
+              ]
+            },
+            "/Canvas/A/A1": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                170,
+                230
+              ]
+            },
+            "/Canvas/B/B1": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                700,
+                230
+              ]
+            }
+          },
+          "visible": [
+            "/Canvas/B",
+            "/Canvas/B/B1"
+          ],
+          "batches": [
+            1,
+            1
+          ],
+          "indices": [
+            6,
+            6
+          ],
+          "pixels": {
+            "A": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "A1": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "A2": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "B": [
+              32,
+              128,
+              208,
+              255
+            ],
+            "B1": [
+              192,
+              64,
+              32,
+              255
+            ]
+          },
+          "resources": {
+            "nodes": 7,
+            "images": 5,
+            "labels": 0,
+            "referencedImages": 2
+          },
+          "native": {
+            "phases": [
+              "Update",
+              "Commit",
+              "Animation",
+              "Hierarchy",
+              "Layout",
+              "Labels",
+              "Load",
+              "TextureUpload",
+              "Transform",
+              "Inheritance",
+              "Collision",
+              "Geometry",
+              "Views",
+              "Cull",
+              "Batch",
+              "VertexUpload",
+              "Submit"
+            ],
+            "draws": [
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              },
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              }
+            ],
+            "textureEntities": 2,
+            "stats": {
+              "transforms": 0,
+              "inherited": 3,
+              "quads": 0,
+              "reindexed": false,
+              "textures": 0,
+              "visible": 2,
+              "culled": 0,
+              "uploadBytes": 256,
+              "drawCalls": 2
+            },
+            "liveGLTextures": 2
+          }
+        },
+        {
+          "frame": 3,
+          "dt": 0.0166666667,
+          "callbacks": [],
+          "events": [
+            "update",
+            "opacity /Canvas/A",
+            "z /Canvas/B",
+            "beforeSubmit",
+            "afterSubmit"
+          ],
+          "nodes": {
+            "/Canvas": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/Main Camera": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/A": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                260,
+                420
+              ]
+            },
+            "/Canvas/B": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                700,
+                420
+              ]
+            },
+            "/Canvas/A/A2": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                380,
+                230
+              ]
+            },
+            "/Canvas/A/A1": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                170,
+                230
+              ]
+            },
+            "/Canvas/B/B1": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                700,
+                230
+              ]
+            }
+          },
+          "visible": [
+            "/Canvas/B",
+            "/Canvas/B/B1",
+            "/Canvas/A",
+            "/Canvas/A/A1",
+            "/Canvas/A/A2"
+          ],
+          "batches": [
+            1,
+            3,
+            1
+          ],
+          "indices": [
+            6,
+            18,
+            6
+          ],
+          "pixels": {
+            "A": [
+              192,
+              64,
+              32,
+              255
+            ],
+            "A1": [
+              192,
+              64,
+              32,
+              255
+            ],
+            "A2": [
+              32,
+              128,
+              208,
+              255
+            ],
+            "B": [
+              32,
+              128,
+              208,
+              255
+            ],
+            "B1": [
+              192,
+              64,
+              32,
+              255
+            ]
+          },
+          "resources": {
+            "nodes": 7,
+            "images": 5,
+            "labels": 0,
+            "referencedImages": 2
+          },
+          "native": {
+            "phases": [
+              "Update",
+              "Commit",
+              "Animation",
+              "Hierarchy",
+              "Layout",
+              "Labels",
+              "Load",
+              "TextureUpload",
+              "Transform",
+              "Inheritance",
+              "Collision",
+              "Geometry",
+              "Views",
+              "Cull",
+              "Batch",
+              "VertexUpload",
+              "Submit"
+            ],
+            "draws": [
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              },
+              {
+                "method": "drawElements",
+                "count": 18,
+                "offset": 0
+              },
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              }
+            ],
+            "textureEntities": 2,
+            "stats": {
+              "transforms": 0,
+              "inherited": 3,
+              "quads": 0,
+              "reindexed": true,
+              "textures": 0,
+              "visible": 5,
+              "culled": 0,
+              "uploadBytes": 640,
+              "drawCalls": 3
+            },
+            "liveGLTextures": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "lifetime",
+      "warnings": [],
+      "frames": [
+        {
+          "frame": 1,
+          "dt": 0.0166666667,
+          "callbacks": [],
+          "events": [
+            "update",
+            "beforeSubmit",
+            "afterSubmit"
+          ],
+          "nodes": {
+            "/Canvas": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/Main Camera": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/P": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                400,
+                320
+              ]
+            },
+            "/Canvas/P/Child": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                440,
+                320
+              ]
+            },
+            "/Canvas/Peer": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                270,
+                200
+              ]
+            }
+          },
+          "visible": [
+            "/Canvas/P/Child",
+            "/Canvas/Peer"
+          ],
+          "batches": [
+            1,
+            1
+          ],
+          "indices": [
+            6,
+            6
+          ],
+          "pixels": {
+            "before": [
+              192,
+              64,
+              32,
+              255
+            ],
+            "moved": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "peer": [
+              32,
+              128,
+              208,
+              255
+            ]
+          },
+          "resources": {
+            "nodes": 5,
+            "images": 2,
+            "labels": 0,
+            "referencedImages": 2
+          },
+          "native": {
+            "phases": [
+              "Update",
+              "Commit",
+              "Animation",
+              "Hierarchy",
+              "Layout",
+              "Labels",
+              "Load",
+              "TextureUpload",
+              "Transform",
+              "Inheritance",
+              "Collision",
+              "Geometry",
+              "Views",
+              "Cull",
+              "Batch",
+              "VertexUpload",
+              "Submit"
+            ],
+            "draws": [
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              },
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              }
+            ],
+            "textureEntities": 2,
+            "stats": {
+              "transforms": 6,
+              "inherited": 6,
+              "quads": 2,
+              "reindexed": true,
+              "textures": 2,
+              "visible": 2,
+              "culled": 0,
+              "uploadBytes": 256,
+              "drawCalls": 2
+            },
+            "liveGLTextures": 2
+          }
+        },
+        {
+          "frame": 2,
+          "dt": 0.0166666667,
+          "callbacks": [],
+          "events": [
+            "update",
+            "pose /Canvas/P",
+            "beforeSubmit",
+            "afterSubmit"
+          ],
+          "nodes": {
+            "/Canvas": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/Main Camera": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/P": {
+              "matrix": [
+                0,
+                2,
+                -1,
+                0,
+                540,
+                300
+              ]
+            },
+            "/Canvas/P/Child": {
+              "matrix": [
+                0,
+                2,
+                -1,
+                0,
+                540,
+                380
+              ]
+            },
+            "/Canvas/Peer": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                270,
+                200
+              ]
+            }
+          },
+          "visible": [
+            "/Canvas/P/Child",
+            "/Canvas/Peer"
+          ],
+          "batches": [
+            1,
+            1
+          ],
+          "indices": [
+            6,
+            6
+          ],
+          "pixels": {
+            "before": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "moved": [
+              192,
+              64,
+              32,
+              255
+            ],
+            "peer": [
+              32,
+              128,
+              208,
+              255
+            ]
+          },
+          "resources": {
+            "nodes": 5,
+            "images": 2,
+            "labels": 0,
+            "referencedImages": 2
+          },
+          "native": {
+            "phases": [
+              "Update",
+              "Commit",
+              "Animation",
+              "Hierarchy",
+              "Layout",
+              "Labels",
+              "Load",
+              "TextureUpload",
+              "Transform",
+              "Inheritance",
+              "Collision",
+              "Geometry",
+              "Views",
+              "Cull",
+              "Batch",
+              "VertexUpload",
+              "Submit"
+            ],
+            "draws": [
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              },
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              }
+            ],
+            "textureEntities": 2,
+            "stats": {
+              "transforms": 2,
+              "inherited": 0,
+              "quads": 1,
+              "reindexed": false,
+              "textures": 0,
+              "visible": 2,
+              "culled": 0,
+              "uploadBytes": 256,
+              "drawCalls": 2
+            },
+            "liveGLTextures": 2
+          }
+        },
+        {
+          "frame": 3,
+          "dt": 0.0166666667,
+          "callbacks": [],
+          "events": [
+            "update",
+            "pose /Canvas/P",
+            "destroy /Canvas/P",
+            "aliveAfterRequest=true",
+            "beforeSubmit",
+            "afterSubmit"
+          ],
+          "nodes": {
+            "/Canvas": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/Main Camera": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/Peer": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                270,
+                200
+              ]
+            }
+          },
+          "visible": [
+            "/Canvas/Peer"
+          ],
+          "batches": [
+            1
+          ],
+          "indices": [
+            6
+          ],
+          "pixels": {
+            "before": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "moved": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "peer": [
+              32,
+              128,
+              208,
+              255
+            ]
+          },
+          "resources": {
+            "nodes": 3,
+            "images": 1,
+            "labels": 0,
+            "referencedImages": 1
+          },
+          "native": {
+            "phases": [
+              "Update",
+              "Commit",
+              "Animation",
+              "Hierarchy",
+              "Layout",
+              "Labels",
+              "Load",
+              "TextureUpload",
+              "Transform",
+              "Inheritance",
+              "Collision",
+              "Geometry",
+              "Views",
+              "Cull",
+              "Batch",
+              "VertexUpload",
+              "Submit"
+            ],
+            "draws": [
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              }
+            ],
+            "textureEntities": 1,
+            "stats": {
+              "transforms": 0,
+              "inherited": 0,
+              "quads": 0,
+              "reindexed": true,
+              "textures": 0,
+              "visible": 1,
+              "culled": 0,
+              "uploadBytes": 128,
+              "drawCalls": 1
+            },
+            "liveGLTextures": 1
+          }
+        },
+        {
+          "frame": 4,
+          "dt": 0.0166666667,
+          "callbacks": [],
+          "events": [
+            "update",
+            "beforeSubmit",
+            "afterSubmit"
+          ],
+          "nodes": {
+            "/Canvas": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/Main Camera": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                480,
+                320
+              ]
+            },
+            "/Canvas/Peer": {
+              "matrix": [
+                1,
+                0,
+                0,
+                1,
+                270,
+                200
+              ]
+            }
+          },
+          "visible": [
+            "/Canvas/Peer"
+          ],
+          "batches": [
+            1
+          ],
+          "indices": [
+            6
+          ],
+          "pixels": {
+            "before": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "moved": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "peer": [
+              32,
+              128,
+              208,
+              255
+            ]
+          },
+          "resources": {
+            "nodes": 3,
+            "images": 1,
+            "labels": 0,
+            "referencedImages": 1
+          },
+          "native": {
+            "phases": [
+              "Update",
+              "Commit",
+              "Animation",
+              "Hierarchy",
+              "Layout",
+              "Labels",
+              "Load",
+              "TextureUpload",
+              "Transform",
+              "Inheritance",
+              "Collision",
+              "Geometry",
+              "Views",
+              "Cull",
+              "Batch",
+              "VertexUpload",
+              "Submit"
+            ],
+            "draws": [
+              {
+                "method": "drawElements",
+                "count": 6,
+                "offset": 0
+              }
+            ],
+            "textureEntities": 1,
+            "stats": {
+              "transforms": 0,
+              "inherited": 0,
+              "quads": 0,
+              "reindexed": false,
+              "textures": 0,
+              "visible": 1,
+              "culled": 0,
+              "uploadBytes": 0,
+              "drawCalls": 1
+            },
+            "liveGLTextures": 1
+          }
+        }
+      ]
+    }
+  ],
+  "engineSHA256": "993973cbd6a6b89df18dea709ebbf9b5af091e348b5b3b2f4c297ca4f80c69cb"
+}

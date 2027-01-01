@@ -1,0 +1,18 @@
+import { Piece } from "@cocos/runtime/web"
+
+export default function View() {
+    return (
+        <Piece slot={1} name={"UICardCollectResetSuccess"} size={[0,0]}>
+            <Piece slot={2} name={"mask"} size={[10000,10000]} opacity={230} tint={[0,0,0]} parts={[{"type":"Sprite","slot":3,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"Creator/image/default_sprite_splash.png"},"_type":0,"_sizeMode":0,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}},{"type":"BlockInputEvents","slot":4,"props":{}}]} />
+            <Piece slot={6} name={"cankao"} size={[0,0]} />
+            <Piece slot={8} name={"root"} size={[0,0]}>
+                <Piece slot={9} name={"bgEffectNode"} size={[0,0]} at={[0,22,0]} />
+                <Piece slot={11} name={"levelUptitle"} size={[478,159]} at={[4,536.5,0]} parts={[{"type":"Sprite","slot":12,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/ui/CardCollect/ResetSuccess/kcsj_01.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+                <Piece slot={14} name={"resetTitle"} size={[478,159]} at={[4,536.5,0]} active={false} parts={[{"type":"Sprite","slot":15,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"ResDWCSZ/ui/CardCollect/ResetSuccess/kcsj_02.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+                <Piece slot={17} name={"icon"} size={[380,442]} at={[-3.5,22,0]} scale={[0.68,0.68]} parts={[{"type":"Sprite","slot":18,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleDWCSZ/pList/cardCollectBag.plist#cardbag_01.png"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"BundleDWCSZ/pList/cardCollectBag.plist"}}}]} />
+                <Piece slot={20} name={"num"} size={[102.82,87]} at={[0,-149,0]} parts={[{"type":"LabelSDF","slot":21,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_string":"x20","_N$string":"x20","_fontSize":58,"_lineHeight":0,"_enableWrapText":true,"_N$file":{"asset":"BundleCP/Fonts/3500Chinese-cp-bold.fnt"},"_isSystemFontUsed":false,"_spacingX":0,"_batchAsBitmap":false,"_styleFlags":0,"_underlineHeight":0,"_N$horizontalAlign":0,"_N$verticalAlign":0,"_N$fontFamily":"Arial","_N$overflow":0,"_N$cacheMode":0,"_N$enableOutline":true,"_N$outlineColor":{"rgba":[59,84,128,255]},"_N$enableShadow":false,"_N$shadowOffset":{"xy":[1,0.5]},"_N$shadowSmoothing":0.2,"_N$shadowColor":{"rgba":[185,41,6,255]},"_N$thickness":0.3,"_N$softness":0.0625}}]} />
+                <Piece slot={23} name={"clickTip"} size={[278.09,69]} at={[1,-686,0]} parts={[{"type":"LabelSDF","slot":24,"props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_string":"点击此处关闭","_N$string":"点击此处关闭","_fontSize":46,"_lineHeight":0,"_enableWrapText":true,"_N$file":{"asset":"BundleCP/Fonts/3500Chinese-cp-bold.fnt"},"_isSystemFontUsed":false,"_spacingX":0,"_batchAsBitmap":false,"_styleFlags":0,"_underlineHeight":0,"_N$horizontalAlign":0,"_N$verticalAlign":0,"_N$fontFamily":"Arial","_N$overflow":0,"_N$cacheMode":0,"_N$enableOutline":false,"_N$outlineColor":{"rgba":[255,255,255,255]},"_N$enableShadow":false,"_N$shadowOffset":{"xy":[1,0.5]},"_N$shadowSmoothing":0.2,"_N$shadowColor":{"rgba":[185,41,6,255]},"_N$thickness":0.4,"_N$softness":0.0625}}]} />
+            </Piece>
+        </Piece>
+    )
+}

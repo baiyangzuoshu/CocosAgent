@@ -1,0 +1,680 @@
+{
+  "frames": {
+    "outpost": {
+      "file": "assets/outpost.png"
+    },
+    "cockpit": {
+      "file": "assets/cockpit.png"
+    },
+    "focus": {
+      "file": "assets/focus.png"
+    },
+    "plain": {
+      "file": "assets/plain.png"
+    },
+    "panel": {
+      "file": "assets/panel.png"
+    },
+    "keycap": {
+      "file": "assets/keycap.png"
+    },
+    "road00": {
+      "file": "assets/sprites.png",
+      "rect": [
+        3,
+        3,
+        54,
+        54
+      ]
+    },
+    "road01": {
+      "file": "assets/sprites.png",
+      "rect": [
+        63,
+        3,
+        54,
+        54
+      ]
+    },
+    "road02": {
+      "file": "assets/sprites.png",
+      "rect": [
+        123,
+        3,
+        54,
+        54
+      ]
+    },
+    "road03": {
+      "file": "assets/sprites.png",
+      "rect": [
+        183,
+        3,
+        54,
+        54
+      ]
+    },
+    "road04": {
+      "file": "assets/sprites.png",
+      "rect": [
+        243,
+        3,
+        54,
+        54
+      ]
+    },
+    "road10": {
+      "file": "assets/sprites.png",
+      "rect": [
+        303,
+        3,
+        54,
+        54
+      ]
+    },
+    "road11": {
+      "file": "assets/sprites.png",
+      "rect": [
+        363,
+        3,
+        54,
+        54
+      ]
+    },
+    "road12": {
+      "file": "assets/sprites.png",
+      "rect": [
+        423,
+        3,
+        54,
+        54
+      ]
+    },
+    "road13": {
+      "file": "assets/sprites.png",
+      "rect": [
+        483,
+        3,
+        54,
+        54
+      ]
+    },
+    "road14": {
+      "file": "assets/sprites.png",
+      "rect": [
+        543,
+        3,
+        54,
+        54
+      ]
+    },
+    "road20": {
+      "file": "assets/sprites.png",
+      "rect": [
+        603,
+        3,
+        54,
+        54
+      ]
+    },
+    "road21": {
+      "file": "assets/sprites.png",
+      "rect": [
+        663,
+        3,
+        54,
+        54
+      ]
+    },
+    "road22": {
+      "file": "assets/sprites.png",
+      "rect": [
+        723,
+        3,
+        54,
+        54
+      ]
+    },
+    "road23": {
+      "file": "assets/sprites.png",
+      "rect": [
+        783,
+        3,
+        54,
+        54
+      ]
+    },
+    "road24": {
+      "file": "assets/sprites.png",
+      "rect": [
+        843,
+        3,
+        54,
+        54
+      ]
+    },
+    "road30": {
+      "file": "assets/sprites.png",
+      "rect": [
+        903,
+        3,
+        54,
+        54
+      ]
+    },
+    "road31": {
+      "file": "assets/sprites.png",
+      "rect": [
+        3,
+        63,
+        54,
+        54
+      ]
+    },
+    "road32": {
+      "file": "assets/sprites.png",
+      "rect": [
+        63,
+        63,
+        54,
+        54
+      ]
+    },
+    "road33": {
+      "file": "assets/sprites.png",
+      "rect": [
+        123,
+        63,
+        54,
+        54
+      ]
+    },
+    "road34": {
+      "file": "assets/sprites.png",
+      "rect": [
+        183,
+        63,
+        54,
+        54
+      ]
+    },
+    "road40": {
+      "file": "assets/sprites.png",
+      "rect": [
+        243,
+        63,
+        54,
+        54
+      ]
+    },
+    "road41": {
+      "file": "assets/sprites.png",
+      "rect": [
+        303,
+        63,
+        54,
+        54
+      ]
+    },
+    "road42": {
+      "file": "assets/sprites.png",
+      "rect": [
+        363,
+        63,
+        54,
+        54
+      ]
+    },
+    "road43": {
+      "file": "assets/sprites.png",
+      "rect": [
+        423,
+        63,
+        54,
+        54
+      ]
+    },
+    "road44": {
+      "file": "assets/sprites.png",
+      "rect": [
+        483,
+        63,
+        54,
+        54
+      ]
+    },
+    "brick": {
+      "file": "assets/sprites.png",
+      "rect": [
+        543,
+        63,
+        54,
+        54
+      ]
+    },
+    "steel": {
+      "file": "assets/sprites.png",
+      "rect": [
+        603,
+        63,
+        54,
+        54
+      ]
+    },
+    "water0": {
+      "file": "assets/sprites.png",
+      "rect": [
+        663,
+        63,
+        54,
+        54
+      ]
+    },
+    "water1": {
+      "file": "assets/sprites.png",
+      "rect": [
+        723,
+        63,
+        54,
+        54
+      ]
+    },
+    "water2": {
+      "file": "assets/sprites.png",
+      "rect": [
+        783,
+        63,
+        54,
+        54
+      ]
+    },
+    "water3": {
+      "file": "assets/sprites.png",
+      "rect": [
+        843,
+        63,
+        54,
+        54
+      ]
+    },
+    "tree0": {
+      "file": "assets/sprites.png",
+      "rect": [
+        903,
+        63,
+        54,
+        54
+      ]
+    },
+    "tree1": {
+      "file": "assets/sprites.png",
+      "rect": [
+        3,
+        123,
+        54,
+        54
+      ]
+    },
+    "tree2": {
+      "file": "assets/sprites.png",
+      "rect": [
+        63,
+        123,
+        54,
+        54
+      ]
+    },
+    "p0": {
+      "file": "assets/sprites.png",
+      "rect": [
+        123,
+        123,
+        54,
+        54
+      ]
+    },
+    "p1": {
+      "file": "assets/sprites.png",
+      "rect": [
+        183,
+        123,
+        54,
+        54
+      ]
+    },
+    "r0": {
+      "file": "assets/sprites.png",
+      "rect": [
+        243,
+        123,
+        54,
+        54
+      ]
+    },
+    "r1": {
+      "file": "assets/sprites.png",
+      "rect": [
+        303,
+        123,
+        54,
+        54
+      ]
+    },
+    "s0": {
+      "file": "assets/sprites.png",
+      "rect": [
+        363,
+        123,
+        54,
+        54
+      ]
+    },
+    "s1": {
+      "file": "assets/sprites.png",
+      "rect": [
+        423,
+        123,
+        54,
+        54
+      ]
+    },
+    "h0": {
+      "file": "assets/sprites.png",
+      "rect": [
+        483,
+        123,
+        54,
+        54
+      ]
+    },
+    "h1": {
+      "file": "assets/sprites.png",
+      "rect": [
+        543,
+        123,
+        54,
+        54
+      ]
+    },
+    "b0": {
+      "file": "assets/sprites.png",
+      "rect": [
+        603,
+        123,
+        54,
+        54
+      ]
+    },
+    "b1": {
+      "file": "assets/sprites.png",
+      "rect": [
+        663,
+        123,
+        54,
+        54
+      ]
+    },
+    "base0": {
+      "file": "assets/sprites.png",
+      "rect": [
+        723,
+        123,
+        54,
+        54
+      ]
+    },
+    "base1": {
+      "file": "assets/sprites.png",
+      "rect": [
+        783,
+        123,
+        54,
+        54
+      ]
+    },
+    "repair": {
+      "file": "assets/sprites.png",
+      "rect": [
+        843,
+        123,
+        54,
+        54
+      ]
+    },
+    "rapid": {
+      "file": "assets/sprites.png",
+      "rect": [
+        903,
+        123,
+        54,
+        54
+      ]
+    },
+    "emp": {
+      "file": "assets/sprites.png",
+      "rect": [
+        3,
+        183,
+        54,
+        54
+      ]
+    },
+    "ally": {
+      "file": "assets/sprites.png",
+      "rect": [
+        63,
+        183,
+        54,
+        54
+      ]
+    },
+    "hostile": {
+      "file": "assets/sprites.png",
+      "rect": [
+        123,
+        183,
+        54,
+        54
+      ]
+    },
+    "ring": {
+      "file": "assets/sprites.png",
+      "rect": [
+        183,
+        183,
+        54,
+        54
+      ]
+    },
+    "wave": {
+      "file": "assets/sprites.png",
+      "rect": [
+        243,
+        183,
+        54,
+        54
+      ]
+    },
+    "target": {
+      "file": "assets/sprites.png",
+      "rect": [
+        303,
+        183,
+        54,
+        54
+      ]
+    },
+    "blast0": {
+      "file": "assets/sprites.png",
+      "rect": [
+        363,
+        183,
+        54,
+        54
+      ]
+    },
+    "blast1": {
+      "file": "assets/sprites.png",
+      "rect": [
+        423,
+        183,
+        54,
+        54
+      ]
+    },
+    "blast2": {
+      "file": "assets/sprites.png",
+      "rect": [
+        483,
+        183,
+        54,
+        54
+      ]
+    },
+    "blast3": {
+      "file": "assets/sprites.png",
+      "rect": [
+        543,
+        183,
+        54,
+        54
+      ]
+    },
+    "blast4": {
+      "file": "assets/sprites.png",
+      "rect": [
+        603,
+        183,
+        54,
+        54
+      ]
+    },
+    "mute": {
+      "file": "assets/sprites.png",
+      "rect": [
+        663,
+        183,
+        54,
+        54
+      ]
+    },
+    "sound": {
+      "file": "assets/sprites.png",
+      "rect": [
+        723,
+        183,
+        54,
+        54
+      ]
+    },
+    "pause": {
+      "file": "assets/sprites.png",
+      "rect": [
+        783,
+        183,
+        54,
+        54
+      ]
+    },
+    "move": {
+      "file": "assets/sprites.png",
+      "rect": [
+        843,
+        183,
+        54,
+        54
+      ]
+    },
+    "star": {
+      "file": "assets/sprites.png",
+      "rect": [
+        903,
+        183,
+        54,
+        54
+      ]
+    },
+    "pad": {
+      "file": "assets/pad.png"
+    },
+    "fire": {
+      "file": "assets/fire.png"
+    },
+    "skill": {
+      "file": "assets/skill.png"
+    }
+  },
+  "tables": {
+    "levels": "public/levels.json"
+  },
+  "atlases": {
+    "sheet": {
+      "focus": "focus",
+      "plain": "plain",
+      "road00": "road00",
+      "road01": "road01",
+      "road02": "road02",
+      "road03": "road03",
+      "road04": "road04",
+      "road10": "road10",
+      "road11": "road11",
+      "road12": "road12",
+      "road13": "road13",
+      "road14": "road14",
+      "road20": "road20",
+      "road21": "road21",
+      "road22": "road22",
+      "road23": "road23",
+      "road24": "road24",
+      "road30": "road30",
+      "road31": "road31",
+      "road32": "road32",
+      "road33": "road33",
+      "road34": "road34",
+      "road40": "road40",
+      "road41": "road41",
+      "road42": "road42",
+      "road43": "road43",
+      "road44": "road44",
+      "brick": "brick",
+      "steel": "steel",
+      "water0": "water0",
+      "water1": "water1",
+      "water2": "water2",
+      "water3": "water3",
+      "tree0": "tree0",
+      "tree1": "tree1",
+      "tree2": "tree2",
+      "p0": "p0",
+      "p1": "p1",
+      "r0": "r0",
+      "r1": "r1",
+      "s0": "s0",
+      "s1": "s1",
+      "h0": "h0",
+      "h1": "h1",
+      "b0": "b0",
+      "b1": "b1",
+      "base0": "base0",
+      "base1": "base1",
+      "repair": "repair",
+      "rapid": "rapid",
+      "emp": "emp",
+      "ally": "ally",
+      "hostile": "hostile",
+      "ring": "ring",
+      "wave": "wave",
+      "target": "target",
+      "blast0": "blast0",
+      "blast1": "blast1",
+      "blast2": "blast2",
+      "blast3": "blast3",
+      "blast4": "blast4",
+      "mute": "mute",
+      "sound": "sound",
+      "pause": "pause",
+      "move": "move",
+      "star": "star"
+    }
+  }
+}

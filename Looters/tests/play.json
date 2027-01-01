@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "kind": "interaction",
+  "initial": {
+    "scene": "Looters",
+    "state.page": "home",
+    "state.hall": 1,
+    "state.gems": 500
+  },
+  "steps": [
+    {
+      "click": {
+        "id": "Shop"
+      },
+      "expect": {
+        "state.page": "shop"
+      },
+      "pixels": {
+        "rect": [
+          256,
+          130,
+          610,
+          360
+        ],
+        "min": 3200
+      }
+    },
+    {
+      "click": {
+        "id": "Close"
+      },
+      "expect": {
+        "state.page": "home"
+      }
+    },
+    {
+      "click": {
+        "id": "Settings"
+      },
+      "expect": {
+        "state.page": "settings"
+      }
+    },
+    {
+      "click": {
+        "id": "Close"
+      },
+      "expect": {
+        "state.page": "home"
+      }
+    },
+    {
+      "click": {
+        "id": "Attack"
+      },
+      "expect": {
+        "state.page": "attack"
+      }
+    },
+    {
+      "click": {
+        "id": "Close"
+      },
+      "expect": {
+        "state.page": "home"
+      }
+    },
+    {
+      "click": {
+        "id": "Mail"
+      },
+      "expect": {
+        "state.page": "mail"
+      }
+    },
+    {
+      "click": {
+        "id": "Close"
+      },
+      "expect": {
+        "state.page": "home"
+      }
+    }
+  ]
+}

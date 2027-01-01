@@ -1,0 +1,757 @@
+{
+  "build": "73fef86d69b6e0f203b85f7a95acc5ce8db57d9d22d9ff0b15cf47e6db9b929d",
+  "reports": {
+    "session": {
+      "cli": ".cocos\\accept-JzYueE\\acceptance.json",
+      "browser": ".cocos\\test-Rbljd4\\report.json",
+      "chromium": "159.0.8154.6",
+      "runs": [
+        {
+          "mode": "canvas",
+          "pass": true,
+          "errors": [],
+          "observations": {
+            "scene": "merge",
+            "renderer": "canvas",
+            "firstOrder": {
+              "guide": 10,
+              "power": 98,
+              "coins": 2,
+              "coinLabel": "2"
+            },
+            "routes": [
+              "login",
+              "ws/_OnNamespaceConnect",
+              "ws/Login",
+              "development/get",
+              "shop/show",
+              "role/heartbeat",
+              "stage/enter",
+              "ws/ActivityGet",
+              "role/store",
+              "stage/enterinfo",
+              "task/menu",
+              "role/guide",
+              "ws/Merge",
+              "ws/Merge",
+              "ws/Merge",
+              "development/get",
+              "shop/show",
+              "shop/giftinfo",
+              "ws/GiftInfo",
+              "ws/GiftInfiniteInfo",
+              "onhook/dailyshareinfo",
+              "ws/ActivityGet",
+              "ws/GiftTrigger",
+              "role/guide",
+              "ws/Ping",
+              "role/heartbeat",
+              "ws/ActivityGet",
+              "role/store",
+              "stage/enterinfo",
+              "task/menu",
+              "ws/Build",
+              "role/heartbeat",
+              "role/subscribemsg",
+              "ws/Build",
+              "role/guide",
+              "ws/Merge",
+              "ws/Merge",
+              "ws/Ping",
+              "ws/MenuReward"
+            ],
+            "calls": [
+              "login",
+              "ws/_OnNamespaceConnect",
+              "ws/Login",
+              "development/get",
+              "shop/show",
+              "role/heartbeat",
+              "stage/play",
+              "ws/ActivityGet",
+              "role/store",
+              "stage/enterinfo",
+              "task/menu",
+              "role/guide",
+              "ws/Merge",
+              "ws/Merge",
+              "ws/Merge",
+              "development/get",
+              "shop/show",
+              "shop/giftinfo",
+              "ws/GiftInfo",
+              "ws/GiftInfiniteInfo",
+              "onhook/dailyshareinfo",
+              "ws/ActivityGet",
+              "ws/GiftTrigger",
+              "role/guide",
+              "ws/Ping",
+              "role/heartbeat",
+              "ws/ActivityGet",
+              "role/store",
+              "stage/enterinfo",
+              "task/menu",
+              "ws/Build",
+              "role/heartbeat",
+              "role/subscribemsg",
+              "ws/Build",
+              "role/guide",
+              "ws/Merge",
+              "ws/Merge",
+              "ws/Ping",
+              "stage/result"
+            ],
+            "receipts": [
+              {
+                "route": "Merge",
+                "from": 23,
+                "to": 30,
+                "before": 21001,
+                "after": 21002,
+                "remaining": 62
+              },
+              {
+                "route": "Merge",
+                "from": 30,
+                "to": 31,
+                "before": 21002,
+                "after": 21003,
+                "remaining": 61
+              },
+              {
+                "route": "Merge",
+                "from": 31,
+                "to": 32,
+                "before": 21003,
+                "after": 21004,
+                "remaining": 60
+              },
+              {
+                "route": "Build",
+                "source": 32,
+                "dest": 31,
+                "after": 31101,
+                "power": 99
+              },
+              {
+                "route": "Build",
+                "source": 32,
+                "dest": 30,
+                "after": 31101,
+                "power": 98
+              },
+              {
+                "route": "Merge",
+                "from": 30,
+                "to": 31,
+                "before": 31101,
+                "after": 31102,
+                "remaining": 61
+              },
+              {
+                "route": "Merge",
+                "from": 31,
+                "to": 24,
+                "before": 31102,
+                "after": 31103,
+                "remaining": 60
+              },
+              {
+                "route": "MenuReward",
+                "order": 1,
+                "coins": 2
+              }
+            ],
+            "prefabs": {
+              "views": 451,
+              "nodes": 7242,
+              "templates": {
+                "grid": true,
+                "building": true,
+                "finger": true
+              }
+            }
+          },
+          "screenshots": [
+            "canvas-login.png",
+            "canvas-board.png",
+            "canvas-upgrade.png",
+            "canvas-town.png",
+            "canvas-food.png",
+            "canvas-order.png",
+            "canvas-reward.png"
+          ]
+        },
+        {
+          "mode": "webgl",
+          "pass": true,
+          "errors": [],
+          "observations": {
+            "scene": "merge",
+            "renderer": "webgl",
+            "firstOrder": {
+              "guide": 10,
+              "power": 98,
+              "coins": 2,
+              "coinLabel": "2"
+            },
+            "routes": [
+              "login",
+              "ws/_OnNamespaceConnect",
+              "ws/Login",
+              "development/get",
+              "shop/show",
+              "role/heartbeat",
+              "stage/enter",
+              "ws/ActivityGet",
+              "role/store",
+              "stage/enterinfo",
+              "task/menu",
+              "role/guide",
+              "ws/Merge",
+              "ws/Merge",
+              "ws/Merge",
+              "development/get",
+              "shop/show",
+              "shop/giftinfo",
+              "ws/GiftInfo",
+              "ws/GiftInfiniteInfo",
+              "onhook/dailyshareinfo",
+              "ws/ActivityGet",
+              "ws/GiftTrigger",
+              "role/guide",
+              "ws/Ping",
+              "role/heartbeat",
+              "ws/ActivityGet",
+              "role/store",
+              "stage/enterinfo",
+              "task/menu",
+              "ws/Build",
+              "role/heartbeat",
+              "role/subscribemsg",
+              "ws/Build",
+              "role/guide",
+              "ws/Merge",
+              "ws/Merge",
+              "ws/MenuReward",
+              "ws/Ping"
+            ],
+            "calls": [
+              "login",
+              "ws/_OnNamespaceConnect",
+              "ws/Login",
+              "development/get",
+              "shop/show",
+              "role/heartbeat",
+              "stage/play",
+              "ws/ActivityGet",
+              "role/store",
+              "stage/enterinfo",
+              "task/menu",
+              "role/guide",
+              "ws/Merge",
+              "ws/Merge",
+              "ws/Merge",
+              "development/get",
+              "shop/show",
+              "shop/giftinfo",
+              "ws/GiftInfo",
+              "ws/GiftInfiniteInfo",
+              "onhook/dailyshareinfo",
+              "ws/ActivityGet",
+              "ws/GiftTrigger",
+              "role/guide",
+              "ws/Ping",
+              "role/heartbeat",
+              "ws/ActivityGet",
+              "role/store",
+              "stage/enterinfo",
+              "task/menu",
+              "ws/Build",
+              "role/heartbeat",
+              "role/subscribemsg",
+              "ws/Build",
+              "role/guide",
+              "ws/Merge",
+              "ws/Merge",
+              "stage/result",
+              "ws/Ping"
+            ],
+            "receipts": [
+              {
+                "route": "Merge",
+                "from": 23,
+                "to": 30,
+                "before": 21001,
+                "after": 21002,
+                "remaining": 62
+              },
+              {
+                "route": "Merge",
+                "from": 30,
+                "to": 31,
+                "before": 21002,
+                "after": 21003,
+                "remaining": 61
+              },
+              {
+                "route": "Merge",
+                "from": 31,
+                "to": 32,
+                "before": 21003,
+                "after": 21004,
+                "remaining": 60
+              },
+              {
+                "route": "Build",
+                "source": 32,
+                "dest": 31,
+                "after": 31101,
+                "power": 99
+              },
+              {
+                "route": "Build",
+                "source": 32,
+                "dest": 30,
+                "after": 31101,
+                "power": 98
+              },
+              {
+                "route": "Merge",
+                "from": 30,
+                "to": 31,
+                "before": 31101,
+                "after": 31102,
+                "remaining": 61
+              },
+              {
+                "route": "Merge",
+                "from": 31,
+                "to": 24,
+                "before": 31102,
+                "after": 31103,
+                "remaining": 60
+              },
+              {
+                "route": "MenuReward",
+                "order": 1,
+                "coins": 2
+              }
+            ],
+            "prefabs": {
+              "views": 451,
+              "nodes": 7242,
+              "templates": {
+                "grid": true,
+                "building": true,
+                "finger": true
+              }
+            }
+          },
+          "screenshots": [
+            "webgl-login.png",
+            "webgl-board.png",
+            "webgl-upgrade.png",
+            "webgl-town.png",
+            "webgl-food.png",
+            "webgl-order.png",
+            "webgl-reward.png"
+          ]
+        },
+        {
+          "mode": "offline",
+          "pass": true,
+          "errors": [],
+          "observations": {
+            "scene": "merge",
+            "renderer": "webgl"
+          },
+          "screenshots": [
+            "offline-login.png"
+          ]
+        }
+      ]
+    },
+    "migrate": {
+      "cli": ".cocos\\accept-46FzeI\\acceptance.json",
+      "browser": ".cocos\\test-OvjfLK\\report.json",
+      "chromium": "159.0.8154.6",
+      "scenes": {
+        "scenes": 2,
+        "prefabs": 451,
+        "nodes": 7246,
+        "components": 6995,
+        "clicks": 5,
+        "start": "merge"
+      },
+      "runs": [
+        {
+          "mode": "canvas",
+          "pass": true,
+          "errors": [],
+          "observations": {
+            "scene": "merge",
+            "renderer": "canvas",
+            "firstOrder": {
+              "guide": 10,
+              "power": 98,
+              "coins": 2,
+              "coinLabel": "2"
+            },
+            "routes": [
+              "login",
+              "ws/_OnNamespaceConnect",
+              "ws/Login",
+              "development/get",
+              "shop/show",
+              "role/heartbeat",
+              "stage/enter",
+              "ws/ActivityGet",
+              "role/store",
+              "stage/enterinfo",
+              "task/menu",
+              "role/guide",
+              "ws/Merge",
+              "ws/Merge",
+              "ws/Merge",
+              "ws/Ping",
+              "development/get",
+              "shop/show",
+              "ws/GiftInfo",
+              "ws/GiftInfiniteInfo",
+              "shop/giftinfo",
+              "onhook/dailyshareinfo",
+              "ws/ActivityGet",
+              "ws/GiftTrigger",
+              "role/guide",
+              "ws/Ping",
+              "role/heartbeat",
+              "ws/ActivityGet",
+              "role/store",
+              "stage/enterinfo",
+              "task/menu",
+              "ws/Build",
+              "role/heartbeat",
+              "role/subscribemsg",
+              "ws/Build",
+              "role/guide",
+              "ws/Merge",
+              "ws/Merge",
+              "ws/MenuReward",
+              "ws/Ping"
+            ],
+            "calls": [
+              "login",
+              "ws/_OnNamespaceConnect",
+              "ws/Login",
+              "development/get",
+              "shop/show",
+              "role/heartbeat",
+              "stage/play",
+              "ws/ActivityGet",
+              "role/store",
+              "stage/enterinfo",
+              "task/menu",
+              "role/guide",
+              "ws/Merge",
+              "ws/Merge",
+              "ws/Merge",
+              "ws/Ping",
+              "development/get",
+              "shop/show",
+              "ws/GiftInfo",
+              "ws/GiftInfiniteInfo",
+              "shop/giftinfo",
+              "onhook/dailyshareinfo",
+              "ws/ActivityGet",
+              "ws/GiftTrigger",
+              "role/guide",
+              "ws/Ping",
+              "role/heartbeat",
+              "ws/ActivityGet",
+              "role/store",
+              "stage/enterinfo",
+              "task/menu",
+              "ws/Build",
+              "role/heartbeat",
+              "role/subscribemsg",
+              "ws/Build",
+              "role/guide",
+              "ws/Merge",
+              "ws/Merge",
+              "stage/result",
+              "ws/Ping"
+            ],
+            "receipts": [
+              {
+                "route": "Merge",
+                "from": 23,
+                "to": 30,
+                "before": 21001,
+                "after": 21002,
+                "remaining": 62
+              },
+              {
+                "route": "Merge",
+                "from": 30,
+                "to": 31,
+                "before": 21002,
+                "after": 21003,
+                "remaining": 61
+              },
+              {
+                "route": "Merge",
+                "from": 31,
+                "to": 32,
+                "before": 21003,
+                "after": 21004,
+                "remaining": 60
+              },
+              {
+                "route": "Build",
+                "source": 32,
+                "dest": 31,
+                "after": 31101,
+                "power": 99
+              },
+              {
+                "route": "Build",
+                "source": 32,
+                "dest": 30,
+                "after": 31101,
+                "power": 98
+              },
+              {
+                "route": "Merge",
+                "from": 30,
+                "to": 31,
+                "before": 31101,
+                "after": 31102,
+                "remaining": 61
+              },
+              {
+                "route": "Merge",
+                "from": 31,
+                "to": 24,
+                "before": 31102,
+                "after": 31103,
+                "remaining": 60
+              },
+              {
+                "route": "MenuReward",
+                "order": 1,
+                "coins": 2
+              }
+            ],
+            "prefabs": {
+              "views": 451,
+              "nodes": 7242,
+              "templates": {
+                "grid": true,
+                "building": true,
+                "finger": true
+              }
+            }
+          },
+          "screenshots": [
+            "canvas-login.png",
+            "canvas-board.png",
+            "canvas-upgrade.png",
+            "canvas-town.png",
+            "canvas-food.png",
+            "canvas-order.png",
+            "canvas-reward.png"
+          ]
+        },
+        {
+          "mode": "webgl",
+          "pass": true,
+          "errors": [],
+          "observations": {
+            "scene": "merge",
+            "renderer": "webgl",
+            "firstOrder": {
+              "guide": 10,
+              "power": 98,
+              "coins": 2,
+              "coinLabel": "2"
+            },
+            "routes": [
+              "login",
+              "ws/_OnNamespaceConnect",
+              "ws/Login",
+              "development/get",
+              "shop/show",
+              "role/heartbeat",
+              "stage/enter",
+              "ws/ActivityGet",
+              "role/store",
+              "stage/enterinfo",
+              "task/menu",
+              "role/guide",
+              "ws/Merge",
+              "ws/Merge",
+              "ws/Merge",
+              "development/get",
+              "shop/show",
+              "shop/giftinfo",
+              "ws/GiftInfo",
+              "ws/GiftInfiniteInfo",
+              "onhook/dailyshareinfo",
+              "ws/ActivityGet",
+              "ws/GiftTrigger",
+              "role/guide",
+              "ws/Ping",
+              "role/heartbeat",
+              "ws/ActivityGet",
+              "role/store",
+              "stage/enterinfo",
+              "task/menu",
+              "ws/Build",
+              "role/heartbeat",
+              "role/subscribemsg",
+              "ws/Build",
+              "role/guide",
+              "ws/Merge",
+              "ws/Merge",
+              "ws/Ping",
+              "ws/MenuReward"
+            ],
+            "calls": [
+              "login",
+              "ws/_OnNamespaceConnect",
+              "ws/Login",
+              "development/get",
+              "shop/show",
+              "role/heartbeat",
+              "stage/play",
+              "ws/ActivityGet",
+              "role/store",
+              "stage/enterinfo",
+              "task/menu",
+              "role/guide",
+              "ws/Merge",
+              "ws/Merge",
+              "ws/Merge",
+              "development/get",
+              "shop/show",
+              "shop/giftinfo",
+              "ws/GiftInfo",
+              "ws/GiftInfiniteInfo",
+              "onhook/dailyshareinfo",
+              "ws/ActivityGet",
+              "ws/GiftTrigger",
+              "role/guide",
+              "ws/Ping",
+              "role/heartbeat",
+              "ws/ActivityGet",
+              "role/store",
+              "stage/enterinfo",
+              "task/menu",
+              "ws/Build",
+              "role/heartbeat",
+              "role/subscribemsg",
+              "ws/Build",
+              "role/guide",
+              "ws/Merge",
+              "ws/Merge",
+              "ws/Ping",
+              "stage/result"
+            ],
+            "receipts": [
+              {
+                "route": "Merge",
+                "from": 23,
+                "to": 30,
+                "before": 21001,
+                "after": 21002,
+                "remaining": 62
+              },
+              {
+                "route": "Merge",
+                "from": 30,
+                "to": 31,
+                "before": 21002,
+                "after": 21003,
+                "remaining": 61
+              },
+              {
+                "route": "Merge",
+                "from": 31,
+                "to": 32,
+                "before": 21003,
+                "after": 21004,
+                "remaining": 60
+              },
+              {
+                "route": "Build",
+                "source": 32,
+                "dest": 31,
+                "after": 31101,
+                "power": 99
+              },
+              {
+                "route": "Build",
+                "source": 32,
+                "dest": 30,
+                "after": 31101,
+                "power": 98
+              },
+              {
+                "route": "Merge",
+                "from": 30,
+                "to": 31,
+                "before": 31101,
+                "after": 31102,
+                "remaining": 61
+              },
+              {
+                "route": "Merge",
+                "from": 31,
+                "to": 24,
+                "before": 31102,
+                "after": 31103,
+                "remaining": 60
+              },
+              {
+                "route": "MenuReward",
+                "order": 1,
+                "coins": 2
+              }
+            ],
+            "prefabs": {
+              "views": 451,
+              "nodes": 7242,
+              "templates": {
+                "grid": true,
+                "building": true,
+                "finger": true
+              }
+            }
+          },
+          "screenshots": [
+            "webgl-login.png",
+            "webgl-board.png",
+            "webgl-upgrade.png",
+            "webgl-town.png",
+            "webgl-food.png",
+            "webgl-order.png",
+            "webgl-reward.png"
+          ]
+        },
+        {
+          "mode": "offline",
+          "pass": true,
+          "errors": [],
+          "observations": {
+            "scene": "merge",
+            "renderer": "webgl"
+          },
+          "screenshots": [
+            "offline-login.png"
+          ]
+        }
+      ]
+    }
+  }
+}

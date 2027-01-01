@@ -1,0 +1,40 @@
+{
+  "name": "cocos-cli-2-local",
+  "version": "0.12.0",
+  "private": true,
+  "description": "Creator 2.4.15 本地 TypeScript 与 TSX 游戏工具",
+  "type": "commonjs",
+  "bin": {
+    "cocos": "tools/cli.cjs"
+  },
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "cocos": "node tools/cli.cjs",
+    "test": "node tests/m1.cjs && node tests/m2.cjs && node tests/m3.cjs && node tests/m4.cjs && node tests/m5-m6.cjs && node tests/m7-m8.cjs && node tests/m9.cjs && node tests/m10.cjs && node tests/portrait.cjs && node tests/landscape.cjs && node tests/rounds.cjs && node tests/creator2.cjs && node tests/agent-kit.cjs && node tests/gameplay.mjs && node tests/gamebox-bundle.mjs",
+    "test:box": "node tests/gamebox-runtime.cjs && node tests/gamebox-loader.cjs && node tests/gamebox-store.cjs && node tests/gamebox-sdk.cjs && node tests/gamebox-agent.cjs && node tests/gamebox-lobby.mjs && node tests/gamebox-games.mjs && node tests/gamebox-viewport.mjs --dist",
+    "test:bundle": "node tests/gamebox-bundle.mjs",
+    "test:creator2": "node tests/creator2.cjs",
+    "test:rounds": "node tests/rounds.cjs",
+    "test:agent": "node tests/agent-kit.cjs && node tests/m9.cjs",
+    "test:soak": "node tests/soak.cjs",
+    "test:gameplay": "node tests/gameplay.mjs",
+    "test:games": "node tests/games.cjs && node examples/happy-life/tests/recycling.cjs"
+  },
+  "files": [
+    "tools/",
+    "gamebox/",
+    "packages/gamebox-core/",
+    "packages/gamebox-sdk/",
+    "packages/runtime/",
+    "templates/",
+    "m0/game/assets/",
+    "cocos.cmd"
+  ],
+  "dependencies": {
+    "playwright": "1.65.2",
+    "rollup": "4.60.2",
+    "typescript": "6.0.3"
+  }
+}

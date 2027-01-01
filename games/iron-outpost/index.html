@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>铁甲防线 · IRON OUTPOST</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#100f24; user-select:none; -webkit-user-select:none; overscroll-behavior:none }
+    body { display:grid; place-items:center; color:white; font:16px system-ui,sans-serif }
+    #stage { position:relative; width:100vw; height:100vh; overflow:hidden }
+    canvas { display:block; outline:0; touch-action:none; -webkit-touch-callout:none }
+    #status { position:fixed; inset:48% 6% auto; text-align:center; pointer-events:none }
+    #status[data-error] { background:#471b24; border-radius:12px; padding:12px }
+    @media (orientation:portrait) {
+      body::after { content:"横屏游玩，操作更方便"; position:fixed; top:calc(50% + 28.125vw + 24px);
+        color:#ffcf74; font-size:14px; letter-spacing:2px; pointer-events:none }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"><canvas id="game" width="1440" height="810" tabindex="0" aria-label="铁甲防线，回车开始，方向键移动，J 开火，K 电磁脉冲，P 暂停"></canvas></div>
+  <div role="status" id="status">正在载入铁甲防线…</div>
+  <script src="cocos2d-js.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

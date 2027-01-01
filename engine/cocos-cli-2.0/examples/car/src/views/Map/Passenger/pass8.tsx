@@ -1,0 +1,22 @@
+import { Piece } from "@cocos/runtime/web"
+
+export default function View_Map_Passenger_pass8() {
+    return (
+        <Piece slot={1} name={"pass8"} size={[256,224]} at={[-286.955,580.688,0]} scale={[0.09,0.09]}>
+            <Piece slot={2} name={"FX_xc"} size={[0,0]} parts={[{"slot":6,"type":"Animation","props":{"_defaultClip":{"asset":"ResSSCW/Effect/Animation/xuancai.anim"},"_clips":[{"asset":"ResSSCW/Effect/Animation/xuancai.anim"}],"playOnLoad":true}}]}>
+                <Piece slot={3} name={"t_lzg_0277"} size={[128,128]} parts={[{"slot":4,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":1,"_spriteFrame":{"asset":"ResSSCW/Effect/Texture/t_lzg_0277.png#t_lzg_0277"},"_type":0,"_sizeMode":1,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":null}}]} />
+            </Piece>
+            <Piece slot={8} name={"icon"} size={[256,224]} parts={[{"slot":9,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#pinggu.png"},"_type":0,"_sizeMode":2,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+            <Piece slot={11} name={"color"} size={[0,0]}>
+                <Piece slot={12} name={"taozi"} size={[270,270]} parts={[{"slot":13,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#taozi.png"},"_type":0,"_sizeMode":0,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+                <Piece slot={15} name={"lanmei"} size={[270,270]} parts={[{"slot":16,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#lanmei.png"},"_type":0,"_sizeMode":0,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+                <Piece slot={18} name={"xiangjiao"} size={[270,270]} parts={[{"slot":19,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#xiangjiao.png"},"_type":0,"_sizeMode":0,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+                <Piece slot={21} name={"mihoutao"} size={[270,270]} parts={[{"slot":22,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#mihoutao.png"},"_type":0,"_sizeMode":0,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+                <Piece slot={24} name={"xihongshi"} size={[270,270]} parts={[{"slot":25,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#xihongshi.png"},"_type":0,"_sizeMode":0,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+                <Piece slot={27} name={"xilanhua"} size={[270,270]} parts={[{"slot":28,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#xilanhua.png"},"_type":0,"_sizeMode":0,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+                <Piece slot={30} name={"pinggu"} size={[270,270]} parts={[{"slot":31,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#pinggu.png"},"_type":0,"_sizeMode":0,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+                <Piece slot={33} name={"qiezi"} size={[270,270]} parts={[{"slot":34,"type":"Sprite","props":{"_srcBlendFactor":770,"_dstBlendFactor":771,"_spriteFrame":{"asset":"BundleSSCW/vegetables/base.plist#qiezi.png"},"_type":0,"_sizeMode":0,"_fillType":0,"_fillCenter":{"xy":[0,0]},"_fillStart":0,"_fillRange":0,"_isTrimmedMode":true,"_atlas":{"asset":"vegetables/base"}}}]} />
+            </Piece>
+        </Piece>
+    )
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "interaction", "format": 1,
+  "initial": { "state.balance": 100, "scene": "Harbor" },
+  "steps": [
+    {
+      "click": { "id": "Collect" },
+      "expect": { "state.balance": 110 },
+      "label": { "id": "Balance", "text": "110" },
+      "pixels": { "rect": [838, 34, 66, 46], "min": 12 }
+    }
+  ]
+}

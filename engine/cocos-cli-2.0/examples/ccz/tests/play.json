@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "kind": "interaction",
+  "initial": {
+    "scene": "CaoCao",
+    "state.phase": "title"
+  },
+  "steps": [
+    {
+      "click": {
+        "id": "Start"
+      },
+      "expect": {
+        "state.phase": "story",
+        "state.stage": 0,
+        "state.ambition": 50
+      },
+      "pixels": {
+        "rect": [
+          200,
+          250,
+          450,
+          360
+        ],
+        "min": 800
+      }
+    }
+  ]
+}

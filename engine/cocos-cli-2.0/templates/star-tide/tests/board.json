@@ -1,0 +1,13 @@
+{
+  "kind": "interaction", "format": 1, "module": "merge",
+  "initial": { "scene": "Activity", "state.module.state.state.score": 0 },
+  "steps": [
+    { "click": { "id": "Cell0" }, "expect": { "state.module.state.state.score": 0 } },
+    {
+      "click": { "id": "Cell1" },
+      "expect": { "state.module.state.state.score": 4 },
+      "label": { "id": "Score", "text": "灯塔亮度   4" },
+      "pixels": { "rect": [365, 194, 225, 50], "min": 12 }
+    }
+  ]
+}

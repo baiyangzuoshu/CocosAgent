@@ -1,0 +1,16 @@
+[Unit]
+Description=Check and back up Looters SQLite
+
+[Service]
+Type=oneshot
+User=looters
+Group=looters
+WorkingDirectory=/opt/looters/current/Looters/server
+ExecStart=/usr/bin/python3 world.py backup --db /var/lib/looters/world.sqlite
+UMask=0077
+ProtectSystem=strict
+ReadWritePaths=/var/lib/looters
+ProtectHome=true
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateNetwork=true
