@@ -2,6 +2,7 @@ import type { Game } from '../app/game'
 import { stage, type Plant } from '../farm/crops'
 import { items } from '../content/items'
 import { side } from '../farm/field'
+import { column,row as plotRow } from '../farm/plots'
 import { Geometry, Model, spatial, tone, type P } from './mesh'
 import { beam, blob, oval, post, tau, silhouette, type Style } from './shapes'
 import { illuminate } from './light'
@@ -131,7 +132,7 @@ export function garden(parent:cc.Node,material:cc.Material,game:Game,style:Style
             const dead=(i:number)=>!game.data.land.beds[ids[i]]?.health
             const rack=(i:number)=>game.data.land.racks.includes(ids[i])
             const signature=plants.map((p,i)=>p ? p.seed+p.id+'/'+stage(p)+dead(i)+rack(i):'').join(',')
-            const ponds=game.data.ponds.filter(id=>Math.floor(id/side)===row)
+            const ponds=game.data.ponds.filter(id=>plotRow(id)===row)
             const key=signature+'|'+ponds.join(',')+(row===0 && preview?'|'+game.selected+game.preview().ok:'')+JSON.stringify(style)
             if (keys.get(row)===key) continue
             keys.set(row,key)
@@ -140,11 +141,11 @@ export function garden(parent:cc.Node,material:cc.Material,game:Game,style:Style
             plants.forEach((p,i)=>{ if (p) drawPlant(g,i+.5,row+.5,p,style.shadow,dead(i),style.projected,rack(i)) })
             if (g.indices.length && !ponds.length && !(preview && row===0) && !plants.some(p=>p?.seed==='beanSeed')) waving.set(row,g)
             else waving.delete(row)
-            for (const id of ponds) pond(g,id%side+1,row+1)
+            for (const id of ponds) pond(g,column(id)+1,row+1)
             if (!row && preview) {
                 const { tiles,ok }=game.preview()
                 for (const id of tiles.length ? tiles : [game.selected]) {
-                    const x=id%side+.5,z=Math.floor(id/side)+.5
+                    const x=column(id)+.5,z=plotRow(id)+.5
                     for(const k of [-1,1]) {
                         g.box(x+k*.41,.12,z,.048,.045,.864,ok?0x76fff3:0xff6951)
                         g.box(x,.12,z+k*.41,.864,.045,.048,ok?0x76fff3:0xff6951)

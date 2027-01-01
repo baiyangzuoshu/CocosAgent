@@ -76,7 +76,7 @@ export function landscape(root:cc.Node, field:Game) {
             if (m.node.active) mark(tiles[k+1],m)
         })
     }
-    function render(changed:boolean,preview=false) {
+    function render(changed:boolean,preview=false,target?:{key:number,tiles:number[]}) {
         orbit.extended=field.data.land.extended
         if (owned!==orbit.extended) {
             owned=orbit.extended
@@ -87,7 +87,7 @@ export function landscape(root:cc.Node, field:Game) {
         plants.sync(preview)
         if (ready) visibility()
         mark(field.selected,selection)
-        highlight(-1)
+        highlight(target?.key??-1,target?.tiles)
     }
     render(true)
     function release() {

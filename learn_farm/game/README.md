@@ -135,13 +135,13 @@ node "$game\tests\study.mjs" "$cli"
 
 ## M8–M11 复验记录
 
-Windows、Creator 2.4.15 Web、cocos-cli-2.0 0.12.0、Chromium 159.0.8154.6、SwiftShader。开发用例、WebGL 发布页、Canvas 降级提示、离线单文件和连续三轮通过。三轮依次结余 3、6、9 枚。Web 与连续经营报告的构建标识均为 `b468b83b1c7568cb0aa19e88a30ee9f50523534f1e75593b0fc94dbec3ea195b`。
+Windows、Creator 2.4.15 Web、cocos-cli-2.0 0.12.0、Chromium 159.0.8154.6、SwiftShader。开发用例、WebGL 发布页、Canvas 降级提示、离线单文件和连续三轮通过。三轮依次结余 3、6、9 枚。Web 与连续经营报告的构建标识均为 `9023ae5e3e2a0f4fc4f7e77fa8ed3fe986616c91086a078ec1bb6773b4ac8e1d`。
 
 | 发布用例 | 这次实际检查了什么 |
 | --- | --- |
-| [操作](tests/depth.mjs) | 连续跨格、失焦事件、锁定、双收、旅客中断、动画中换视口 |
+| [操作](tests/depth.mjs) | 连续跨格、移出田地和失焦中断、锁定与整丛选框、双收、旅客中断、动画中换视口 |
 | [画面与声音](tests/render.mjs) | 四向步道、法线、树影像素、视野剔除、在场粒子和音源结束事件 |
-| [内容](tests/content.mjs) | 购地前后、改壶、樱桃萝卜交易、砍后扫叶、品评榜跳过和回看 |
+| [内容](tests/content.mjs) | 购地前后、溪湾禁放框位置与水池退回、改壶、樱桃萝卜交易、砍后扫叶、品评榜跳过和回看 |
 | [观察工具](tests/observation.mjs) | 菜社与茶棚各走一轮，补买后各剩 3、4 枚，求助时的引导与此前操作可核对，个人档不变 |
 
 上述深化用例在 WebGL 发布页运行。离线页另测基础农事、触摸模拟与购销。[时间线](tests/timeline.mjs)用规则测试补查班船成交和五分钟边界。[观察台与读图](tests/study.mjs)从本地文件启动，检查演练记录隔离和 1067、390 像素两种宽度下的标点与读数。

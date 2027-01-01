@@ -1,6 +1,27 @@
 import assert from 'node:assert/strict'
 import { driver } from './market.mjs'
-import { choose } from './field.mjs'
+import { choose,project } from './field.mjs'
+
+// 取实际绘制的红框中心，与地块的独立世界坐标投影对照。
+async function previewAt(page,x,z) {
+    const expected=await project(page,x,z,.16)
+    const pixels=await page.evaluate(()=>new Promise(resolve=>cc.director.once(cc.Director.EVENT_AFTER_DRAW,()=>{
+        const canvas=cc.game.canvas,gl=canvas.getContext('webgl'),rect=canvas.getBoundingClientRect()
+        const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,colors=new Uint8Array(w*h*4)
+        gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,colors)
+        let count=0,left=w,right=0,top=h,bottom=0
+        for (let i=0;i<colors.length;i+=4) {
+            if (colors[i]!==255 || colors[i+1]!==105 || colors[i+2]!==81) continue
+            const x=(i/4)%w,y=Math.floor(i/4/w)
+            count++
+            left=Math.min(left,x);right=Math.max(right,x)
+            top=Math.min(top,y);bottom=Math.max(bottom,y)
+        }
+        resolve({count,x:rect.left+(left+right+1)*rect.width/(2*w),y:rect.bottom-(top+bottom+1)*rect.height/(2*h)})
+    })))
+    assert.ok(pixels.count>40 && Math.hypot(pixels.x-expected.x,pixels.y-expected.y)<3,JSON.stringify({expected,pixels}))
+    return pixels
+}
 
 export async function content(page,web,capture) {
     const {click,row,label,text,close,waitLabel}=driver(page,web)
@@ -24,6 +45,18 @@ export async function content(page,web,capture) {
     await close();await close()
     await choose(page,'I3')
     await snap('annex')
+    await choose(page,'B2');await key('Space')
+    await key('b');await row('蓄水池 × 1');await row('放到田间')
+    await choose(page,'I3')
+    assert.equal(await label('Tools/Use/UseName'),'无法放置')
+    await snap('annex-preview')
+    const preview=await previewAt(page,8.5,2.5)
+    await key('f')
+    assert.match(await label('Notice/Result'),/水池限主田/)
+    await choose(page,'B2')
+    await waitLabel('Tools/Use/UseName','确认建造')
+    await key('f');await waitLabel('Tools/Edit/Action','收回水池')
+    await choose(page,'I3')
     await field('果木与堆肥','种山梨树')
     await field('地契与工具','改装宽嘴')
     await field('地契与工具','加大水壶')
@@ -61,5 +94,5 @@ export async function content(page,web,capture) {
     await click('Pockets/Save');await row('回到个人农场')
     await page.waitForFunction(()=>cc.find('ValleyLand/Plots').children.length===4)
     assert.deepEqual(await estate(),[true,4])
-    return {results,subtitle,remaining}
+    return {results,subtitle,remaining,preview}
 }

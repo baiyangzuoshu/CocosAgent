@@ -41,7 +41,10 @@ export function session(view:cc.Node) {
         dirty=!!error
     }
     function redraw(terrain=false) {
-        world.render(terrain,preview)
+        // 生长、缺水等变化会重建地表。指针未移动时也要沿用工具的整块占地。
+        const target=ui.pointed>=0 && mode.stop<0 && !ui.sheet.active && !ui.panel.active
+            ?toolTarget(game,ui.pointed,mode.brush):undefined
+        world.render(terrain,preview,target)
         ui.refresh(preview)
     }
     function finish(result:Result) {

@@ -44,6 +44,8 @@ export function controls(world: Landscape, ui: Hud, commands: Commands) {
         highlight(key,tiles)
         ui.hover(key)
         if (pressed) {
+            // 移到工具栏或田外后不再进入 work。只清当前计时，保留这笔已经处理的格子。
+            if (key!==stroke.cell) ui.progress(0)
             stroke.visit(key,performance.now())
             commands.beginWork(stroke.pending)
         }

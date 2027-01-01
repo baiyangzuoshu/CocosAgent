@@ -148,7 +148,9 @@ export class Game extends Field {
         return {tiles,ok}
     }
     build() {
-        if (!this.preview().ok) return reject('请在田内选择空闲的 2 × 2 区域')
+        const {tiles,ok}=this.preview()
+        if (!tiles.length) return reject('水池限主田，请在 A1–G7 选择左上角')
+        if (!ok) return reject('请在田内选择空闲的 2 × 2 区域')
         if (!take(this.data.bag,'pond',1)) return reject('请先购买蓄水池')
         this.data.ponds.push(this.selected)
         this.clearHistory()
