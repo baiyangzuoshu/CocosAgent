@@ -17,8 +17,12 @@ import { observation } from './observation'
 export function session(view:cc.Node) {
     const game=new Game(), clock=new Clock()
     const slots=browserSlots()
-    const study=observation(game,()=>ui.sheet.active?ui.node('Sheet/Desk/Heading').getComponent(cc.Label)!.string:
-        ui.panel.active?'帮助':mode.stop>=0?'渡口':'农场')
+    const study=observation(game,()=>{
+        const text=(path:string)=>ui.node(path).getComponent(cc.Label)!.string
+        if (ui.sheet.active) return {view:text('Sheet/Desk/Heading'),hint:text('Sheet/Desk/Summary')}
+        if (ui.panel.active) return {view:'帮助',hint:text('HelpPanel/Card/GuideText')}
+        return {view:mode.stop>=0?'渡口':'农场',hint:ui.node('Hint').active?text('Hint/Step'):''}
+    })
     const initial=study?{id:slots.id,state:undefined,error:undefined,missing:undefined}:slots.inspect()
     if (initial.state) game.load(initial.state)
     const world=landscape(view.parent!,game)

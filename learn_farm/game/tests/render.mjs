@@ -1,6 +1,21 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { center,choose,root } from './field.mjs'
 import { driver } from './market.mjs'
+
+// 与课堂读图使用同一张坐标表检查控件位置、尺寸和可按状态。
+async function grayControls(page,stage) {
+    const html=readFileSync(new URL('../tools/gray.html',import.meta.url),'utf8')
+    const regions=JSON.parse(html.split('id="regions">')[1].split('</script>')[0])
+    const paths=regions.filter(r=>r.path)
+    const actual=await page.evaluate(([root,paths])=>paths.map(path=>{
+        const node=cc.find(root+'/'+path)
+        const screen=cc.Camera.main.getWorldToScreenPoint(node.convertToWorldSpaceAR(cc.v2()))
+        return {box:[Math.round(screen.x),Math.round(cc.game.canvas.height-screen.y),node.width,node.height],
+            enabled:node.activeInHierarchy && !!node.getComponent(cc.Button)?.interactable}
+    }),[root,paths.map(r=>r.path)])
+    assert.deepEqual(actual,paths.map(r=>({box:r.box,enabled:r.enabled[stage]})))
+}
 
 // 记录实际绘制帧，避免把浏览器 requestAnimationFrame 间隔当成游戏帧率。
 async function sample(page) {
@@ -142,8 +157,8 @@ export async function render(page,web,capture) {
     await setting('叶片摆动')
     const cdp=await page.context().newCDPSession(page)
     await cdp.send('Emulation.setEmulatedVisionDeficiency',{type:'achromatopsia'})
-    await choose(page,'E6');await snap('gray-grass')
-    await key('Space');await snap('gray-soil')
+    await choose(page,'E6');await snap('gray-grass');await grayControls(page,0)
+    await key('Space');await snap('gray-soil');await grayControls(page,1)
     await cdp.send('Emulation.setEmulatedVisionDeficiency',{type:'none'})
     await cdp.detach()
     await trial('重置试玩')

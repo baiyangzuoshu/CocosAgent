@@ -10,7 +10,7 @@ import { dayLength, items, itemName, stepsPerSecond } from '../content/items.ts'
 import { initialBag, lookup, consume, give, amount, take, equip, merge, split } from '../bag/stacks.ts'
 import { remaining, footprint, type Plant } from '../farm/crops.ts'
 import { pay, type Account, type Proposal } from '../trade/checkout.ts'
-import type { EventKind } from './observation.ts'
+import type { ActionKind,Channel } from './timeline.ts'
 
 export interface FarmState extends Account {
     tick: number
@@ -33,7 +33,7 @@ export function fresh(): FarmState {
 
 // 输入按调用顺序结算，只有完整指令才产生可保存的状态。这里不读墙钟和渲染节点。
 export class Game extends Field {
-    onAction?:(kind:EventKind,item?:string)=>void
+    onAction?:(kind:ActionKind,item?:string,channel?:Channel,cell?:number)=>void
     data = fresh()
     get limit() { return this.data.land.extended?70:64 }
     get bed() { return this.data.land.beds[this.selected] }
@@ -104,7 +104,7 @@ export class Game extends Field {
         s.crops[cell]={id:s.nextPlant++,seed:stack.item,age:0,picked:0}
         this.clearHistory()
         s.revision++
-        this.onAction?.('播种',stack.item)
+        this.onAction?.('播种',stack.item,undefined,cell)
         return success(cellName(cell)+' 已播下'+itemName(stack.item),false,true)
     }
     harvest(cell=this.selected,plantId=this.data.crops[cell]?.id) {
@@ -119,13 +119,13 @@ export class Game extends Field {
             p.age=growth-repeat+(p.seed==='beanSeed' && s.land.racks.includes(cell)?stepsPerSecond:0)
         } else delete s.crops[cell]
         s.revision++
-        this.onAction?.('采收',product)
+        this.onAction?.('采收',product,undefined,cell)
         return success(itemName(product)+' +'+n+'  ·  已放进背包',false,true)
     }
     trade(q:Proposal) {
         if (!pay(this.data,q)) return reject('库存或价格已变，请重新选择')
-        if (q.kind==='sell' && items[q.item+'Seed']?.crop) this.onAction?.('卖菜',q.item)
-        if (q.kind==='buy' && items[q.item].crop) this.onAction?.('买种',q.item)
+        if (q.kind==='sell' && items[q.item+'Seed']?.crop) this.onAction?.('卖菜',q.item,'菜社')
+        if (q.kind==='buy' && items[q.item].crop) this.onAction?.('买种',q.item,'菜社')
         return success((q.kind==='sell'?'售出':'买入')+itemName(q.item)+' × '+q.units)
     }
     stock(action:'equip'|'split'|'merge',id:number) {

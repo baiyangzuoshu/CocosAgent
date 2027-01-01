@@ -11,7 +11,7 @@ h2{font-size:21px;margin:0 0 12px}blockquote{margin:0;font-size:22px;font-weight
 section{background:#fffef7;border:1px solid #d4ddce;border-radius:20px;padding:24px;margin-bottom:20px}
 .intro{background:#174d3e;color:#fffbe5;border:none}.intro p{color:#e5efda}
 a{display:inline-block;font-weight:bold;background:#f3c96d;color:#244833;text-decoration:none;padding:10px 18px;border-radius:9px;margin:5px 6px 0 0}
-a:last-child{background:transparent;color:#fffbe5;border:1px solid #8db6a5}
+.intro a:last-child{background:transparent;color:#fffbe5;border:1px solid #8db6a5}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px}
 input{width:100%;padding:12px 0}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;color:#305341}
 small{color:#536755}kbd{padding:2px 7px;border-radius:6px;background:#e9efe1;font-weight:bold}
@@ -29,30 +29,85 @@ small{color:#536755}kbd{padding:2px 7px;border-radius:6px;background:#e9efe1;fon
 <section>
 <h2>观察时按键打点，结束后补原话</h2>
 <kbd>F7</kbd> 停顿　 <kbd>F8</kbd> 求助　 <kbd>F9</kbd> 人工提示　 <kbd>F10</kbd> 核对与导出
-<p>系统自动记录成功的农事和买卖。请在五分钟或首次补买后结束，点存档或按 F10，补写匿名记录并导出 JSON。关闭游戏前务必保存。此页只读取你选择的本机文件。</p>
+<p>从游戏可操作时开始计时。到五分钟或卖菜后补买种子时结束。点存档或按 F10，填写版本、输入方式和匿名原话，导出 JSON。若现场另测了从上一局结束到本局可操作的时间，填入重置耗时。</p>
 <small>从源码使用时先构建 Web 单文件。普通游戏和观察局的存档彼此隔离。不要上传录音、姓名或联系方式。</small>
 </section>
 <div class="grid">
-<section><h2>首次观察</h2><label>读取首次记录<input type="file" accept=".json"></label><pre>待观察</pre></section>
-<section><h2>修正后复测</h2><label>读取复测记录<input type="file" accept=".json"></label><pre>待观察</pre></section>
+<section><h2>首次观察</h2><label>读取首次记录<input type="file" accept=".json"></label><pre aria-live="polite">待观察</pre></section>
+<section><h2>修正后复测</h2><label>读取复测记录<input type="file" accept=".json"></label><pre aria-live="polite">待观察</pre></section>
 </div>
+<section>
+<h2>首玩结束后再做灰度辨识</h2>
+<p>让读者点出两张图里能按的控件，再读出三种背景上的数量。请先征得同意。读图结果单独保存在本机。</p>
+<a target="_blank" rel="noopener" href="gray.html?mode=first">首次读图 ↗</a>
+<a target="_blank" rel="noopener" href="gray.html?mode=retest">复测读图 ↗</a>
+<a target="_blank" rel="noopener" href="gray.html?mode=practice">演练读图</a>
+</section>
 <small>复核是否独立完成时，请同时阅读求助与提示原话。两名玩家的结果只描述这两次体验。</small>
 </main>
 <script>
+function summary(r) {
+  const check=ok=>{if(!ok) throw Error()}
+  const modern=r.schema===2
+  const time=v=>v==null?'未记录':v+' 秒'
+  const isTime=t=>Number.isFinite(t) && t>=0 && t<=300
+  check((modern || r.schema===undefined) && r.goal===document.querySelector('blockquote').textContent)
+  check(Array.isArray(r.events) && Array.isArray(r.viewport) && r.viewport.length===2 && r.viewport.every(Number.isFinite))
+  check(isTime(r.duration) && (r.completionSeconds===null || r.completionSeconds===r.duration))
+  check(!modern || r.resetSeconds===null || Number.isFinite(r.resetSeconds) && r.resetSeconds>=0)
+  const list=[],produce=new Set()
+  let previous=null,first=null,help=null,sale=null,prompts=0,finish=null,last=0
+  for(const [i,e] of r.events.entries()) {
+    check(finish===null && isTime(e.seconds) && e.seconds>=last && e.seconds<=r.duration)
+    check([e.cell,e.item,e.view,e.words].every(v=>typeof v==='string') && Number.isSafeInteger(e.cash))
+    check(!modern || typeof e.hint==='string')
+    last=e.seconds
+    list.push(time(last)+'　'+(e.channel??'')+e.kind+' · '+e.cell+' · '+e.view+' · '+e.cash+' 枚')
+    if (['停顿','求助','人工提示'].includes(e.kind)) {
+      if (e.kind==='求助') help??=last
+      if (e.kind==='人工提示') prompts++
+      if (modern) check(e.previousAction===previous)
+      const prev=r.events[previous]
+      list.push('　此前操作　'+(prev?time(prev.seconds)+' '+prev.kind+' '+prev.cell:'未记录'))
+      if (e.hint) list.push('　当时提示　'+e.hint)
+      list.push('　现场记录　'+(e.words||'待补'))
+    } else {
+      check(['开垦','播种','采收','寄售','卖菜','收船','买种'].includes(e.kind))
+      if (modern && e.kind==='卖菜') check(['菜社','班船','茶棚'].includes(e.channel))
+      if (e.kind!=='卖菜' || e.channel!=='班船') {previous=i;first??=last}
+      if (e.kind==='采收') produce.add(e.item)
+      if (e.kind==='卖菜' && produce.has(e.item)) sale??=i
+      if (e.kind==='买种' && sale!==null) finish=last
+    }
+  }
+  check(prompts===r.prompts && finish===r.completionSeconds)
+  if (modern) check(r.firstHelpSeconds===help && r.firstActionSeconds===first && r.firstSale===sale)
+  const status=finish===null?(r.duration===300?'五分钟内未达成':'尚未记录完整经营'):
+    time(finish)+' 达成目标'+(prompts?'（有人工提示）':'（独立性待核对）')
+  return [r.version||'版本与输入待补',r.viewport.join(' × '),status+' · 人工提示 '+prompts+' 次',
+    '首次经营　'+time(first)+'　首次求助　'+time(help),
+    '首次卖出本局收成　'+(sale===null?'未记录':time(r.events[sale].seconds)+' '+(r.events[sale].channel||'菜社')),
+    '重置耗时　'+time(r.resetSeconds),modern?'':'旧版记录仅覆盖菜社，求助时的提示未采集',
+    ...list,'','引导修正与复测依据',r.correction||'待记录'].join('\n')
+}
 for(const section of document.querySelectorAll('.grid section')) {
-  const output=section.querySelector('pre')
-  section.querySelector('input').onchange=async e=>{
-    const file=e.target.files[0]
+  const output=section.querySelector('pre'),input=section.querySelector('input')
+  input.onchange=async()=>{
+    const file=input.files[0]
+    output.textContent='待观察'
     if (!file) return
     try {
       const r=JSON.parse(await file.text())
-      if (r.phase==='记录工具演练') {output.textContent='这是演练文件，真人记录仍待观察。';return}
-      if (r.phase!==section.querySelector('h2').textContent) throw Error()
-      const list=r.events.map(v=>v.seconds+' 秒　'+v.kind+' · '+v.cell+' · '+v.view+(v.words?'\n　'+v.words:''))
-      output.textContent=[r.version||'版本与输入待补',r.viewport.join(' × '),
-        (r.completionSeconds?r.completionSeconds+' 秒达成目标':'未记录完整经营')+' · 人工提示 '+r.prompts+' 次','',
-        ...list,'','引导修正与复测依据',r.correction||'待记录'].join('\n')
-    } catch {output.textContent='请核对 JSON 是否完整，以及观察阶段是否相符。'}
+      if (input.files[0]!==file) return
+      if (r.practice || r.phase==='记录工具演练' || r.review?.includes('演练')) {
+        output.textContent='这是演练文件，真人记录仍待观察。'
+        return
+      }
+      if (r.phase!==section.querySelector('h2').textContent || r.kind) throw Error()
+      output.textContent=summary(r)
+    } catch {
+      if (input.files[0]===file) output.textContent='请核对 JSON 是否完整，以及观察阶段是否相符。'
+    }
   }
 }
 </script>

@@ -17,7 +17,7 @@
 | [M8 操作与反馈](guide/M8.md) | 田间 → 田间作业 → 连续采收 | 双收两株后共有 14 份青菜，途中切区不丢货 |
 | [M9 三维画面](guide/M9.md) | 修造铺 → 画面与声音，翻到下一页可切换剔除 | 只换显示选项，比较树影、绘制次数和帧间隔 |
 | [M10 经营与内容](guide/M10.md) | 购入溪湾、栽山梨树、改水壶、卖樱桃萝卜 | 扫叶和榜单回放不重复发放物品 |
-| [M11 真人体验](guide/M11.md) | 构建后打开[本地观察台](tools/observe.html) | 两次真人观察待记录，可先演练本地导出 |
+| [M11 真人体验](guide/M11.md) | 构建后打开[本地观察台](tools/observe.html)，结束后再做[灰度练习](tools/gray.html) | 两次真人观察待记录，可先演练本地导出 |
 
 ![进入独立试玩后锁定成熟青菜，选框可以移到别处](guide/diagnosis.png)
 
@@ -118,6 +118,7 @@ node --experimental-strip-types "$game\tests\comparison.mjs"
 node --experimental-strip-types "$game\tests\strokes.mjs"
 node --experimental-strip-types "$game\tests\geometry.mjs"
 node --experimental-strip-types "$game\tests\expansion.mjs"
+node --experimental-strip-types "$game\tests\timeline.mjs"
 node "$game\tests\course.mjs"
 node --experimental-strip-types "$game\tools\crops.mjs" --check
 node --experimental-strip-types "$game\tools\icons.mjs" --check
@@ -126,6 +127,7 @@ node --experimental-strip-types "$game\tools\icons.mjs" --check
 & $cli runtime inspect --project $game --renderer webgl --id Edit
 & $cli agent verify --project $game --task play
 & $cli agent verify --project $game --task web
+node "$game\tests\study.mjs" "$cli"
 & $cli agent verify --project $game --task rounds
 ```
 
@@ -133,13 +135,15 @@ node --experimental-strip-types "$game\tools\icons.mjs" --check
 
 ## M8–M11 复验记录
 
-Windows、Creator 2.4.15 Web、cocos-cli-2.0 0.12.0、Chromium 159.0.8154.6、SwiftShader。开发用例、WebGL 发布页、Canvas 降级提示、离线单文件和连续三轮通过。三轮依次结余 3、6、9 枚。Web 与连续经营报告的构建标识均为 `ebebe1d055a2eac9daba1950b4e39850c6c59d3302114e31d3fccde8fdd2d732`。
+Windows、Creator 2.4.15 Web、cocos-cli-2.0 0.12.0、Chromium 159.0.8154.6、SwiftShader。开发用例、WebGL 发布页、Canvas 降级提示、离线单文件和连续三轮通过。三轮依次结余 3、6、9 枚。Web 与连续经营报告的构建标识均为 `b468b83b1c7568cb0aa19e88a30ee9f50523534f1e75593b0fc94dbec3ea195b`。
 
 | 发布用例 | 这次实际检查了什么 |
 | --- | --- |
 | [操作](tests/depth.mjs) | 连续跨格、失焦事件、锁定、双收、旅客中断、动画中换视口 |
 | [画面与声音](tests/render.mjs) | 四向步道、法线、树影像素、视野剔除、在场粒子和音源结束事件 |
 | [内容](tests/content.mjs) | 购地前后、改壶、樱桃萝卜交易、砍后扫叶、品评榜跳过和回看 |
-| [观察工具](tests/observation.mjs) | 独立演练页、八条事件的本地导出、个人档不变 |
+| [观察工具](tests/observation.mjs) | 菜社与茶棚各走一轮，补买后各剩 3、4 枚，求助时的引导与此前操作可核对，个人档不变 |
 
-上述深化用例在 WebGL 发布页运行。离线页另测基础农事、触摸模拟与购销。Creator 编辑器、手机真机、独立显卡、实际听感和新玩家体验均未验收。真人记录状态见 [M11](guide/M11.md)。
+上述深化用例在 WebGL 发布页运行。离线页另测基础农事、触摸模拟与购销。[时间线](tests/timeline.mjs)用规则测试补查班船成交和五分钟边界。[观察台与读图](tests/study.mjs)从本地文件启动，检查演练记录隔离和 1067、390 像素两种宽度下的标点与读数。
+
+Creator 编辑器、手机真机、独立显卡、实际听感和新玩家体验均未验收。真人记录状态见 [M11](guide/M11.md)。

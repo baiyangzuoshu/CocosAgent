@@ -64,6 +64,7 @@ export function passenger(g:Game) {
     d.due+=price
     d.deals.push({item:c.item,price,tick:s.tick})
     if (!--c.units) d.cargo.shift()
+    g.onAction?.('卖菜',c.item,'班船')
     return true
 }
 export function consign(g:Game,item:string,n:number,trip=voyage(g.data.tick)) {
@@ -72,6 +73,7 @@ export function consign(g:Game,item:string,n:number,trip=voyage(g.data.tick)) {
     const c=d.cargo.find(c=>c.item===item)
     if (c) c.units+=n
     else d.cargo.push({item,units:n})
+    g.onAction?.('寄售',item,'班船')
     return success(itemName(item)+' × '+n+' 已交船')
 }
 export function claim(g:Game,trip:number) {
@@ -83,6 +85,7 @@ export function claim(g:Game,trip:number) {
     s.cash+=receipt.cash
     s.sales+=receipt.cash
     d.receipts=d.receipts.filter(r=>r!==receipt)
+    g.onAction?.('收船','','班船')
     return success('已取余货和 '+receipt.cash+' 枚')
 }
 export function order(g:Game,index:number,trip:number) {
@@ -93,6 +96,7 @@ export function order(g:Game,index:number,trip:number) {
     const coins=6+(d.orders.every(Boolean)?4:0)
     s.cash+=coins
     s.sales+=coins
+    g.onAction?.('卖菜',contracts[index],'茶棚')
     return success('茶棚收货，入账 '+coins+' 枚')
 }
 export function promote(g:Game,trip:number) {

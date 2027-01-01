@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>溪谷农场 · 灰度读图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3e9;color:#193f32;font:16px/1.65 "Microsoft YaHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:clamp(18px,5vh,48px) 20px}
+header,.actions,.line{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{font-size:14px;font-weight:bold;color:#426755}#phase{background:#e0e7d8;padding:4px 14px;border-radius:24px}
+ol{display:flex;gap:6px;list-style:none;padding:0;margin:22px 0}
+li{background:#d5dece;flex:1;height:5px;border-radius:8px}li.active{background:#237659}
+h1{font-size:clamp(24px,4vw,33px);margin:14px 0 0}p{margin:5px 0 16px;color:#466250}
+section{background:#fffef8;border:1px solid #d3dbce;border-radius:20px;padding:clamp(12px,3vw,23px)}
+.strip{position:relative;overflow:hidden;cursor:crosshair;border-radius:10px;touch-action:manipulation;user-select:none}
+.strip+.strip{margin-top:12px}
+canvas{display:block} .strip canvas{width:100%;height:auto}
+.mark{position:absolute;transform:translate(-50%,-50%);border:2px solid white;box-shadow:0 1px 4px #0007;
+background:#b64c22;color:white;border-radius:100%;width:24px;height:24px;font:bold 14px/20px sans-serif;text-align:center;pointer-events:none}
+.actions{margin-top:20px}button,input,textarea{font:inherit;border-radius:10px;padding:9px 15px;color:inherit;border:1px solid #c8d4c3;background:white}
+button{cursor:pointer;font-weight:bold}button:disabled{opacity:.45;cursor:default}
+button.main{color:#fffdf3;background:#15523f;border-color:#15523f}
+.line{padding:12px 0;justify-content:space-evenly}.line+.line{border-top:1px solid #dce2d3}
+.line canvas{border-radius:10px}.line input{width:108px;text-align:center;font-variant-numeric:tabular-nums}
+textarea{display:block;width:100%;margin:8px 0;resize:vertical}pre{font:inherit;white-space:pre-wrap;margin:0;overflow-wrap:anywhere}
+small{display:block;margin-top:16px;color:#546956}
+@media(max-width:450px){main{padding:18px 12px}.line{gap:6px}.line input{width:88px;padding:9px 5px}.actions{gap:8px;font-size:14px}button{padding:9px 10px}}
+</style>
+<main>
+<header><span>溪谷农场　/　灰度读图</span><span id="phase"></span></header>
+<ol aria-hidden="true"><li class="active"></li><li></li><li></li></ol>
+<h1 id="question">图里有哪些地方现在能按？</h1>
+<p id="tip">请在两条截图上点出你认为能按的位置，每个只点一次。不用考虑按下后能否成功。</p>
+<section id="picture" hidden>
+  <div class="strip"><canvas width="672" height="176" data-top="0" aria-label="画面上方"></canvas></div>
+  <div class="strip"><canvas width="672" height="150" data-top="600" aria-label="画面下方"></canvas></div>
+  <div class="actions">
+    <span id="counter" aria-live="polite"></span>
+    <button id="undo" disabled>撤回上一个点</button>
+    <button class="main" id="next">下一张</button>
+  </div>
+</section>
+<section id="numbers" hidden>
+  <form autocomplete="off"><div id="samples"></div>
+    <label>读图时的原话（选填，请勿填写个人信息）
+      <textarea id="notes" rows="2" placeholder="也可以由观察员代记"></textarea>
+    </label>
+    <button class="main">提交并核对</button>
+  </form>
+</section>
+<section id="result" hidden>
+  <pre></pre>
+  <div class="actions"><button class="main" id="download">导出本地 JSON</button></div>
+</section>
+<small>请在首玩结束后，经本人同意再开始。结果只保留在本页，关闭前可自行导出。</small>
+</main>
+<!-- 以 1334 × 750 的实际 HUD 中心和尺寸为准。两列依次为草地、耕地。 -->
+<script type="application/json" id="regions">
+[
+ {"path":"Wallet","name":"钱袋与时间","box":[638,61,336,80],"enabled":[true,true]},
+ {"path":"Hint","name":"果露与双收状态","box":[667,128,458,56],"enabled":[false,false]},
+ {"path":"Tools/Use","name":"播种","box":[803,670,177,82],"enabled":[true,true]},
+ {"path":"Tools/Edit","name":"地块操作","box":[621,670,192,82],"enabled":[true,true]},
+ {"path":"Tools/Undo","name":"撤销","box":[924,670,64,70],"enabled":[false,true]},
+ {"name":"地块图标与格号","box":[439.5,672,171,108],"enabled":[false,false]}
+]
+</script>
+<script>
+const $=id=>document.getElementById(id)
+const mode=new URLSearchParams(location.search).get('mode')
+const phase=mode==='first'?'首次读图':mode==='retest'?'复测读图':'读图演练'
+const practice=phase==='读图演练'
+$('phase').textContent=phase
+const regions=JSON.parse($('regions').textContent)
+const scenes=['草地','耕地'],images=['gray-grass','gray-soil','smooth'].map(name=>{
+  const img=new Image()
+  img.src='../guide/'+name+'.png'
+  return img
+})
+const answers=[],points=[]
+let step=0
+function progress() {
+  document.querySelectorAll('li').forEach((item,i)=>item.classList.toggle('active',i<=step))
+}
+function refresh() {
+  $('counter').textContent='第 '+(step+1)+' 张　已点 '+points.length+' 处'
+  $('undo').disabled=!points.length
+  $('next').textContent=points.length?(step?'继续读数':'下一张'):'没有能按的'
+}
+function draw() {
+  progress()
+  for (const canvas of document.querySelectorAll('.strip canvas')) {
+    const top=Number(canvas.dataset.top)
+    canvas.getContext('2d').drawImage(images[step],-331,-top)
+    canvas.onclick=e=>{
+      const rect=canvas.getBoundingClientRect()
+      const x=(e.clientX-rect.left)*canvas.width/rect.width
+      const y=(e.clientY-rect.top)*canvas.height/rect.height
+      const tag=document.createElement('span')
+      tag.className='mark'
+      tag.textContent=points.length+1
+      tag.style.left=x/canvas.width*100+'%'
+      tag.style.top=y/canvas.height*100+'%'
+      canvas.parentElement.append(tag)
+      points.push({x:Math.round(x+331),y:Math.round(y+top),width:Math.round(rect.width),tag})
+      refresh()
+    }
+  }
+  refresh()
+}
+$('undo').onclick=()=>{points.pop().tag.remove();refresh()}
+$('next').onclick=()=>{
+  const marks=points.map(({x,y,width,tag})=>{
+    tag.remove()
+    const hit=regions.find(({box:[cx,cy,w,h]})=>Math.abs(x-cx)<=w/2 && Math.abs(y-cy)<=h/2)
+    return {x,y,width,target:hit?.name??'空白',enabled:!!hit?.enabled[step]}
+  })
+  const missed=regions.filter(r=>r.enabled[step] && !marks.some(m=>m.target===r.name)).map(r=>r.name)
+  const extra=[...new Set(marks.filter(m=>!m.enabled).map(m=>m.target))]
+  answers.push({scene:scenes[step],marks,missed,extra})
+  points.length=0
+  step++
+  if (step===1) draw()
+  else readNumbers()
+}
+// 从同一机位的放大图裁出路面、土垄和菜叶。按工具栏 SeedStock 的字体规格叠加练习数字。
+const samples=[['浅路面',843,355,'386'],['深泥地',532,264,'829'],['菜叶',538,223,'563']]
+function readNumbers() {
+  progress()
+  $('picture').hidden=true
+  $('numbers').hidden=false
+  $('question').textContent='每张图里的数量是多少？'
+  $('tip').textContent='请按顺序填入你看见的三位数。看不清的可以留空。'
+  for (const [name,x,y,n] of samples) {
+    const row=document.createElement('label'),canvas=document.createElement('canvas'),input=document.createElement('input')
+    row.className='line'
+    canvas.width=154;canvas.height=78
+    const ctx=canvas.getContext('2d')
+    ctx.filter='grayscale(1)'
+    ctx.drawImage(images[2],77-x,39-y)
+    ctx.font='15px "Microsoft YaHei", sans-serif'
+    ctx.fillStyle='#fff6c8'
+    ctx.textAlign='center';ctx.textBaseline='middle'
+    ctx.fillText(n,77,39)
+    input.inputMode='numeric';input.maxLength=3;input.pattern='[0-9]{3}'
+    input.placeholder='数量'
+    input.setAttribute('aria-label',name+'上的数量')
+    row.append(canvas,input)
+    $('samples').append(row)
+  }
+}
+document.querySelector('form').onsubmit=e=>{
+  e.preventDefault()
+  const digits=[...document.querySelectorAll('.line input')].map((input,i)=>{
+    const [scene,,,expected]=samples[i]
+    return {scene,expected,read:input.value,correct:input.value===expected}
+  })
+  const report={kind:'灰度辨识',phase,practice,answers,digits,words:$('notes').value,viewport:[innerWidth,innerHeight]}
+  $('numbers').hidden=true
+  $('result').hidden=false
+  $('question').textContent='读图记录'
+  $('tip').textContent=practice?'本次为工具演练，不能用于真人验收。':'请观察员核对点位和原话，边界点击可结合坐标复查。'
+  $('result').querySelector('pre').textContent=[
+    ...answers.map(a=>a.scene+'　误选　'+(a.extra.join('、')||'无')+'\n　　　漏选　'+(a.missed.join('、')||'无')),
+    '两张图都可按钱袋、地块操作和播种。开垦后才可撤销。草地上按播种会提示先开垦。',
+    ...digits.map(d=>d.scene+'　'+(d.read||'未填写')+'　'+(d.correct?'读对':'图中为 '+d.expected)),
+    '原话　'+(report.words||'未填写')
+  ].join('\n')
+  $('download').onclick=()=>{
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
+    a.download='valley-gray-'+(practice?'practice':mode)+'-'+Date.now()+'.json'
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+}
+Promise.all(images.map(img=>img.decode())).then(()=>{
+  if (images.some(img=>img.naturalWidth!==1334 || img.naturalHeight!==750)) throw Error()
+  draw()
+  $('picture').hidden=false
+}).catch(()=>$('tip').textContent='请检查 guide 目录中的两张灰度图和 smooth.png，三张图片都应为 1334 × 750。')
+</script>
+</html>
